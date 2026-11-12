@@ -67,10 +67,13 @@ week13_14_15_edge_inference/esp32_firmware/components/esp32-camera/
 # AI 助手本地缓存（不追踪）
 .workbuddy/
 
-# 2026-10-29 batch1: local ESP-IDF env script + evidence archive (not tracked)
-/env_setup.ps1
+# 2026-10-29 batch1: evidence archive (uncompressed working copy, not tracked;
+# 分发的证据包是根目录的 evidence_batch1.zip)
 /evidence/
 
 # 2026-10-29 batch1: 11:34 local test captures (runtime artifacts, do not commit)
 /week1_vps_upload/server/static/captured/capture_20261029_113434.jpg
 /week1_vps_upload/server/static/captured/capture_20261029_113506.jpg
+
+# 2026-11-12: 根目录一次性脚本/构建日志的本地归档目录（不入库）
+/_local_scratch/
