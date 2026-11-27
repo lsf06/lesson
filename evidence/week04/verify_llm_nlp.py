@@ -22,10 +22,18 @@ import time
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEEK4_SERVER = os.path.join(BASE_DIR, 'week4_nlp_agent', 'server')
 
-# 必须在 import app 之前设置：app 模块级读取这些变量并建立客户端
-os.environ.setdefault('DEEPSEEK_API_KEY', 'ollama-local-no-key-needed')
-os.environ.setdefault('DEEPSEEK_BASE_URL', 'http://127.0.0.1:11434/v1')
-os.environ.setdefault('LLM_MODEL', 'qwen3.8:latest')
+# 必须在 import app 之前注入：app 模块级读取这些变量并建立客户端。
+# 2026-11-27 修正：原实现用 setdefault 写死本机 Ollama，导致换成云端网关后
+# 表头仍写"本机"、实际也确实还打着 Ollama —— 记录与事实不符。现改为一律读 .env。
+from dotenv import dotenv_values
+_cfg = dotenv_values(os.path.join(WEEK4_SERVER, '.env'))
+if not (_cfg.get('DEEPSEEK_API_KEY') or '').strip():
+    raise SystemExit('week4_nlp_agent/server/.env 缺少 DEEPSEEK_API_KEY，无法验证')
+for _k in ('DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'LLM_MODEL', 'VLM_MODEL'):
+    if (_cfg.get(_k) or '').strip():
+        os.environ[_k] = _cfg[_k].strip()
+os.environ.setdefault('DEEPSEEK_BASE_URL', 'https://api.deepseek.com')
+os.environ.setdefault('LLM_MODEL', 'deepseek-chat')
 
 sys.path.insert(0, WEEK4_SERVER)
 
@@ -56,10 +64,13 @@ def main():
     lines = []
     lines.append('第4周 真实语言模型用例记录')
     lines.append('生成时间: ' + time.strftime('%Y-%m-%d %H:%M:%S'))
-    lines.append('运行位置: 本机（127.0.0.1）')
+    _base = os.environ['DEEPSEEK_BASE_URL']
+    _local = ('127.0.0.1' in _base) or ('localhost' in _base)
+    lines.append('运行位置: ' + ('本机（127.0.0.1）' if _local else '云端 OpenAI 兼容网关（非设备端、非教师基线）'))
     lines.append('模型: ' + os.environ['LLM_MODEL'])
-    lines.append('端点: ' + os.environ['DEEPSEEK_BASE_URL'] + '（本机 Ollama，OpenAI 兼容模式）')
-    lines.append('说明: 非云端、非教师授权服务；模型在本机 CPU 上推理。')
+    lines.append('端点: ' + _base)
+    lines.append('说明: ' + ('模型在本机 CPU 上推理，非云端。' if _local
+                              else '调用需联网，经外部 OpenAI 兼容网关；不是设备端推理。'))
     lines.append('=' * 68)
 
     ok = 0

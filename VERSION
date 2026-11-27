@@ -1,4 +1,4 @@
-v1.3
+v1.4
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,20 @@ v1.3
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.3
-previous: v1.2
+version: v1.4
+previous: v1.3
 released: 2026-11-27
+changes_since_v1_3:
+  - 视觉推理从"只能 mock"改为"可配置真实模型"：6 个周文件（week1_vps_upload / 8 / 9 / 10 / 11 / 12）
+    的 mock 块统一替换；有 VLM_MODEL 且凭据可用走真实模型，否则保留 MOCK-V1
+  - 修复"开关形同虚设"缺陷：原 ENABLE_MOCK_VISION=False 的分支仍调用 _mock_infer()，
+    等于无论怎么配都返回 MOCK-V1
+  - 失败不再静默回退 mock：真实推理异常返回 502 并落库 status=failed，不写任何标签/分数
+  - 第13周 /api/infer 云端分支：解析失败不再默认"环境正常/0.85"，改为"未识别/0.0/uncertain"
+  - 第13周补模块级 import base64（此前缺失，真实推理直接 NameError）
+  - 本地规则回退的固定分 0.85 增加 score_note 标注"非模型输出，未校准"
+  - 真实实测：第8周视觉 6/6、第13周云端与回退 4/4、第4周云端语言 4/4（详见 evidence/）
+  - 第4周验证脚本不再用 setdefault 写死本机 Ollama，改为一律读 .env 并在表头如实标注运行位置
 changes_since_v1_2:
   - 第4周首次跑通真实语言模型：本机 Ollama qwen3.8:27b（OpenAI 兼容端点、CPU），
     4 条用例留档 evidence/week04/llm_real_cases_20261127.txt，脚本 verify_llm_nlp.py 可复跑
@@ -34,12 +45,14 @@ contains:
   - 最终合并工程：week13_14_15_edge_inference
   - 证据归档：evidence/
 known_limits:
-  - 语言模型只在第4周、且只在本机 CPU 上跑通（qwen3.8:27b，单次 16-24s）；
-    云端/教师授权服务仍未接入（API Key 为空）
-  - 视觉推理仍是 MOCK-V1（8/9/10/11/12/13 周），未取得任何真实 VLM 输出；
-    第13周云端视觉分支的缺陷已修，但无 Key 无法验证效果
-  - 端侧无轻量模型，仅 C 语言阈值规则
-  - 板载麦克风未打通，语音走浏览器 Web Speech API
-  - 无 GNSS 硬件，位置源为回放
-  - Web 控制台未上公网（仅数据面通过 VPS）
+  - 语言/视觉模型跑在外部 OpenAI 兼容网关（阿里云 token-plan）与/或本机 Ollama，
+    不是教师授权运行时服务，也不是设备端推理
+  - 端侧无轻量模型，设备上仍只有 C 语言阈值规则；target-end 推理未验收
+  - 视觉负样本只有"全黑/遮挡"一类，模糊/过曝/部分遮挡未采；拒识阈值未做分布统计
+  - 模型 score 为自评把握度，未校准，不构成现实正确率
+  - 板载麦克风未打通，语音走浏览器 Web Speech API；无音频文件留证
+  - 无 GNSS 硬件，位置源为回放（已在数据里标注"回放数据-仅供演示"）
+  - Web 控制台未上公网（仅数据面通过 VPS），无域名/nginx/gunicorn 部署产物
   - 第6周未做「输入结束→首次反馈」时延实测
+  - 第17周心率迁移只有仿真，无 MAX30102 驱动与实物采样
+  - 第15周设备端防重放有代码，无实机串口留证

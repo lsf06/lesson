@@ -2,6 +2,7 @@ from flask import Flask, request, jsonify, render_template
 import sqlite3
 import time
 import os
+import base64
 import logging
 import random
 import re
@@ -1076,7 +1077,20 @@ def api_capture_image():
 # ═══════════════════════════════════════════════════════════
 
 # 模拟推理开关——True 时返回模拟结果，前端必须显示橙色提示
-ENABLE_MOCK_VISION = True
+# --- 视觉模型（VLM）配置 -------------------------------------------
+# 2026-11-27 改造：原实现在 ENABLE_MOCK_VISION=False 时仍然调用 _mock_infer()，
+# 等于无论怎么配都返回 MOCK-V1 合成分数。现改为：
+#   配置了 VLM_MODEL 且凭据可用 -> 走真实视觉模型
+#   否则                      -> 保留 mock，并在 model_version 里明写 MOCK-V1
+VLM_MODEL = os.environ.get('VLM_MODEL', '').strip()
+VLM_TIMEOUT = float((os.environ.get('VLM_TIMEOUT', '45') or '45').strip() or 45)
+VLM_MAX_EDGE = int((os.environ.get('VLM_MAX_EDGE', '768') or '768').strip() or 768)
+
+ENABLE_MOCK_VISION = not (bool(VLM_MODEL) and _OPENAI_AVAILABLE)
+if ENABLE_MOCK_VISION:
+    log.info('VISION: MOCK 模式 | VLM_MODEL=%r openai_ready=%s', VLM_MODEL, _OPENAI_AVAILABLE)
+else:
+    log.info('VISION: 真实模型 %s | timeout=%ss max_edge=%spx', VLM_MODEL, VLM_TIMEOUT, VLM_MAX_EDGE)
 
 VISION_LABELS = [
     "环境正常", "人员走动", "物体移动", "光照变化",
@@ -1105,6 +1119,115 @@ def _mock_infer():
     }
 
 
+
+# --- 真实视觉推理（2026-11-27 新增） -------------------------------
+VLM_LABELS = ['画面不可用'] + VISION_LABELS
+
+VLM_SYSTEM_PROMPT = (
+    '你是设备端视觉助手，只判断这一帧画面能否用于后续读取。'
+    '严格输出 JSON，不要解释、不要 Markdown 代码块：'
+    '{"label":"<标签>","score":<0到1的小数>,"reason":"<20字以内的依据>"}。'
+    'label 只能取：' + '/'.join(VLM_LABELS) + '。'
+    '全黑、被遮挡、严重模糊、明显过曝时用「画面不可用」。'
+    'score 是你自己的把握程度，不是现实正确率。'
+)
+
+
+def _prepare_image_b64(image_path, max_edge=None):
+    # 读取图片并按最长边缩放后转 base64，避免原图过大导致请求超限
+    max_edge = max_edge or VLM_MAX_EDGE
+    with open(image_path, 'rb') as f:
+        raw = f.read()
+    orig_bytes = len(raw)
+    size = None
+    try:
+        from PIL import Image
+        import io as _io
+        img = Image.open(_io.BytesIO(raw))
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        w, h = img.size
+        scale = min(1.0, float(max_edge) / float(max(w, h)))
+        if scale < 1.0:
+            img = img.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+        buf = _io.BytesIO()
+        img.save(buf, format='JPEG', quality=85)
+        raw = buf.getvalue()
+        size = img.size
+    except Exception as e:
+        log.warning('图片缩放失败(%s)，按原图发送', e)
+    return base64.b64encode(raw).decode('utf-8'), size, orig_bytes, len(raw)
+
+
+def _parse_json_block(text):
+    # 从模型输出取第一个 JSON 对象，容忍 ```json 包裹或前后多余文字
+    if not text:
+        return {}
+    import json
+    t = re.sub(r'^```(?:json)?', '', text.strip()).strip()
+    t = re.sub(r'```$', '', t).strip()
+    try:
+        return json.loads(t)
+    except Exception:
+        m = re.search(r'\{.*\}', t, re.S)
+        if not m:
+            return {}
+        try:
+            return json.loads(m.group(0))
+        except Exception:
+            return {}
+
+
+def _real_infer(image_path):
+    # 调用真实视觉模型做单帧判断；失败抛异常，由调用方记为 failed，不伪造结果
+    img_b64, size, orig_bytes, sent_bytes = _prepare_image_b64(image_path)
+    t0 = time.time()
+    resp = _openai_client.chat.completions.create(
+        model=VLM_MODEL,
+        messages=[
+            {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
+            {'role': 'user', 'content': [
+                {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
+                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
+            ]},
+        ],
+        max_tokens=200, temperature=0,
+        timeout=VLM_TIMEOUT,
+    )
+    elapsed = round(time.time() - t0, 2)
+    text = (resp.choices[0].message.content or '').strip()
+    obj = _parse_json_block(text)
+    label = str(obj.get('label', '')).strip()
+    if label not in VLM_LABELS:
+        label = '未识别'
+    try:
+        score = float(obj.get('score', 0) or 0)
+    except Exception:
+        score = 0.0
+    score = max(0.0, min(1.0, score))
+    status = 'success' if (label != '未识别' and score >= 0.7) else 'uncertain'
+    usage = None
+    try:
+        usage = {'prompt_tokens': resp.usage.prompt_tokens,
+                 'completion_tokens': resp.usage.completion_tokens}
+    except Exception:
+        pass
+    return {
+        'label': label,
+        'score': score,
+        'status': status,
+        'model_version': VLM_MODEL,
+        'reason': str(obj.get('reason', ''))[:60],
+        'raw_text': text[:200],
+        'elapsed_s': elapsed,
+        'image_size': size,
+        'image_bytes_orig': orig_bytes,
+        'image_bytes_sent': sent_bytes,
+        'usage': usage,
+        'score_note': '模型自评把握度，未校准，不等于现实正确率',
+    }
+
+
 @app.route('/api/infer_image', methods=['POST'])
 def api_infer_image():
     """对最新采集的图片执行推理，返回标签、置信度、状态。"""
@@ -1126,9 +1249,24 @@ def api_infer_image():
         result = _mock_infer()
         log.info('Mock infer | label=%s score=%.4f status=%s', result['label'], result['score'], result['status'])
     else:
-        # 扩展点：接入真实 AI 模型
-        result = _mock_infer()
-        log.info('Real model not available, using mock fallback')
+        try:
+            result = _real_infer(image_path)
+            log.info('VLM infer | model=%s label=%s score=%.4f status=%s %.2fs tokens=%s',
+                     result['model_version'], result['label'], result['score'],
+                     result['status'], result['elapsed_s'], result['usage'])
+        except Exception as e:
+            log.error('VLM infer failed: %s', e)
+            try:
+                conn = get_db()
+                conn.execute(
+                    'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, created_at) VALUES (?,?,?,?,?,?)',
+                    (image_path, None, None, VLM_MODEL, 'failed', datetime.now().isoformat()))
+                conn.commit()
+                conn.close()
+            except Exception as e2:
+                log.error('Failed to record infer failure: %s', e2)
+            return jsonify({'success': False, 'error': 'model_infer_failed',
+                            'detail': str(e)[:300], 'model_version': VLM_MODEL}), 502
 
     # 写入 vision_results 表
     try:

@@ -1,0 +1,106 @@
+第8周 真实视觉模型验证记录
+生成时间: 2026-11-27 11:36:10
+运行位置: 云端网关（非设备端、非教师基线）
+说明: 本文件由 verify_vlm_real.py 自动生成，内容是真实 HTTP 响应原文。
+========================================================================
+网关: https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+视觉模型: qwen3.8-max
+图片最长边上限: 768 px
+
+------------------------------------------------------------------------
+阶段 A：真实模型推理（POST /api/infer_image，走完整服务端代码路径）
+------------------------------------------------------------------------
+
+[遮挡-设备实拍全黑] 输入图: week8_vision_feedback\server\static\captured\capture_20261001_100041_631162.jpg
+    sha256(前16): 804d5dcd9e5f52ef  原始字节: 5427  期望: 画面不可用
+    HTTP 200  往返耗时 2.73s
+    success:           True
+    label:             画面不可用
+    score:             0.99
+    status:            success
+    model_version:     qwen3.8-max
+    reason:            画面全黑，无任何可见内容
+    elapsed_s:         2.66
+    image_size:        [640, 480]
+    image_bytes_orig:  5427
+    image_bytes_sent:  5427
+    usage:             {'completion_tokens': 69, 'prompt_tokens': 446}
+    result_id:         5
+    score_note:        模型自评把握度，未校准，不等于现实正确率
+    判定: PASS
+
+[正常-椅子样例] 输入图: week8_vision_feedback\precaptured_images\sample_chair.jpg
+    sha256(前16): f2cdbec11a34e70e  原始字节: 5794102  期望: 非画面不可用
+    HTTP 200  往返耗时 3.45s
+    success:           True
+    label:             环境正常
+    score:             0.92
+    status:            success
+    model_version:     qwen3.8-max
+    reason:            画面清晰光照均匀，无人员与移动物体
+    elapsed_s:         3.27
+    image_size:        [432, 768]
+    image_bytes_orig:  5794102
+    image_bytes_sent:  58943
+    usage:             {'completion_tokens': 97, 'prompt_tokens': 482}
+    result_id:         6
+    score_note:        模型自评把握度，未校准，不等于现实正确率
+    判定: PASS
+
+[正常-户外样例] 输入图: week8_vision_feedback\precaptured_images\sample_outdoor.jpg
+    sha256(前16): d92aa214cabd659a  原始字节: 4730197  期望: 非画面不可用
+    HTTP 200  往返耗时 3.72s
+    success:           True
+    label:             环境正常
+    score:             0.92
+    status:            success
+    model_version:     qwen3.8-max
+    reason:            室内场景清晰，曝光正常，无遮挡与移动
+    elapsed_s:         3.6
+    image_size:        [768, 432]
+    image_bytes_orig:  4730197
+    image_bytes_sent:  37366
+    usage:             {'completion_tokens': 101, 'prompt_tokens': 482}
+    result_id:         7
+    score_note:        模型自评把握度，未校准，不等于现实正确率
+    判定: PASS
+
+[正常-桌面样例] 输入图: week8_vision_feedback\precaptured_images\sample_desk.jpg
+    sha256(前16): cb436f008fd21655  原始字节: 4100105  期望: 非画面不可用
+    HTTP 200  往返耗时 3.76s
+    success:           True
+    label:             环境正常
+    score:             0.92
+    status:            success
+    model_version:     qwen3.8-max
+    reason:            画面清晰，光照均匀，无人员或移动物
+    elapsed_s:         3.66
+    image_size:        [768, 432]
+    image_bytes_orig:  4100105
+    image_bytes_sent:  55117
+    usage:             {'completion_tokens': 88, 'prompt_tokens': 482}
+    result_id:         8
+    score_note:        模型自评把握度，未校准，不等于现实正确率
+    判定: PASS
+
+------------------------------------------------------------------------
+阶段 B：推理失败路径（VLM_MODEL 指向不存在的模型）
+------------------------------------------------------------------------
+    HTTP 502  往返耗时 0.33s
+    原始响应: {"detail":"Error code: 404 - Model not exist.","error":"model_infer_failed","model_version":"no-such-model-xyz","success":false}
+
+    新增记录: [(9, None, None, 'no-such-model-xyz', 'failed')]
+    判定: PASS（502 且落库 status=failed，未写入任何标签/分数）
+
+------------------------------------------------------------------------
+阶段 C：无可用图像（latest.jpg 不存在）
+------------------------------------------------------------------------
+    HTTP 404  往返耗时 0.00s
+    原始响应: {"error":"no image available for inference","success":false}
+
+    判定: PASS
+
+========================================================================
+汇总: PASS=6 FAIL=0
+边界: 模型自评 score 未校准，不构成现实正确率；
+      本记录只说明"该网关的该视觉模型对这些真实输入输出了什么"，不代表设备端推理。

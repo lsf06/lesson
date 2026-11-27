@@ -4,11 +4,13 @@
 > 日期：2026-10-13  
 > 分支：week13_edge_inference
 >
-> ⚠️ **证据等级声明**：本报告中视觉推理结果为模拟实现（`ENABLE_MOCK_VISION=True`，`model_version=MOCK-V1`），
-> 未接入任何真实模型权重，**不得**作为端侧或云端视觉推理能力的证据；详见 `week8_vision_feedback/README.md` 第 0 节。
-> 本目录代码位置（2026-10-29 `git grep -n` 实测）：`server/app.py:1238` 开关、`:1245` `_mock_infer()`、`:1263` `model_version`、`:1284-1290` 调用点；
-> week8 同源代码位于 `week8_vision_feedback/server/app.py:957 / :964 / :982`（`:1003-1009` 为调用点，week9~week13 各有一份拷贝，行号不同）。
-> 第一节测试环境表中「云端 DeepSeek API（未配置 API Key）」意为**云端推理路径实际未跑通**。
+> ✅ **证据等级声明（2026-11-27 更新）**：云端视觉路径**已跑通真实模型**（qwen3.8-max，阿里云 token-plan 网关），
+> 记录见 `evidence/week13/cloud_infer_cases_20261127.txt`（4/4 通过）。
+> **仍未做**的是设备端推理——ESP32 上没有部署任何模型，`source=local_near_edge` 走的是规则，不是模型。
+> 因此本报告可证明「云端可用 / 云端不可用时的本地回退」，**不能**证明目标端推理能力。
+> 代码位置已于 2026-11-27 变化：mock 块改为配置块 + `_real_infer()`，原行号（`:1238/:1245/:1263`）不再对应，请以
+> `grep -n "ENABLE_MOCK_VISION\|_real_infer\|VLM_MODEL" server/app.py` 现查为准。
+> week9~week13 各有一份同源拷贝，本次一并改造（6 个文件块内容一致，md5 相同）。
 > 第五节启动路径已更正为 `week13_14_15_edge_inference`。
 
 ---
@@ -23,8 +25,25 @@
 3. **该缺陷的回归测试**：`server/test_cloud_infer_payload.py`，用本地假端点抓请求体，
    断言 `image_url` 存在且 base64 长度与源文件一致。2026-11-27 实跑通过（图片 5723 B → base64 7632 字符）。
    该测试**只验证请求格式**，不验证模型效果，不作为模型能力证据。
-4. **云端路径仍未取得真实结果**：`DEEPSEEK_API_KEY` 依旧为空，`source=cloud` 从未在真实端点上出现过。
-   接入阿里百炼时需同时改 `DEEPSEEK_BASE_URL`、`LLM_MODEL`、`VLM_MODEL` 三项，见 `server/.env.example`。
+4. **云端路径已取得真实结果（2026-11-27 11:37 起）**：接入阿里云 token-plan 网关
+   （`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，模型 `qwen3.8-max`）。
+   记录 `evidence/week13/cloud_infer_cases_20261127.txt`，由 `verify_cloud_and_fallback.py` 生成，4/4 通过：
+
+   | 段 | 请求 | 结果 |
+   | -- | ---- | ---- |
+   | A | `POST /api/infer`（云端优先） | `source=cloud`、`model_version=qwen3.8-max`、`环境正常 0.92`、6.69 s |
+   | B | `POST /api/infer_image` | `环境正常 0.95`、3.26 s、5.79 MB 原图缩到 768 px 后 58.9 KB 发出 |
+   | C | `POST /api/infer`（`DEEPSEEK_BASE_URL` 指向不可达地址） | 回退 `source=local_near_edge`，7.56 s |
+   | D | `GET /api/offline_status` | `offline_mode=true`、`cloud_available=false`，横幅文案正确 |
+
+   **C 段是状态注入**（改 base_url 指向 `127.0.0.1:9`），不是真拔网线；记录里已标注。
+   另：无设备在场时，`source_states.camera` 的时间戳由脚本临时置为"刚刚"，否则服务端按"画面过期"
+   先行返回、走不到云端分支；脚本结束时已还原原值，注入前后值都打印在记录里。
+5. **修复一处会伪造成绩的默认值**：`/api/infer` 云端分支解析失败时原先默认
+   `label="环境正常" / score=0.85`，等于把"模型没按格式回答"包装成一次高置信成功。
+   现改为 `label="未识别" / score=0.0 / status=uncertain`，并回传 `raw_text`。
+6. **本地回退的分数加了标注**：`score=0.85` 是规则固定分、不是模型输出，
+   响应里新增 `score_note` 说明；`source` 字段仍为 `local_near_edge`。
 
 ---
 
@@ -34,7 +53,7 @@
 |------|------|
 | 设备端 | ESP32-S3-EYE QMA6100P @ COM4 |
 | 近端边缘 | Flask @ 10.1.41.43:5000 |
-| 云端 | DeepSeek API（未配置 API Key） |
+| 云端 | 阿里云 token-plan 网关 `qwen3.8-max`（2026-11-27 实测可用，见 `evidence/week13/`） |
 | 浏览器 | Chrome / Edge |
 
 ---

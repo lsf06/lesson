@@ -17,7 +17,9 @@
 | `week03/` | 第3周（早期批次） | `flash_week03.log`（烧录）、`serial_key.log`（COM4 串口原始） | 固件烧录成功、按键事件真实上送 |
 | `week07/` | 第7周 | `REAL_DEVICE_20261102.md`、`serial_wifi_test.log`、`flash_COM4_20261029.log`、`build_20261029.log` | 9,434 B 真实 JPEG、SOI/EOI 完整、SHA256 校验 |
 | `week14/` | 第14周 | `flask_week14.log`、`serial_week14.log`、`serial_retransmit_excerpt.txt`、`db_check.txt`（11-02 当时快照）、`db_recheck_20261127.txt`（11-27 复核）、`sensor_history_week14.json`、`serial_brownout_before_fix.txt` | 断网 89 s、队列峰值 23/90、23/23 补传、真实补传 19 条 0 丢失 |
-| `week04/` | 第4周 | `verify_llm_nlp.py`（可复跑）、`llm_real_cases_20261127.txt`（脚本生成的原始记录） | 本机 `qwen3.8:27b` 真实参与决策：4 条用例 3 通过，含糊输入重复 5 次为 query 3 / 追问 2（不稳定）；**运行位置为本机 CPU，非云端** |
+| `week04/` | 第4周 | `verify_llm_nlp.py`（可复跑）、`llm_real_cases_20261127.txt`（本机 Ollama）、`llm_cloud_cases_20261127.txt`（云端网关） | 两轮真实模型：本机 `qwen3.8:27b` 3/4 通过（含糊 5 次 query 3 / 追问 2）；云端 `qwen3.6-flash` 4/4 通过（含糊 5 次 ask 3 / query 2 → **换模型后不稳定仍在**） |
+| `week08/` | 第8周 | `verify_vlm_real.py`（可复跑）、`vlm_real_cases_20261127.txt`（真实 HTTP 响应原文） | 真实视觉模型 `qwen3.8-max`：设备实拍纯黑帧判「画面不可用 0.99」；3 张正常样例判「环境正常 0.92」；模型名不存在→502 且落库 `failed`；无图→404。**6/6 通过**，运行位置为云端网关 |
+| `week13/` | 第13周 | `verify_cloud_and_fallback.py`（可复跑）、`cloud_infer_cases_20261127.txt` | 云端 `source=cloud` 真跑通（6.69 s）、`infer_image` 真实推理（3.26 s）、断网回退 `local_near_edge` + `offline_mode=true`。**4/4 通过**；C 段为状态注入，记录中已标注 |
 | `week09/` | 第9周 | `verify_cooldown.py`、`proactive_cooldown_VERIFY.txt` | 冷却由服务端裁决：6/6 判据通过，杀进程重启后仍生效 |
 | `batch1/` | 2026-10-29 全仓复核批次 | `week11_flask_tail200_batch1_20261029.log`、`week13_flask_tail200_batch1_20261029.log`、`scripts/*.py` | 「云路径 0 次执行」的直接证据（日志中仅 `DEEPSEEK_API_KEY is empty`，无 `OpenAI client initialized`） |
 
