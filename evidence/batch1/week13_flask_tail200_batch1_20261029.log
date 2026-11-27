@@ -1,0 +1,200 @@
+﻿[2026-10-29 12:17:07] INFO Upload: device=group01_esp32s3eye ax=0.120 ay=-0.220 az=9.830 delivery=recovered
+[2026-10-29 12:17:07] INFO 127.0.0.1 - - [29/Oct/2026 12:17:07] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:17:07] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-10-29 12:17:07] INFO History: returned 9 records
+[2026-10-29 12:17:07] INFO 127.0.0.1 - - [29/Oct/2026 12:17:07] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-10-29 12:17:18] INFO >>> GET /api/history ? count=5  from 127.0.0.1
+[2026-10-29 12:17:18] INFO History: returned 5 records
+[2026-10-29 12:17:18] INFO 127.0.0.1 - - [29/Oct/2026 12:17:18] "GET /api/history?count=5 HTTP/1.1" 200 -
+[2026-10-29 12:17:18] INFO >>> GET / ?   from 127.0.0.1
+[2026-10-29 12:17:18] INFO 127.0.0.1 - - [29/Oct/2026 12:17:18] "GET / HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO >>> GET /api/latest ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO >>> GET /api/trigger_status ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO >>> GET /api/source_states ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO >>> GET /api/context ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO >>> GET /api/preferences ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO >>> GET /api/vps_status ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "[33mGET /api/vps_status HTTP/1.1[0m" 404 -
+[2026-10-29 12:17:41] INFO >>> GET /api/offline_status ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO >>> GET /api/capabilities ?   from 10.1.41.43
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/context HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/preferences HTTP/1.1" 200 -
+[2026-10-29 12:17:41] INFO 10.1.41.43 - - [29/Oct/2026 12:17:41] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-29 12:17:42] INFO >>> GET /api/count ?   from 10.1.41.43
+[2026-10-29 12:17:42] INFO 10.1.41.43 - - [29/Oct/2026 12:17:42] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO >>> GET /api/latest ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO >>> GET /api/trigger_status ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO >>> GET /api/source_states ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO >>> GET /api/context ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO >>> GET /api/preferences ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO >>> GET /api/vps_status ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/context HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "[33mGET /api/vps_status HTTP/1.1[0m" 404 -
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/preferences HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO >>> GET /api/offline_status ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO >>> GET /api/capabilities ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-10-29 12:18:41] INFO >>> GET /api/count ?   from 10.1.41.43
+[2026-10-29 12:18:41] INFO 10.1.41.43 - - [29/Oct/2026 12:18:41] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO >>> GET /api/latest ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO >>> GET /api/trigger_status ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO >>> GET /api/source_states ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO >>> GET /api/context ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO >>> GET /api/preferences ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO >>> GET /api/vps_status ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "[33mGET /api/vps_status HTTP/1.1[0m" 404 -
+[2026-10-29 12:19:41] INFO >>> GET /api/offline_status ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO >>> GET /api/capabilities ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO >>> GET /api/count ?   from 10.1.41.43
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/context HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:19:41] INFO 10.1.41.43 - - [29/Oct/2026 12:19:41] "GET /api/preferences HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO >>> GET /api/latest ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO >>> GET /api/trigger_status ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO >>> GET /api/source_states ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO >>> GET /api/context ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO >>> GET /api/preferences ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO >>> GET /api/vps_status ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "[33mGET /api/vps_status HTTP/1.1[0m" 404 -
+[2026-10-29 12:20:41] INFO >>> GET /api/offline_status ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO >>> GET /api/capabilities ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/context HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/preferences HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO >>> GET /api/count ?   from 10.1.41.43
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:20:41] INFO 10.1.41.43 - - [29/Oct/2026 12:20:41] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO >>> GET /api/latest ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO >>> GET /api/trigger_status ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO >>> GET /api/source_states ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO >>> GET /api/context ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO >>> GET /api/preferences ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO >>> GET /api/vps_status ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "[33mGET /api/vps_status HTTP/1.1[0m" 404 -
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/preferences HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO >>> GET /api/offline_status ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/context HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO >>> GET /api/capabilities ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-10-29 12:21:41] INFO >>> GET /api/count ?   from 10.1.41.43
+[2026-10-29 12:21:41] INFO 10.1.41.43 - - [29/Oct/2026 12:21:41] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:37:00] INFO DEEPSEEK_API_KEY is empty, using local rule engine
+[2026-10-29 12:37:00] INFO Offline mode: API key not configured — using local inference only
+[2026-10-29 12:37:00] INFO Database initialized: d:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-10-29 12:37:00] INFO Vision database initialized
+[2026-10-29 12:37:00] INFO Source states seeded
+[2026-10-29 12:37:00] INFO User preferences table initialized
+[2026-10-29 12:37:00] INFO Starting sensor dashboard on http://0.0.0.0:5000
+[2026-10-29 12:37:01] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.1.41.43:5000
+[2026-10-29 12:37:01] INFO [33mPress CTRL+C to quit[0m
+[2026-10-29 12:37:01] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:37:01] INFO >>> POST /api/upload ?   from 127.0.0.1
+[2026-10-29 12:37:01] INFO Upload: detected RECOVERED delivery (delay=45s)
+[2026-10-29 12:37:01] INFO Upload: device=group01_esp32s3eye ax=0.100 ay=-0.200 az=9.810 delivery=recovered
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:37:01] INFO >>> POST /api/upload ?   from 127.0.0.1
+[2026-10-29 12:37:01] INFO Upload: detected RECOVERED delivery (delay=46s)
+[2026-10-29 12:37:01] INFO Upload: device=group01_esp32s3eye ax=0.110 ay=-0.210 az=9.820 delivery=recovered
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:37:01] INFO >>> POST /api/upload ?   from 127.0.0.1
+[2026-10-29 12:37:01] INFO Upload: detected RECOVERED delivery (delay=47s)
+[2026-10-29 12:37:01] INFO Upload: device=group01_esp32s3eye ax=0.120 ay=-0.220 az=9.830 delivery=recovered
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:37:01] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-10-29 12:37:01] INFO History: returned 12 records
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-10-29 12:37:01] INFO >>> GET /api/history ? count=5  from 127.0.0.1
+[2026-10-29 12:37:01] INFO History: returned 5 records
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "GET /api/history?count=5 HTTP/1.1" 200 -
+[2026-10-29 12:37:01] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-29 12:37:01] INFO 127.0.0.1 - - [29/Oct/2026 12:37:01] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:37:32] INFO DEEPSEEK_API_KEY is empty, using local rule engine
+[2026-10-29 12:37:32] INFO Offline mode: API key not configured 鈥?using local inference only
+[2026-10-29 12:37:32] INFO Database initialized: d:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-10-29 12:37:32] INFO Vision database initialized
+[2026-10-29 12:37:32] INFO Source states seeded
+[2026-10-29 12:37:32] INFO User preferences table initialized
+[2026-10-29 12:37:32] INFO Starting sensor dashboard on http://0.0.0.0:5000
+[2026-10-29 12:37:33] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://10.1.41.43:5000
+[2026-10-29 12:37:33] INFO [33mPress CTRL+C to quit[0m
+[2026-10-29 12:37:34] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "GET /api/count HTTP/1.1" 200 -
+[2026-10-29 12:37:34] INFO >>> POST /api/upload ?   from 127.0.0.1
+[2026-10-29 12:37:34] INFO Upload: detected RECOVERED delivery (delay=45s)
+[2026-10-29 12:37:34] INFO Upload: device=group01_esp32s3eye ax=0.100 ay=-0.200 az=9.810 delivery=recovered
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:37:34] INFO >>> POST /api/upload ?   from 127.0.0.1
+[2026-10-29 12:37:34] INFO Upload: detected RECOVERED delivery (delay=46s)
+[2026-10-29 12:37:34] INFO Upload: device=group01_esp32s3eye ax=0.110 ay=-0.210 az=9.820 delivery=recovered
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:37:34] INFO >>> POST /api/upload ?   from 127.0.0.1
+[2026-10-29 12:37:34] INFO Upload: detected RECOVERED delivery (delay=47s)
+[2026-10-29 12:37:34] INFO Upload: device=group01_esp32s3eye ax=0.120 ay=-0.220 az=9.830 delivery=recovered
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "POST /api/upload HTTP/1.1" 200 -
+[2026-10-29 12:37:34] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-10-29 12:37:34] INFO History: returned 15 records
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-10-29 12:37:34] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 12:37:34] INFO >>> GET /api/history ? count=5  from 127.0.0.1
+[2026-10-29 12:37:34] INFO History: returned 5 records
+[2026-10-29 12:37:34] INFO 127.0.0.1 - - [29/Oct/2026 12:37:34] "GET /api/history?count=5 HTTP/1.1" 200 -
+[2026-10-29 14:01:26] INFO DEEPSEEK_API_KEY is empty, using local rule engine
+[2026-10-29 14:01:26] INFO Offline mode: API key not configured — using local inference only
+[2026-10-29 14:01:26] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-10-29 14:01:26] INFO Vision database initialized
+[2026-10-29 14:01:26] INFO Source states seeded
+[2026-10-29 14:01:26] INFO User preferences table initialized
+[2026-10-29 14:01:26] INFO Starting sensor dashboard on http://0.0.0.0:5001
+[2026-10-29 14:01:27] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://10.1.41.43:5001
+[2026-10-29 14:01:27] INFO [33mPress CTRL+C to quit[0m
+[2026-10-29 14:01:28] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-29 14:01:28] INFO 127.0.0.1 - - [29/Oct/2026 14:01:28] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 14:01:28] INFO >>> POST /api/local_infer ?   from 127.0.0.1
+[2026-10-29 14:01:28] INFO 127.0.0.1 - - [29/Oct/2026 14:01:28] "POST /api/local_infer HTTP/1.1" 200 -
+[2026-10-29 14:06:34] INFO DEEPSEEK_API_KEY is empty, using local rule engine
+[2026-10-29 14:06:34] INFO Offline mode: API key not configured — using local inference only
+[2026-10-29 14:06:34] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-10-29 14:06:34] INFO Vision database initialized
+[2026-10-29 14:06:34] INFO Source states seeded
+[2026-10-29 14:06:34] INFO User preferences table initialized
+[2026-10-29 14:06:34] INFO Starting sensor dashboard on http://0.0.0.0:5001
+[2026-10-29 14:06:35] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://10.1.41.43:5001
+[2026-10-29 14:06:35] INFO [33mPress CTRL+C to quit[0m
+[2026-10-29 14:06:36] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-29 14:06:36] INFO 127.0.0.1 - - [29/Oct/2026 14:06:36] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 14:06:36] INFO >>> POST /api/simulate_no_fix ?   from 127.0.0.1
+[2026-10-29 14:06:36] INFO 127.0.0.1 - - [29/Oct/2026 14:06:36] "POST /api/simulate_no_fix HTTP/1.1" 200 -

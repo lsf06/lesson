@@ -1,0 +1,9 @@
+﻿stderr size=33470 mtime=13:47:35
+[2026-11-02 13:47:34] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 13:47:34] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 13:47:34] INFO 127.0.0.1 - - [02/Nov/2026 13:47:34] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 13:47:34] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 13:47:34] INFO 127.0.0.1 - - [02/Nov/2026 13:47:34] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 13:47:34] INFO 127.0.0.1 - - [02/Nov/2026 13:47:34] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 13:47:35] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 13:47:35] INFO 10.1.41.149 - - [02/Nov/2026 13:47:35] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -

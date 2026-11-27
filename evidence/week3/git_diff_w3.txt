@@ -1,0 +1,4 @@
+﻿--- git status week3 ---
+
+--- diff main.c ---
+

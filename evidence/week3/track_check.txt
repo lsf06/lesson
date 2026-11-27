@@ -1,0 +1,73 @@
+﻿--- tracked evidence files (count) ---
+0
+
+--- 1a3a24b stat ---
+1a3a24b week14: cap Wi-Fi TX power to stop brownout reboot loop; add bench evidence
+ README.md                                          | 36 ++++++++++++++++++++++
+ .../esp32_firmware/main/main.c                     | 10 ++++++
+ .../esp32_firmware/sdkconfig                       |  1 -
+ 3 files changed, 46 insertions(+), 1 deletion(-)
+
+--- week3 evidence sizes ---
+  4341638  flask_week3.log
+   659316  serial_key_cancel2.log
+   379581  flask_stderr.log
+   242101  serial_key_cancel3.log
+    41453  server_flasklog_probe.txt
+    33991  who_serves_5000.txt
+    32170  serial_key_cancel.log
+    18315  flask_trigger_lines.txt
+     8595  cancel_evidence_1404.txt
+     5465  raw_window.txt
+     5048  flask_tail.txt
+     4184  readme_cancel_hits.txt
+     4147  collect_cancel_evidence.py
+     3755  flash_week3.log
+     3722  chk_stdout.txt
+     3292  serial_capture2.py
+     3236  flask_post_lines.txt
+     3013  start_week3_stack.ps1
+     2975  report_state.py
+     2893  state_report.txt
+     2184  gitignore_check.txt
+     1860  trigger_events_check.txt
+     1759  cancel_logic.txt
+     1742  boot_head.txt
+     1547  check_trigger_events.py
+     1428  proc_detail.txt
+     1172  w3_trigger_path.txt
+     1027  new_log_overview.txt
+     1012  serial_events.txt
+      943  stack_status.txt
+      891  mtimes.txt
+      889  git_state.txt
+      854  w3_endpoints.txt
+      780  health_check2.txt
+      776  w3_server_files.txt
+      690  db_recent.txt
+      667  old_key_lines.txt
+      644  debounce.txt
+      637  probe_cleanup.py
+      632  capture_procs.txt
+      624  lcd_calls.txt
+      517  call_sites.txt
+      472  flask_posts_exact.txt
+      470  queue_sites.txt
+      467  new_serial_keys.txt
+      458  index_js_hits.txt
+      441  old_key_logs.txt
+      406  health_check.txt
+      325  mainloop_map.txt
+      303  precheck.txt
+      283  flask_after1126.txt
+      271  request_collection_hits.txt
+      267  serial_key_excerpt.txt
+      197  f.txt
+      146  bin_strings.txt
+      122  capture2_status.txt
+       97  probe_log.txt
+       52  probe_cleanup.txt
+       51  git_diff_w3.txt
+       48  flask_stdout.log
+       44  probe_trigger.txt
+        0  flask_cancel_lines.txt

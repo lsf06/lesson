@@ -1,0 +1,94 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20261102112206
+用户名: DESKTOP-35EKCR6\user
+RunAs 用户: DESKTOP-35EKCR6\user
+配置名称: 
+计算机: DESKTOP-35EKCR6 (Microsoft Windows NT 10.0.26100.0)
+主机应用程序: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -Command & 'd:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week14\flash_usb.ps1' -Build 'd:\lesson\xiaolin\lesson-main (1)\lesson-main\week3_key_feedback\esp32_firmware\build' -Log 'd:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\flash_week3.log'
+进程 ID: 33040
+PSVersion: 5.1.26100.4652
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.4652
+BuildVersion: 10.0.26100.4652
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+[1] port present -> try --before=default_reset
+    esptool.py v4.11.0
+    Serial port COM4
+    Connecting...
+    Chip is ESP32-S3 (QFN56) (revision v0.2)
+    Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+    Crystal is 40MHz
+    USB mode: USB-Serial/JTAG
+    MAC: 94:a9:90:1c:6f:88
+    Uploading stub...
+    Running stub...
+    Stub running...
+    Changing baud rate to 460800
+    Changed.
+    Configuring flash size...
+    Flash will be erased from 0x00000000 to 0x00005fff...
+    Flash will be erased from 0x00010000 to 0x00101fff...
+    Flash will be erased from 0x00008000 to 0x00008fff...
+    SHA digest in image updated
+    Compressed 20928 bytes to 13328...
+    Writing at 0x00000000... (100 %)
+    Wrote 20928 bytes (13328 compressed) at 0x00000000 in 0.2 seconds (effective 713.2 kbit/s)...
+    Hash of data verified.
+    Compressed 990448 bytes to 611271...
+    Writing at 0x00010000... (2 %)
+    Writing at 0x0001d008... (5 %)
+    Writing at 0x000296cb... (7 %)
+    Writing at 0x000327b9... (10 %)
+    Writing at 0x0003c616... (13 %)
+    Writing at 0x000423e0... (15 %)
+    Writing at 0x00048821... (18 %)
+    Writing at 0x0004eb8f... (21 %)
+    Writing at 0x00055293... (23 %)
+    Writing at 0x0005b4a6... (26 %)
+    Writing at 0x00061191... (28 %)
+    Writing at 0x00066e78... (31 %)
+    Writing at 0x0006cba2... (34 %)
+    Writing at 0x00072808... (36 %)
+    Writing at 0x0007869a... (39 %)
+    Writing at 0x0007e74e... (42 %)
+    Writing at 0x000843a6... (44 %)
+    Writing at 0x00089f52... (47 %)
+    Writing at 0x0008f07a... (50 %)
+    Writing at 0x00094726... (52 %)
+    Writing at 0x00099e8a... (55 %)
+    Writing at 0x0009f3e5... (57 %)
+    Writing at 0x000a4749... (60 %)
+    Writing at 0x000a9cd8... (63 %)
+    Writing at 0x000afe1a... (65 %)
+    Writing at 0x000b573f... (68 %)
+    Writing at 0x000bb551... (71 %)
+    Writing at 0x000c177d... (73 %)
+    Writing at 0x000c7281... (76 %)
+    Writing at 0x000cce4a... (78 %)
+    Writing at 0x000d27a3... (81 %)
+    Writing at 0x000d7c71... (84 %)
+    Writing at 0x000de01f... (86 %)
+    Writing at 0x000e7a9a... (89 %)
+    Writing at 0x000eda68... (92 %)
+    Writing at 0x000f402d... (94 %)
+    Writing at 0x000faa90... (97 %)
+    Writing at 0x000ffaed... (100 %)
+    Wrote 990448 bytes (611271 compressed) at 0x00010000 in 5.6 seconds (effective 1427.2 kbit/s)...
+    Hash of data verified.
+    Compressed 3072 bytes to 105...
+    Writing at 0x00008000... (100 %)
+    Wrote 3072 bytes (105 compressed) at 0x00008000 in 0.0 seconds (effective 925.9 kbit/s)...
+    Hash of data verified.
+
+    Leaving...
+    Hard resetting via RTS pin...
+*** FLASH OK (--before=default_reset) ***
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261102112215
+**********************

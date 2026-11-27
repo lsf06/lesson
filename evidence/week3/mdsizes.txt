@@ -1,0 +1,5 @@
+﻿week16_usability_test\README.md  lines=77
+week17_migration_and_fix\README.md  lines=124
+week18_final_acceptance\README.md  lines=141
+evidence\week07\REAL_DEVICE_20261102.md  lines=181
+evidence\week14\README_week14.md  lines=50

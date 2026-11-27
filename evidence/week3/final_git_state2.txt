@@ -1,0 +1,12 @@
+﻿--- log -3 ---
+2e23089 docs(week3): 淇涓插彛绌烘礊褰掑洜鈥斺€斿弻 capture 瀹炰緥鎶?COM4锛屼笉鏄澶囧崱椤?4288124 docs(week3): 琛?搂3.2 鍙栨秷钀藉簱瀹炴満澶嶉獙锛堜覆鍙?/ 璁块棶鏃ュ織 / app 鏃ュ織 / DB 鍥涙簮瀵圭収锛?0df97e9 docs(week14): correct offline-window start and brownout-free duration in bench notes
+--- status ---
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg
+--- ahead/behind vs origin/main (should be 0 0 after push) ---
+0	0
+--- local tag commit ---
+4288124
+--- remote ---
+2e23089961f4adf1367975a2e4147108c8141106	refs/heads/main
+2451388dea03f5cdf6ecfe8d5ecb0a3ae1a86bc8	refs/tags/v1.0-final

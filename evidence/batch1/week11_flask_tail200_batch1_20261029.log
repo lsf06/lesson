@@ -1,0 +1,200 @@
+﻿[2026-10-10 09:33:11] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:11] INFO 10.1.41.149 - - [10/Oct/2026 09:33:11] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:12] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:12] INFO 10.1.41.149 - - [10/Oct/2026 09:33:12] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:14] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:14] INFO 10.1.41.149 - - [10/Oct/2026 09:33:14] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:15] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:15] INFO 10.1.41.149 - - [10/Oct/2026 09:33:15] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:16] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:16] INFO 10.1.41.149 - - [10/Oct/2026 09:33:16] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:17] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:17] INFO 10.1.41.149 - - [10/Oct/2026 09:33:17] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:18] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:18] INFO 10.1.41.149 - - [10/Oct/2026 09:33:18] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:19] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:19] INFO 10.1.41.149 - - [10/Oct/2026 09:33:19] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:20] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:20] INFO 10.1.41.149 - - [10/Oct/2026 09:33:20] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:22] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:22] INFO 10.1.41.149 - - [10/Oct/2026 09:33:22] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:23] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:23] INFO 10.1.41.149 - - [10/Oct/2026 09:33:23] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:24] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:24] INFO 10.1.41.149 - - [10/Oct/2026 09:33:24] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:24] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-10-10 09:33:24] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-10-10 09:33:24] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-10 09:33:24] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-10-10 09:33:24] INFO 127.0.0.1 - - [10/Oct/2026 09:33:24] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-10 09:33:24] INFO 127.0.0.1 - - [10/Oct/2026 09:33:24] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-10 09:33:24] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-10-10 09:33:24] INFO 127.0.0.1 - - [10/Oct/2026 09:33:24] "GET /api/count HTTP/1.1" 200 -
+[2026-10-10 09:33:24] INFO 127.0.0.1 - - [10/Oct/2026 09:33:24] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-10 09:33:24] INFO 127.0.0.1 - - [10/Oct/2026 09:33:24] "GET /api/context HTTP/1.1" 200 -
+[2026-10-10 09:33:25] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:25] INFO 10.1.41.149 - - [10/Oct/2026 09:33:25] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:26] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:26] INFO 10.1.41.149 - - [10/Oct/2026 09:33:26] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:27] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:27] INFO 10.1.41.149 - - [10/Oct/2026 09:33:27] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:28] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:28] INFO 10.1.41.149 - - [10/Oct/2026 09:33:28] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:29] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:29] INFO 10.1.41.149 - - [10/Oct/2026 09:33:29] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:30] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:30] INFO 10.1.41.149 - - [10/Oct/2026 09:33:30] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:32] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:32] INFO 10.1.41.149 - - [10/Oct/2026 09:33:32] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:33] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:33] INFO 10.1.41.149 - - [10/Oct/2026 09:33:33] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:34] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:34] INFO 10.1.41.149 - - [10/Oct/2026 09:33:34] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:35] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:35] INFO 10.1.41.149 - - [10/Oct/2026 09:33:35] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:36] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:36] INFO 10.1.41.149 - - [10/Oct/2026 09:33:36] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:38] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:38] INFO 10.1.41.149 - - [10/Oct/2026 09:33:38] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:39] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:39] INFO 10.1.41.149 - - [10/Oct/2026 09:33:39] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:40] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:40] INFO 10.1.41.149 - - [10/Oct/2026 09:33:40] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:42] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:42] INFO 10.1.41.149 - - [10/Oct/2026 09:33:42] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:43] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:43] INFO 10.1.41.149 - - [10/Oct/2026 09:33:43] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:44] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:44] INFO 10.1.41.149 - - [10/Oct/2026 09:33:44] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:45] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:45] INFO 10.1.41.149 - - [10/Oct/2026 09:33:45] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:46] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:46] INFO 10.1.41.149 - - [10/Oct/2026 09:33:46] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:47] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:47] INFO 10.1.41.149 - - [10/Oct/2026 09:33:47] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:48] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:48] INFO 10.1.41.149 - - [10/Oct/2026 09:33:48] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:49] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:49] INFO 10.1.41.149 - - [10/Oct/2026 09:33:49] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:50] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:50] INFO 10.1.41.149 - - [10/Oct/2026 09:33:50] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:51] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:51] INFO 10.1.41.149 - - [10/Oct/2026 09:33:51] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:53] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:53] INFO 10.1.41.149 - - [10/Oct/2026 09:33:53] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:54] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:54] INFO 10.1.41.149 - - [10/Oct/2026 09:33:54] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:55] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:55] INFO 10.1.41.149 - - [10/Oct/2026 09:33:55] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:56] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:56] INFO 10.1.41.149 - - [10/Oct/2026 09:33:56] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:57] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:57] INFO 10.1.41.149 - - [10/Oct/2026 09:33:57] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:58] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:58] INFO 10.1.41.149 - - [10/Oct/2026 09:33:58] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:33:59] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:33:59] INFO 10.1.41.149 - - [10/Oct/2026 09:33:59] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:00] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:00] INFO 10.1.41.149 - - [10/Oct/2026 09:34:00] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:01] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:01] INFO 10.1.41.149 - - [10/Oct/2026 09:34:01] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:02] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:02] INFO 10.1.41.149 - - [10/Oct/2026 09:34:02] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:03] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:03] INFO 10.1.41.149 - - [10/Oct/2026 09:34:03] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:04] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:04] INFO 10.1.41.149 - - [10/Oct/2026 09:34:04] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:05] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:05] INFO 10.1.41.149 - - [10/Oct/2026 09:34:05] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:06] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:06] INFO 10.1.41.149 - - [10/Oct/2026 09:34:06] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:07] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:07] INFO 10.1.41.149 - - [10/Oct/2026 09:34:07] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:08] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:08] INFO 10.1.41.149 - - [10/Oct/2026 09:34:08] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:09] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:09] INFO 10.1.41.149 - - [10/Oct/2026 09:34:09] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:10] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:10] INFO 10.1.41.149 - - [10/Oct/2026 09:34:10] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:11] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:11] INFO 10.1.41.149 - - [10/Oct/2026 09:34:11] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:13] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:13] INFO 10.1.41.149 - - [10/Oct/2026 09:34:13] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:14] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:14] INFO 10.1.41.149 - - [10/Oct/2026 09:34:14] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:15] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:15] INFO 10.1.41.149 - - [10/Oct/2026 09:34:15] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:16] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:16] INFO 10.1.41.149 - - [10/Oct/2026 09:34:16] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:17] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:17] INFO 10.1.41.149 - - [10/Oct/2026 09:34:17] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:18] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:18] INFO 10.1.41.149 - - [10/Oct/2026 09:34:18] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:20] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:20] INFO 10.1.41.149 - - [10/Oct/2026 09:34:20] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:21] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:21] INFO 10.1.41.149 - - [10/Oct/2026 09:34:21] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:22] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:22] INFO 10.1.41.149 - - [10/Oct/2026 09:34:22] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:23] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:23] INFO 10.1.41.149 - - [10/Oct/2026 09:34:23] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:24] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-10-10 09:34:24] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-10-10 09:34:24] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-10 09:34:24] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-10-10 09:34:24] INFO 127.0.0.1 - - [10/Oct/2026 09:34:24] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-10-10 09:34:24] INFO 127.0.0.1 - - [10/Oct/2026 09:34:24] "GET /api/latest HTTP/1.1" 200 -
+[2026-10-10 09:34:24] INFO 127.0.0.1 - - [10/Oct/2026 09:34:24] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-10 09:34:24] INFO 127.0.0.1 - - [10/Oct/2026 09:34:24] "GET /api/context HTTP/1.1" 200 -
+[2026-10-10 09:34:24] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-10-10 09:34:24] INFO 127.0.0.1 - - [10/Oct/2026 09:34:24] "GET /api/count HTTP/1.1" 200 -
+[2026-10-10 09:34:24] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:24] INFO 10.1.41.149 - - [10/Oct/2026 09:34:24] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:26] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:26] INFO 10.1.41.149 - - [10/Oct/2026 09:34:26] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:27] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:27] INFO 10.1.41.149 - - [10/Oct/2026 09:34:27] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:28] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:28] INFO 10.1.41.149 - - [10/Oct/2026 09:34:28] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:29] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:29] INFO 10.1.41.149 - - [10/Oct/2026 09:34:29] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:30] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:30] INFO 10.1.41.149 - - [10/Oct/2026 09:34:30] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:31] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:31] INFO 10.1.41.149 - - [10/Oct/2026 09:34:31] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:32] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:32] INFO 10.1.41.149 - - [10/Oct/2026 09:34:32] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:33] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:33] INFO 10.1.41.149 - - [10/Oct/2026 09:34:33] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:34] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:34] INFO 10.1.41.149 - - [10/Oct/2026 09:34:34] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:35] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:35] INFO 10.1.41.149 - - [10/Oct/2026 09:34:35] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:36] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:36] INFO 10.1.41.149 - - [10/Oct/2026 09:34:36] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:37] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:37] INFO 10.1.41.149 - - [10/Oct/2026 09:34:37] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:38] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:38] INFO 10.1.41.149 - - [10/Oct/2026 09:34:38] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:39] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:39] INFO 10.1.41.149 - - [10/Oct/2026 09:34:39] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:40] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:40] INFO 10.1.41.149 - - [10/Oct/2026 09:34:40] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-10 09:34:42] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-10-10 09:34:42] INFO 10.1.41.149 - - [10/Oct/2026 09:34:42] "GET /api/pending_request?device_id=group01_esp32s3eye HTTP/1.1" 200 -
+[2026-10-29 14:07:03] INFO DEEPSEEK_API_KEY is empty, using local rule engine
+[2026-10-29 14:07:03] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week11_context_engine\server\sensor_data.db
+[2026-10-29 14:07:03] INFO Vision database initialized
+[2026-10-29 14:07:03] INFO Source states seeded
+[2026-10-29 14:07:03] INFO Starting sensor dashboard on http://0.0.0.0:5001
+[2026-10-29 14:07:04] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://10.1.41.43:5001
+[2026-10-29 14:07:04] INFO [33mPress CTRL+C to quit[0m
+[2026-10-29 14:07:04] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-10-29 14:07:04] INFO 127.0.0.1 - - [29/Oct/2026 14:07:04] "GET /api/source_states HTTP/1.1" 200 -
+[2026-10-29 14:07:04] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-10-29 14:07:04] INFO 127.0.0.1 - - [29/Oct/2026 14:07:04] "GET /api/context HTTP/1.1" 200 -
+[2026-10-29 14:07:04] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-10-29 14:07:04] INFO 127.0.0.1 - - [29/Oct/2026 14:07:04] "GET /api/context HTTP/1.1" 200 -

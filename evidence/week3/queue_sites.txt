@@ -1,0 +1,10 @@
+﻿71: TRIG_MSG_TRIGGER = 0,   /* button pressed �?send /api/trigger */
+72: TRIG_MSG_CANCEL         /* button pressed again �?send /api/cancel */
+616: .type = TRIG_MSG_TRIGGER,
+619: xQueueSend(trigger_queue, &msg, 0);
+629: .type = TRIG_MSG_CANCEL,
+632: xQueueSend(trigger_queue, &msg, 0);
+662: if (msg.type == TRIG_MSG_TRIGGER && msg.event_id) {
+666: peek.type == TRIG_MSG_CANCEL) {
+677: peek.type == TRIG_MSG_CANCEL) {
+694: } else if (msg.type == TRIG_MSG_CANCEL) {

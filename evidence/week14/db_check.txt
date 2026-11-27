@@ -1,0 +1,39 @@
+db: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+tables: ['accelerometer', 'captured_images', 'collection_requests', 'source_states', 'sqlite_sequence', 'trigger_events', 'user_preferences', 'vision_results']
+accelerometer columns: ['id', 'device_id', 'ax', 'ay', 'az', 'device_time', 'server_time', 'original_ts', 'retransmit_ts', 'delivery_status', 'data_origin']
+delivery_status counts: [('live', 12), ('recovered', 28)]
+
+recovered rows: 28  (delay = retransmit_ts - original_ts, in seconds)
+delay range: min=31s max=92s
+rows with delay > 30s (the 'recovered' rule in app.py:359-363): 28
+
+id=7    device=group01_esp32s3eye   original_ts=1793247382 (2026-10-29 12:16:22)  retransmit_ts=1793247427 (2026-10-29 12:17:07)  delay=45s  status=recovered origin=simulated
+id=8    device=group01_esp32s3eye   original_ts=1793247381 (2026-10-29 12:16:21)  retransmit_ts=1793247427 (2026-10-29 12:17:07)  delay=46s  status=recovered origin=simulated
+id=9    device=group01_esp32s3eye   original_ts=1793247380 (2026-10-29 12:16:20)  retransmit_ts=1793247427 (2026-10-29 12:17:07)  delay=47s  status=recovered origin=simulated
+id=10   device=group01_esp32s3eye   original_ts=1793248576 (2026-10-29 12:36:16)  retransmit_ts=1793248621 (2026-10-29 12:37:01)  delay=45s  status=recovered origin=simulated
+id=11   device=group01_esp32s3eye   original_ts=1793248575 (2026-10-29 12:36:15)  retransmit_ts=1793248621 (2026-10-29 12:37:01)  delay=46s  status=recovered origin=simulated
+id=12   device=group01_esp32s3eye   original_ts=1793248574 (2026-10-29 12:36:14)  retransmit_ts=1793248621 (2026-10-29 12:37:01)  delay=47s  status=recovered origin=simulated
+id=13   device=group01_esp32s3eye   original_ts=1793248609 (2026-10-29 12:36:49)  retransmit_ts=1793248654 (2026-10-29 12:37:34)  delay=45s  status=recovered origin=simulated
+id=14   device=group01_esp32s3eye   original_ts=1793248608 (2026-10-29 12:36:48)  retransmit_ts=1793248654 (2026-10-29 12:37:34)  delay=46s  status=recovered origin=simulated
+id=15   device=group01_esp32s3eye   original_ts=1793248607 (2026-10-29 12:36:47)  retransmit_ts=1793248654 (2026-10-29 12:37:34)  delay=47s  status=recovered origin=simulated
+id=16   device=group01_esp32s3eye   original_ts=1793587024 (2026-11-02 10:37:04)  retransmit_ts=1793587116 (2026-11-02 10:38:36)  delay=92s  status=recovered origin=device
+id=17   device=group01_esp32s3eye   original_ts=1793587028 (2026-11-02 10:37:08)  retransmit_ts=1793587117 (2026-11-02 10:38:37)  delay=89s  status=recovered origin=device
+id=18   device=group01_esp32s3eye   original_ts=1793587032 (2026-11-02 10:37:12)  retransmit_ts=1793587121 (2026-11-02 10:38:41)  delay=89s  status=recovered origin=device
+id=19   device=group01_esp32s3eye   original_ts=1793587036 (2026-11-02 10:37:16)  retransmit_ts=1793587121 (2026-11-02 10:38:41)  delay=85s  status=recovered origin=device
+id=20   device=group01_esp32s3eye   original_ts=1793587040 (2026-11-02 10:37:20)  retransmit_ts=1793587121 (2026-11-02 10:38:41)  delay=81s  status=recovered origin=device
+id=21   device=group01_esp32s3eye   original_ts=1793587044 (2026-11-02 10:37:24)  retransmit_ts=1793587122 (2026-11-02 10:38:42)  delay=78s  status=recovered origin=device
+id=22   device=group01_esp32s3eye   original_ts=1793587048 (2026-11-02 10:37:28)  retransmit_ts=1793587122 (2026-11-02 10:38:42)  delay=74s  status=recovered origin=device
+id=23   device=group01_esp32s3eye   original_ts=1793587052 (2026-11-02 10:37:32)  retransmit_ts=1793587122 (2026-11-02 10:38:42)  delay=70s  status=recovered origin=device
+id=24   device=group01_esp32s3eye   original_ts=1793587056 (2026-11-02 10:37:36)  retransmit_ts=1793587123 (2026-11-02 10:38:43)  delay=67s  status=recovered origin=device
+id=25   device=group01_esp32s3eye   original_ts=1793587060 (2026-11-02 10:37:40)  retransmit_ts=1793587123 (2026-11-02 10:38:43)  delay=63s  status=recovered origin=device
+id=26   device=group01_esp32s3eye   original_ts=1793587064 (2026-11-02 10:37:44)  retransmit_ts=1793587124 (2026-11-02 10:38:44)  delay=60s  status=recovered origin=device
+id=27   device=group01_esp32s3eye   original_ts=1793587068 (2026-11-02 10:37:48)  retransmit_ts=1793587124 (2026-11-02 10:38:44)  delay=56s  status=recovered origin=device
+id=28   device=group01_esp32s3eye   original_ts=1793587073 (2026-11-02 10:37:53)  retransmit_ts=1793587124 (2026-11-02 10:38:44)  delay=51s  status=recovered origin=device
+id=29   device=group01_esp32s3eye   original_ts=1793587077 (2026-11-02 10:37:57)  retransmit_ts=1793587125 (2026-11-02 10:38:45)  delay=48s  status=recovered origin=device
+id=30   device=group01_esp32s3eye   original_ts=1793587081 (2026-11-02 10:38:01)  retransmit_ts=1793587126 (2026-11-02 10:38:46)  delay=45s  status=recovered origin=device
+id=31   device=group01_esp32s3eye   original_ts=1793587085 (2026-11-02 10:38:05)  retransmit_ts=1793587127 (2026-11-02 10:38:47)  delay=42s  status=recovered origin=device
+id=32   device=group01_esp32s3eye   original_ts=1793587089 (2026-11-02 10:38:09)  retransmit_ts=1793587127 (2026-11-02 10:38:47)  delay=38s  status=recovered origin=device
+id=33   device=group01_esp32s3eye   original_ts=1793587093 (2026-11-02 10:38:13)  retransmit_ts=1793587127 (2026-11-02 10:38:47)  delay=34s  status=recovered origin=device
+id=34   device=group01_esp32s3eye   original_ts=1793587097 (2026-11-02 10:38:17)  retransmit_ts=1793587128 (2026-11-02 10:38:48)  delay=31s  status=recovered origin=device
+
+live rows total: 12

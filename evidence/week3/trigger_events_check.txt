@@ -1,0 +1,16 @@
+db: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week3_key_feedback\server\sensor_data.db
+tables: ['accelerometer', 'collection_requests', 'sqlite_sequence', 'trigger_events']
+trigger_events columns: ['event_id', 'device_id', 'status', 'created_at', 'acknowledged_at', 'cancelled_at']
+status counts: [('CANCELLED', 194), ('REMOTE_ACKED', 10)]
+
+last 8 rows:
+  event_id=20261102_100240_8E4C  device_id=group01_esp32s3eye  status=REMOTE_ACKED  created_at=2026-11-02 10:02:40  acknowledged_at=2026-11-02 10:02:40  cancelled_at=None
+  event_id=20260930_185435_F9A3  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:54:35  acknowledged_at=2026-09-30 18:54:35  cancelled_at=2026-09-30 18:54:36
+  event_id=20260930_185259_A293  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:53:00  acknowledged_at=2026-09-30 18:53:00  cancelled_at=2026-09-30 18:53:01
+  event_id=20260930_185252_6E2D  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:52:52  acknowledged_at=2026-09-30 18:52:52  cancelled_at=2026-09-30 18:52:53
+  event_id=20260930_185250_B9A2  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:52:50  acknowledged_at=2026-09-30 18:52:50  cancelled_at=2026-09-30 18:52:51
+  event_id=20260930_185247_EEFC  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:52:47  acknowledged_at=2026-09-30 18:52:47  cancelled_at=2026-09-30 18:52:48
+  event_id=20260930_185245_F225  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:52:45  acknowledged_at=2026-09-30 18:52:45  cancelled_at=2026-09-30 18:52:46
+  event_id=20260930_185237_3402  device_id=group01_esp32s3eye  status=CANCELLED  created_at=2026-09-30 18:52:37  acknowledged_at=2026-09-30 18:52:37  cancelled_at=2026-09-30 18:52:38
+
+CANCELLED with cancelled_at: 194

@@ -1,0 +1,12 @@
+﻿199: 13:48:35 @GAP no serial data for 1.5s
+207: 13:48:43 @GAP no serial data for 1.5s
+209: 13:48:46 @GAP no serial data for 1.6s
+213: 13:48:50 @GAP no serial data for 1.5s
+215: 13:48:51 @GAP no serial data for 1.5s
+228: 13:49:06 @GAP no serial data for 1.6s
+252: 13:49:31 @GAP no serial data for 1.5s
+254: 13:49:33 @GAP no serial data for 1.5s
+256: 13:49:35 @GAP no serial data for 1.5s
+259: 13:49:38 @GAP no serial data for 1.5s
+261: 13:49:39 @GAP no serial data for 1.5s
+372: 13:51:46 @GAP no serial data for 5.0s

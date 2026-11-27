@@ -1,0 +1,16 @@
+﻿static
+templates
+__pycache__
+app.py
+flask.log
+requirements.txt
+sensor_data.db
+24: # ─── Database ──────────────────────────────────────────────
+27: conn = sqlite3.connect(DB_PATH, timeout=10)
+54: c.execute('''CREATE TABLE IF NOT EXISTS trigger_events (
+64: log.info('Database initialized: %s', DB_PATH)
+320: 'INSERT OR REPLACE INTO trigger_events (event_id, device_id, status, created_at) '
+326: 'UPDATE trigger_events SET status=?, acknowledged_at=? WHERE event_id=?',
+351: 'UPDATE trigger_events SET status=?, cancelled_at=? WHERE event_id=?',
+367: 'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+396: app.run(host='0.0.0.0', port=5000, debug=False)

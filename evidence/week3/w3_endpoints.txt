@@ -1,0 +1,13 @@
+﻿22: DB_PATH = os.path.join(os.path.dirname(__file__), 'sensor_data.db')
+27: conn = sqlite3.connect(DB_PATH, timeout=10)
+43: c.execute('''CREATE TABLE IF NOT EXISTS collection_requests (
+64: log.info('Database initialized: %s', DB_PATH)
+75: '''UPDATE collection_requests SET status='TIMEOUT', completed_at=?
+138: '''UPDATE collection_requests SET status='COMPLETED', completed_at=?,
+226: 'INSERT INTO collection_requests (request_id, device_id, status, created_at) '
+248: 'ax, ay, az, device_time FROM collection_requests WHERE request_id=?',
+278: '''SELECT request_id, device_id, created_at FROM collection_requests
+290: 'UPDATE collection_requests SET status=? WHERE request_id=?',
+303: @app.route('/api/trigger', methods=['POST'])
+335: @app.route('/api/cancel', methods=['POST'])
+361: @app.route('/api/trigger_status', methods=['GET'])

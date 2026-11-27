@@ -1,0 +1,4 @@
+﻿288: static esp_err_t http_upload(float ax, float ay, float az, const char *time_str, const char *request_id)
+327: ESP_LOGI(TAG, "UPLOAD HTTP 200 OK");
+468: ESP_LOGI(TAG, "Sending trigger to URL: %s", SERVER_TRIGGER_URL);
+962: esp_err_t http_err = http_upload(acce.acce_x, acce.acce_y, acce.acce_z, tbuf, request_id);

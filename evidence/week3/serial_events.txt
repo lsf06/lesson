@@ -1,0 +1,15 @@
+﻿=== capture start 2026-11-02 11:22:31 ===
+=== port COM4 opened ===
+11:22:53 I (38874) MAIN: STATS: ok=0 fail=0 sensor_err=0 polls=22
+11:23:25 I (70034) MAIN: STATS: ok=0 fail=0 sensor_err=0 polls=51
+11:23:55 I (100954) MAIN: STATS: ok=0 fail=0 sensor_err=0 polls=80
+11:23:58 I (103354) MAIN: Poll: received request_id=20261102_112357_41FBE2
+11:23:58 REQUEST [20261102_112357_41FBE2]: ax=-0.75 ay=0.51 az=-1.04 @ 2026-11-02 11:23:58
+11:23:58 I (103374) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+11:23:58 I (103664) MAIN: UPLOAD HTTP 200 OK
+11:24:05 I (110244) MAIN: Poll: received request_id=20261102_112404_29335A
+11:24:05 REQUEST [20261102_112404_29335A]: ax=-0.75 ay=0.52 az=-1.03 @ 2026-11-02 11:24:05
+11:24:05 I (110264) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+11:24:05 I (110464) MAIN: UPLOAD HTTP 200 OK
+11:24:26 I (131174) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=107
+11:24:57 I (162044) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=136

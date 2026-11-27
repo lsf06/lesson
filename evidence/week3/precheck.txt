@@ -1,0 +1,3 @@
+﻿HTTP: 200
+capture procs: 2
+serial tail: 11:22:39 I (24884) MAIN: Poll response (22 bytes): {"has_request":false} | 11:22:39  | 11:22:40 I (25944) MAIN: Poll response (22 bytes): {"has_request":false} | 11:22:40  | 11:22:41 I (26974) MAIN: Poll response (22 bytes): {"has_request":false} | 11:22:41 

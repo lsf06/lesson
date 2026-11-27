@@ -1,0 +1,4 @@
+﻿11:23:58 I (103374) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+11:23:58 I (103664) MAIN: UPLOAD HTTP 200 OK
+11:24:05 I (110264) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+11:24:05 I (110464) MAIN: UPLOAD HTTP 200 OK

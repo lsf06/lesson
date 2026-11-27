@@ -1,0 +1,7 @@
+﻿exact POST /api/trigger lines:
+
+all POST lines:
+[2026-11-02 11:23:57] INFO 127.0.0.1 - - [02/Nov/2026 11:23:57] "POST /api/request_collection HTTP/1.1" 200 -
+[2026-11-02 11:23:58] INFO 10.1.41.149 - - [02/Nov/2026 11:23:58] "POST /api/upload HTTP/1.1" 200 -
+[2026-11-02 11:24:04] INFO 127.0.0.1 - - [02/Nov/2026 11:24:04] "POST /api/request_collection HTTP/1.1" 200 -
+[2026-11-02 11:24:05] INFO 10.1.41.149 - - [02/Nov/2026 11:24:05] "POST /api/upload HTTP/1.1" 200 -

@@ -1,0 +1,17 @@
+﻿10:35:55 I (3656) MAIN: WiFi connected!
+10:35:55 I (3686) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+10:35:55 I (3696) wifi:<ba-add>idx:0 (ifx:0, 3c:cd:57:f9:76:82), tid:7, ssn:0, winSize:64
+10:35:56 I (4726) esp_netif_handlers: sta ip: 10.1.41.149, mask: 255.255.255.0, gw: 10.1.41.254
+10:35:56 I (4726) MAIN: Got IP: 10.1.41.149
+10:35:56 I (4726) MAIN: WiFi CONNECTED!
+10:35:57 I (4876) wifi:<ba-add>idx:1 (ifx:0, 3c:cd:57:f9:76:82), tid:0, ssn:1, winSize:64
+10:35:57 I (4936) MAIN: SNTP: time synced, TZ=CST-8 active
+
+=== capture start 2026-11-02 10:37:04 ===
+=== port COM4 opened ===
+10:37:04 I (118) esp_image: segment 1: paddr=00038658 vaddr=3fc9e800 sizeW (13549) MAIN: Server unreachable (2 consecutive failures), collecting for local cache (queue=0/90)
+10:37:04 REQUEST [LOCAL]: ax=-0.76 ay=0.51 az=-1.06 @ 2026-11-02 10:37:04
+10:37:04 I (13579) MAIN: Cached locally (queue=1/90)
+10:37:08 E (17589) esp-tls: [sock=54] select() timeout
+10:37:08 E (17589) transport_base: Failed to open a new connection: 32774
+10:37:08 E (17589) HTTP_CLIENT: Connection failed, sock < 0

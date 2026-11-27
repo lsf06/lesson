@@ -1,0 +1,8 @@
+﻿post-fix start line: 1207 / total 1677
+cached lines: 23
+max queue: 23
+retransmit lines: 23
+first retransmit: 10:38:36 I (105609) MAIN: RETRANSMIT: sending 23 cached records
+last retransmit: 10:38:51 I (120209) MAIN: RETRANSMIT done: 23/23 records sent, 0 remain in queue
+wifi: 
+BOD in post-fix: 0

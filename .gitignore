@@ -25,8 +25,10 @@ week5_voice_agent/**/managed_components/
 week6_voice_interaction/**/build/
 week6_voice_interaction/**/managed_components/
 
-# Logs & diagnostics
+# Logs & diagnostics（运行时日志不入库）
 *.log
+# 例外：evidence/ 下的归档日志是验收证据本体，必须入库才能被核验
+!/evidence/**/*.log
 
 # Database
 *.db
@@ -67,9 +69,14 @@ week13_14_15_edge_inference/esp32_firmware/components/esp32-camera/
 # AI 助手本地缓存（不追踪）
 .workbuddy/
 
-# 2026-10-29 batch1: evidence archive (uncompressed working copy, not tracked;
-# 分发的证据包是根目录的 evidence_batch1.zip)
-/evidence/
+# 2026-11-27: evidence/ 解除忽略
+# 原因：第18周验收要求「合并测试报告 + 原始留证」，若证据只在本地，
+# clone 者无法核验任何结论，等于不可验证。故串口日志、Flask 日志、
+# 数据库导出、截图一律入库（已逐文件确认不含口令/密钥）。
+# 仍排除：库文件本体（体积大且可导出）与临时脚本产物。
+/evidence/**/*.db
+/evidence/**/*.sqlite
+/evidence/**/__pycache__/
 
 # 2026-10-29 batch1: 11:34 local test captures (runtime artifacts, do not commit)
 /week1_vps_upload/server/static/captured/capture_20261029_113434.jpg

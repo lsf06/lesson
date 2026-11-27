@@ -1,0 +1,12 @@
+﻿HEAD=ca99609
+TAG_OBJ=72a567c
+TAG_PEELED=ca99609
+--- ls-remote ---
+ca99609cb29539be97125f83efce0876915940ad	refs/heads/main
+72a567c86f165c583139ab75dcc0b1e99ce00733	refs/tags/v1.0-final
+--- status -sb ---
+## main
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? .gitmsg4.txt
+?? .gittag3.txt
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg

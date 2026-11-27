@@ -1,0 +1,6 @@
+BUTTON: TRIGGER => True
+BUTTON: CANCEL => True
+CANCEL_TRIGGERED => True
+button_task(8192) => True
+/api/cancel => True
+LOCAL_TRIGGERED => True

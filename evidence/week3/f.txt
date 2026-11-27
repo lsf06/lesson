@@ -1,0 +1,6 @@
+﻿[1] port present -> try --before=default_reset
+Hash of data verified.
+Hash of data verified.
+Hash of data verified.
+Hard resetting via RTS pin...
+*** FLASH OK (--before=default_reset) ***

@@ -1,0 +1,15 @@
+﻿=== start_week3_stack 2026-11-02 13:45:21 ===
+flask pid   = 18416
+capture pid = 36280
+serial log  = d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_key_cancel3.log
+flask stdout= d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\flask_stdout.log
+flask stderr= d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\flask_stderr.log
+--- serial tail ---
+13:45:19 E (8584114) task_wdt: Print CPU 0 (current core) backtrace
+13:45:19 Backtrace: 0x420135CA:0x3FC9F0C0 0x420139E0:0x3FC9F0E0 0x40377A59:0x3FC9F110 0x4037C6E3:0x3FCC6320 0x42004A92:0x3FCC6340 0x40380485:0x3FCC6360 0x4037EEB9:0x3FCC6380
+13:45:19 I (8584754) MAIN: Poll response (22 bytes): {"has_request":false}
+13:45:20 I (8585794) MAIN: Poll response (22 bytes): {"has_request":false}
+13:45:21 I (8586844) MAIN: Poll response (22 bytes): {"has_request":false}
+--- flask stdout tail ---
+ * Serving Flask app 'app'
+ * Debug mode: off

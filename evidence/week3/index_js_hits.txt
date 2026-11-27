@@ -1,0 +1,7 @@
+﻿92: <button class="req-btn" id="req-btn" onclick="requestCollection()">&#128300; 采集一次最新数据</button>
+208: function requestCollection(){
+219: reqPollTimer=setInterval(pollRequestStatus,500);
+270: fetch('/api/trigger_status').then(function(r){return r.json();}).then(function(d){
+289: setInterval(pollTriggerStatus,500);
+320: loadHistory();refresh();setInterval(refresh,200);
+321: window.addEventListener('resize',function(){chart.resize();});

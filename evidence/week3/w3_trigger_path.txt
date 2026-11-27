@@ -1,0 +1,21 @@
+﻿257: // Parse JSON: {"has_request": true/false, "request_id": "..."}
+265: cJSON *has_req = cJSON_GetObjectItem(root, "has_request");
+272: cJSON *req_id_json = cJSON_GetObjectItem(root, "request_id");
+279: char *request_id = strdup(req_id_json->valuestring);
+283: ESP_LOGI(TAG, "Poll: received request_id=%s", request_id);
+284: return request_id;
+288: static esp_err_t http_upload(float ax, float ay, float az, const char *time_str, const char *request_id)
+292: if (request_id) {
+294: "{\"device_id\":\"%s\",\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"device_time\":\"%s\",\"request_id\":\"%s\"}",
+295: DEVICE_ID, ax, ay, az, time_str, request_id);
+327: ESP_LOGI(TAG, "UPLOAD HTTP 200 OK");
+445: /* ====== Week3: HTTP POST /api/trigger ====== */
+468: ESP_LOGI(TAG, "Sending trigger to URL: %s", SERVER_TRIGGER_URL);
+672: ESP_LOGI(TAG, "HTTP: POST /api/trigger event_id=%s", msg.event_id);
+883: char *request_id = http_poll_request();
+886: if (request_id) {
+932: free(request_id);
+958: request_id,
+961: /* HTTP upload with request_id */
+962: esp_err_t http_err = http_upload(acce.acce_x, acce.acce_y, acce.acce_z, tbuf, request_id);
+964: free(request_id);

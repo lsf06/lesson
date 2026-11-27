@@ -1,0 +1,6 @@
+﻿capture running: 2
+flask running: 2
+BOD after fix: 7
+serial tail: 10:43:54  | 10:43:55 I (425049) MAIN: Poll response (22 bytes): {"has_request":false} | 10:43:55 
+week3 bin: 990448 B @ 10:00:02
+

@@ -1,0 +1,12 @@
+﻿44: #define DEBOUNCE_MS         20
+59: TRIG_STATE_IDLE = 0,           /* no active event */
+60: TRIG_STATE_LOCAL_TRIGGERED,    /* local trigger, waiting for remote ACK */
+61: TRIG_STATE_REMOTE_ACKED,       /* remote ACK received */
+62: TRIG_STATE_CANCELLED           /* cancelled by user or server */
+65: static trigger_state_t trigger_state = TRIG_STATE_IDLE;
+601: if (debounce_cnt >= (DEBOUNCE_MS / 10)) {
+605: if (trigger_state == TRIG_STATE_IDLE) {
+607: trigger_state = TRIG_STATE_LOCAL_TRIGGERED;
+638: trigger_state = TRIG_STATE_IDLE;
+684: trigger_state = TRIG_STATE_REMOTE_ACKED;
+689: trigger_state = TRIG_STATE_CANCELLED;

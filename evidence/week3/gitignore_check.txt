@@ -1,0 +1,83 @@
+﻿--- main.c upload-log text ---
+322: ESP_LOGI(TAG, "Uploading sensor data to URL: %s", SERVER_URL);
+327: ESP_LOGI(TAG, "UPLOAD HTTP 200 OK");
+468: ESP_LOGI(TAG, "Sending trigger to URL: %s", SERVER_TRIGGER_URL);
+--- .gitignore ---
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# ESP-IDF build artifacts
+build/
+managed_components/
+sdkconfig.old
+
+# Week folders - build artifacts
+week1_periodic_upload/**/build/
+week1_periodic_upload/**/managed_components/
+week2_request_collection/**/build/
+week2_request_collection/**/managed_components/
+week3_key_feedback/**/build/
+week3_key_feedback/**/managed_components/
+week4_nlp_agent/**/build/
+week4_nlp_agent/**/managed_components/
+week5_voice_agent/**/build/
+week5_voice_agent/**/managed_components/
+week6_voice_interaction/**/build/
+week6_voice_interaction/**/managed_components/
+
+# Logs & diagnostics
+*.log
+
+# Database
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Excluded folders (not part of this project)
+2/
+wei/
+week7_image_capture/server/static/captured/
+week7_image_capture/esp32_firmware/build/
+week7_image_capture/esp32_firmware/managed_components/
+# Debug & scratch scripts (root level)
+/build_err.txt
+/build_flash_log.txt
+/build_out.txt
+/fix_*.py
+/fix_*.txt
+/generate_precaptured.py
+/monitor_*.txt
+/monitor_reader.py
+/run_monitor.ps1
+/verify_*.py
+/write_*.py
+
+# ESP32-CAM embedded git (use submodule or keep detached)
+week7_image_capture/esp32_firmware/components/esp32-camera/
+
+# 2026-11-02: week13/14/15 澶嶇敤鍚屼竴浠芥湰鍦?esp32-camera 缁勪欢锛?.7MB锛屼笉鍏ュ簱锛?
+week13_14_15_edge_inference/esp32_firmware/components/esp32-camera/
+
+# AI 鍔╂墜鏈湴缂撳瓨锛堜笉杩借釜锛?.workbuddy/
+
+# 2026-10-29 batch1: local ESP-IDF env script + evidence archive (not tracked)
+/env_setup.ps1
+/evidence/
+
+# 2026-10-29 batch1: 11:34 local test captures (runtime artifacts, do not commit)
+/week1_vps_upload/server/static/captured/capture_20261029_113434.jpg
+/week1_vps_upload/server/static/captured/capture_20261029_113506.jpg
+--- evidence ignored? ---
+.gitignore:72:/evidence/	evidence/week3/cancel_evidence_1404.txt
+.gitignore:72:/evidence/	evidence/week3/serial_key_cancel3.log

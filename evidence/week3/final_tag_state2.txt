@@ -1,0 +1,8 @@
+﻿--- HEAD --- 10d0113
+--- local tag --- 10d0113 (obj be7c0a3)
+--- remote ---
+10d01131198b6131c9a04fd9f739435ca6a23e5e	refs/heads/main
+be7c0a3ff491467aca5c90e2cdaa57a138ce7452	refs/tags/v1.0-final
+--- status ---
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg

@@ -1,0 +1,30 @@
+﻿46: #define SERVER_CANCEL_URL   "http://10.1.41.43:5000/api/cancel"
+62: TRIG_STATE_CANCELLED           /* cancelled by user or server */
+72: TRIG_MSG_CANCEL         /* button pressed again �?send /api/cancel */
+77: char *event_id;        /* valid for both TRIGGER and CANCEL; task frees it */
+524: /* ====== Week3: HTTP POST /api/cancel ====== */
+525: static bool http_post_cancel(const char *event_id)
+533: .url = SERVER_CANCEL_URL,
+541: ESP_LOGE(TAG, "CANCEL: HTTP client init failed");
+547: ESP_LOGI(TAG, "Sending cancel to URL: %s", SERVER_CANCEL_URL);
+551: ESP_LOGE(TAG, "CANCEL: HTTP open failed: %s (0x%x)", esp_err_to_name(err), err);
+558: ESP_LOGE(TAG, "CANCEL: HTTP write failed");
+566: ESP_LOGE(TAG, "CANCEL: fetch_headers failed (len=%d)", content_length);
+574: ESP_LOGI(TAG, "CANCEL HTTP 200 OK");
+576: ESP_LOGW(TAG, "CANCEL HTTP %d", status);
+587: * - Press again �?LCD shows IDLE �?post CANCEL msg to http queue
+621: /* LOCAL_TRIGGERED or REMOTE_ACKED �?IDLE (CANCEL)
+623: ESP_LOGI(TAG, "BUTTON: CANCEL event_id=%s LCD=IDLE",
+625: printf("CANCEL_TRIGGERED event_id=%s\n",
+629: .type = TRIG_MSG_CANCEL,
+649: /* ====== Week3: HTTP Task (consumes queue, handles POST/ACK/CANCEL) ======
+651: * CANCEL always takes priority over a pending TRIGGER.
+663: /* Check if a newer CANCEL is already queued */
+666: peek.type == TRIG_MSG_CANCEL) {
+667: ESP_LOGI(TAG, "HTTP: skip TRIGGER (CANCEL queued)");
+675: /* Re-check for cancel that arrived during HTTP */
+677: peek.type == TRIG_MSG_CANCEL) {
+678: ESP_LOGI(TAG, "HTTP: ACK discarded (CANCEL arrived during HTTP)");
+689: trigger_state = TRIG_STATE_CANCELLED;
+694: } else if (msg.type == TRIG_MSG_CANCEL) {
+695: ESP_LOGI(TAG, "HTTP: POST /api/cancel event_id=%s",

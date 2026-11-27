@@ -1,0 +1,8 @@
+﻿flask_stdout size=48 mtime=13:45:18
+ * Serving Flask app 'app'
+ * Debug mode: off
+--- capture2 tail ---
+13:47:01 I (8686674) MAIN: Poll response (22 bytes): {"has_request":false}
+13:47:02 I (8687714) MAIN: Poll response (22 bytes): {"has_request":false}
+13:47:03 I (8688794) MAIN: Poll response (22 bytes): {"has_request":false}
+13:47:04 I (8689824) MAIN: Poll response (22 bytes): {"has_request":false}

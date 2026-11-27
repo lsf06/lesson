@@ -1,0 +1,8 @@
+﻿--- branch/remotes ---
+main
+origin	https://github.com/lsf06/lesson.git (fetch) origin	https://github.com/lsf06/lesson.git (push)
+--- log -5 ---
+0df97e9 docs(week14): correct offline-window start and brownout-free duration in bench notes 1a3a24b week14: cap Wi-Fi TX power to stop brownout reboot loop; add bench evidence a110bf3 fix(week3): 浼犳劅鍣ㄤ笂浼犳棩蹇楄鎵撳嵃 'Sending trigger to URL'锛屾敼涓?Uploading sensor data 0ec6619 fix(week13_14_15): 缂撳瓨闃熷垪 20鈫?0 璁╂柇缃戣ˉ浼犲彲鍒ゅ畾 recovered锛屽苟淇璇ョ洰褰曚粠鏈垚鍔熺紪璇?0435ae8 docs: 琛ュ綍 2026-11-02 瀹炴満鑱旇皟缁撹锛?434B/SOI-EOI/160ms锛変笌 flash 閬楃暀璇存槑
+--- status ---
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg

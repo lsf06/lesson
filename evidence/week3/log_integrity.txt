@@ -1,0 +1,8 @@
+﻿lines=7206
+BUTTON lines=4
+no-timestamp lines=7206
+GAP marks=12
+first=
+last==== 14:24:56: SerialException("could not open port 'COM4': FileNotFoundError(2, '绯荤粺鎵句笉鍒版寚瀹氱殑鏂囦欢銆?, None, 2)") ===
+--- size ---
+494486

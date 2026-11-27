@@ -1,0 +1,203 @@
+﻿eedback\server\sensor_data.db
+[2026-11-02 11:22:34] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:22:34] INFO 127.0.0.1 - - [02/Nov/2026 11:22:34] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:34] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:34] INFO 127.0.0.1 - - [02/Nov/2026 11:23:34] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:48] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:48] INFO 127.0.0.1 - - [02/Nov/2026 11:23:48] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:48] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:48] INFO 127.0.0.1 - - [02/Nov/2026 11:23:48] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:48] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:48] INFO 127.0.0.1 - - [02/Nov/2026 11:23:48] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:49] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:49] INFO 127.0.0.1 - - [02/Nov/2026 11:23:49] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:49] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:49] INFO 127.0.0.1 - - [02/Nov/2026 11:23:49] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:50] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:50] INFO 127.0.0.1 - - [02/Nov/2026 11:23:50] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:51] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:51] INFO 127.0.0.1 - - [02/Nov/2026 11:23:51] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:51] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:51] INFO 127.0.0.1 - - [02/Nov/2026 11:23:51] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:52] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:52] INFO 127.0.0.1 - - [02/Nov/2026 11:23:52] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:52] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:52] INFO 127.0.0.1 - - [02/Nov/2026 11:23:52] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:53] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:53] INFO 127.0.0.1 - - [02/Nov/2026 11:23:53] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:53] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:53] INFO 127.0.0.1 - - [02/Nov/2026 11:23:53] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:54] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:54] INFO 127.0.0.1 - - [02/Nov/2026 11:23:54] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:54] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:54] INFO 127.0.0.1 - - [02/Nov/2026 11:23:54] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:55] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:55] INFO 127.0.0.1 - - [02/Nov/2026 11:23:55] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:55] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:55] INFO 127.0.0.1 - - [02/Nov/2026 11:23:55] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:56] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:56] INFO 127.0.0.1 - - [02/Nov/2026 11:23:56] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:56] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:56] INFO 127.0.0.1 - - [02/Nov/2026 11:23:56] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:57] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:57] INFO 127.0.0.1 - - [02/Nov/2026 11:23:57] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:57] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:57] INFO 127.0.0.1 - - [02/Nov/2026 11:23:57] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:58] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:58] INFO 127.0.0.1 - - [02/Nov/2026 11:23:58] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:58] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:58] INFO 127.0.0.1 - - [02/Nov/2026 11:23:58] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:59] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:59] INFO 127.0.0.1 - - [02/Nov/2026 11:23:59] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:23:59] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:23:59] INFO 127.0.0.1 - - [02/Nov/2026 11:23:59] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:00] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:00] INFO 127.0.0.1 - - [02/Nov/2026 11:24:00] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:00] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:00] INFO 127.0.0.1 - - [02/Nov/2026 11:24:00] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:01] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:01] INFO 127.0.0.1 - - [02/Nov/2026 11:24:01] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:01] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:01] INFO 127.0.0.1 - - [02/Nov/2026 11:24:01] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:02] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:02] INFO 127.0.0.1 - - [02/Nov/2026 11:24:02] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:02] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:02] INFO 127.0.0.1 - - [02/Nov/2026 11:24:02] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:03] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:03] INFO 127.0.0.1 - - [02/Nov/2026 11:24:03] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:03] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:03] INFO 127.0.0.1 - - [02/Nov/2026 11:24:03] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:04] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:04] INFO 127.0.0.1 - - [02/Nov/2026 11:24:04] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:04] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:04] INFO 127.0.0.1 - - [02/Nov/2026 11:24:04] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:05] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:05] INFO 127.0.0.1 - - [02/Nov/2026 11:24:05] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:05] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:05] INFO 127.0.0.1 - - [02/Nov/2026 11:24:05] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:06] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:06] INFO 127.0.0.1 - - [02/Nov/2026 11:24:06] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:06] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:06] INFO 127.0.0.1 - - [02/Nov/2026 11:24:06] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:07] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:07] INFO 127.0.0.1 - - [02/Nov/2026 11:24:07] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:08] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:08] INFO 127.0.0.1 - - [02/Nov/2026 11:24:08] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:09] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:09] INFO 127.0.0.1 - - [02/Nov/2026 11:24:09] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:10] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:10] INFO 127.0.0.1 - - [02/Nov/2026 11:24:10] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:11] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:11] INFO 127.0.0.1 - - [02/Nov/2026 11:24:11] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:12] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:12] INFO 127.0.0.1 - - [02/Nov/2026 11:24:12] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:13] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:13] INFO 127.0.0.1 - - [02/Nov/2026 11:24:13] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:14] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:14] INFO 127.0.0.1 - - [02/Nov/2026 11:24:14] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:15] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:15] INFO 127.0.0.1 - - [02/Nov/2026 11:24:15] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:16] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:16] INFO 127.0.0.1 - - [02/Nov/2026 11:24:16] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:17] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:17] INFO 127.0.0.1 - - [02/Nov/2026 11:24:17] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:18] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:18] INFO 127.0.0.1 - - [02/Nov/2026 11:24:18] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:19] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:19] INFO 127.0.0.1 - - [02/Nov/2026 11:24:19] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:20] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:20] INFO 127.0.0.1 - - [02/Nov/2026 11:24:20] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:21] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:21] INFO 127.0.0.1 - - [02/Nov/2026 11:24:21] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:22] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:22] INFO 127.0.0.1 - - [02/Nov/2026 11:24:22] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:23] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:23] INFO 127.0.0.1 - - [02/Nov/2026 11:24:23] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:24] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:24] INFO 127.0.0.1 - - [02/Nov/2026 11:24:24] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:25] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:25] INFO 127.0.0.1 - - [02/Nov/2026 11:24:25] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:26] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:26] INFO 127.0.0.1 - - [02/Nov/2026 11:24:26] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:27] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:27] INFO 127.0.0.1 - - [02/Nov/2026 11:24:27] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:28] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:28] INFO 127.0.0.1 - - [02/Nov/2026 11:24:28] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:29] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:29] INFO 127.0.0.1 - - [02/Nov/2026 11:24:29] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:30] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:30] INFO 127.0.0.1 - - [02/Nov/2026 11:24:30] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:31] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:31] INFO 127.0.0.1 - - [02/Nov/2026 11:24:31] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:32] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:32] INFO 127.0.0.1 - - [02/Nov/2026 11:24:32] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:33] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:33] INFO 127.0.0.1 - - [02/Nov/2026 11:24:33] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:34] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:34] INFO 127.0.0.1 - - [02/Nov/2026 11:24:34] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:35] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:35] INFO 127.0.0.1 - - [02/Nov/2026 11:24:35] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:36] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:36] INFO 127.0.0.1 - - [02/Nov/2026 11:24:36] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:37] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:37] INFO 127.0.0.1 - - [02/Nov/2026 11:24:37] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:38] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:38] INFO 127.0.0.1 - - [02/Nov/2026 11:24:38] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:39] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:39] INFO 127.0.0.1 - - [02/Nov/2026 11:24:39] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:40] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:40] INFO 127.0.0.1 - - [02/Nov/2026 11:24:40] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:41] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:41] INFO 127.0.0.1 - - [02/Nov/2026 11:24:41] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:42] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:42] INFO 127.0.0.1 - - [02/Nov/2026 11:24:42] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:43] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:43] INFO 127.0.0.1 - - [02/Nov/2026 11:24:43] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:44] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:44] INFO 127.0.0.1 - - [02/Nov/2026 11:24:44] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:45] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:45] INFO 127.0.0.1 - - [02/Nov/2026 11:24:45] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:46] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:46] INFO 127.0.0.1 - - [02/Nov/2026 11:24:46] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:47] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:47] INFO 127.0.0.1 - - [02/Nov/2026 11:24:47] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:48] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:48] INFO 127.0.0.1 - - [02/Nov/2026 11:24:48] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:49] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:49] INFO 127.0.0.1 - - [02/Nov/2026 11:24:49] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:50] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:50] INFO 127.0.0.1 - - [02/Nov/2026 11:24:50] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:51] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:51] INFO 127.0.0.1 - - [02/Nov/2026 11:24:51] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:52] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:52] INFO 127.0.0.1 - - [02/Nov/2026 11:24:52] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:53] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:53] INFO 127.0.0.1 - - [02/Nov/2026 11:24:53] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:54] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:54] INFO 127.0.0.1 - - [02/Nov/2026 11:24:54] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:55] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:55] INFO 127.0.0.1 - - [02/Nov/2026 11:24:55] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:56] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:56] INFO 127.0.0.1 - - [02/Nov/2026 11:24:56] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:57] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:57] INFO 127.0.0.1 - - [02/Nov/2026 11:24:57] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:58] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:58] INFO 127.0.0.1 - - [02/Nov/2026 11:24:58] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:24:59] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:24:59] INFO 127.0.0.1 - - [02/Nov/2026 11:24:59] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:00] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:00] INFO 127.0.0.1 - - [02/Nov/2026 11:25:00] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:01] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:01] INFO 127.0.0.1 - - [02/Nov/2026 11:25:01] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:02] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:02] INFO 127.0.0.1 - - [02/Nov/2026 11:25:02] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:03] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:03] INFO 127.0.0.1 - - [02/Nov/2026 11:25:03] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:04] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:04] INFO 127.0.0.1 - - [02/Nov/2026 11:25:04] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:05] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:05] INFO 127.0.0.1 - - [02/Nov/2026 11:25:05] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:06] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:06] INFO 127.0.0.1 - - [02/Nov/2026 11:25:06] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:34] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:34] INFO 127.0.0.1 - - [02/Nov/2026 11:25:34] "GET /api/trigger_status HTTP/1.1" 200 -

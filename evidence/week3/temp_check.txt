@@ -1,0 +1,6 @@
+﻿--- leftover temp files ---
+
+--- git status ---
+ M README.md
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg

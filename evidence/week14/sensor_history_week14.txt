@@ -1,0 +1,46 @@
+GET http://127.0.0.1:5000/api/sensor_history?count=60
+rows: 40
+
+id   device_time          original_ts  retransmit_ts delay    status     origin
+1    2026-10-21 19:27:53  0            0            -        live       device
+2    2026-10-21 19:27:56  0            0            -        live       device
+3    2026-10-21 19:28:32  0            0            -        live       device
+4    2026-10-21 19:28:34  0            0            -        live       device
+5    2026-10-21 19:29:20  0            0            -        live       device
+6                         0            0            -        live       device
+7    2026-10-29 12:16:22  1793247382   1793247427   45s      recovered  simulated
+8    2026-10-29 12:16:21  1793247381   1793247427   46s      recovered  simulated
+9    2026-10-29 12:16:20  1793247380   1793247427   47s      recovered  simulated
+10   2026-10-29 12:36:16  1793248576   1793248621   45s      recovered  simulated
+11   2026-10-29 12:36:15  1793248575   1793248621   46s      recovered  simulated
+12   2026-10-29 12:36:14  1793248574   1793248621   47s      recovered  simulated
+13   2026-10-29 12:36:49  1793248609   1793248654   45s      recovered  simulated
+14   2026-10-29 12:36:48  1793248608   1793248654   46s      recovered  simulated
+15   2026-10-29 12:36:47  1793248607   1793248654   47s      recovered  simulated
+16   2026-11-02 10:37:04  1793587024   1793587116   92s      recovered  device
+17   2026-11-02 10:37:08  1793587028   1793587117   89s      recovered  device
+18   2026-11-02 10:37:12  1793587032   1793587121   89s      recovered  device
+19   2026-11-02 10:37:16  1793587036   1793587121   85s      recovered  device
+20   2026-11-02 10:37:20  1793587040   1793587121   81s      recovered  device
+21   2026-11-02 10:37:24  1793587044   1793587122   78s      recovered  device
+22   2026-11-02 10:37:28  1793587048   1793587122   74s      recovered  device
+23   2026-11-02 10:37:32  1793587052   1793587122   70s      recovered  device
+24   2026-11-02 10:37:36  1793587056   1793587123   67s      recovered  device
+25   2026-11-02 10:37:40  1793587060   1793587123   63s      recovered  device
+26   2026-11-02 10:37:44  1793587064   1793587124   60s      recovered  device
+27   2026-11-02 10:37:48  1793587068   1793587124   56s      recovered  device
+28   2026-11-02 10:37:53  1793587073   1793587124   51s      recovered  device
+29   2026-11-02 10:37:57  1793587077   1793587125   48s      recovered  device
+30   2026-11-02 10:38:01  1793587081   1793587126   45s      recovered  device
+31   2026-11-02 10:38:05  1793587085   1793587127   42s      recovered  device
+32   2026-11-02 10:38:09  1793587089   1793587127   38s      recovered  device
+33   2026-11-02 10:38:13  1793587093   1793587127   34s      recovered  device
+34   2026-11-02 10:38:17  1793587097   1793587128   31s      recovered  device
+35   2026-11-02 10:38:21  1793587101   1793587128   27s      live       device
+36   2026-11-02 10:38:25  1793587105   1793587129   24s      live       device
+37   2026-11-02 10:38:29  1793587109   1793587129   20s      live       device
+38   2026-11-02 10:38:33  1793587113   1793587130   17s      live       device
+39   2026-11-02 10:39:15  1793587155   0            -        live       device
+40   2026-11-02 10:39:23  1793587163   0            -        live       device
+
+recovered rows in this page: 28

@@ -1,0 +1,16 @@
+﻿4888 start=11/02/2026 11:22:31 :: "D:\lesson\Download\esp-idf\Espressif\python_env\idf5.4_py3.10_env\Scripts\python.exe" "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week14\serial_capture.py" COM4 "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_key_cancel.log" 
+10792 start=11/02/2026 11:22:31 :: "D:\lesson\Download\esp-idf\Espressif\tools\idf-python\3.11.2\python.exe" "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week14\serial_capture.py" COM4 "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_key_cancel.log" 
+39188 start=11/02/2026 11:22:31 :: "C:\Users\user\AppData\Local\Python310\python.exe" app.py
+--- flask head ---
+python.exe : [2026-11-02 11:22:31] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week3_key_f
+eedback\server\sensor_data.db
+所在位置 行:1 字符: 89
++ ... ck\server'; & 'C:\Users\user\AppData\Local\Python310\python.exe' app. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([2026-11-02 11:...\sensor_data.db:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[2026-11-02 11:22:31] INFO Starting sensor dashboard on http://0.0.0.0:5000
+ * Serving Flask app 'app'
+ * Debug mode: off
+[2026-11-02 11:22:31] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Us

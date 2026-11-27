@@ -1,0 +1,69 @@
+﻿--- top-level ---
+.vscode
+.workbuddy
+2
+evidence
+week10_multi_source_state
+week11_context_engine
+week12_feedback_preferences
+week13_14_15_edge_inference
+week16_usability_test
+week17_migration_and_fix
+week18_final_acceptance
+week1_periodic_upload
+week1_vps_upload
+week2_request_collection
+week3_key_feedback
+week4_nlp_agent
+week5_voice_agent
+week6_voice_interaction
+week7_image_capture
+week8_vision_feedback
+week9_proactive_inquiry
+wei
+周老师资料
+--- root files ---
+.gitignore  (1831)
+Audit_Evidence_Raw.md  (14850)
+Audit_Fix_Report.md  (38197)
+build_err.txt  (0)
+build_flash_log.txt  (1239)
+build_out.txt  (0)
+env_setup.ps1  (3810)
+evidence_batch1.zip  (9994)
+fix_replace.py  (4168)
+fix_step1.py  (4046)
+fix_step2a.py  (2416)
+fix_step2b.py  (5044)
+fix_verify.py  (2294)
+generate_precaptured.py  (1550)
+monitor_err.txt  (405)
+monitor_log.txt  (10606)
+monitor_reader.py  (372)
+README.md  (76454)
+run_monitor.ps1  (374)
+verify_w7.py  (3736)
+write_readme_w7.py  (7708)
+--- md files (name/lines) ---
+Audit_Evidence_Raw.md
+Audit_Fix_Report.md
+README.md
+.workbuddy\memory\2026-10-15.md
+.workbuddy\memory\2026-10-23.md
+2\README.md
+evidence\week07\REAL_DEVICE_20261102.md
+evidence\week14\README_week14.md
+week13_14_15_edge_inference\README_SUBMIT.md
+week16_usability_test\README.md
+week17_migration_and_fix\README.md
+week18_final_acceptance\README.md
+week1_vps_upload\README_SUBMIT.md
+week8_vision_feedback\README.md
+wei\MIGRATION-newPC.md
+wei\README.md
+wei\RUNBOOK.md
+wei\docs\build-verification.md
+wei\docs\catdog-run-report.md
+wei\docs\curriculum-map.md
+wei\docs\environment-setup.md
+wei\evidence\README.md

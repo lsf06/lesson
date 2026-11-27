@@ -1,0 +1,12 @@
+﻿D:\lesson\xiaolin\lesson-main (1)\lesson-main\week3_key_feedback\esp32_firmware\main\main.c  2026-11-02 10:14:54  38253
+D:\lesson\xiaolin\lesson-main (1)\lesson-main\week3_key_feedback\esp32_firmware\build\qma6100_wifi_upload.bin  2026-11-02 10:00:02  990448
+43: #define BUTTON_GPIO         GPIO_NUM_0
+69: /* Messages for button_task �?trigger_http_task queue */
+589: static void button_task(void *pvParameters)
+595: bool raw = (gpio_get_level(BUTTON_GPIO) == 0);  /* true = pressed */
+612: ESP_LOGI(TAG, "BUTTON: TRIGGER event_id=%s LCD=TRIGGERED", eid);
+827: gpio_config_t io_conf = {
+834: gpio_config(&io_conf);
+843: ret = xTaskCreate(button_task, "button", 8192, NULL, 6, NULL);
+845: ESP_LOGE(TAG, "FATAL: button_task creation failed! (err=%d, heap=%lu)", ret, esp_get_free_heap_size());
+853: ESP_LOGI(TAG, "Week3: button_task(8192) + trigger_http_task(8192) created");

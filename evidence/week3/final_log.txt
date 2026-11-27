@@ -1,0 +1,5 @@
+﻿10d0113 docs(week3): 淇涓插彛绌烘礊褰掑洜鈥斺€斿弻 capture 瀹炰緥鎶?COM4锛屼笉鏄澶囧崱椤?4288124 docs(week3): 琛?搂3.2 鍙栨秷钀藉簱瀹炴満澶嶉獙锛堜覆鍙?/ 璁块棶鏃ュ織 / app 鏃ュ織 / DB 鍥涙簮瀵圭収锛?0df97e9 docs(week14): correct offline-window start and brownout-free duration in bench notes
+1a3a24b week14: cap Wi-Fi TX power to stop brownout reboot loop; add bench evidence
+a110bf3 fix(week3): 浼犳劅鍣ㄤ笂浼犳棩蹇楄鎵撳嵃 'Sending trigger to URL'锛屾敼涓?Uploading sensor data
+--- files in commits ---
+ 1 file changed, 5 insertions(+), 3 deletions(-)

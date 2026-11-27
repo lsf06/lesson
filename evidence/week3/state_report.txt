@@ -1,0 +1,38 @@
+=== state report 2026-11-02 14:05:29 ===
+
+-- trigger_events (newest 5 of 206) --
+  20261102_140447_F991  status=CANCELLED    created=2026-11-02 14:04:48 acked=2026-11-02 14:04:48 cancelled=2026-11-02 14:04:48
+  20261102_140102_366A  status=CANCELLED    created=2026-11-02 14:01:02 acked=2026-11-02 14:01:02 cancelled=2026-11-02 14:04:47
+  20261102_100240_8E4C  status=REMOTE_ACKED created=2026-11-02 10:02:40 acked=2026-11-02 10:02:40 cancelled=None
+  20260930_185435_F9A3  status=CANCELLED    created=2026-09-30 18:54:35 acked=2026-09-30 18:54:35 cancelled=2026-09-30 18:54:36
+  20260930_185259_A293  status=CANCELLED    created=2026-09-30 18:53:00 acked=2026-09-30 18:53:00 cancelled=2026-09-30 18:53:01
+
+-- server app log: Trigger ACK / Cancel (last 6) --
+  [2026-11-02 14:01:02] INFO Trigger ACK: event_id=20261102_140102_366A device=group01_esp32s3eye status=REMOTE_ACKED
+  [2026-11-02 14:04:47] INFO Cancel: event_id=20261102_140102_366A rows_affected=1
+  [2026-11-02 14:04:48] INFO Trigger ACK: event_id=20261102_140447_F991 device=group01_esp32s3eye status=REMOTE_ACKED
+  [2026-11-02 14:04:48] INFO Cancel: event_id=20261102_140447_F991 rows_affected=1
+
+-- server access log: POST /api/trigger|cancel|upload (last 8) --
+  [2026-11-02 14:01:02] INFO >>> POST /api/trigger ?   from 10.1.41.149
+  [2026-11-02 14:01:02] INFO 10.1.41.149 - - [02/Nov/2026 14:01:02] "POST /api/trigger HTTP/1.1" 200 -
+  [2026-11-02 14:04:47] INFO >>> POST /api/cancel ?   from 10.1.41.149
+  [2026-11-02 14:04:47] INFO 10.1.41.149 - - [02/Nov/2026 14:04:47] "POST /api/cancel HTTP/1.1" 200 -
+  [2026-11-02 14:04:48] INFO >>> POST /api/trigger ?   from 10.1.41.149
+  [2026-11-02 14:04:48] INFO 10.1.41.149 - - [02/Nov/2026 14:04:48] "POST /api/trigger HTTP/1.1" 200 -
+  [2026-11-02 14:04:48] INFO >>> POST /api/cancel ?   from 10.1.41.149
+  [2026-11-02 14:04:48] INFO 10.1.41.149 - - [02/Nov/2026 14:04:48] "POST /api/cancel HTTP/1.1" 200 -
+
+-- serial: BUTTON / HTTP / Sending (last 12) --
+  14:04:46 I (9751614) MAIN: Sending cancel to URL: http://10.1.41.43:5000/api/cancel
+  14:04:47 I (9752154) MAIN: BUTTON: TRIGGER event_id=20261102_140447_F991 LCD=TRIGGERED
+  14:04:47 LOCAL_TRIGGERED event_id=20261102_140447_F991
+  14:04:47 I (9752824) MAIN: CANCEL HTTP 200 OK
+  14:04:47 I (9752834) MAIN: HTTP: POST /api/trigger event_id=20261102_140447_F991
+  14:04:47 I (9752834) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+  14:04:48 I (9753184) MAIN: HTTP: REMOTE_ACKED event_id=20261102_140447_F991
+  14:04:48 REMOTE_ACKED event_id=20261102_140447_F991
+  14:04:48 I (9753454) MAIN: BUTTON: CANCEL event_id=20261102_140447_F991 LCD=IDLE
+  14:04:48 I (9753454) MAIN: HTTP: POST /api/cancel event_id=20261102_140447_F991
+  14:04:48 I (9753454) MAIN: Sending cancel to URL: http://10.1.41.43:5000/api/cancel
+  14:04:48 I (9753654) MAIN: CANCEL HTTP 200 OK

@@ -1,0 +1,7 @@
+﻿10:34:12 E BOD: Brownout detector was triggered
+10:34:21 E BOD: Brownout detector was triggered
+10:34:30 E BOD: Brownout detector was triggered
+10:34:40 E BOD: Brownout detector was triggered
+10:34:52 E BOD: Brownout detector was triggered
+10:35:19 E BOD: Brownout detector was triggered
+10:35:22 E BOD: Brownout detector was triggered

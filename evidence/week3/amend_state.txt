@@ -1,0 +1,7 @@
+﻿HEAD=10d0113
+--- push (force-with-lease) ---
+To https://github.com/lsf06/lesson.git
+ + 2e23089...10d0113 main -> main (forced update)
+--- remote refs ---
+10d01131198b6131c9a04fd9f739435ca6a23e5e	refs/heads/main
+25dd3013c13dce906c8808cafb168b998e7108e1	refs/tags/v1.0-final

@@ -1,0 +1,11 @@
+﻿63: } trigger_state_t;
+65: static trigger_state_t trigger_state = TRIG_STATE_IDLE;
+446: static bool http_post_trigger(const char *event_id)
+525: static bool http_post_cancel(const char *event_id)
+605: if (trigger_state == TRIG_STATE_IDLE) {
+607: trigger_state = TRIG_STATE_LOCAL_TRIGGERED;
+638: trigger_state = TRIG_STATE_IDLE;
+673: bool ack = http_post_trigger(msg.event_id);
+684: trigger_state = TRIG_STATE_REMOTE_ACKED;
+689: trigger_state = TRIG_STATE_CANCELLED;
+698: http_post_cancel(msg.event_id);

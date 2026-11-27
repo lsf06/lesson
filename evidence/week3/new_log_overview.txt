@@ -1,0 +1,10 @@
+﻿total lines: 14483
+first 6:  || === capture start 2026-11-02 11:31:48 === || === port COM4 opened === || 11:31:48 I (401574) MAIN: Poll response (22 bytes): {"has_request":false}I (573684) MAIN: Poll response (22 bytes): {"has_request":false} || 11:31:48  || 11:31:49 I (574854) MAIN: Poll response (22 bytes): {"has_request":false}
+last 6: 13:38:02 I (8147464) MAIN: Poll response (22 bytes): {"has_request":false} || 13:38:02  || 13:38:03 I (8148524) MAIN: Poll response (22 bytes): {"has_request":false} || 13:38:03  || 13:38:04 I (8149564) MAIN: Poll response (22 bytes): {"has_request":false} || 13:38:04 
+--- boot/reboot/TWDT markers ---
+13:32:08 E (7793174) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+13:32:08 E (7793174) task_wdt:  - main (CPU 0)
+13:32:08 E (7793174) task_wdt: Tasks currently running:
+13:32:08 E (7793174) task_wdt: CPU 0: IDLE0
+13:32:08 E (7793174) task_wdt: CPU 1: IDLE1
+13:32:08 E (7793174) task_wdt: Print CPU 0 (current core) backtrace

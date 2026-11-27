@@ -1,0 +1,86 @@
+Executing action: flash
+Running ninja in directory 'D:\lesson\xiaolin\lesson-main (1)\lesson-main\week7_image_capture\esp32_firmware\build'
+Executing "ninja flash"...
+[1/5] C:\windows\system32\cmd.exe /C "cd /D "D:\lesson\xiaolin\lesson-main (1)\lesson-main\week7_image_capture\esp32_firmware\build\esp-idf\esptool_py" && D:\lesson\Download\esp-idf\Espressif\python_env\idf5.4_py3.10_env\Scripts\python.exe D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4/components/partition_table/check_sizes.py --offset 0x8000 partition --type app "D:/lesson/xiaolin/lesson-main (1)/lesson-main/week7_image_capture/esp32_firmware/build/partition_table/partition-table.bin" "D:/lesson/xiaolin/lesson-main (1)/lesson-main/week7_image_capture/esp32_firmware/build/qma6100_wifi_upload.bin""
+qma6100_wifi_upload.bin binary size 0x109390 bytes. Smallest app partition is 0x177000 bytes. 0x6dc70 bytes (29%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] C:\windows\system32\cmd.exe /C "cd /D "D:\lesson\xiaolin\lesson-main (1)\lesson-main\week7_image_capture\esp32_firmware\build\bootloader\esp-idf\esptool_py" && D:\lesson\Download\esp-idf\Espressif\python_env\idf5.4_py3.10_env\Scripts\python.exe D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 "D:/lesson/xiaolin/lesson-main (1)/lesson-main/week7_image_capture/esp32_firmware/build/bootloader/bootloader.bin""
+Bootloader binary size 0x51c0 bytes. 0x2e40 bytes (36%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[4/5] C:\windows\system32\cmd.exe /C "cd /D D:\lesson\Download\esp-idf\Espressif\frameworks\esp-idf-v5.4.4\components\esptool_py && D:\lesson\Download\esp-idf\Espressif\tools\cmake\3.30.2\bin\cmake.exe -D IDF_PATH=D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4 -D SERIAL_TOOL=D:/lesson/Download/esp-idf/Espressif/python_env/idf5.4_py3.10_env/Scripts/python.exe;;D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4/components/esptool_py/esptool/esptool.py;--chip;esp32s3 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args -D "WORKING_DIRECTORY=D:/lesson/xiaolin/lesson-main (1)/lesson-main/week7_image_capture/esp32_firmware/build" -P D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4/components/esptool_py/run_serial_tool.cmake"
+esptool.py --chip esp32s3 -p COM4 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 80m --flash_size 2MB 0x0 bootloader/bootloader.bin 0x10000 qma6100_wifi_upload.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.11.0
+Serial port COM4
+Connecting...
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: 94:a9:90:1c:6f:88
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00005fff...
+Flash will be erased from 0x00010000 to 0x00119fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+SHA digest in image updated
+Compressed 20928 bytes to 13325...
+Writing at 0x00000000... (100 %)
+Wrote 20928 bytes (13325 compressed) at 0x00000000 in 0.2 seconds (effective 711.5 kbit/s)...
+Hash of data verified.
+Compressed 1086352 bytes to 663490...
+Writing at 0x00010000... (2 %)
+Writing at 0x0001cbc8... (4 %)
+Writing at 0x000293df... (7 %)
+Writing at 0x00030f95... (9 %)
+Writing at 0x0003c8a6... (12 %)
+Writing at 0x000440e4... (14 %)
+Writing at 0x0004a1e6... (17 %)
+Writing at 0x000505ac... (19 %)
+Writing at 0x00057408... (21 %)
+Writing at 0x0005f066... (24 %)
+Writing at 0x000655c9... (26 %)
+Writing at 0x0006b97e... (29 %)
+Writing at 0x00071276... (31 %)
+Writing at 0x000770ab... (34 %)
+Writing at 0x0007cf55... (36 %)
+Writing at 0x00082b2c... (39 %)
+Writing at 0x00088910... (41 %)
+Writing at 0x0008ea30... (43 %)
+Writing at 0x000945ab... (46 %)
+Writing at 0x00099fed... (48 %)
+Writing at 0x0009eff7... (51 %)
+Writing at 0x000a47ff... (53 %)
+Writing at 0x000a9f00... (56 %)
+Writing at 0x000af437... (58 %)
+Writing at 0x000b4858... (60 %)
+Writing at 0x000ba032... (63 %)
+Writing at 0x000c008d... (65 %)
+Writing at 0x000c5b17... (68 %)
+Writing at 0x000cb8c2... (70 %)
+Writing at 0x000d1bad... (73 %)
+Writing at 0x000d763f... (75 %)
+Writing at 0x000dd1c7... (78 %)
+Writing at 0x000e2a5e... (80 %)
+Writing at 0x000e7e8d... (82 %)
+Writing at 0x000ef0a4... (85 %)
+Writing at 0x000f84f5... (87 %)
+Writing at 0x000fe3f8... (90 %)
+Writing at 0x0010432b... (92 %)
+Writing at 0x0010a511... (95 %)
+Writing at 0x00111016... (97 %)
+Writing at 0x0011625c... (100 %)
+Wrote 1086352 bytes (663490 compressed) at 0x00010000 in 6.1 seconds (effective 1430.7 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 105...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (105 compressed) at 0x00008000 in 0.0 seconds (effective 923.4 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+Done

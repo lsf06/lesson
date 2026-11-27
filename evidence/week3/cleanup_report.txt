@@ -1,0 +1,9 @@
+﻿stopped pid=18416
+stopped pid=30900
+not running pid=10596
+--- remaining python procs ---
+
+--- listeners on 5000 ---
+
+--- COM ports present ---
+COM1, COM2, COM5, COM6

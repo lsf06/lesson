@@ -1,0 +1,2 @@
+﻿capture procs=2
+tail: 11:31:49  | 11:31:50 I (575924) MAIN: Poll response (22 bytes): {"has_request":false} | 11:31:50 

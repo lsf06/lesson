@@ -1,0 +1,14 @@
+﻿--- capture2 instances (starts) ---
+2: === capture2 start 2026-11-02 13:45:17 ===
+285: === capture2 start 2026-11-02 13:50:04 ===
+--- port opened count ---
+145
+--- ClearCommError count ---
+144
+--- FileNotFoundError count ---
+924
+--- BUTTON lines ---
+14:01:02 I (9527174) MAIN: BUTTON: TRIGGER event_id=20261102_140102_366A LCD=TRIGGERED
+14:04:46 I (9751614) MAIN: BUTTON: CANCEL event_id=20261102_140102_366A LCD=IDLE
+14:04:47 I (9752154) MAIN: BUTTON: TRIGGER event_id=20261102_140447_F991 LCD=TRIGGERED
+14:04:48 I (9753454) MAIN: BUTTON: CANCEL event_id=20261102_140447_F991 LCD=IDLE

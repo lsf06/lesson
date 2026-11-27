@@ -1,0 +1,57 @@
+# 证据归档索引（evidence/）
+
+> 本目录于 **2026-11-27** 从 `.gitignore` 解除忽略并纳入版本库。
+> 原因：第18周验收要求「合并测试报告 + 原始留证」，若日志只留在本地某台机器上，
+> clone 者无法核验任何结论。纳入后，`README.md` / `Audit_Fix_Report.md` 中的每条
+> 结论都能在本目录找到对应原始文件。
+>
+> **纪律**：本目录只存放**运行时自动产生的原始文件**（串口日志、Flask 日志、HTTP 响应、
+> 数据库查询输出）与**取证脚本本身**。不存放手写的"结论"文件；凡是人工总结，一律放在
+> 各周 README 中并注明引用的文件名与行号。
+
+## 目录与用途
+
+| 目录 | 对应周次 | 内容 | 可核验的结论 |
+| :--- | :--- | :--- | :--- |
+| `week3/` | 第3周 | GPIO0 按键触发 / 取消的四源对照：串口日志 `serial_key*.log`、Flask 日志 `flask_week3.log`、DB 查询输出 `db_recent.txt` / `trigger_events_check.txt`、取消落库 `cancel_evidence_1404.txt` | 三态 LCD + ACK + `CANCELLED/cancelled_at`；触发→取消 < 1 s |
+| `week03/` | 第3周（早期批次） | `flash_week03.log`（烧录）、`serial_key.log`（COM4 串口原始） | 固件烧录成功、按键事件真实上送 |
+| `week07/` | 第7周 | `REAL_DEVICE_20261102.md`、`serial_wifi_test.log`、`flash_COM4_20261029.log`、`build_20261029.log` | 9,434 B 真实 JPEG、SOI/EOI 完整、SHA256 校验 |
+| `week14/` | 第14周 | `flask_week14.log`、`serial_week14.log`、`serial_retransmit_excerpt.txt`、`db_check.txt`（11-02 当时快照）、`db_recheck_20261127.txt`（11-27 复核）、`sensor_history_week14.json`、`serial_brownout_before_fix.txt` | 断网 89 s、队列峰值 23/90、23/23 补传、真实补传 19 条 0 丢失 |
+| `batch1/` | 2026-10-29 全仓复核批次 | `week11_flask_tail200_batch1_20261029.log`、`week13_flask_tail200_batch1_20261029.log`、`scripts/*.py` | 「云路径 0 次执行」的直接证据（日志中仅 `DEEPSEEK_API_KEY is empty`，无 `OpenAI client initialized`） |
+
+## 文件分类说明（避免误读）
+
+`week3/` 下文件较多，实际是两类，验收时请区分：
+
+1. **原始留证**（可直接引用的机器输出）：
+   `flask_week3.log`、`flask_stdout.log`、`flask_stderr.log`、
+   `serial_key.log`、`serial_key_cancel*.log`、`serial_events.txt`、`raw_window.txt`、
+   `db_recent.txt`、`trigger_events_check.txt`、`cancel_evidence_1404.txt`、`table_cols.txt`。
+2. **取证过程输出**（当时为定位问题而跑的 `grep` / 状态打印，属"怎么查到的"而非"结论"）：
+   `headings.txt`、`mdsizes.txt`、`call_sites.txt`、`mainloop_map.txt`、`who_serves_5000.txt`、
+   `git_*_state*.txt`、`tag_obj_*.txt` 等。
+   这类文件保留是为了让复核者能重走排查路径，**不作为能力证据单独引用**。
+
+## 数字口径对照（为什么"19 条"和"28 条"都对，但不是同一件事）
+
+第14周的数字在不同文档里出现过 19 / 20 / 23 / 28，容易被误认为前后矛盾。实际是三类不同的东西，
+`week14/db_recheck_20261127.txt` 可直接复核：
+
+| 数字 | 含义 | 出处 |
+| :--- | :--- | :--- |
+| **23** | 断网期间进入板端环形队列的**条数**（`queue` 峰值 23/90），随后 23/23 全部发出 | `serial_retransmit_excerpt.txt`、`README.md` §5.1 |
+| **19** | 10:37:04–10:38:17 那一轮断网中，**真实设备**产生且被判为 `recovered` 的记录（DB id 16–34） | `db_recheck_20261127.txt` 逐条表 |
+| **20** | 截至 2026-11-27，库里 `data_origin='device'` 的 `recovered` 总数 —— 比 19 多出的 1 条是 id=48（11:05:28 另一次短断网） | 同上 |
+| **28** | 库里 `recovered` 总行数 = 20（device）+ 9（`simulated`）− 1；**`simulated` 的 9 行是取证脚本注入，不得计入实机成果** | 同上，脚本末尾有专门提示 |
+
+> 结论：对外只能引用 **19 条（单轮实测）** 或 **20 条（含另一次短断网）**，
+> 且必须说明"另有 9 条为注入数据，已单独标注"。把 28 当成实机补传数是错的。
+
+## 未纳入本目录的证据（说明原因，不隐瞒）
+
+| 证据 | 现状 | 原因 |
+| :--- | :--- | :--- |
+| 数据库本体 `sensor_data.db` | 未入库 | 体积大、可由 `.py` 脚本重建；库内数据已通过 `db_check.txt` / `sensor_history_week14.json` 逐条导出 |
+| 第16周同伴测试现场记录 | 仅 README 文字，无录屏/埋点 | 当时未录，事后无法补拍；已在 `week16_usability_test/README.md` 如实标注 |
+| 真实模型推理日志 | **不存在** | 第4/8/9/13周从未接入真实模型（`DEEPSEEK_API_KEY` 为空、`ENABLE_MOCK_VISION=True`），无日志可归档，属未完成项 |
+| 板载麦克风音频 | **不存在** | I2S 音频链路未打通，第5/6周走浏览器 Web Speech API，无音频文件留痕 |

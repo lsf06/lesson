@@ -1,0 +1,3 @@
+﻿app.py:212: @app.route('/api/request_collection', methods=['POST'])
+app.py:213: def request_collection():
+index.html:211: fetch('/api/request_collection',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device_id:'group01_esp32s3eye'})})

@@ -1,0 +1,109 @@
+﻿=== 10:34:09: SerialException("could not open port 'COM4': FileNotFoundError(2, '绯荤粺鎵句笉鍒版寚瀹氱殑鏂囦欢銆?, None, 2)") ===
+=== 10:34:10: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:34:12 E BOD: Brownout detector was triggered
+=== 10:34:12: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:13: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:15: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:16: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:18: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:19: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:34:21 E BOD: Brownout detector was triggered
+=== 10:34:21: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:22: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:24: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:26: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:27: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:29: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:34:30 E BOD: Brownout detector was triggered
+=== 10:34:30: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:32: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:33: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:35: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:37: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:38: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:34:40 E BOD: Brownout detector was triggered
+=== 10:34:40: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:41: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:43: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:44: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:46: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:48: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:49: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:51: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:34:52 E BOD: Brownout detector was triggered
+=== 10:34:52: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:54: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:56: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:57: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:34:59: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:01: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:02: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:04: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:06: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:07: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:09: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:11: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:35:19 E BOD: Brownout detector was triggered
+=== 10:35:19: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:35:22 E BOD: Brownout detector was triggered
+=== 10:35:22: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:24: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:26: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:28: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:29: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:31: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:33: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:34: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:36: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:38: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:40: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:41: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:50: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+=== 10:35:52: SerialException("ClearCommError failed (PermissionError(13, '璁惧涓嶈瘑鍒鍛戒护銆?, None, 22))") ===
+10:37:04 I (118) esp_image: segment 1: paddr=00038658 vaddr=3fc9e800 sizeW (13549) MAIN: Server unreachable (2 consecutive failures), collecting for local cache (queue=0/90)
+10:37:04 I (13579) MAIN: Cached locally (queue=1/90)
+10:37:08 W (17599) MAIN: Server unreachable (3 consecutive failures), collecting for local cache (queue=1/90)
+10:37:08 I (17629) MAIN: Cached locally (queue=2/90)
+10:37:12 W (21649) MAIN: Server unreachable (4 consecutive failures), collecting for local cache (queue=2/90)
+10:37:12 I (21679) MAIN: Cached locally (queue=3/90)
+10:37:16 W (25699) MAIN: Server unreachable (5 consecutive failures), collecting for local cache (queue=3/90)
+10:37:16 I (25729) MAIN: Cached locally (queue=4/90)
+10:37:20 W (29749) MAIN: Server unreachable (6 consecutive failures), collecting for local cache (queue=4/90)
+10:37:20 I (29779) MAIN: Cached locally (queue=5/90)
+10:37:24 W (33799) MAIN: Server unreachable (7 consecutive failures), collecting for local cache (queue=5/90)
+10:37:24 I (33829) MAIN: Cached locally (queue=6/90)
+10:37:28 W (37849) MAIN: Server unreachable (8 consecutive failures), collecting for local cache (queue=6/90)
+10:37:28 I (37879) MAIN: Cached locally (queue=7/90)
+10:37:32 W (41899) MAIN: Server unreachable (9 consecutive failures), collecting for local cache (queue=7/90)
+10:37:32 I (41929) MAIN: Cached locally (queue=8/90)
+10:37:36 W (45949) MAIN: Server unreachable (10 consecutive failures), collecting for local cache (queue=8/90)
+10:37:36 I (45979) MAIN: Cached locally (queue=9/90)
+10:37:40 W (49999) MAIN: Server unreachable (11 consecutive failures), collecting for local cache (queue=9/90)
+10:37:40 I (50029) MAIN: Cached locally (queue=10/90)
+10:37:44 W (54049) MAIN: Server unreachable (12 consecutive failures), collecting for local cache (queue=10/90)
+10:37:44 I (54079) MAIN: Cached locally (queue=11/90)
+10:37:48 W (58099) MAIN: Server unreachable (13 consecutive failures), collecting for local cache (queue=11/90)
+10:37:48 I (58129) MAIN: Cached locally (queue=12/90)
+10:37:52 W (62149) MAIN: Server unreachable (14 consecutive failures), collecting for local cache (queue=12/90)
+10:37:53 I (62179) MAIN: Cached locally (queue=13/90)
+10:37:57 W (66199) MAIN: Server unreachable (15 consecutive failures), collecting for local cache (queue=13/90)
+10:37:57 I (66229) MAIN: Cached locally (queue=14/90)
+10:38:01 W (70249) MAIN: Server unreachable (16 consecutive failures), collecting for local cache (queue=14/90)
+10:38:01 I (70279) MAIN: Cached locally (queue=15/90)
+10:38:05 W (74299) MAIN: Server unreachable (17 consecutive failures), collecting for local cache (queue=15/90)
+10:38:05 I (74329) MAIN: Cached locally (queue=16/90)
+10:38:09 W (78349) MAIN: Server unreachable (18 consecutive failures), collecting for local cache (queue=16/90)
+10:38:09 I (78379) MAIN: Cached locally (queue=17/90)
+10:38:13 W (82399) MAIN: Server unreachable (19 consecutive failures), collecting for local cache (queue=17/90)
+10:38:13 I (82429) MAIN: Cached locally (queue=18/90)
+10:38:17 W (86449) MAIN: Server unreachable (20 consecutive failures), collecting for local cache (queue=18/90)
+10:38:17 I (86479) MAIN: Cached locally (queue=19/90)
+10:38:21 W (90499) MAIN: Server unreachable (21 consecutive failures), collecting for local cache (queue=19/90)
+10:38:21 I (90529) MAIN: Cached locally (queue=20/90)
+10:38:25 W (94549) MAIN: Server unreachable (22 consecutive failures), collecting for local cache (queue=20/90)
+10:38:25 I (94579) MAIN: Cached locally (queue=21/90)
+10:38:29 W (98599) MAIN: Server unreachable (23 consecutive failures), collecting for local cache (queue=21/90)
+10:38:29 I (98629) MAIN: Cached locally (queue=22/90)
+10:38:33 W (102649) MAIN: Server unreachable (24 consecutive failures), collecting for local cache (queue=22/90)
+10:38:33 I (102679) MAIN: Cached locally (queue=23/90)
+10:38:51 I (120209) MAIN: RETRANSMIT done: 23/23 records sent, 0 remain in queue

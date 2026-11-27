@@ -1,0 +1,427 @@
+﻿mtime=13:40:21 size=7798448
+--- Trigger ACK / Cancel ---
+[2026-09-30 13:43:52] INFO Trigger ACK: event_id=20260930_134352_D8B6 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:08] INFO Cancel: event_id=20260930_134352_D8B6 rows_affected=1
+[2026-09-30 13:44:41] INFO Trigger ACK: event_id=20260930_134441_0163 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:44] INFO Cancel: event_id=20260930_134441_0163 rows_affected=1
+[2026-09-30 13:44:52] INFO Trigger ACK: event_id=20260930_134452_730B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:52] INFO Cancel: event_id=20260930_134452_730B rows_affected=1
+[2026-09-30 13:44:53] INFO Trigger ACK: event_id=20260930_134453_AB44 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:54] INFO Cancel: event_id=20260930_134453_AB44 rows_affected=1
+[2026-09-30 13:44:54] INFO Trigger ACK: event_id=20260930_134454_D122 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:55] INFO Cancel: event_id=20260930_134454_D122 rows_affected=1
+[2026-09-30 13:44:56] INFO Trigger ACK: event_id=20260930_134456_0C37 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:56] INFO Cancel: event_id=20260930_134456_0C37 rows_affected=1
+[2026-09-30 13:44:57] INFO Trigger ACK: event_id=20260930_134457_8D4A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:44:58] INFO Cancel: event_id=20260930_134457_8D4A rows_affected=1
+[2026-09-30 13:45:06] INFO Trigger ACK: event_id=20260930_134505_A151 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:45:06] INFO Cancel: event_id=20260930_134505_A151 rows_affected=1
+[2026-09-30 13:45:07] INFO Trigger ACK: event_id=20260930_134507_4552 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:45:07] INFO Cancel: event_id=20260930_134507_4552 rows_affected=1
+[2026-09-30 13:45:08] INFO Trigger ACK: event_id=20260930_134508_81C5 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:45:08] INFO Cancel: event_id=20260930_134508_81C5 rows_affected=1
+[2026-09-30 13:45:09] INFO Cancel: event_id=20260930_134508_D16B rows_affected=0
+[2026-09-30 13:45:09] INFO Cancel: event_id=20260930_134509_0D6C rows_affected=0
+[2026-09-30 13:45:10] INFO Trigger ACK: event_id=20260930_134509_801F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:45:10] INFO Cancel: event_id=20260930_134509_801F rows_affected=1
+[2026-09-30 13:45:10] INFO Trigger ACK: event_id=20260930_134510_E0F7 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:25] INFO Cancel: event_id=20260930_134510_E0F7 rows_affected=1
+[2026-09-30 13:53:27] INFO Trigger ACK: event_id=20260930_135326_B9C1 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:27] INFO Cancel: event_id=20260930_135326_B9C1 rows_affected=1
+[2026-09-30 13:53:28] INFO Trigger ACK: event_id=20260930_135328_63C9 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:28] INFO Cancel: event_id=20260930_135328_63C9 rows_affected=1
+[2026-09-30 13:53:33] INFO Trigger ACK: event_id=20260930_135333_7E16 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:34] INFO Cancel: event_id=20260930_135333_7E16 rows_affected=1
+[2026-09-30 13:53:35] INFO Trigger ACK: event_id=20260930_135335_492F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:36] INFO Cancel: event_id=20260930_135335_492F rows_affected=1
+[2026-09-30 13:53:36] INFO Trigger ACK: event_id=20260930_135336_D489 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:36] INFO Cancel: event_id=20260930_135336_D489 rows_affected=1
+[2026-09-30 13:53:42] INFO Trigger ACK: event_id=20260930_135342_D68D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:43] INFO Cancel: event_id=20260930_135342_D68D rows_affected=1
+[2026-09-30 13:53:43] INFO Trigger ACK: event_id=20260930_135343_3031 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:44] INFO Cancel: event_id=20260930_135343_3031 rows_affected=1
+[2026-09-30 13:53:44] INFO Trigger ACK: event_id=20260930_135344_F759 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:44] INFO Cancel: event_id=20260930_135344_F759 rows_affected=1
+[2026-09-30 13:53:45] INFO Trigger ACK: event_id=20260930_135345_3890 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:45] INFO Cancel: event_id=20260930_135345_3890 rows_affected=1
+[2026-09-30 13:53:46] INFO Trigger ACK: event_id=20260930_135346_5173 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:47] INFO Cancel: event_id=20260930_135346_5173 rows_affected=1
+[2026-09-30 13:53:47] INFO Trigger ACK: event_id=20260930_135347_E61E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:48] INFO Cancel: event_id=20260930_135347_E61E rows_affected=1
+[2026-09-30 13:53:56] INFO Trigger ACK: event_id=20260930_135356_CE87 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:53:57] INFO Cancel: event_id=20260930_135356_CE87 rows_affected=1
+[2026-09-30 13:53:57] INFO Trigger ACK: event_id=20260930_135357_804D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 13:55:09] INFO Cancel: event_id=20260930_135357_804D rows_affected=1
+[2026-09-30 13:55:10] INFO Trigger ACK: event_id=20260930_135509_8ABF device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:10] INFO Trigger ACK: event_id=20260930_142909_9B3D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:11] INFO Cancel: event_id=20260930_142909_9B3D rows_affected=1
+[2026-09-30 14:29:12] INFO Cancel: event_id=20260930_142910_DA3D rows_affected=0
+[2026-09-30 14:29:13] INFO Cancel: event_id=20260930_142911_583A rows_affected=0
+[2026-09-30 14:29:13] INFO Cancel: event_id=20260930_142912_AC07 rows_affected=0
+[2026-09-30 14:29:14] INFO Trigger ACK: event_id=20260930_142913_7522 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:21] INFO Cancel: event_id=20260930_142913_7522 rows_affected=1
+[2026-09-30 14:29:22] INFO Trigger ACK: event_id=20260930_142922_9311 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:23] INFO Cancel: event_id=20260930_142922_9311 rows_affected=1
+[2026-09-30 14:29:23] INFO Trigger ACK: event_id=20260930_142923_5A44 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:24] INFO Cancel: event_id=20260930_142923_5A44 rows_affected=1
+[2026-09-30 14:29:24] INFO Trigger ACK: event_id=20260930_142924_B591 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:24] INFO Cancel: event_id=20260930_142924_B591 rows_affected=1
+[2026-09-30 14:29:25] INFO Trigger ACK: event_id=20260930_142925_AD6D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:26] INFO Cancel: event_id=20260930_142925_AD6D rows_affected=1
+[2026-09-30 14:29:26] INFO Trigger ACK: event_id=20260930_142926_3DEB device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:27] INFO Cancel: event_id=20260930_142926_3DEB rows_affected=1
+[2026-09-30 14:29:27] INFO Trigger ACK: event_id=20260930_142927_1FE7 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:28] INFO Cancel: event_id=20260930_142927_1FE7 rows_affected=1
+[2026-09-30 14:29:28] INFO Trigger ACK: event_id=20260930_142928_B84E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:29] INFO Cancel: event_id=20260930_142928_B84E rows_affected=1
+[2026-09-30 14:29:29] INFO Trigger ACK: event_id=20260930_142929_5280 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:30] INFO Cancel: event_id=20260930_142929_5280 rows_affected=1
+[2026-09-30 14:29:30] INFO Trigger ACK: event_id=20260930_142930_3D74 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:30] INFO Cancel: event_id=20260930_142930_3D74 rows_affected=1
+[2026-09-30 14:29:31] INFO Trigger ACK: event_id=20260930_142930_0DFE device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:31] INFO Cancel: event_id=20260930_142930_0DFE rows_affected=1
+[2026-09-30 14:29:32] INFO Trigger ACK: event_id=20260930_142931_897B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:34] INFO Cancel: event_id=20260930_142931_897B rows_affected=1
+[2026-09-30 14:29:35] INFO Trigger ACK: event_id=20260930_142935_C2FA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:36] INFO Cancel: event_id=20260930_142935_C2FA rows_affected=1
+[2026-09-30 14:29:36] INFO Trigger ACK: event_id=20260930_142936_D1E5 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:37] INFO Cancel: event_id=20260930_142936_D1E5 rows_affected=1
+[2026-09-30 14:29:38] INFO Trigger ACK: event_id=20260930_142937_7F4A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:38] INFO Cancel: event_id=20260930_142937_7F4A rows_affected=1
+[2026-09-30 14:29:39] INFO Trigger ACK: event_id=20260930_142939_C1B3 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:40] INFO Cancel: event_id=20260930_142939_C1B3 rows_affected=1
+[2026-09-30 14:29:40] INFO Trigger ACK: event_id=20260930_142940_037A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:40] INFO Cancel: event_id=20260930_142940_037A rows_affected=1
+[2026-09-30 14:29:41] INFO Trigger ACK: event_id=20260930_142941_554A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:42] INFO Cancel: event_id=20260930_142941_554A rows_affected=1
+[2026-09-30 14:29:42] INFO Trigger ACK: event_id=20260930_142942_EEA1 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:43] INFO Cancel: event_id=20260930_142942_EEA1 rows_affected=1
+[2026-09-30 14:29:44] INFO Trigger ACK: event_id=20260930_142944_A0DA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:44] INFO Cancel: event_id=20260930_142944_A0DA rows_affected=1
+[2026-09-30 14:29:45] INFO Trigger ACK: event_id=20260930_142945_2B28 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:46] INFO Cancel: event_id=20260930_142945_2B28 rows_affected=1
+[2026-09-30 14:29:46] INFO Trigger ACK: event_id=20260930_142946_04FA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:47] INFO Cancel: event_id=20260930_142946_04FA rows_affected=1
+[2026-09-30 14:29:47] INFO Trigger ACK: event_id=20260930_142947_4D36 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:48] INFO Cancel: event_id=20260930_142947_4D36 rows_affected=1
+[2026-09-30 14:29:48] INFO Trigger ACK: event_id=20260930_142948_6BCA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:49] INFO Cancel: event_id=20260930_142948_6BCA rows_affected=1
+[2026-09-30 14:29:49] INFO Trigger ACK: event_id=20260930_142949_7B2B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:50] INFO Cancel: event_id=20260930_142949_7B2B rows_affected=1
+[2026-09-30 14:29:51] INFO Trigger ACK: event_id=20260930_142951_6114 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:52] INFO Cancel: event_id=20260930_142951_6114 rows_affected=1
+[2026-09-30 14:29:53] INFO Trigger ACK: event_id=20260930_142953_8870 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:54] INFO Cancel: event_id=20260930_142953_8870 rows_affected=1
+[2026-09-30 14:29:55] INFO Trigger ACK: event_id=20260930_142955_74D7 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:56] INFO Cancel: event_id=20260930_142955_74D7 rows_affected=1
+[2026-09-30 14:29:56] INFO Trigger ACK: event_id=20260930_142956_C641 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:57] INFO Cancel: event_id=20260930_142956_C641 rows_affected=1
+[2026-09-30 14:29:58] INFO Trigger ACK: event_id=20260930_142957_6C5C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:58] INFO Cancel: event_id=20260930_142957_6C5C rows_affected=1
+[2026-09-30 14:29:58] INFO Trigger ACK: event_id=20260930_142958_940C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:29:59] INFO Cancel: event_id=20260930_142958_940C rows_affected=1
+[2026-09-30 14:30:06] INFO Trigger ACK: event_id=20260930_143005_0768 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:06] INFO Cancel: event_id=20260930_143005_0768 rows_affected=1
+[2026-09-30 14:30:07] INFO Trigger ACK: event_id=20260930_143006_A55E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:07] INFO Cancel: event_id=20260930_143006_A55E rows_affected=1
+[2026-09-30 14:30:08] INFO Trigger ACK: event_id=20260930_143007_51B9 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:08] INFO Cancel: event_id=20260930_143007_51B9 rows_affected=1
+[2026-09-30 14:30:09] INFO Trigger ACK: event_id=20260930_143009_E29C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:10] INFO Cancel: event_id=20260930_143009_E29C rows_affected=1
+[2026-09-30 14:30:11] INFO Trigger ACK: event_id=20260930_143011_D4AA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:12] INFO Cancel: event_id=20260930_143011_D4AA rows_affected=1
+[2026-09-30 14:30:12] INFO Trigger ACK: event_id=20260930_143012_9982 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:12] INFO Cancel: event_id=20260930_143012_9982 rows_affected=1
+[2026-09-30 14:30:13] INFO Trigger ACK: event_id=20260930_143013_ACD4 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:13] INFO Cancel: event_id=20260930_143013_ACD4 rows_affected=1
+[2026-09-30 14:30:13] INFO Trigger ACK: event_id=20260930_143013_95C2 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:14] INFO Cancel: event_id=20260930_143013_95C2 rows_affected=1
+[2026-09-30 14:30:14] INFO Trigger ACK: event_id=20260930_143014_78E2 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:15] INFO Cancel: event_id=20260930_143014_78E2 rows_affected=1
+[2026-09-30 14:30:15] INFO Trigger ACK: event_id=20260930_143015_E697 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:16] INFO Cancel: event_id=20260930_143015_E697 rows_affected=1
+[2026-09-30 14:30:16] INFO Trigger ACK: event_id=20260930_143016_C064 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:17] INFO Cancel: event_id=20260930_143016_C064 rows_affected=1
+[2026-09-30 14:30:17] INFO Trigger ACK: event_id=20260930_143017_338C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:18] INFO Cancel: event_id=20260930_143017_338C rows_affected=1
+[2026-09-30 14:30:19] INFO Trigger ACK: event_id=20260930_143018_E457 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:19] INFO Cancel: event_id=20260930_143018_E457 rows_affected=1
+[2026-09-30 14:30:20] INFO Trigger ACK: event_id=20260930_143020_702A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:30:21] INFO Cancel: event_id=20260930_143020_702A rows_affected=1
+[2026-09-30 14:30:22] INFO Trigger ACK: event_id=20260930_143021_A9CE device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:54:14] INFO Cancel: event_id=20260930_143021_A9CE rows_affected=1
+[2026-09-30 14:54:15] INFO Trigger ACK: event_id=20260930_145415_8F73 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:54:16] INFO Cancel: event_id=20260930_145415_8F73 rows_affected=1
+[2026-09-30 14:54:16] INFO Trigger ACK: event_id=20260930_145416_825A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:54:17] INFO Cancel: event_id=20260930_145416_825A rows_affected=1
+[2026-09-30 14:54:18] INFO Trigger ACK: event_id=20260930_145417_6AA0 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:54:22] INFO Cancel: event_id=20260930_145417_6AA0 rows_affected=1
+[2026-09-30 14:54:23] INFO Trigger ACK: event_id=20260930_145423_6C01 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:54:23] INFO Cancel: event_id=20260930_145423_6C01 rows_affected=1
+[2026-09-30 14:54:24] INFO Trigger ACK: event_id=20260930_145423_09B0 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 14:54:24] INFO Cancel: event_id=20260930_145423_09B0 rows_affected=1
+[2026-09-30 14:54:25] INFO Trigger ACK: event_id=20260930_145424_07FD device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:07:13] INFO Cancel: event_id=20260930_145424_07FD rows_affected=1
+[2026-09-30 15:07:17] INFO Trigger ACK: event_id=20260930_150716_04AD device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:07:19] INFO Cancel: event_id=20260930_150716_04AD rows_affected=1
+[2026-09-30 15:07:20] INFO Trigger ACK: event_id=20260930_150720_4850 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:07:22] INFO Cancel: event_id=20260930_150720_4850 rows_affected=1
+[2026-09-30 15:07:23] INFO Trigger ACK: event_id=20260930_150722_7FC8 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:07:28] INFO Cancel: event_id=20260930_150722_7FC8 rows_affected=1
+[2026-09-30 15:07:29] INFO Trigger ACK: event_id=20260930_150729_37D3 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:07:30] INFO Cancel: event_id=20260930_150729_37D3 rows_affected=1
+[2026-09-30 15:07:32] INFO Trigger ACK: event_id=20260930_150732_751A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:07:42] INFO Cancel: event_id=20260930_150732_751A rows_affected=1
+[2026-09-30 15:07:44] INFO Trigger ACK: event_id=20260930_150744_BB6D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:08:04] INFO Trigger ACK: event_id=20260930_150804_6465 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:08:05] INFO Cancel: event_id=20260930_150804_6465 rows_affected=1
+[2026-09-30 15:08:05] INFO Trigger ACK: event_id=20260930_150805_975A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:08:06] INFO Cancel: event_id=20260930_150805_975A rows_affected=1
+[2026-09-30 15:08:06] INFO Trigger ACK: event_id=20260930_150806_B4E6 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:30] INFO Trigger ACK: event_id=20260930_155830_1E4D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:30] INFO Cancel: event_id=20260930_155830_1E4D rows_affected=1
+[2026-09-30 15:58:31] INFO Trigger ACK: event_id=20260930_155831_DCB6 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:31] INFO Cancel: event_id=20260930_155831_DCB6 rows_affected=1
+[2026-09-30 15:58:32] INFO Trigger ACK: event_id=20260930_155832_0408 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:33] INFO Cancel: event_id=20260930_155832_0408 rows_affected=1
+[2026-09-30 15:58:33] INFO Trigger ACK: event_id=20260930_155833_9400 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:54] INFO Cancel: event_id=20260930_155833_9400 rows_affected=1
+[2026-09-30 15:58:54] INFO Trigger ACK: event_id=20260930_155854_11F7 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:55] INFO Cancel: event_id=20260930_155854_11F7 rows_affected=1
+[2026-09-30 15:58:56] INFO Trigger ACK: event_id=20260930_155855_7AF8 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:58:56] INFO Cancel: event_id=20260930_155855_7AF8 rows_affected=1
+[2026-09-30 15:58:57] INFO Trigger ACK: event_id=20260930_155857_F10A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:59:05] INFO Cancel: event_id=20260930_155857_F10A rows_affected=1
+[2026-09-30 15:59:14] INFO Trigger ACK: event_id=20260930_155914_4766 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:59:15] INFO Cancel: event_id=20260930_155914_4766 rows_affected=1
+[2026-09-30 15:59:16] INFO Trigger ACK: event_id=20260930_155916_EC1A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 15:59:17] INFO Cancel: event_id=20260930_155916_EC1A rows_affected=1
+[2026-09-30 15:59:23] INFO Trigger ACK: event_id=20260930_155923_13B4 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:05] INFO Trigger ACK: event_id=20260930_160105_5B88 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:07] INFO Cancel: event_id=20260930_160105_5B88 rows_affected=1
+[2026-09-30 16:01:09] INFO Trigger ACK: event_id=20260930_160109_44C5 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:11] INFO Cancel: event_id=20260930_160109_44C5 rows_affected=1
+[2026-09-30 16:01:20] INFO Trigger ACK: event_id=20260930_160120_BF20 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:20] INFO Cancel: event_id=20260930_160120_BF20 rows_affected=1
+[2026-09-30 16:01:21] INFO Trigger ACK: event_id=20260930_160121_1ECA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:22] INFO Cancel: event_id=20260930_160121_1ECA rows_affected=1
+[2026-09-30 16:01:23] INFO Trigger ACK: event_id=20260930_160123_8237 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:24] INFO Cancel: event_id=20260930_160123_8237 rows_affected=1
+[2026-09-30 16:01:25] INFO Trigger ACK: event_id=20260930_160125_F0B5 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:28] INFO Cancel: event_id=20260930_160125_F0B5 rows_affected=1
+[2026-09-30 16:01:29] INFO Trigger ACK: event_id=20260930_160129_5EEA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:30] INFO Cancel: event_id=20260930_160129_5EEA rows_affected=1
+[2026-09-30 16:01:32] INFO Trigger ACK: event_id=20260930_160131_8E9A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:38] INFO Cancel: event_id=20260930_160131_8E9A rows_affected=1
+[2026-09-30 16:01:38] INFO Trigger ACK: event_id=20260930_160138_BE3B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:39] INFO Cancel: event_id=20260930_160138_BE3B rows_affected=1
+[2026-09-30 16:01:40] INFO Trigger ACK: event_id=20260930_160140_0580 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:41] INFO Cancel: event_id=20260930_160140_0580 rows_affected=1
+[2026-09-30 16:01:46] INFO Trigger ACK: event_id=20260930_160145_C5BB device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:47] INFO Cancel: event_id=20260930_160145_C5BB rows_affected=1
+[2026-09-30 16:01:48] INFO Trigger ACK: event_id=20260930_160147_B4A3 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:48] INFO Cancel: event_id=20260930_160147_B4A3 rows_affected=1
+[2026-09-30 16:01:49] INFO Trigger ACK: event_id=20260930_160148_66E4 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:51] INFO Cancel: event_id=20260930_160148_66E4 rows_affected=1
+[2026-09-30 16:01:52] INFO Trigger ACK: event_id=20260930_160151_7348 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:53] INFO Cancel: event_id=20260930_160151_7348 rows_affected=1
+[2026-09-30 16:01:53] INFO Trigger ACK: event_id=20260930_160153_A8E3 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:55] INFO Cancel: event_id=20260930_160153_A8E3 rows_affected=1
+[2026-09-30 16:01:55] INFO Trigger ACK: event_id=20260930_160155_9D13 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:56] INFO Cancel: event_id=20260930_160155_9D13 rows_affected=1
+[2026-09-30 16:01:57] INFO Trigger ACK: event_id=20260930_160156_096C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:01:58] INFO Cancel: event_id=20260930_160156_096C rows_affected=1
+[2026-09-30 16:02:00] INFO Trigger ACK: event_id=20260930_160200_514F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:01] INFO Cancel: event_id=20260930_160200_514F rows_affected=1
+[2026-09-30 16:02:02] INFO Trigger ACK: event_id=20260930_160201_06E2 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:05] INFO Cancel: event_id=20260930_160201_06E2 rows_affected=1
+[2026-09-30 16:02:06] INFO Trigger ACK: event_id=20260930_160206_F31B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:07] INFO Cancel: event_id=20260930_160206_F31B rows_affected=1
+[2026-09-30 16:02:08] INFO Trigger ACK: event_id=20260930_160208_26BD device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:09] INFO Cancel: event_id=20260930_160208_26BD rows_affected=1
+[2026-09-30 16:02:09] INFO Trigger ACK: event_id=20260930_160209_502C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:11] INFO Cancel: event_id=20260930_160209_502C rows_affected=1
+[2026-09-30 16:02:11] INFO Trigger ACK: event_id=20260930_160211_08CF device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:24] INFO Trigger ACK: event_id=20260930_160224_E76F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:25] INFO Cancel: event_id=20260930_160224_E76F rows_affected=1
+[2026-09-30 16:02:26] INFO Trigger ACK: event_id=20260930_160225_3A23 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:27] INFO Cancel: event_id=20260930_160225_3A23 rows_affected=1
+[2026-09-30 16:02:28] INFO Trigger ACK: event_id=20260930_160228_A767 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:29] INFO Cancel: event_id=20260930_160228_A767 rows_affected=1
+[2026-09-30 16:02:29] INFO Trigger ACK: event_id=20260930_160229_77AC device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:30] INFO Cancel: event_id=20260930_160229_77AC rows_affected=1
+[2026-09-30 16:02:31] INFO Trigger ACK: event_id=20260930_160231_82D4 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:02:32] INFO Cancel: event_id=20260930_160231_82D4 rows_affected=1
+[2026-09-30 16:17:06] INFO Trigger ACK: event_id=20260930_161705_2E03 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:17:07] INFO Cancel: event_id=20260930_161705_2E03 rows_affected=1
+[2026-09-30 16:17:08] INFO Trigger ACK: event_id=20260930_161708_6AA4 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:17:09] INFO Cancel: event_id=20260930_161708_6AA4 rows_affected=1
+[2026-09-30 16:49:14] INFO Trigger ACK: event_id=20260930_164914_315F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:16] INFO Cancel: event_id=20260930_164914_315F rows_affected=1
+[2026-09-30 16:49:16] INFO Trigger ACK: event_id=20260930_164916_688A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:18] INFO Cancel: event_id=20260930_164916_688A rows_affected=1
+[2026-09-30 16:49:19] INFO Trigger ACK: event_id=20260930_164918_FB29 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:24] INFO Cancel: event_id=20260930_164918_FB29 rows_affected=1
+[2026-09-30 16:49:25] INFO Trigger ACK: event_id=20260930_164925_343A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:26] INFO Cancel: event_id=20260930_164925_343A rows_affected=1
+[2026-09-30 16:49:26] INFO Trigger ACK: event_id=20260930_164926_B749 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:27] INFO Cancel: event_id=20260930_164926_B749 rows_affected=1
+[2026-09-30 16:49:27] INFO Trigger ACK: event_id=20260930_164927_305A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:28] INFO Cancel: event_id=20260930_164927_305A rows_affected=1
+[2026-09-30 16:49:29] INFO Trigger ACK: event_id=20260930_164928_F330 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:40] INFO Cancel: event_id=20260930_164928_F330 rows_affected=1
+[2026-09-30 16:49:41] INFO Trigger ACK: event_id=20260930_164941_DC98 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:42] INFO Cancel: event_id=20260930_164941_DC98 rows_affected=1
+[2026-09-30 16:49:42] INFO Trigger ACK: event_id=20260930_164942_BBB5 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:43] INFO Cancel: event_id=20260930_164942_BBB5 rows_affected=1
+[2026-09-30 16:49:43] INFO Trigger ACK: event_id=20260930_164943_14BE device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:43] INFO Cancel: event_id=20260930_164943_14BE rows_affected=1
+[2026-09-30 16:49:44] INFO Trigger ACK: event_id=20260930_164943_9F73 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:44] INFO Cancel: event_id=20260930_164943_9F73 rows_affected=1
+[2026-09-30 16:49:44] INFO Trigger ACK: event_id=20260930_164944_AEC1 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:44] INFO Cancel: event_id=20260930_164944_AEC1 rows_affected=1
+[2026-09-30 16:49:45] INFO Trigger ACK: event_id=20260930_164944_07B7 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:45] INFO Cancel: event_id=20260930_164944_07B7 rows_affected=1
+[2026-09-30 16:49:45] INFO Trigger ACK: event_id=20260930_164945_E992 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:45] INFO Cancel: event_id=20260930_164945_E992 rows_affected=1
+[2026-09-30 16:49:46] INFO Trigger ACK: event_id=20260930_164946_E9ED device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:46] INFO Cancel: event_id=20260930_164946_E9ED rows_affected=1
+[2026-09-30 16:49:47] INFO Trigger ACK: event_id=20260930_164946_C571 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:47] INFO Cancel: event_id=20260930_164946_C571 rows_affected=1
+[2026-09-30 16:49:47] INFO Trigger ACK: event_id=20260930_164947_8B5E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:48] INFO Cancel: event_id=20260930_164947_8B5E rows_affected=1
+[2026-09-30 16:49:48] INFO Trigger ACK: event_id=20260930_164948_F1DA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:49] INFO Cancel: event_id=20260930_164948_F1DA rows_affected=1
+[2026-09-30 16:49:50] INFO Trigger ACK: event_id=20260930_164949_99C9 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 16:49:50] INFO Cancel: event_id=20260930_164949_99C9 rows_affected=1
+[2026-09-30 18:01:29] INFO Trigger ACK: event_id=20260930_180129_BF13 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:01:29] INFO Cancel: event_id=20260930_180129_BF13 rows_affected=1
+[2026-09-30 18:01:30] INFO Trigger ACK: event_id=20260930_180130_EB1A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:01:31] INFO Cancel: event_id=20260930_180130_EB1A rows_affected=1
+[2026-09-30 18:01:31] INFO Trigger ACK: event_id=20260930_180131_53DE device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:01:32] INFO Cancel: event_id=20260930_180131_53DE rows_affected=1
+[2026-09-30 18:01:32] INFO Trigger ACK: event_id=20260930_180132_A69F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:01:33] INFO Cancel: event_id=20260930_180132_A69F rows_affected=1
+[2026-09-30 18:01:33] INFO Trigger ACK: event_id=20260930_180133_9606 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:01:34] INFO Cancel: event_id=20260930_180133_9606 rows_affected=1
+[2026-09-30 18:01:35] INFO Trigger ACK: event_id=20260930_180135_CD36 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:01:35] INFO Cancel: event_id=20260930_180135_CD36 rows_affected=1
+[2026-09-30 18:04:28] INFO Trigger ACK: event_id=20260930_180428_0FC6 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:04:29] INFO Cancel: event_id=20260930_180428_0FC6 rows_affected=1
+[2026-09-30 18:04:30] INFO Trigger ACK: event_id=20260930_180430_739C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:04:30] INFO Cancel: event_id=20260930_180430_739C rows_affected=1
+[2026-09-30 18:04:31] INFO Trigger ACK: event_id=20260930_180431_03E3 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:04:32] INFO Cancel: event_id=20260930_180431_03E3 rows_affected=1
+[2026-09-30 18:04:32] INFO Trigger ACK: event_id=20260930_180432_5CF8 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:04:33] INFO Cancel: event_id=20260930_180432_5CF8 rows_affected=1
+[2026-09-30 18:04:33] INFO Trigger ACK: event_id=20260930_180433_B640 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:04:34] INFO Cancel: event_id=20260930_180433_B640 rows_affected=1
+[2026-09-30 18:13:43] INFO Trigger ACK: event_id=20260930_181343_0FAB device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:13:45] INFO Cancel: event_id=20260930_181343_0FAB rows_affected=1
+[2026-09-30 18:19:53] INFO Trigger ACK: event_id=20260930_181953_3C2F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:19:55] INFO Cancel: event_id=20260930_181953_3C2F rows_affected=1
+[2026-09-30 18:19:56] INFO Trigger ACK: event_id=20260930_181956_B668 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:19:59] INFO Cancel: event_id=20260930_181956_B668 rows_affected=1
+[2026-09-30 18:28:29] INFO Trigger ACK: event_id=20260930_182829_8F4C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:28:41] INFO Cancel: event_id=20260930_182829_8F4C rows_affected=1
+[2026-09-30 18:28:43] INFO Trigger ACK: event_id=20260930_182843_E23C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:28:44] INFO Cancel: event_id=20260930_182843_E23C rows_affected=1
+[2026-09-30 18:29:21] INFO Trigger ACK: event_id=20260930_182921_82DE device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:29:23] INFO Cancel: event_id=20260930_182921_82DE rows_affected=1
+[2026-09-30 18:29:24] INFO Trigger ACK: event_id=20260930_182924_AAF0 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:29:25] INFO Cancel: event_id=20260930_182924_AAF0 rows_affected=1
+[2026-09-30 18:29:26] INFO Trigger ACK: event_id=20260930_182926_E5C8 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:29:28] INFO Cancel: event_id=20260930_182926_E5C8 rows_affected=1
+[2026-09-30 18:29:29] INFO Trigger ACK: event_id=20260930_182929_8D70 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:29:31] INFO Cancel: event_id=20260930_182929_8D70 rows_affected=1
+[2026-09-30 18:48:50] INFO Trigger ACK: event_id=20260930_184850_8EFB device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:48:53] INFO Cancel: event_id=20260930_184850_8EFB rows_affected=1
+[2026-09-30 18:48:55] INFO Trigger ACK: event_id=20260930_184854_F499 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:48:56] INFO Cancel: event_id=20260930_184854_F499 rows_affected=1
+[2026-09-30 18:48:58] INFO Trigger ACK: event_id=20260930_184858_936A device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:49:00] INFO Cancel: event_id=20260930_184858_936A rows_affected=1
+[2026-09-30 18:50:00] INFO Trigger ACK: event_id=20260930_185000_6ACB device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:01] INFO Cancel: event_id=20260930_185000_6ACB rows_affected=1
+[2026-09-30 18:50:02] INFO Trigger ACK: event_id=20260930_185002_CF99 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:04] INFO Cancel: event_id=20260930_185002_CF99 rows_affected=1
+[2026-09-30 18:50:05] INFO Trigger ACK: event_id=20260930_185005_A7F2 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:06] INFO Cancel: event_id=20260930_185005_A7F2 rows_affected=1
+[2026-09-30 18:50:13] INFO Trigger ACK: event_id=20260930_185013_3F19 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:14] INFO Cancel: event_id=20260930_185013_3F19 rows_affected=1
+[2026-09-30 18:50:15] INFO Trigger ACK: event_id=20260930_185015_DA1E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:16] INFO Cancel: event_id=20260930_185015_DA1E rows_affected=1
+[2026-09-30 18:50:17] INFO Trigger ACK: event_id=20260930_185017_C5CD device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:18] INFO Cancel: event_id=20260930_185017_C5CD rows_affected=1
+[2026-09-30 18:50:19] INFO Trigger ACK: event_id=20260930_185018_E5DA device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:20] INFO Cancel: event_id=20260930_185018_E5DA rows_affected=1
+[2026-09-30 18:50:20] INFO Trigger ACK: event_id=20260930_185021_3EE6 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:29] INFO Cancel: event_id=20260930_185021_3EE6 rows_affected=1
+[2026-09-30 18:50:30] INFO Trigger ACK: event_id=20260930_185030_C60F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:31] INFO Cancel: event_id=20260930_185030_C60F rows_affected=1
+[2026-09-30 18:50:55] INFO Trigger ACK: event_id=20260930_185055_043B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:56] INFO Cancel: event_id=20260930_185055_043B rows_affected=1
+[2026-09-30 18:50:57] INFO Trigger ACK: event_id=20260930_185057_1297 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:50:58] INFO Cancel: event_id=20260930_185057_1297 rows_affected=1
+[2026-09-30 18:50:59] INFO Trigger ACK: event_id=20260930_185059_C9BE device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:00] INFO Cancel: event_id=20260930_185059_C9BE rows_affected=1
+[2026-09-30 18:51:04] INFO Trigger ACK: event_id=20260930_185104_770B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:05] INFO Cancel: event_id=20260930_185104_770B rows_affected=1
+[2026-09-30 18:51:05] INFO Trigger ACK: event_id=20260930_185105_B5D7 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:06] INFO Cancel: event_id=20260930_185105_B5D7 rows_affected=1
+[2026-09-30 18:51:07] INFO Trigger ACK: event_id=20260930_185107_023B device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:08] INFO Cancel: event_id=20260930_185107_023B rows_affected=1
+[2026-09-30 18:51:08] INFO Trigger ACK: event_id=20260930_185109_E65F device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:34] INFO Cancel: event_id=20260930_185123_F95F rows_affected=0
+[2026-09-30 18:51:34] INFO Trigger ACK: event_id=20260930_185125_087E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:34] INFO Cancel: event_id=20260930_185130_7564 rows_affected=0
+[2026-09-30 18:51:40] INFO Cancel: event_id=20260930_185131_D2AA rows_affected=0
+[2026-09-30 18:51:40] INFO Trigger ACK: event_id=20260930_185140_226D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:42] INFO Cancel: event_id=20260930_185140_226D rows_affected=1
+[2026-09-30 18:51:42] INFO Trigger ACK: event_id=20260930_185142_8809 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:44] INFO Cancel: event_id=20260930_185142_8809 rows_affected=1
+[2026-09-30 18:51:45] INFO Trigger ACK: event_id=20260930_185145_AA50 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:46] INFO Cancel: event_id=20260930_185145_AA50 rows_affected=1
+[2026-09-30 18:51:47] INFO Trigger ACK: event_id=20260930_185147_7B4E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:48] INFO Cancel: event_id=20260930_185147_7B4E rows_affected=1
+[2026-09-30 18:51:49] INFO Trigger ACK: event_id=20260930_185149_C54E device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:51:50] INFO Cancel: event_id=20260930_185149_C54E rows_affected=1
+[2026-09-30 18:52:31] INFO Cancel: event_id=20260930_185211_DF75 rows_affected=0
+[2026-09-30 18:52:31] INFO Cancel: event_id=20260930_185216_CCBC rows_affected=0
+[2026-09-30 18:52:31] INFO Trigger ACK: event_id=20260930_185216_9FED device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:31] INFO Trigger ACK: event_id=20260930_185229_DDC6 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:32] INFO Trigger ACK: event_id=20260930_185232_8EA9 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:33] INFO Cancel: event_id=20260930_185232_8EA9 rows_affected=1
+[2026-09-30 18:52:34] INFO Trigger ACK: event_id=20260930_185234_5E6D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:35] INFO Cancel: event_id=20260930_185234_5E6D rows_affected=1
+[2026-09-30 18:52:37] INFO Trigger ACK: event_id=20260930_185237_3402 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:38] INFO Cancel: event_id=20260930_185237_3402 rows_affected=1
+[2026-09-30 18:52:45] INFO Trigger ACK: event_id=20260930_185245_F225 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:46] INFO Cancel: event_id=20260930_185245_F225 rows_affected=1
+[2026-09-30 18:52:47] INFO Trigger ACK: event_id=20260930_185247_EEFC device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:48] INFO Cancel: event_id=20260930_185247_EEFC rows_affected=1
+[2026-09-30 18:52:50] INFO Trigger ACK: event_id=20260930_185250_B9A2 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:51] INFO Cancel: event_id=20260930_185250_B9A2 rows_affected=1
+[2026-09-30 18:52:52] INFO Trigger ACK: event_id=20260930_185252_6E2D device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:52:53] INFO Cancel: event_id=20260930_185252_6E2D rows_affected=1
+[2026-09-30 18:53:00] INFO Trigger ACK: event_id=20260930_185259_A293 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:53:01] INFO Cancel: event_id=20260930_185259_A293 rows_affected=1
+[2026-09-30 18:54:35] INFO Trigger ACK: event_id=20260930_185435_F9A3 device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-09-30 18:54:36] INFO Cancel: event_id=20260930_185435_F9A3 rows_affected=1
+[2026-11-02 10:02:40] INFO Trigger ACK: event_id=20261102_100240_8E4C device=group01_esp32s3eye status=REMOTE_ACKED
+[2026-11-02 11:30:51] INFO Trigger ACK: event_id=PCPROBE_1 device=pc_probe status=REMOTE_ACKED
+--- POST >>> last 15 ---
+[2026-09-30 18:53:01] INFO >>> POST /api/cancel ?   from 10.1.41.149
+[2026-09-30 18:54:35] INFO >>> POST /api/trigger ?   from 10.1.41.149
+[2026-09-30 18:54:36] INFO >>> POST /api/cancel ?   from 10.1.41.149
+[2026-11-02 10:02:19] INFO >>> POST /api/request_collection ?   from 127.0.0.1
+[2026-11-02 10:02:20] INFO >>> POST /api/upload ?   from 10.1.41.149
+[2026-11-02 10:02:24] INFO >>> POST /api/request_collection ?   from 127.0.0.1
+[2026-11-02 10:02:25] INFO >>> POST /api/upload ?   from 10.1.41.149
+[2026-11-02 10:02:40] INFO >>> POST /api/trigger ?   from 10.1.41.149
+[2026-11-02 11:23:57] INFO >>> POST /api/request_collection ?   from 127.0.0.1
+[2026-11-02 11:23:58] INFO >>> POST /api/upload ?   from 10.1.41.149
+[2026-11-02 11:24:04] INFO >>> POST /api/request_collection ?   from 127.0.0.1
+[2026-11-02 11:24:05] INFO >>> POST /api/upload ?   from 10.1.41.149
+[2026-11-02 11:30:51] INFO >>> POST /api/trigger ?   from 127.0.0.1
+[2026-11-02 13:36:34] INFO >>> POST /api/request_collection ?   from 127.0.0.1
+[2026-11-02 13:36:35] INFO >>> POST /api/upload ?   from 10.1.41.149

@@ -1,0 +1,12 @@
+﻿HEAD=ac4170b
+TAG_PEELED=ac4170b
+TAG_OBJ=2e82d83
+--- ls-remote ---
+ac4170b88f99a14d89272c2985871f220e76dda5	refs/heads/main
+2e82d83dc667f48aa3802a5dcebeab5848596355	refs/tags/v1.0-final
+--- status -sb ---
+## main
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? .gitmsg3.txt
+?? .gittag2.txt
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg

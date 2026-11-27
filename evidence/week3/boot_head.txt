@@ -1,0 +1,40 @@
+﻿
+=== capture start 2026-11-02 11:22:31 ===
+=== port COM4 opened ===
+11:22:32 I (115) esp_image: segment 1: paddr=000346e8 vaddr=3fc9cc00 sizeI (17204) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:32 
+11:22:33 I (18244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:33 
+11:22:34 I (19274) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:34 
+11:22:35 I (20354) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:35 
+11:22:36 I (21594) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:36 
+11:22:37 I (22644) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:37 
+11:22:38 I (23674) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:38 
+11:22:39 I (24884) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:39 
+11:22:40 I (25944) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:40 
+11:22:41 I (26974) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:41 
+11:22:43 I (28004) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:43 
+11:22:44 I (29244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:44 
+11:22:45 I (30274) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:45 
+11:22:46 I (31354) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:46 
+11:22:47 I (32394) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:47 
+11:22:48 I (33444) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:48 
+11:22:49 I (34664) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:49 
+11:22:50 I (35714) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:50 
+11:22:51 I (36754) MAIN: Poll response (22 bytes): {"has_request":false}

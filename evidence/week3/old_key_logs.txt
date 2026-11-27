@@ -1,0 +1,5 @@
+﻿D:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week03\serial_key.log
+D:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\mtimes.txt
+D:\lesson\xiaolin\lesson-main (1)\lesson-main\week3_key_feedback\esp32_firmware\monitor_log.txt
+D:\lesson\xiaolin\lesson-main (1)\lesson-main\week4_nlp_agent\esp32_firmware\monitor_log.txt
+D:\lesson\xiaolin\lesson-main (1)\lesson-main\week5_voice_agent\esp32_firmware\monitor_log.txt

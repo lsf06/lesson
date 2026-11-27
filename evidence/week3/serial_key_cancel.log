@@ -1,0 +1,735 @@
+
+=== capture start 2026-11-02 11:22:31 ===
+=== port COM4 opened ===
+11:22:32 I (115) esp_image: segment 1: paddr=000346e8 vaddr=3fc9cc00 sizeI (17204) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:32 
+11:22:33 I (18244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:33 
+11:22:34 I (19274) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:34 
+11:22:35 I (20354) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:35 
+11:22:36 I (21594) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:36 
+11:22:37 I (22644) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:37 
+11:22:38 I (23674) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:38 
+11:22:39 I (24884) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:39 
+11:22:40 I (25944) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:40 
+11:22:41 I (26974) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:41 
+11:22:43 I (28004) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:43 
+11:22:44 I (29244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:44 
+11:22:45 I (30274) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:45 
+11:22:46 I (31354) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:46 
+11:22:47 I (32394) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:47 
+11:22:48 I (33444) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:48 
+11:22:49 I (34664) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:49 
+11:22:50 I (35714) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:50 
+11:22:51 I (36754) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:51 
+11:22:52 I (37794) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:52 
+11:22:53 I (38874) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:53 
+11:22:53 I (38874) MAIN: STATS: ok=0 fail=0 sensor_err=0 polls=22
+11:22:54 I (39934) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:54 
+11:22:56 I (41004) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:56 
+11:22:57 I (42044) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:57 
+11:22:58 I (43094) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:58 
+11:22:59 I (44124) MAIN: Poll response (22 bytes): {"has_request":false}
+11:22:59 
+11:23:00 I (45164) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:00 
+11:23:01 I (46204) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:01 
+11:23:02 I (47264) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:02 
+11:23:03 I (48294) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:03 
+11:23:04 I (49364) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:04 
+11:23:05 I (50384) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:05 
+11:23:06 I (51514) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:06 
+11:23:07 I (52544) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:07 
+11:23:08 I (53574) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:08 
+11:23:09 I (54614) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:09 
+11:23:10 I (55724) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:10 
+11:23:11 I (56874) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:11 
+11:23:13 I (58194) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:13 
+11:23:14 I (59314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:14 
+11:23:15 I (60434) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:15 
+11:23:16 I (61474) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:16 
+11:23:17 I (62494) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:17 
+11:23:18 I (63524) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:18 
+11:23:19 I (64604) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:19 
+11:23:20 I (65654) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:20 
+11:23:21 I (66734) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:21 
+11:23:22 I (67824) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:22 
+11:23:23 I (68854) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:23 
+11:23:25 I (70034) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:25 
+11:23:25 I (70034) MAIN: STATS: ok=0 fail=0 sensor_err=0 polls=51
+11:23:26 I (71074) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:26 
+11:23:27 I (72104) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:27 
+11:23:28 I (73134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:28 
+11:23:29 I (74174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:29 
+11:23:30 I (75204) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:30 
+11:23:31 I (76244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:31 
+11:23:32 I (77284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:32 
+11:23:33 I (78344) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:33 
+11:23:34 I (79424) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:34 
+11:23:35 I (80514) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:35 
+11:23:36 I (81554) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:36 
+11:23:37 I (82584) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:37 
+11:23:38 I (83624) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:38 
+11:23:39 I (84754) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:39 
+11:23:40 I (85804) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:40 
+11:23:41 I (86844) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:41 
+11:23:42 I (87894) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:42 
+11:23:43 I (88934) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:43 
+11:23:44 I (89974) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:44 
+11:23:46 I (91064) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:46 
+11:23:47 I (92184) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:47 
+11:23:48 I (93394) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:48 
+11:23:49 I (94484) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:49 
+11:23:50 I (95564) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:50 
+11:23:51 I (96664) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:51 
+11:23:52 I (97704) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:52 
+11:23:53 I (98734) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:53 
+11:23:54 I (99874) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:54 
+11:23:55 I (100954) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:55 
+11:23:55 I (100954) MAIN: STATS: ok=0 fail=0 sensor_err=0 polls=80
+11:23:57 I (102124) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:57 
+11:23:58 I (103344) MAIN: Poll response (59 bytes): {"has_request":true,"request_id":"20261102_112357_41FBE2"}
+11:23:58 
+11:23:58 I (103354) MAIN: Poll: received request_id=20261102_112357_41FBE2
+11:23:58 REQUEST [20261102_112357_41FBE2]: ax=-0.75 ay=0.51 az=-1.04 @ 2026-11-02 11:23:58
+11:23:58 I (103374) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+11:23:58 I (103664) MAIN: UPLOAD HTTP 200 OK
+11:23:59 I (104894) MAIN: Poll response (22 bytes): {"has_request":false}
+11:23:59 
+11:24:01 I (106014) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:01 
+11:24:02 I (107054) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:02 
+11:24:03 I (108104) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:03 
+11:24:04 I (109154) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:04 
+11:24:05 I (110244) MAIN: Poll response (59 bytes): {"has_request":true,"request_id":"20261102_112404_29335A"}
+11:24:05 
+11:24:05 I (110244) MAIN: Poll: received request_id=20261102_112404_29335A
+11:24:05 REQUEST [20261102_112404_29335A]: ax=-0.75 ay=0.52 az=-1.03 @ 2026-11-02 11:24:05
+11:24:05 I (110264) MAIN: Sending trigger to URL: http://10.1.41.43:5000/api/trigger
+11:24:05 I (110464) MAIN: UPLOAD HTTP 200 OK
+11:24:06 I (111504) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:06 
+11:24:07 I (112554) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:07 
+11:24:08 I (113584) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:08 
+11:24:09 I (114624) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:09 
+11:24:10 I (115654) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:10 
+11:24:11 I (116684) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:11 
+11:24:12 I (117784) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:12 
+11:24:14 I (119134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:14 
+11:24:15 I (120444) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:15 
+11:24:16 I (121574) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:16 
+11:24:17 I (122704) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:17 
+11:24:18 I (123844) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:18 
+11:24:19 I (124894) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:19 
+11:24:20 I (125954) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:20 
+11:24:21 I (126984) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:21 
+11:24:23 I (128024) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:23 
+11:24:24 I (129064) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:24 
+11:24:25 I (130094) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:25 
+11:24:26 I (131174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:26 
+11:24:26 I (131174) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=107
+11:24:27 I (132204) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:27 
+11:24:28 I (133244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:28 
+11:24:29 I (134284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:29 
+11:24:30 I (135434) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:30 
+11:24:31 I (136474) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:31 
+11:24:32 I (137524) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:32 
+11:24:33 I (138554) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:33 
+11:24:34 I (139624) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:34 
+11:24:35 I (140774) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:35 
+11:24:36 I (141834) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:36 
+11:24:37 I (142874) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:37 
+11:24:38 I (143944) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:38 
+11:24:40 I (144994) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:40 
+11:24:41 I (146054) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:41 
+11:24:42 I (147094) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:42 
+11:24:43 I (148144) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:43 
+11:24:44 I (149184) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:44 
+11:24:45 I (150234) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:45 
+11:24:46 I (151264) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:46 
+11:24:47 I (152334) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:47 
+11:24:48 I (153374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:48 
+11:24:49 I (154444) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:49 
+11:24:50 I (155654) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:50 
+11:24:51 I (156684) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:51 
+11:24:52 I (157724) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:52 
+11:24:53 I (158754) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:53 
+11:24:54 I (159784) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:54 
+11:24:55 I (160954) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:55 
+11:24:57 I (162034) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:57 
+11:24:57 I (162044) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=136
+11:24:58 I (163084) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:58 
+11:24:59 I (164144) MAIN: Poll response (22 bytes): {"has_request":false}
+11:24:59 
+11:25:00 I (165174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:00 
+11:25:01 I (166224) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:01 
+11:25:02 I (167254) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:02 
+11:25:03 I (168284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:03 
+11:25:04 I (169324) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:04 
+11:25:05 I (170374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:05 
+11:25:06 I (171434) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:06 
+11:25:07 I (172754) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:07 
+11:25:08 I (173804) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:08 
+11:25:09 I (174844) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:09 
+11:25:10 I (175884) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:10 
+11:25:12 I (177074) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:12 
+11:25:13 I (178204) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:13 
+11:25:14 I (179314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:14 
+11:25:15 I (180554) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:15 
+11:25:16 I (181744) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:16 
+11:25:17 I (182784) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:17 
+11:25:19 I (184294) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:19 
+11:25:20 I (185344) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:20 
+11:25:21 I (186374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:21 
+11:25:22 I (187414) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:22 
+11:25:23 I (188444) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:23 
+11:25:24 I (189504) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:24 
+11:25:25 I (190534) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:25 
+11:25:26 I (191574) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:26 
+11:25:27 I (192614) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:27 
+11:25:27 I (192614) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=164
+11:25:28 I (193664) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:28 
+11:25:29 I (194734) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:29 
+11:25:30 I (195944) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:30 
+11:25:32 I (197024) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:32 
+11:25:33 I (198074) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:33 
+11:25:34 I (199134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:34 
+11:25:35 I (200174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:35 
+11:25:36 I (201284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:36 
+11:25:37 I (202374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:37 
+11:25:38 I (203564) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:38 
+11:25:39 I (204604) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:39 
+11:25:40 I (205794) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:40 
+11:25:41 I (206844) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:41 
+11:25:42 I (207904) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:42 
+11:25:44 I (209014) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:44 
+11:25:45 I (210184) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:45 
+11:25:46 I (211244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:46 
+11:25:47 I (212314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:47 
+11:25:48 I (213444) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:48 
+11:25:49 I (214594) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:49 
+11:25:50 I (215644) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:50 
+11:25:51 I (216714) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:51 
+11:25:52 I (217754) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:52 
+11:25:53 I (218834) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:53 
+11:25:54 I (219874) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:54 
+11:25:55 I (220904) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:55 
+11:25:57 I (222034) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:57 
+11:25:58 I (223154) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:58 
+11:25:58 I (223154) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=192
+11:25:59 I (224274) MAIN: Poll response (22 bytes): {"has_request":false}
+11:25:59 
+11:26:00 I (225394) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:00 
+11:26:01 I (226534) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:01 
+11:26:02 I (227574) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:02 
+11:26:03 I (228944) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:03 
+11:26:04 I (229984) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:04 
+11:26:06 I (231044) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:06 
+11:26:07 I (232134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:07 
+11:26:08 I (233164) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:08 
+11:26:09 I (234194) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:09 
+11:26:10 I (235494) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:10 
+11:26:11 I (236544) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:11 
+11:26:12 I (237574) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:12 
+11:26:13 I (238764) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:13 
+11:26:14 I (239934) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:14 
+11:26:16 I (241484) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:16 
+11:26:17 I (242604) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:17 
+11:26:18 I (243744) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:18 
+11:26:19 I (244774) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:19 
+11:26:20 I (245984) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:20 
+11:26:22 I (247014) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:22 
+11:26:23 I (248054) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:23 
+11:26:24 I (249244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:24 
+11:26:25 I (250284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:25 
+11:26:26 I (251334) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:26 
+11:26:27 I (252374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:27 
+11:26:28 I (253414) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:28 
+11:26:28 I (253414) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=219
+11:26:29 I (254894) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:29 
+11:26:30 I (255924) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:30 
+11:26:31 I (256964) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:31 
+11:26:33 I (258004) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:33 
+11:26:34 I (259034) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:34 
+11:26:35 I (260074) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:35 
+11:26:36 I (261104) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:36 
+11:26:37 I (262144) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:37 
+11:26:38 I (263174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:38 
+11:26:39 I (264214) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:39 
+11:26:40 I (265564) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:40 
+11:26:41 I (266614) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:41 
+11:26:42 I (267754) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:42 
+11:26:43 I (268804) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:43 
+11:26:44 I (269924) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:44 
+11:26:46 I (271014) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:46 
+11:26:47 I (272074) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:47 
+11:26:48 I (273114) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:48 
+11:26:49 I (274144) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:49 
+11:26:50 I (275174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:50 
+11:26:51 I (276244) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:51 
+11:26:52 I (277344) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:52 
+11:26:53 I (278374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:53 
+11:26:54 I (279404) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:54 
+11:26:55 I (280434) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:55 
+11:26:56 I (281484) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:56 
+11:26:57 I (282514) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:57 
+11:26:58 I (283574) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:58 
+11:26:58 I (283574) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=247
+11:26:59 I (284604) MAIN: Poll response (22 bytes): {"has_request":false}
+11:26:59 
+11:27:00 I (285684) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:00 
+11:27:01 I (286734) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:01 
+11:27:02 I (287764) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:02 
+11:27:03 I (288794) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:03 
+11:27:04 I (289834) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:04 
+11:27:05 I (290884) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:05 
+11:27:06 I (291954) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:06 
+11:27:08 I (293004) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:08 
+11:27:09 I (294104) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:09 
+11:27:10 I (295194) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:10 
+11:27:11 I (296224) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:11 
+11:27:12 I (297394) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:12 
+11:27:13 I (298524) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:13 
+11:27:14 I (299654) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:14 
+11:27:15 I (300784) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:15 
+11:27:17 I (302004) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:17 
+11:27:18 I (303044) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:18 
+11:27:19 I (304094) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:19 
+11:27:20 I (305134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:20 
+11:27:21 I (306164) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:21 
+11:27:22 I (307214) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:22 
+11:27:23 I (308254) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:23 
+11:27:24 I (309334) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:24 
+11:27:25 I (310374) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:25 
+11:27:26 I (311414) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:26 
+11:27:27 I (312464) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:27 
+11:27:28 I (313544) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:28 
+11:27:29 I (314634) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:29 
+11:27:29 I (314634) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=276
+11:27:30 I (315864) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:30 
+11:27:31 I (316914) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:31 
+11:27:32 I (317944) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:32 
+11:27:34 I (318994) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:34 
+11:27:35 I (320044) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:35 
+11:27:36 I (321084) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:36 
+11:27:37 I (322134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:37 
+11:27:38 I (323184) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:38 
+11:27:39 I (324214) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:39 
+11:27:40 I (325254) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:40 
+11:27:41 I (326284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:41 
+11:27:42 I (327314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:42 
+11:27:43 I (328344) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:43 
+11:27:44 I (329384) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:44 
+11:27:45 I (330424) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:45 
+11:27:46 I (331474) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:46 
+11:27:47 I (332514) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:47 
+11:27:48 I (333554) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:48 
+11:27:49 I (334624) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:49 
+11:27:50 I (335654) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:50 
+11:27:51 I (336684) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:51 
+11:27:52 I (337734) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:52 
+11:27:53 I (338764) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:53 
+11:27:54 I (339834) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:54 
+11:27:55 I (340884) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:55 
+11:27:56 I (341924) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:56 
+11:27:58 I (343074) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:58 
+11:27:59 I (344174) MAIN: Poll response (22 bytes): {"has_request":false}
+11:27:59 
+11:28:00 I (345314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:00 
+11:28:00 I (345314) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=305
+11:28:01 I (346434) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:01 
+11:28:02 I (347684) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:02 
+11:28:03 I (348794) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:03 
+11:28:04 I (349854) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:04 
+11:28:05 I (350904) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:05 
+11:28:06 I (351984) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:06 
+11:28:08 I (353014) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:08 
+11:28:09 I (354054) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:09 
+11:28:10 I (355114) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:10 
+11:28:11 I (356134) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:11 
+11:28:12 I (357184) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:12 
+11:28:13 I (358214) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:13 
+11:28:14 I (359254) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:14 
+11:28:15 I (360384) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:15 
+11:28:16 I (361494) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:16 
+11:28:17 I (362624) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:17 
+11:28:18 I (363764) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:18 
+11:28:19 I (364794) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:19 
+11:28:20 I (365894) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:20 
+11:28:21 I (366934) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:21 
+11:28:22 I (367984) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:22 
+11:28:24 I (369054) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:24 
+11:28:25 I (370164) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:25 
+11:28:26 I (371194) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:26 
+11:28:27 I (372234) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:27 
+11:28:28 I (373284) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:28 
+11:28:29 I (374314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:29 
+11:28:30 I (375354) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:30 
+11:28:30 I (375354) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=333
+11:28:31 I (376394) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:31 
+11:28:32 I (377434) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:32 
+11:28:33 I (378474) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:33 
+11:28:34 I (379534) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:34 
+11:28:35 I (380564) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:35 
+11:28:36 I (381674) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:36 
+11:28:37 I (382704) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:37 
+11:28:38 I (383734) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:38 
+11:28:39 I (384784) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:39 
+11:28:40 I (385824) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:40 
+11:28:41 I (386894) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:41 
+11:28:42 I (387914) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:42 
+11:28:43 I (388974) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:43 
+11:28:45 I (390084) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:45 
+11:28:46 I (391124) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:46 
+11:28:47 I (392194) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:47 
+11:28:48 I (393224) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:48 
+11:28:49 I (394274) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:49 
+11:28:50 I (395314) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:50 
+11:28:51 I (396364) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:51 
+11:28:52 I (397424) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:52 
+11:28:53 I (398474) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:53 
+11:28:54 I (399504) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:54 
+11:28:55 I (400534) MAIN: Poll response (22 bytes): {"has_request":false}
+11:28:55 

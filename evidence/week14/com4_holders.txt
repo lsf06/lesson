@@ -1,0 +1,81 @@
+﻿
+
+ProcessId    : 28284
+Name         : python.exe
+CreationDate : 2026/11/2 10:01:01
+CommandLine  : "D:\lesson\Download\esp-idf\Espressif\python_env\
+               idf5.4_py3.10_env\Scripts\python.exe" D:\lesson\D
+               ownload\esp-idf\Espressif\frameworks\esp-idf-v5.4
+               .4\tools\idf.py -p COM4 monitor
+
+ProcessId    : 24988
+Name         : python.exe
+CreationDate : 2026/11/2 10:01:01
+CommandLine  : "D:\lesson\Download\esp-idf\Espressif\tools\idf-p
+               ython\3.11.2\python.exe" D:\lesson\Download\esp-i
+               df\Espressif\frameworks\esp-idf-v5.4.4\tools\idf.
+               py -p COM4 monitor
+
+ProcessId    : 22104
+Name         : python.exe
+CreationDate : 2026/11/2 10:01:02
+CommandLine  : D:\lesson\Download\esp-idf\Espressif\python_env\i
+               df5.4_py3.10_env\Scripts\python.exe D:\lesson\Dow
+               nload\esp-idf\Espressif\frameworks\esp-idf-v5.4.4
+               \tools/idf_monitor.py -p COM4 -b 115200 --toolcha
+               in-prefix xtensa-esp32s3-elf- --target esp32s3 --
+               revision 0 "D:\lesson\xiaolin\lesson-main (1)\les
+               son-main\week3_key_feedback\esp32_firmware\build\
+               qma6100_wifi_upload.elf" --force-color -m "'D:\le
+               sson\Download\esp-idf\Espressif\python_env\idf5.4
+               _py3.10_env\Scripts\python.exe' 'D:\lesson\Downlo
+               ad\esp-idf\Espressif\frameworks\esp-idf-v5.4.4\to
+               ols\idf.py' '-p' 'COM4'"
+
+ProcessId    : 13972
+Name         : python.exe
+CreationDate : 2026/11/2 10:01:02
+CommandLine  : "D:\lesson\Download\esp-idf\Espressif\tools\idf-p
+               ython\3.11.2\python.exe" D:\lesson\Download\esp-i
+               df\Espressif\frameworks\esp-idf-v5.4.4\tools/idf_
+               monitor.py -p COM4 -b 115200 --toolchain-prefix x
+               tensa-esp32s3-elf- --target esp32s3 --revision 0 
+               "D:\lesson\xiaolin\lesson-main (1)\lesson-main\we
+               ek3_key_feedback\esp32_firmware\build\qma6100_wif
+               i_upload.elf" --force-color -m "'D:\lesson\Downlo
+               ad\esp-idf\Espressif\python_env\idf5.4_py3.10_env
+               \Scripts\python.exe' 'D:\lesson\Download\esp-idf\
+               Espressif\frameworks\esp-idf-v5.4.4\tools\idf.py'
+                '-p' 'COM4'"
+
+ProcessId    : 15724
+Name         : python.exe
+CreationDate : 2026/11/2 10:01:02
+CommandLine  : D:\lesson\Download\esp-idf\Espressif\python_env\i
+               df5.4_py3.10_env\Scripts\python.exe -m esp_idf_mo
+               nitor -p COM4 -b 115200 --toolchain-prefix xtensa
+               -esp32s3-elf- --target esp32s3 --revision 0 "D:\l
+               esson\xiaolin\lesson-main (1)\lesson-main\week3_k
+               ey_feedback\esp32_firmware\build\qma6100_wifi_upl
+               oad.elf" --force-color -m "'D:\lesson\Download\es
+               p-idf\Espressif\python_env\idf5.4_py3.10_env\Scri
+               pts\python.exe' 'D:\lesson\Download\esp-idf\Espre
+               ssif\frameworks\esp-idf-v5.4.4\tools\idf.py' '-p'
+                'COM4'"
+
+ProcessId    : 14320
+Name         : python.exe
+CreationDate : 2026/11/2 10:01:02
+CommandLine  : "D:\lesson\Download\esp-idf\Espressif\tools\idf-p
+               ython\3.11.2\python.exe" -m esp_idf_monitor -p CO
+               M4 -b 115200 --toolchain-prefix xtensa-esp32s3-el
+               f- --target esp32s3 --revision 0 "D:\lesson\xiaol
+               in\lesson-main (1)\lesson-main\week3_key_feedback
+               \esp32_firmware\build\qma6100_wifi_upload.elf" --
+               force-color -m "'D:\lesson\Download\esp-idf\Espre
+               ssif\python_env\idf5.4_py3.10_env\Scripts\python.
+               exe' 'D:\lesson\Download\esp-idf\Espressif\framew
+               orks\esp-idf-v5.4.4\tools\idf.py' '-p' 'COM4'"
+
+
+

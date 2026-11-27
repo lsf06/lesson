@@ -1,0 +1,11 @@
+﻿HEAD=1ba41c85c80f8ffdaefea1e8086165134271abbd
+TAG_PEELED=1ba41c85c80f8ffdaefea1e8086165134271abbd
+TAG_OBJ=11bac31d38f34a6b96058620188b51a23bfd662c
+HEAD==TAG: True
+--- ls-remote ---
+1ba41c85c80f8ffdaefea1e8086165134271abbd	refs/heads/main
+11bac31d38f34a6b96058620188b51a23bfd662c	refs/tags/v1.0-final
+--- status -sb ---
+## main
+ M week13_14_15_edge_inference/server/static/captured/latest.jpg
+?? week13_14_15_edge_inference/server/static/captured/capture_20261102_103858.jpg

@@ -1,0 +1,6 @@
+﻿--- local tag -> 2e23089 / tag obj 25dd301
+--- remote ---
+2e23089961f4adf1367975a2e4147108c8141106	refs/heads/main
+25dd3013c13dce906c8808cafb168b998e7108e1	refs/tags/v1.0-final
+--- HEAD ---
+2e23089961f4adf1367975a2e4147108c8141106

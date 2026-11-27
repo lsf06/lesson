@@ -1,0 +1,60 @@
+﻿[2026-11-02 11:25:00] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:00] INFO 127.0.0.1 - - [02/Nov/2026 11:25:00] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:00] INFO 127.0.0.1 - - [02/Nov/2026 11:25:00] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:01] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:01] INFO 10.1.41.149 - - [02/Nov/2026 11:25:01] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -
+[2026-11-02 11:25:01] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 11:25:01] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:01] INFO 127.0.0.1 - - [02/Nov/2026 11:25:01] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 11:25:01] INFO 127.0.0.1 - - [02/Nov/2026 11:25:01] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:01] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:01] INFO 127.0.0.1 - - [02/Nov/2026 11:25:01] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:02] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:02] INFO 10.1.41.149 - - [02/Nov/2026 11:25:02] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -
+[2026-11-02 11:25:02] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 11:25:02] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:02] INFO 127.0.0.1 - - [02/Nov/2026 11:25:02] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 11:25:02] INFO 127.0.0.1 - - [02/Nov/2026 11:25:02] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:02] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:02] INFO 127.0.0.1 - - [02/Nov/2026 11:25:02] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:03] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:03] INFO 10.1.41.149 - - [02/Nov/2026 11:25:03] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -
+[2026-11-02 11:25:03] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 11:25:03] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:03] INFO 127.0.0.1 - - [02/Nov/2026 11:25:03] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 11:25:03] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:03] INFO 127.0.0.1 - - [02/Nov/2026 11:25:03] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:03] INFO 127.0.0.1 - - [02/Nov/2026 11:25:03] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:04] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:04] INFO 10.1.41.149 - - [02/Nov/2026 11:25:04] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -
+[2026-11-02 11:25:04] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 11:25:04] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:04] INFO 127.0.0.1 - - [02/Nov/2026 11:25:04] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:04] INFO 127.0.0.1 - - [02/Nov/2026 11:25:04] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 11:25:04] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:04] INFO 127.0.0.1 - - [02/Nov/2026 11:25:04] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:05] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:05] INFO 10.1.41.149 - - [02/Nov/2026 11:25:05] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -
+[2026-11-02 11:25:05] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 11:25:05] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:05] INFO 127.0.0.1 - - [02/Nov/2026 11:25:05] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 11:25:05] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:05] INFO 127.0.0.1 - - [02/Nov/2026 11:25:05] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:05] INFO 127.0.0.1 - - [02/Nov/2026 11:25:05] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:06] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-02 11:25:06] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-11-02 11:25:06] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:06] INFO 127.0.0.1 - - [02/Nov/2026 11:25:06] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-11-02 11:25:06] INFO 127.0.0.1 - - [02/Nov/2026 11:25:06] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-02 11:25:06] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-02 11:25:06] INFO 127.0.0.1 - - [02/Nov/2026 11:25:06] "GET /api/count HTTP/1.1" 200 -
+[2026-11-02 11:25:06] INFO 10.1.41.149 - - [02/Nov/2026 11:25:06] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -
+[2026-11-02 11:25:07] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye  from 10.1.41.149
+[2026-11-02 11:25:07] INFO 10.1.41.149 - - [02/Nov/2026 11:25:07] "GET /api/pending_request?device_id=group01_esp32s3ey
+e HTTP/1.1" 200 -

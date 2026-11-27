@@ -1,0 +1,13 @@
+﻿--- remote tags ---
+2451388dea03f5cdf6ecfe8d5ecb0a3ae1a86bc8	refs/tags/v1.0-final
+4288124c72237144bbc069ae343b1788a14a3edc	refs/tags/v1.0-final^{}
+--- local tag ---
+4288124  docs(week3): 琛?搂3.2 鍙栨秷钀藉簱瀹炴満澶嶉獙锛堜覆鍙?/ 璁块棶鏃ュ織 / app 鏃ュ織 / DB 鍥涙簮瀵圭収锛?
+--- HEAD vs origin/main ---
+0	0
+--- port 5000 listeners ---
+0.0.0.0:5000 pid=18416
+--- python procs ---
+18416  "C:\Users\user\AppData\Local\Python310\python.exe" app.py 
+30900  "D:\lesson\Download\esp-idf\Espressif\python_env\idf5.4_py3.10_env\Scripts\python.exe" "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_capture2.py" COM4 "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_key_cancel3.log" 
+10596  "D:\lesson\Download\esp-idf\Espressif\tools\idf-python\3.11.2\python.exe" "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_capture2.py" COM4 "d:\lesson\xiaolin\lesson-main (1)\lesson-main\evidence\week3\serial_key_cancel3.log" 
