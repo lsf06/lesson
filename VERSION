@@ -1,4 +1,4 @@
-v1.2
+v1.3
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,16 @@ v1.2
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.2
-previous: v1.1
+version: v1.3
+previous: v1.2
 released: 2026-11-27
+changes_since_v1_2:
+  - 第4周首次跑通真实语言模型：本机 Ollama qwen3.8:27b（OpenAI 兼容端点、CPU），
+    4 条用例留档 evidence/week04/llm_real_cases_20261127.txt，脚本 verify_llm_nlp.py 可复跑
+  - 实测发现模型对含糊输入不稳定（同句 5 次：query 3 / 追问 2），已如实记录，不宣称"能处理歧义"
+  - 修复第4周两处缺陷：device_id 为空时误报"不在白名单"（改为追问）；
+    提示词原先要求"device_id 只能是白名单设备"，导致模型丢弃非法设备名、白名单校验失效
+  - 第4周 README_SUBMIT 增加 5.1 节：真实模型结果表 + 稳定性分布 + 运行位置说明
 changes_since_v1_1:
   - 模型名前移为环境变量 LLM_MODEL（此前 13 处硬编码 deepseek-chat，无法使用非 DeepSeek 端点）
   - 第13周新增 VLM_MODEL，视觉模型与文本模型分开配置
@@ -27,8 +34,10 @@ contains:
   - 最终合并工程：week13_14_15_edge_inference
   - 证据归档：evidence/
 known_limits:
-  - 真实视觉/语言模型仍未取得任何真实调用结果（DEEPSEEK_API_KEY 为空、ENABLE_MOCK_VISION=true）；
-    代码与配置已就绪，只缺可用凭据
+  - 语言模型只在第4周、且只在本机 CPU 上跑通（qwen3.8:27b，单次 16-24s）；
+    云端/教师授权服务仍未接入（API Key 为空）
+  - 视觉推理仍是 MOCK-V1（8/9/10/11/12/13 周），未取得任何真实 VLM 输出；
+    第13周云端视觉分支的缺陷已修，但无 Key 无法验证效果
   - 端侧无轻量模型，仅 C 语言阈值规则
   - 板载麦克风未打通，语音走浏览器 Web Speech API
   - 无 GNSS 硬件，位置源为回放

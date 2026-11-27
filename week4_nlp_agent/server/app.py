@@ -425,9 +425,13 @@ NLP_TOOLS = [
 
 SYSTEM_PROMPT = (
     '你是一个传感器数据查询助手。只使用 tool_query_latest 或 tool_request_collection。'
-    'device_id 必须明确，不能说"那个设备"。device_id 只能是 group01_esp32s3eye。'
+    '本系统当前只有一台设备 group01_esp32s3eye。'
+    '用户没有指明设备时，默认使用 group01_esp32s3eye，不要反问。'
+    '用户明确说出的设备ID不是 group01_esp32s3eye 时（例如 group99_fake），'
+    '必须原样填入 device_id，不得替换成 group01_esp32s3eye，也不得丢弃，由上层程序拒绝。'
+    '只有当无法判断用户要"查看已有数据"还是"发起新采集"时，才返回 ambiguous。'
     '输出严格 JSON：{"intent":"tool_query_latest","device_id":"group01_esp32s3eye","ambiguous":false} '
-    '如果模糊则 {"intent":"","device_id":"","ambiguous":true,"message":"请问您要查的是什么设备的数据？"}'
+    '如果模糊则 {"intent":"","device_id":"","ambiguous":true,"message":"请问您要查看上次数据，还是重新采集一次？"}'
 )
 
 
@@ -495,6 +499,11 @@ def _llm_nlp_parse(text):
             import json as _j
             args = _j.loads(tc.function.arguments) if tc.function.arguments else {}
             did = args.get('device_id','')
+            # 2026-11-27：tool call 里没给设备 → 属于"信息不足"，应追问而不是报白名单错误。
+            # 此前的行为是对空串做白名单判定，输出「设备 "" 不在白名单中」，用户看不懂。
+            if not did:
+                return {'intent':'','device_id':'','ambiguous':True,
+                        'message':'请问您要查的是哪个设备的数据？'}
             if did not in VALID_DEVICES:
                 return {'intent':'','device_id':'','ambiguous':False,'rejected':True,
                         'reject_msg':f'⛔ 设备 "{did}" 不在白名单中。'}
@@ -513,6 +522,10 @@ def _llm_nlp_parse(text):
                     'message':result.get('message','请问您要查的是什么设备的数据？')}
         did = result.get('device_id','')
         intent = result.get('intent','')
+        # 2026-11-27：同上，缺设备先追问，不冒充"越界"。
+        if not did:
+            return {'intent':'','device_id':'','ambiguous':True,
+                    'message':result.get('message','请问您要查的是哪个设备的数据？')}
         if did not in VALID_DEVICES:
             return {'intent':'','device_id':'','ambiguous':False,'rejected':True,
                     'reject_msg':f'⛔ 设备 "{did}" 不在白名单中。'}

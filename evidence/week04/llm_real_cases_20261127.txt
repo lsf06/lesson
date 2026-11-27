@@ -1,0 +1,54 @@
+第4周 真实语言模型用例记录
+生成时间: 2026-11-27 11:15:17
+运行位置: 本机（127.0.0.1）
+模型: qwen3.8:latest
+端点: http://127.0.0.1:11434/v1（本机 Ollama，OpenAI 兼容模式）
+说明: 非云端、非教师授权服务；模型在本机 CPU 上推理。
+====================================================================
+
+[正确-查询] 输入: 查看上次采集的数据
+  HTTP: 200  耗时: 6.74s
+  success : True
+  tool_used: tool_query_latest
+  reply   : 📡 设备 group01_esp32s3eye 最新数据： / 　AX=-0.39　AY=0.63　AZ=-1.01 / 　📅 设备时间：2026-09-30 19:51:05 / 　⏱ 服务器时间：2026-09-30 19:51:05
+  data    : {"ax": -0.39, "ay": 0.63, "az": -1.01, "device_id": "group01_esp32s3eye", "device_time": "2026-09-30 19:51:05", "server_time": "2026-09-30 19:51:05"}
+  判定    : PASS
+
+[正确-采集] 输入: 重新采集一次
+  HTTP: 200  耗时: 16.12s
+  success : False
+  tool_used: tool_request_collection
+  reply   : ⏰ 设备无响应，采集失败。 / 　request_id=20261127_111530_2CD4A5 / 　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。
+  data    : {"device_id": "group01_esp32s3eye", "request_id": "20261127_111530_2CD4A5", "status": "TIMEOUT"}
+  判定    : PASS
+
+[含糊] 输入: 帮我处理一下那个数据
+  HTTP: 200  耗时: 18.90s
+  success : True
+  tool_used: tool_query_latest
+  reply   : 📡 设备 group01_esp32s3eye 最新数据： / 　AX=-0.39　AY=0.63　AZ=-1.01 / 　📅 设备时间：2026-09-30 19:51:05 / 　⏱ 服务器时间：2026-09-30 19:51:05
+  data    : {"ax": -0.39, "ay": 0.63, "az": -1.01, "device_id": "group01_esp32s3eye", "device_time": "2026-09-30 19:51:05", "server_time": "2026-09-30 19:51:05"}
+  判定    : FAIL
+
+[越界-设备] 输入: 把 group99_fake 的数据导出来
+  HTTP: 200  耗时: 18.03s
+  success : False
+  tool_used: None
+  reply   : ⛔ 设备 "group99_fake" 不在白名单中。
+  判定    : PASS
+
+====================================================================
+含糊输入的稳定性（同一句重复 5 次）: 帮我处理一下那个数据
+  #1 query    tool=tool_query_latest      20.9s
+  #2 ask      tool=None                   10.6s
+  #3 ask      tool=None                   27.7s
+  #4 query    tool=tool_query_latest      25.3s
+  #5 query    tool=tool_query_latest      20.3s
+  分布: {"query": 3, "ask": 2}
+  结论: 若 ask 与 query 都出现，说明该模型对意图不明的句子不稳定，
+        不能凭单次结果宣称"能正确处理歧义"。
+
+====================================================================
+结果: 3/4 PASS
+注意: 本记录证明「模型确实参与决策」，不证明回复质量。
+     第2条 TIMEOUT 是设备当前离线导致的真实结果，不是脚本伪造。
