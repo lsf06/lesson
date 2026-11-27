@@ -1,0 +1,45 @@
+==============================================================================
+第9周 主动询问冷却 · 真实 HTTP 验证
+运行时间: 2026-11-27 09:37:25
+服务目录: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week9_proactive_inquiry\server
+端口: 63603    PROACTIVE_COOLDOWN_S=2    result_id=29
+==============================================================================
+
+[T1] 初始状态            GET  /api/proactive_state  -> 200
+     {"cooldown_s":2,"cooling":false,"remaining_s":0,"success":true}
+
+
+[T2] 点击忽略            POST /api/record_user_action -> 200
+     {"action":"ignore","cooldown_until":1795743448,"result_id":29,"success":true}
+
+
+[T3] 冷却期内再查        GET  /api/proactive_state  -> 200
+     {"cooldown_s":2,"cooling":true,"remaining_s":1,"success":true}
+
+
+[T4] 等 3 秒后查询       GET  /api/proactive_state  -> 200
+     {"cooldown_s":2,"cooling":false,"remaining_s":0,"success":true}
+
+
+[T5] 点击重拍(不应冷却) POST /api/record_user_action -> 200
+     {"action":"retake","cooldown_until":null,"result_id":29,"success":true}
+
+
+[T5b] 重拍后状态         GET  /api/proactive_state  -> 200
+     {"cooldown_s":2,"cooling":false,"remaining_s":0,"success":true}
+
+
+------------------------------------------------------------------------------
+PASS  T1 初始未冷却
+PASS  T2 ignore 写入冷却截止时间
+PASS  T3 冷却期内 cooling=true
+PASS  T4 到期自动解除
+PASS  T5 retake 不返回冷却时间
+PASS  T5b retake 后仍不在冷却
+
+结果: 6/6 PASS
+------------------------------------------------------------------------------
+
+复现方式：cd week9_proactive_inquiry/server && python ../../evidence/week09/verify_cooldown.py
+说明：本脚本自起真实 Flask 进程 + 真实 HTTP，非 test_client 桩。
+      冷却到期用 PROACTIVE_COOLDOWN_S=2 压缩，逻辑与默认 60s 完全相同。

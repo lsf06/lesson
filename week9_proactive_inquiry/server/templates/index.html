@@ -1111,11 +1111,31 @@ function recapture() {
 // ═══════════════════════════════════════════════════════════
 
 function showProactiveInquiry(resultId) {
-    // 冷却检查
+    // 冷却检查：先看本地计时（即时反馈），再向服务端确认（权威裁决）
     if (Date.now() < proactiveCooldownUntil) {
         updateCooldownHint();
         return;
     }
+    fetch('/api/proactive_state')
+        .then(function(r){ return r.json(); })
+        .then(function(s){
+            if (s && s.cooling) {
+                // 服务端仍在冷却：同步本地计时，直接不弹
+                proactiveCooldownUntil = Date.now() + (s.remaining_s || 0) * 1000;
+                localStorage.setItem('proactiveCooldownUntil', proactiveCooldownUntil);
+                updateCooldownHint();
+                startCooldownTimer();
+                return;
+            }
+            renderProactiveInquiry(resultId);
+        })
+        .catch(function(){
+            // 服务端不可达时退化为本地判断：优先不打扰用户
+            renderProactiveInquiry(resultId);
+        });
+}
+
+function renderProactiveInquiry(resultId) {
     // 防止重复弹出
     if (document.getElementById('proactive-overlay')) return;
     var overlay = document.createElement('div');
@@ -1145,11 +1165,22 @@ function showProactiveInquiry(resultId) {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({result_id: resultId, action: 'ignore'})
-        }).catch(function(){});
-        proactiveCooldownUntil = Date.now() + 60000;
-        localStorage.setItem('proactiveCooldownUntil', proactiveCooldownUntil);
-        updateCooldownHint();
-        startCooldownTimer();
+        }).then(function(r){ return r.json(); }).then(function(res){
+            // 以服务端返回的截止时间为准，避免两端计时漂移
+            if (res && res.cooldown_until) {
+                proactiveCooldownUntil = res.cooldown_until * 1000;
+            } else {
+                proactiveCooldownUntil = Date.now() + 60000;
+            }
+            localStorage.setItem('proactiveCooldownUntil', proactiveCooldownUntil);
+            updateCooldownHint();
+            startCooldownTimer();
+        }).catch(function(){
+            proactiveCooldownUntil = Date.now() + 60000;
+            localStorage.setItem('proactiveCooldownUntil', proactiveCooldownUntil);
+            updateCooldownHint();
+            startCooldownTimer();
+        });
     };
 }
 

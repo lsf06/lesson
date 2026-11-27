@@ -48,6 +48,42 @@ DB_PATH = os.path.join(os.path.dirname(__file__), 'sensor_data.db')
 # 手动改为 True 来模拟慢响应（10秒延迟），测试中途取消后结果隔离
 ENABLE_SLOW_INJECTION = False
 
+# ─── 第9周：主动询问冷却（服务端强制）─────────────────────────
+# 原先只有前端 localStorage 计时，只能约束"同一浏览器"：换标签页/换设备/清缓存即可绕过，
+# 不满足大纲第9周"补上确认、忽略与冷却时间"的要求。此处把冷却截止时间落库，
+# 由服务端裁决，前端只负责显示倒计时。
+PROACTIVE_COOLDOWN_S = int(os.environ.get('PROACTIVE_COOLDOWN_S', '60'))
+
+
+def _cooldown_remaining():
+    """返回冷却剩余秒数，0 表示可再次询问。读失败时放行（fail-open），并记警告。"""
+    try:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT value FROM proactive_state WHERE key='cooldown_until'"
+        ).fetchone()
+        conn.close()
+        if not row or not row['value']:
+            return 0
+        return max(0, int(float(row['value']) - time.time()))
+    except Exception as e:
+        log.warning('Cooldown read failed: %s', e)
+        return 0
+
+
+def _set_cooldown(seconds):
+    """写入冷却截止时间（epoch 秒），返回该截止时间。"""
+    until = int(time.time()) + int(seconds)
+    conn = get_db()
+    conn.execute(
+        "INSERT INTO proactive_state(key, value, updated_at) VALUES('cooldown_until', ?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
+        (str(until), datetime.now().isoformat())
+    )
+    conn.commit()
+    conn.close()
+    return until
+
 # ─── Active Task State (取消/隔离) ───────────────────────────
 active_task = {"request_id": None, "task_state": "idle", "start_time": None}
 task_lock = threading.Lock()
@@ -101,6 +137,12 @@ def init_db():
                     filename TEXT NOT NULL,
                     source TEXT DEFAULT 'precaptured',
                     created_at TEXT
+                )''')
+    # 第9周新增：主动询问冷却状态（key-value，目前只用 cooldown_until）
+    c.execute('''CREATE TABLE IF NOT EXISTS proactive_state (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TEXT
                 )''')
     conn.commit()
     conn.close()
@@ -1033,6 +1075,22 @@ def api_infer_image():
     return jsonify(result)
 
 
+@app.route('/api/proactive_state', methods=['GET'])
+def api_proactive_state():
+    """第9周：主动询问冷却状态（服务端唯一裁决）。
+
+    前端在弹出"是否重拍"之前先问这里；即使换浏览器、清 localStorage，
+    冷却仍然生效。返回 remaining_s=0 表示可以询问。
+    """
+    remaining = _cooldown_remaining()
+    return jsonify({
+        'success': True,
+        'cooling': remaining > 0,
+        'remaining_s': remaining,
+        'cooldown_s': PROACTIVE_COOLDOWN_S,
+    })
+
+
 @app.route('/api/record_user_action', methods=['POST'])
 def api_record_user_action():
     """记录用户对 uncertain 推理的响应：retake 或 ignore，存入 vision_results"""
@@ -1050,7 +1108,14 @@ def api_record_user_action():
         conn.commit()
         conn.close()
         log.info('User action recorded | result_id=%s action=%s', result_id, action)
-        return jsonify({'success': True, 'action': action, 'result_id': result_id})
+        # 第9周：忽略即进入冷却，由服务端记录，防止换个浏览器又被弹一次
+        cooldown_until = None
+        if action == 'ignore':
+            cooldown_until = _set_cooldown(PROACTIVE_COOLDOWN_S)
+            log.info('Proactive cooldown set | until=%s (%ds)',
+                     datetime.fromtimestamp(cooldown_until).isoformat(), PROACTIVE_COOLDOWN_S)
+        return jsonify({'success': True, 'action': action, 'result_id': result_id,
+                        'cooldown_until': cooldown_until})
     except Exception as e:
         log.error('Failed to record user action: %s', e)
         return jsonify({'success': False, 'error': str(e)}), 500
