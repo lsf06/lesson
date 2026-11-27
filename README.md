@@ -1522,10 +1522,63 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 |---|---|---|
 | **A　实机验证闭环（5 周）** | **1 / 2 / 3 / 7 / 14** | 第1周 `POST /api/upload` 200 + `accelerometer` id=37（§1；周期性上传固件本轮未单独烧录，口径见 §1 说明）；第2周 `request_id` 160 ms 闭环（§2）；第3周三态 LCD + ACK + `CANCELLED/cancelled_at`（§3.1、§3.2）；第7周 9,434 B 实拍新图 + SHA256（§7.6）；第14周 23 条缓存 0 丢失、19 条 `recovered`（§5.1） |
 | **B　缺外部条件（6 周，未完成或部分完成）** | **4 / 5 / 8 / 13 / 16 / 17** | 4、13：`DEEPSEEK_API_KEY` 为空，云路径 0 次执行；5：板载麦克风未打通，只有浏览器 Web Speech API；8：`MOCK-V1`，无权重、无 NPU 部署；16：同伴测试仅 n=2、无录屏无埋点；17：心率迁移只有设计 + 仿真，无 MAX30102 实物 |
-| **C　代码修复、缺实机证据（7 周）** | **6 / 9 / 10 / 11 / 12 / 15 / 18** | 6：取消/结果隔离状态机只有 test_client 用例，未测「输入结束→首次反馈」时延；9：冷却时间未实现；10/11/12：`observed_at` 分离、三层上下文、偏好注入均已修并自测，但事实源是库里既有数据；15：服务端幂等/过期有 229+3 条真实日志，设备端防重放仍无实机留证；18：归档与 tag 完成，部分「未验证」项已于 11-02 补实测 |
+| **C　代码修复、缺实机证据（7 周）** | **6 / 9 / 10 / 11 / 12 / 15 / 18** | 6：取消/结果隔离状态机只有 test_client 用例，未测「输入结束→首次反馈」时延；9：冷却已改为服务端强制并实测 6/6（2026-11-27），但视觉仍 `MOCK-V1`；10/11/12：`observed_at` 分离、三层上下文、偏好注入均已修并自测，但事实源是库里既有数据；15：服务端幂等/过期有 229+3 条真实日志，设备端防重放仍无实机留证；18：归档与 tag 完成，部分「未验证」项已于 11-02 补实测 |
 
 > 逐周证据位置与缺口明细见 `Audit_Fix_Report.md` §十二「最终总结」。
 
 ---
 
 > **固件文案差异备注**：源码 `main.c:322` 文案已修正，当前实物板载固件为旧文案，不影响功能，下次升级时一并刷新。
+
+---
+
+## 附录 B：2026-11-27 补正记录与提交索引
+
+本节记录本轮（v1.0-final → v1.1）实际改动。**只做能被核验的事**，未新增任何未实测的"成果"。
+
+### B.1 本轮做了什么
+
+| 改动 | 为什么 | 可否核验 |
+| :--- | :--- | :--- |
+| `evidence/` 解除 `.gitignore`（130 个文件、13 MB 实拍/串口/日志/DB 导出入库） | 原先证据只在本地，clone 者无法核验任何结论；第18周要求"合并测试报告 + 原始留证" | `git ls-files evidence`、`evidence/README.md` |
+| 第9周冷却改为**服务端强制** | 原实现只在 `localStorage`，换浏览器即可绕过，不满足大纲"补上冷却时间" | `evidence/week09/proactive_cooldown_VERIFY.txt`（6/6 PASS，脚本可复跑） |
+| 新增 `VERSION` 文件 | 此前只有 tag，无文件版版本说明 | 根目录 `VERSION` |
+| 补 10 个周的 `README_SUBMIT.md` | 此前 9 个周目录 0 篇说明，"提交与迁移"无处可查 | 各周目录下 |
+| 11 个周目录补 `.env.example` | clone 后不知道要配什么；`.env` 不入库 | 各周 `server/.env.example` |
+| 修正已过时口径（第9周冷却、第14周 `recovered`、第15周设备端防重放、第18周 VERSION） | 文档说"没做"但其实已做，会被当成虚报或漏报 | `week18_final_acceptance/README.md` §4/§5.2 |
+
+### B.2 逐周提交索引
+
+| 周 | 目录 | 提交说明 | 等级 |
+| :--- | :--- | :--- | :--- |
+| 1 | `week1_periodic_upload/`、`week1_vps_upload/` | `week1_periodic_upload/README_SUBMIT.md`、`week1_vps_upload/README_SUBMIT.md` | A |
+| 2 | `week2_request_collection/` | `README_SUBMIT.md` | A |
+| 3 | `week3_key_feedback/` | `README_SUBMIT.md` | A |
+| 4 | `week4_nlp_agent/` | `README_SUBMIT.md` | B |
+| 5 | `week5_voice_agent/` | `README_SUBMIT.md` | B |
+| 6 | `week6_voice_interaction/` | `README_SUBMIT.md` | C |
+| 7 | `week7_image_capture/` | `README_SUBMIT.md` | A |
+| 8 | `week8_vision_feedback/` | `README.md` | B |
+| 9 | `week9_proactive_inquiry/` | `README_SUBMIT.md` | C |
+| 10 | `week10_multi_source_state/` | `README_SUBMIT.md` | C |
+| 11 | `week11_context_engine/` | `README_SUBMIT.md` | C |
+| 12 | `week12_feedback_preferences/` | `README_SUBMIT.md` | C |
+| 13–15 | `week13_14_15_edge_inference/` | `README_SUBMIT.md` | B / A / C |
+| 16 | `week16_usability_test/` | `README.md` | B |
+| 17 | `week17_migration_and_fix/` | `README.md` | B |
+| 18 | `week18_final_acceptance/` | `README.md` | C |
+
+### B.3 仍未完成（需外部条件或实物，本轮不伪造）
+
+| 缺什么 | 需要什么条件 | 影响周次 |
+| :--- | :--- | :--- |
+| 真实语言模型调用 | 一个可用的 `DEEPSEEK_API_KEY` | 4、13 |
+| 真实视觉模型 | 教师基线 VLM 或权重 + 推理接口 | 8、9 |
+| 端侧轻量模型 | `.tflite` / `.espdl` + 目标端部署实测 | 13 |
+| 真实语音链路 | 打通 I2S 麦克风，接真实 ASR/TTS | 5、6 |
+| 时延实测数据 | 浏览器埋点 + 一次真实语音会话 | 6 |
+| 真实定位源 | GNSS 模块 | 10 |
+| 真人纠错样本 | ≥1 名用户 3 轮纠错 | 12 |
+| 可用性样本 | ≥8 人 + 录屏 + 固定脚本 | 16 |
+| 心率实物 | MAX30102 + 驱动 | 17 |
+| Web 公网上线 | 域名 + 证书 + nginx/gunicorn | 1、18 |

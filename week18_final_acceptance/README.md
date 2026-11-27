@@ -70,13 +70,13 @@
 | 4 / 13 | 接入授权语言服务、真实云端增强 | **一次都没真跑**。所有周日志均为 `DEEPSEEK_API_KEY is empty, using local rule engine`，无一条 `OpenAI client initialized` | 各周 `flask.log` |
 | 8-9 | 接入真实模型推理 | `/api/infer_image` 实际调用 `_mock_infer()`，`model_version` 硬编码 `MOCK-V1`，分数为合成值 | `app.py:1212` `ENABLE_MOCK_VISION=True`；DB 中 4 条 `vision_results` 全为 `MOCK-V1` |
 | 13 | 目标端真实推理 | 端侧只有 C 语言阈值规则 `device_infer_accel()`（加速度模长判 static/moving），**不是模型**；仓库无任何 `.tflite` / `.espdl` | `main.c:406-411` |
-| 9 | 主动询问需含"冷却时间" | `retake` / `ignore` 已实现，**冷却机制未实现**（全文搜不到 cooldown / 冷却） | `app.py` 全文检索 |
+| 9 | 主动询问需含"冷却时间" | **已补（2026-11-27）**：冷却由前端 `localStorage` 改为**服务端强制**（`proactive_state` 表 + `GET /api/proactive_state`），换浏览器/清缓存不可绕过；真实 HTTP 6/6 判据通过 | `evidence/week09/proactive_cooldown_VERIFY.txt`（复跑：`python evidence/week09/verify_cooldown.py`） |
 | 6 | 测量"输入结束到首次反馈"时延 | 状态机与取消隔离已实现，**未做任何时延测量**，无数据 | 无记录 |
 | 8 | 模型分数校准 | 未做校准；仅做到"不把未校准分数写成正确率" | — |
 | 1 | 提交"部署入口"（VPS） | **已通过本地中转成功接入公网 VPS**（VPS `123.58.43.162:8443`；同机 `flask.log` 有 39 条 `POST /api/data → 201`，`id=10–48`，且 `GET /api/data → count=42`；**本次未起 Flask 复跑**）；**Web 控制台未上公网**，仍是局域网地址，无域名/TLS 反代 | `week1_vps_upload/README_SUBMIT.md` 0.7 节；`GET /api/vps_status` |
 | 10 | 真实定位源 | 无 GNSS 硬件，只有回放数据（已在系统内如实标注） | `source_states` 第 4 行 |
 | 16 | 两轮可比较的原始记录 | 仅 2 人同伴测试，无录屏、无埋点；报告中所称"串口日志记录了 `Cached locally` / `RETRANSMIT`"——**该串口日志未归档，仓库内无法核验** | `week16_usability_test/README.md` |
-| 18 | 源码与版本说明 | **已补打本地 tag `v1.0-final`**（2026-10-29 补打，**2026-11-02 已 push 远端**）；仍无 VERSION 文件 | `git tag -l` |
+| 18 | 源码与版本说明 | **已补打本地 tag `v1.0-final`**（2026-10-29 补打，**2026-11-02 已 push 远端**）；**2026-11-27 新增 `VERSION` 文件**（声明 v1.1 及其相对 v1.0-final 的改动与已知限制） | `git tag -l`、根目录 `VERSION` |
 
 ---
 
@@ -101,7 +101,7 @@
 | 补传 UI 标签未验证 | 已用 `week13_14_15_edge_inference/tools/backfill_fixture.py` 做**状态注入**验证（`recovered` 徽章链路走通，见该脚本输出）；**2026-11-02 已用实物拔服务端复测补齐**（23 条缓存 / 19 条 `recovered`），见第 5.3 节补记 |
 | 无截图、无串口日志归档 | 属于留证工作，与外部条件无关 |
 | 无版本 tag / 版本说明 | 2026-10-29 补打本地 tag `v1.0-final`，**2026-11-02 已 push 远端**（`git ls-remote --tags origin` 可见），此项销账；仍无 VERSION 文件 |
-| 第9周冷却时间、第6周时延测量 | 纯代码与测量工作，不受硬件限制 |
+| 第6周时延测量 | 纯代码与测量工作，不受硬件限制（第9周冷却已于 2026-11-27 补齐，见 §4） |
 
 ---
 
