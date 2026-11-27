@@ -14,7 +14,7 @@ released: 2026-11-27
 changes_since_v1_0:
   - 第9周主动询问冷却由前端 localStorage 改为服务端强制（新增 /api/proactive_state、proactive_state 表）
   - evidence/ 解除 gitignore，串口/Flask 日志与数据库导出随代码一起入库
-  - 新增各周 README_SUBMIT.md（此前 9 周目录无任何说明文档）
+  - 新增各周 README_SUBMIT.md（此前 11 个周目录无任何说明文档）
   - 修正第18周归档中「第9周冷却未实现」等已过时口径
 contains:
   - 18 周主线代码：week1 - week18

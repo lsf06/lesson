@@ -1543,7 +1543,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | `evidence/` 解除 `.gitignore`（130 个文件、13 MB 实拍/串口/日志/DB 导出入库） | 原先证据只在本地，clone 者无法核验任何结论；第18周要求"合并测试报告 + 原始留证" | `git ls-files evidence`、`evidence/README.md` |
 | 第9周冷却改为**服务端强制** | 原实现只在 `localStorage`，换浏览器即可绕过，不满足大纲"补上冷却时间" | `evidence/week09/proactive_cooldown_VERIFY.txt`（6/6 PASS，脚本可复跑） |
 | 新增 `VERSION` 文件 | 此前只有 tag，无文件版版本说明 | 根目录 `VERSION` |
-| 补 10 个周的 `README_SUBMIT.md` | 此前 9 个周目录 0 篇说明，"提交与迁移"无处可查 | 各周目录下 |
+| 补 11 个周的 `README_SUBMIT.md` | 此前这 11 个周目录 0 篇说明（week1_periodic_upload、2、3、4、5、6、7、9、10、11、12），"提交与迁移"无处可查 | 各周目录下 |
 | 11 个周目录补 `.env.example` | clone 后不知道要配什么；`.env` 不入库 | 各周 `server/.env.example` |
 | 修正已过时口径（第9周冷却、第14周 `recovered`、第15周设备端防重放、第18周 VERSION） | 文档说"没做"但其实已做，会被当成虚报或漏报 | `week18_final_acceptance/README.md` §4/§5.2 |
 
