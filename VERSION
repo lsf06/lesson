@@ -1,4 +1,4 @@
-v1.1
+v1.2
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,15 @@ v1.1
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.1
-previous: v1.0-final
+version: v1.2
+previous: v1.1
 released: 2026-11-27
+changes_since_v1_1:
+  - 模型名前移为环境变量 LLM_MODEL（此前 13 处硬编码 deepseek-chat，无法使用非 DeepSeek 端点）
+  - 第13周新增 VLM_MODEL，视觉模型与文本模型分开配置
+  - 修复第13周 /api/infer 云端分支「图片未真正进入请求体」的缺陷（现已按多模态 data URI 传递）
+  - 新增 server/test_cloud_infer_payload.py：抓包断言 image_url 存在（只验请求格式，不验模型效果）
+  - 11 个 .env.example 补充 LLM_MODEL / VLM_MODEL 与阿里百炼接入说明
 changes_since_v1_0:
   - 第9周主动询问冷却由前端 localStorage 改为服务端强制（新增 /api/proactive_state、proactive_state 表）
   - evidence/ 解除 gitignore，串口/Flask 日志与数据库导出随代码一起入库
@@ -21,7 +27,8 @@ contains:
   - 最终合并工程：week13_14_15_edge_inference
   - 证据归档：evidence/
 known_limits:
-  - 真实视觉/语言模型从未接入（DEEPSEEK_API_KEY 为空、ENABLE_MOCK_VISION=true）
+  - 真实视觉/语言模型仍未取得任何真实调用结果（DEEPSEEK_API_KEY 为空、ENABLE_MOCK_VISION=true）；
+    代码与配置已就绪，只缺可用凭据
   - 端侧无轻量模型，仅 C 语言阈值规则
   - 板载麦克风未打通，语音走浏览器 Web Speech API
   - 无 GNSS 硬件，位置源为回放

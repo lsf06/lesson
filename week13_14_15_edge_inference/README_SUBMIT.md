@@ -13,6 +13,21 @@
 
 ---
 
+## 〇、2026-11-27 补正（云端视觉路径）
+
+1. **模型名原为硬编码**：`model='deepseek-chat'` 共 13 处（含本目录 2 处），换任何非 DeepSeek 端点都会 `model not found`。
+   现已改为 `LLM_MODEL` / `VLM_MODEL` 环境变量，默认值不变。
+2. **修复一处真实缺陷**：`/api/infer` 云端分支此前会把图片 base64 编好，却**从未放进请求体**
+   （原 `messages` 里只有一句"描述这张图片内容"），等于让模型凭空描述一张它看不到的图。
+   现按 OpenAI 兼容多模态格式传 `data:image/jpeg;base64,...`。
+3. **该缺陷的回归测试**：`server/test_cloud_infer_payload.py`，用本地假端点抓请求体，
+   断言 `image_url` 存在且 base64 长度与源文件一致。2026-11-27 实跑通过（图片 5723 B → base64 7632 字符）。
+   该测试**只验证请求格式**，不验证模型效果，不作为模型能力证据。
+4. **云端路径仍未取得真实结果**：`DEEPSEEK_API_KEY` 依旧为空，`source=cloud` 从未在真实端点上出现过。
+   接入阿里百炼时需同时改 `DEEPSEEK_BASE_URL`、`LLM_MODEL`、`VLM_MODEL` 三项，见 `server/.env.example`。
+
+---
+
 ## 一、测试环境
 
 | 组件 | 详情 |

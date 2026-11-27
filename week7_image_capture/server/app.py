@@ -25,6 +25,11 @@ log = logging.getLogger(__name__)
 from dotenv import load_dotenv
 load_dotenv()
 
+# LLM 模型名：可由环境变量覆盖。阿里百炼/DashScope 兼容模式没有 deepseek-chat，
+# 需填其自有模型名（如 qwen-plus），并同时把 DEEPSEEK_BASE_URL 指向
+# https://dashscope.aliyuncs.com/compatible-mode/v1
+LLM_MODEL = os.environ.get('LLM_MODEL', 'deepseek-chat').strip() or 'deepseek-chat'
+
 _OPENAI_AVAILABLE = False
 _openai_client = None
 try:
@@ -34,7 +39,7 @@ try:
     if api_key:
         _openai_client = OpenAI(api_key=api_key, base_url=base_url)
         _OPENAI_AVAILABLE = True
-        log.info('OpenAI client initialized (DeepSeek), API key detected')
+        log.info('LLM client initialized | base_url=%s model=%s', base_url, LLM_MODEL)
     else:
         log.info('DEEPSEEK_API_KEY is empty, using local rule engine')
 except Exception as e:
@@ -508,7 +513,7 @@ def _llm_nlp_parse(text):
     """大模型 API 解析（备用路径）。"""
     try:
         resp = _openai_client.chat.completions.create(
-            model='deepseek-chat',
+            model=LLM_MODEL,
             messages=[{'role':'system','content':SYSTEM_PROMPT},{'role':'user','content':text}],
             tools=NLP_TOOLS, tool_choice='auto', temperature=0.1, max_tokens=300
         )

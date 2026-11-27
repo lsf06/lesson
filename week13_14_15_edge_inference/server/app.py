@@ -29,6 +29,13 @@ log = logging.getLogger(__name__)
 from dotenv import load_dotenv
 load_dotenv()
 
+# LLM 模型名：可由环境变量覆盖。阿里百炼/DashScope 兼容模式没有 deepseek-chat，
+# 需填其自有模型名（如 qwen-plus），并同时把 DEEPSEEK_BASE_URL 指向
+# https://dashscope.aliyuncs.com/compatible-mode/v1
+LLM_MODEL = os.environ.get('LLM_MODEL', 'deepseek-chat').strip() or 'deepseek-chat'
+# 视觉模型名：与文本模型分开配置（如阿里百炼 qwen-vl-plus）。留空则沿用 LLM_MODEL。
+VLM_MODEL = os.environ.get('VLM_MODEL', '').strip() or LLM_MODEL
+
 _OPENAI_AVAILABLE = False
 _openai_client = None
 try:
@@ -38,7 +45,7 @@ try:
     if api_key:
         _openai_client = OpenAI(api_key=api_key, base_url=base_url)
         _OPENAI_AVAILABLE = True
-        log.info('OpenAI client initialized (DeepSeek), API key detected')
+        log.info('LLM client initialized | base_url=%s model=%s', base_url, LLM_MODEL)
     else:
         log.info('DEEPSEEK_API_KEY is empty, using local rule engine')
 except Exception as e:
@@ -795,7 +802,7 @@ def _llm_nlp_parse(text):
     """大模型 API 解析（备用路径）。"""
     try:
         resp = _openai_client.chat.completions.create(
-            model='deepseek-chat',
+            model=LLM_MODEL,
             messages=[{'role':'system','content':SYSTEM_PROMPT},{'role':'user','content':text}],
             tools=NLP_TOOLS, tool_choice='auto', temperature=0.1, max_tokens=300
         )
@@ -1962,11 +1969,17 @@ def api_infer():
             with open(latest_path, 'rb') as f:
                 img_b64 = _b64.b64encode(f.read()).decode('utf-8')
             resp = _openai_client.chat.completions.create(
-                model="deepseek-chat",
+                model=VLM_MODEL,
                 messages=[{
                     "role": "system",
                     "content": "你是视觉推理助手。用中文简短描述（10字以内），返回JSON: {\"label\":\"...\",\"score\":0.XX}"
-                }, {"role": "user", "content": "描述这张图片内容"}],
+                }, {"role": "user", "content": [
+                    # 2026-11-27 修复：原实现只发了文字，图片虽已编码却从未放进请求，
+                    # 等于让模型凭空描述一张看不到的图。这里按 OpenAI 兼容的多模态格式传 data URI。
+                    {"type": "image_url",
+                     "image_url": {"url": "data:image/jpeg;base64," + img_b64}},
+                    {"type": "text", "text": "描述这张图片内容"}
+                ]}],
                 max_tokens=80, temperature=0.3
             )
             raw = resp.choices[0].message.content.strip()
@@ -1987,8 +2000,8 @@ def api_infer():
             return jsonify({
                 "success": True, "label": label, "score": round(score, 4),
                 "status": "success" if score >= 0.6 else "uncertain",
-                "source": "cloud", "location_note": "云端大模型推理（DeepSeek）",
-                "model_version": "deepseek-chat"
+                "source": "cloud", "location_note": "云端视觉模型推理（" + VLM_MODEL + "）",
+                "model_version": VLM_MODEL
             })
     except Exception as e:
         log.warning('Cloud inference failed, fallback to local: %s', e)
