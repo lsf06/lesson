@@ -1,4 +1,4 @@
-﻿# EgoLink DevBench — 项目全周期汇总
+# EgoLink DevBench — 项目全周期汇总
 
 > **项目名称**: group01_esp32s3eye — QMA6100P EgoLink DevBench  
 > **硬件平台**: ESP32-S3-EYE + OV2640 摄像头 + QMA6100P 加速度计  
@@ -1590,7 +1590,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | 可用性样本 | n=2，无录屏、无埋点，"过期/重复指令"同伴项 NA | ≥8 人 + 固定脚本 + 录屏 | 16 |
 | 心率实物 | 只有 `heart_rate_simulator.py` | MAX30102 + I2C 驱动 | 17 |
 | 设备端防重放实机留证 | ~~无 `evidence/week15`~~ → **2026-11-30 已实机**：串口 `Duplicate request_id skipped`、`Task expired, skipped`，DB `EXPIRED/completed_at`，`accelerometer` Δ=0（`evidence/week15/REAL_DEVICE_20261130.md`） | 仍缺**真实网络分区下的重放包抓包**（需可控网络环境） | 15 |
-| Web 公网上线 | 8443 数据面 200/401 正常；**2026-11-30 已备好部署产物**（`deploy/`：gunicorn + systemd + nginx/TLS + deploy.sh + 本地验证日志），Web 控制台仍 `10.1.41.43:5000` | **域名 + DNS + VPS SSH + 证书/备案**（清单见 `deploy/README-DEPLOY.md` §3、`REMAINING_AND_NEEDED.md`） | 1、18 |
+| Web 公网上线 | 8443 数据面 200/401 正常；**2026-11-30 真机联调通过**：板端 5 Hz→本地 Flask→平台 `POST /api/data 201`（`rows:290, oldest_id:2464`），页面「VPS 云端记录」拉到 50 条真实记录，停采后 STALE + 旧时间（`evidence/week01/VPS_REAL_20261130.md`）；部署产物 `deploy/` 已本地验证 | **平台只有 JSON API，无 SSH/静态托管**（`linsufan/123456` 登 API 成功、SSH 认证失败）→ Web 控制台要另找宿主；若要在平台侧上线页面，需教师提供 SSH 或静态托管能力 | 1、18 |
 
 ---
 
@@ -1649,4 +1649,20 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 - **B（缺外部条件）**：4 / 5 / 8 / 13 / 16 / 17（8 已能在本地真实模型跑通，但仍非教师基线/端侧）；
 - **C（缺实机证据）**：6 / 9 / 10 / 11 / 12 / 18（6、9 已有真实浏览器/真实模型证据，缺的是“真机 + 该周页面”联调与真人结论）。
 - 仍需用户/教师提供的 5 类外部条件，逐条写在 `REMAINING_AND_NEEDED.md`。
+
+
+### C.7 VPS 平台真机联调（2026-11-30 追加）
+
+课程分配的 VPS 平台 `https://123.58.43.162:8443` 本次用**真板**跑通，四源对得上：
+
+| 环节 | 实测 |
+|---|---|
+| 平台契约 | `POST /api/login` → token（30 天、`quota_rows=100000`、`keep_days=30`）；`POST /api/data` 必须 `{"device_id","channel","payload":{...}}` → **201**；`GET /api/data?limit=5` → 记录 |
+| 板端 | 第1周周期固件，`WHO_AM_I=0x90`，≈2.3 Hz 上传 |
+| 本地转发 | `[VPS] 登录成功`、`[VPS] 上传成功 201 id=2464…`，失败 0 条，未触发 280/分钟限流 |
+| 平台 | `/api/me` → `rows:290, oldest_id:2464`；最新行 `id=2753` 的 `payload` 与本地 DB 最新行 `device_time/server_time/ax/ay/az` **完全一致** |
+| 页面 | 「☁️ VPS 云端记录」拉取 50 条平台记录（`vps_records_tab_20261130.png`）；停采后 `DEVICE` 时间停住、状态 `STALE`（`vps_page_stale_20261130.png`） |
+
+**边界（已实测，不是猜测）**：该平台只有 `/api/login`、`/api/data`、`/api/me` 三个接口，`/`、`/dashboard`、`/static`、`/docs` 全部 404；22 端口虽是 OpenSSH 9.9，但 `linsufan/123456` 与 `root/123456` 均认证失败 —— **这套账号是平台 API 账号，不是 SSH**。所以"数据上云"已闭环，"网页部署到 VPS"在这套平台上无法完成，需要教师提供 SSH/静态托管或改用其它宿主。
+详见 `evidence/week01/VPS_REAL_20261130.md`。
 

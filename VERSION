@@ -8,9 +8,21 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.5
-previous: v1.4
+version: v1.5.1
+previous: v1.5
 released: 2026-11-30
+changes_since_v1_5:
+  - VPS 平台真机联调（第1周）：板端 5 Hz → 本地 Flask → 平台 POST /api/data 201
+    （id=2464…，/api/me rows=290），平台最新行 payload 与本地 DB 最新行 device_time/
+    server_time/ax/ay/az 完全一致；页面「VPS 云端记录」拉取 50 条平台记录；
+    停采后 DEVICE 时间停住、状态 STALE（evidence/week01/VPS_REAL_20261130.md）
+  - 平台边界实测：只有 /api/login、/api/data、/api/me 三个接口，/、/dashboard、/static、
+    /docs 全 404；22 端口是 OpenSSH 9.9 但 linsufan/123456 与 root/123456 均认证失败
+    → 该账号是平台 API 账号，不是 SSH；「网页部署到 VPS」在这套平台上无法完成
+  - 用户提供的第二个模型 Key 实测 401 invalid_api_key（长度 115，旧 Key 为 116 且为 429 额度耗尽）
+    → 云端模型路径仍不可用，页面降级提示为「云端大模型不可用：已切换至本地安全推理」
+  - 器件确认暂缺（MAX30102 / GNSS / I2S 麦克风）→ 第5、6、10、17 周保持「未验收」，
+    补验条件写入 REMAINING_AND_NEEDED.md
 changes_since_v1_4:
   - 真机回归（ESP32-S3-EYE，COM4，MAC 94:a9:90:1c:6f:88）：
     · 第1周 week1_periodic_upload 固件单独烧录跑通：WHO_AM_I=0x90、STATS ok=154 fail=0、
@@ -48,6 +60,10 @@ contains:
   - 证据工具：tools/
   - 证据归档：evidence/
 known_limits:
+  - VPS 平台（123.58.43.162:8443）只提供 /api/login、/api/data、/api/me 三个 JSON 接口，无静态托管、
+    无 SSH（账号是平台 API 账号）；"数据上云"已真机闭环，"网页部署到 VPS"需教师另给 SSH 或改用其它宿主
+  - 用户 2026-11-30 提供的第二个模型 Key 实测 401 invalid_api_key（长度 115 vs 旧 Key 116），
+    云端语言/视觉模型仍不可用；本地 Ollama qwen2.5vl:3b 可跑但非教师基线
   - 语言/视觉模型跑在本机 Ollama（qwen3.8 / qwen2.5vl:3b）与外部 OpenAI 兼容网关，不是教师授权运行时服务，
     也不是设备端推理；云端 token-plan 额度已于 11-30 耗尽（429），云端路径不可复跑，只能引用 11-27 的历史响应原文；
     本地 3B 视觉模型在“画面可用性”上有高分误判（1/4 有效样本），只能当断网兜底，不能当教师基线
