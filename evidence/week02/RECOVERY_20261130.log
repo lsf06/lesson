@@ -1,0 +1,4 @@
+[10:30:07] recovery request: 20261130_103007_523781
+[10:30:07] t+0.0s status=PENDING
+[10:30:08] t+0.3s status=COMPLETED
+[10:30:08] recovery result: COMPLETED (transitions=['PENDING', 'COMPLETED']) -> PASS 设备恢复后能再次完成

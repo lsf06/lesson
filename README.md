@@ -1666,3 +1666,15 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 **边界（已实测，不是猜测）**：该平台只有 `/api/login`、`/api/data`、`/api/me` 三个接口，`/`、`/dashboard`、`/static`、`/docs` 全部 404；22 端口虽是 OpenSSH 9.9，但 `linsufan/123456` 与 `root/123456` 均认证失败 —— **这套账号是平台 API 账号，不是 SSH**。所以"数据上云"已闭环，"网页部署到 VPS"在这套平台上无法完成，需要教师提供 SSH/静态托管或改用其它宿主。
 详见 `evidence/week01/VPS_REAL_20261130.md`。
 
+
+### C.8 第2周「设备离线 → 超时」缺陷修复（2026-11-30 追加，13 个服务端）
+
+- **缺陷**：`_check_timeouts()` 的 SQL 用了 `strftime('%%s', ...)`（Python 转义误写进 SQL），SQLite 实测返回字符串 `%s`，
+  两端相减恒为 0 → `UPDATE ... TIMEOUT` 永远不命中；设备关机后请求会**永远停在 PENDING**。
+- **影响**：`week1_vps_upload / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13_14_15` 共 13 个 `app.py`（各 2 处）。
+- **修复**：`strftime('%%s')` → `strftime('%s')`。
+- **真机复验**：用 `esptool` 把芯片停在 ROM 下载模式（应用不运行 ≈ 关机）后创建请求 → `PENDING` 在 **t+5.7 s** 变 **`TIMEOUT`**，
+  `completed_at` 有值、`ax/ay/az` 仍为 **NULL**，`/api/latest` 仍是旧观测（旧值没被改标成本次完成）；
+  复位后新请求 `PENDING→COMPLETED` 0.3 s 恢复。
+- 证据：`evidence/week02/TIMEOUT_FIX_20261130.md`；18 周逐项"已完成/未完成"清单：`GAP_ANALYSIS_20261130.md`。
+

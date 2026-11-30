@@ -8,9 +8,17 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.5.1
-previous: v1.5
+version: v1.5.2
+previous: v1.5.1
 released: 2026-11-30
+changes_since_v1_5_1:
+  - 修复跨 13 个服务端的超时缺陷：_check_timeouts() 的 SQL 用 strftime('%%s', ...)（Python 转义误写），
+    SQLite 返回字符串 "%s"、相减恒为 0 → TIMEOUT 永不触发，设备关机后请求永停 PENDING。
+    改为 strftime('%s') 后真机复验：PENDING → TIMEOUT @ t+5.7s，completed_at 有值、ax/ay/az 为 NULL，
+    /api/latest 仍是旧观测；复位后 0.3s 恢复 COMPLETED（evidence/week02/TIMEOUT_FIX_20261130.md）
+  - 新增 GAP_ANALYSIS_20261130.md：18 周逐项「已完成/未完成」对照，区分「我能补」与「必须你提供」
+  - 用户提供的第二个模型 Key 仍为 401 invalid_api_key（跨 4 个端点验证：token-plan / dashscope /
+    deepseek 均 401），云端模型路径仍不可用
 changes_since_v1_5:
   - VPS 平台真机联调（第1周）：板端 5 Hz → 本地 Flask → 平台 POST /api/data 201
     （id=2464…，/api/me rows=290），平台最新行 payload 与本地 DB 最新行 device_time/

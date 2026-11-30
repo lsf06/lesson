@@ -1,0 +1,6 @@
+[10:29:46] offline request: 20261130_102946_B5E69B
+[10:29:46] t+0.0s status=PENDING completed_at=None
+[10:29:52] t+5.7s status=TIMEOUT completed_at=2026-11-30 10:29:52
+[10:29:52] DB: {"request_id": "20261130_102946_B5E69B", "status": "TIMEOUT", "created_at": "2026-11-30 10:29:46", "completed_at": "2026-11-30 10:29:52", "ax": null, "ay": null, "az": null}
+[10:29:52] PASS 判据: status=TIMEOUT 且 ax/ay/az 为空 → PASS
+[10:29:52] /api/latest（仍是旧观测，未被本次覆盖）: {"ax": -0.76, "ay": 0.37, "az": -1.05, "device_id": "group01_esp32s3eye", "device_time": "2026-11-30 10:26:51", "server_time": "2026-11-30 10:27:03"}

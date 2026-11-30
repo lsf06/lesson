@@ -66,7 +66,7 @@ def _check_timeouts():
     c.execute(
         '''UPDATE collection_requests SET status='TIMEOUT', completed_at=?
            WHERE status IN ('PENDING','RECEIVED')
-             AND (strftime('%%s',?, 'utc') - strftime('%%s',created_at, 'utc')) > ?''',
+             AND (strftime('%s',?, 'utc') - strftime('%s',created_at, 'utc')) > ?''',
         (now_str, now_str, REQUEST_TIMEOUT_S)
     )
     affected = c.rowcount
