@@ -67,7 +67,9 @@ def start_server(env_extra, port):
     env = dict(os.environ)
     env.update(env_extra)
     env['PYTHONIOENCODING'] = 'utf-8'
-    code = ('import app\n'
+    code = ('import sys\n'
+            'sys.path.insert(0, ".")\n'
+            'import app\n'
             'app.app.run(host="127.0.0.1", port=%d, debug=False, threaded=True, use_reloader=False)\n' % port)
     return subprocess.Popen([sys.executable, '-c', code], cwd=SERVER, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

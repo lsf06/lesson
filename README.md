@@ -1678,3 +1678,23 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
   复位后新请求 `PENDING→COMPLETED` 0.3 s 恢复。
 - 证据：`evidence/week02/TIMEOUT_FIX_20261130.md`；18 周逐项"已完成/未完成"清单：`GAP_ANALYSIS_20261130.md`。
 
+
+### C.9 云端真实模型恢复（2026-11-30 追加，用户提供可用 Key）
+
+**Key 状态**：前两个 Key 分别是「429 额度耗尽」和「401 无效」；第三个 Key（`sk-sp-H.DEEYDI...`）在 token-plan 网关
+`GET /models` **200**，`qwen3.6-flash` / `qwen3.8-max` 均可用。已写入 `week4/8/9/13 server/.env`（`.env` 不入库）。
+
+| 周 | 做了什么 | 结果 |
+|:--:|---|---|
+| 4 | 真实云端语言模型 + **真机**设备：查询/采集/含糊/越界四条用例 | `查看上次采集的数据`→`tool_query_latest`，返回 **旧** 观测（2026-09-30 19:51:05，1.04 s）；`重新采集一次`→`tool_request_collection`，**真机 2.93 s COMPLETED**（新观测 2026-11-30 10:41:37，request_id `20261130_104148_53DD5E`）；含糊→澄清追问；`group99_fake`→白名单拒绝。`evidence/week04/LLM_REAL_DEVICE_20261130.md` |
+| 8 | `verify_vlm_real.py` 全流程重跑 | **6/6 PASS**：全黑→`画面不可用/0.99`、椅子→`环境正常/0.95`、户外 0.90、桌面 0.92；坏模型→502+`failed`；无图→404。`evidence/week08/vlm_cloud_cases_20261130.txt` |
+| 9 | 真机拍照→云端 VLM→用户忽略→冷却 | 真机新帧 6,075 B（`sha256 fe083f19…`）→ `画面不可用/0.75`（55.7 s）；全黑回放→`0.99`；忽略后冷却 `59→56 s`。`evidence/week09/REAL_CAPTURE_CLOUD_20261130.json` |
+| 13 | 云/本地回退验证 | **4/4 PASS**：`/api/infer` `source=cloud, qwen3.8-max, 0.95`；`/api/infer_image` 0.95；断网注入→`source=local_near_edge, 0.85`（带 `score_note`）；`/api/offline_status` 横幅正确。`evidence/week13/cloud_infer_cases_20261130.txt` |
+
+**重要对比**：同一张"椅子"图，云端 `qwen3.8-max` 判 `环境正常/0.95`（正确），本机 `qwen2.5vl:3b` 判 `画面不可用/0.90`（误判）
+—— 说明第8周"高分误判"是**小模型能力问题**，换大模型即消失，不是系统/管线缺陷。
+
+**仍然不可用**：网关虽然列了 `qwen-audio-3.0-asr-flash`、`qwen-audio-3.0-tts-plus`，但
+`/audio/transcriptions` 返回 **404**、`/audio/speech` 返回 **400 (url error)**、chat 里塞 `input_audio`/`audio_url` 也 **400**。
+→ 第5/6周**仍没有可用的云端 ASR/TTS**，继续用浏览器 Web Speech API（并标注运行位置），或改本机离线方案。
+

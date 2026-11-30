@@ -1,0 +1,42 @@
+{
+  "run_at": "2026-11-30T10:39:21.363379",
+  "real_capture": {
+    "http": 404,
+    "success": false,
+    "source": "timeout"
+  },
+  "cloud_vlm_on_real_frame": {
+    "success": true,
+    "label": "画面不可用",
+    "score": 0.92,
+    "status": "success",
+    "model_version": "qwen3.8-max",
+    "elapsed_s": 3.42,
+    "result_id": 32,
+    "error": null
+  },
+  "black_replay_vlm": {
+    "success": true,
+    "label": "画面不可用",
+    "score": 0.99,
+    "status": "success",
+    "model_version": "qwen3.8-max",
+    "elapsed_s": 2.66,
+    "result_id": 33,
+    "reason": "画面全黑，无任何可见内容",
+    "error": null
+  },
+  "proactive_after_ignore": {
+    "cooldown_s": 60,
+    "cooling": true,
+    "remaining_s": 59,
+    "success": true
+  },
+  "proactive_3s_later": {
+    "cooldown_s": 60,
+    "cooling": true,
+    "remaining_s": 56,
+    "success": true
+  },
+  "note": "真机帧=2026-11-30 实拍；全黑帧=2026-10-01 真机实拍回放（已标注）；模型=云端 qwen3.8-max"
+}

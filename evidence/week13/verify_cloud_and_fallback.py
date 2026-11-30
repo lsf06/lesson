@@ -43,7 +43,9 @@ BLACK = os.path.join(CAPTURED, 'capture_20261001_100041_631162.jpg')
 # 第13周自身没有 precaptured_images，复用同仓库第8周的预置教学样例（真实照片）
 CHAIR = os.path.join(ROOT, 'week8_vision_feedback', 'precaptured_images', 'sample_chair.jpg')
 
-INIT = ('import app\n'
+INIT = ('import sys\n'
+        'sys.path.insert(0, ".")\n'
+        'import app\n'
         'app.init_db(); app.init_vision_db(); app.init_source_states_db(); app.init_user_preferences_db()\n')
 
 
