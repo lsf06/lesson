@@ -3,6 +3,7 @@ import sqlite3
 import time
 import os
 import base64
+import hashlib
 import logging
 import random
 import re
@@ -156,7 +157,8 @@ def init_vision_db():
                     created_at TEXT
                 )''')
     # 第9周新增：用户操作记录（retake / ignore）与操作时间
-    for col, col_type in [('user_action', 'TEXT'), ('action_at', 'TEXT')]:
+    for col, col_type in [('user_action', 'TEXT'), ('action_at', 'TEXT'),
+                          ('event_key', 'TEXT'), ('human_corrected_label', 'TEXT'), ('corrected_at', 'TEXT')]:
         try:
             c.execute(f'ALTER TABLE vision_results ADD COLUMN {col} {col_type}')
         except Exception:
@@ -1300,6 +1302,14 @@ def api_infer_image():
 
     image_path = latest_path
 
+    # 第12周：事件指纹 = 图片内容哈希（同一画面重放 → 同一个 event_key），用于偏好去重
+    event_key = None
+    try:
+        with open(image_path, 'rb') as _f:
+            event_key = 'evt_' + hashlib.sha256(_f.read()).hexdigest()[:16]
+    except Exception as e:
+        log.warning('event_key 计算失败: %s', e)
+
     if ENABLE_MOCK_VISION:
         result = _mock_infer()
         log.info('Mock infer | label=%s score=%.4f status=%s', result['label'], result['score'], result['status'])
@@ -1327,8 +1337,8 @@ def api_infer_image():
     try:
         conn = get_db()
         cursor = conn.execute(
-            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, created_at) VALUES (?,?,?,?,?,?)',
-            (image_path, result['label'], result['score'], result['model_version'], result['status'], datetime.now().isoformat())
+            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, event_key, created_at) VALUES (?,?,?,?,?,?,?)',
+            (image_path, result['label'], result['score'], result['model_version'], result['status'], event_key, datetime.now().isoformat())
         )
         result_id = cursor.lastrowid
         conn.commit()
@@ -1339,6 +1349,7 @@ def api_infer_image():
 
     result['success'] = True
     result['image_path'] = image_path
+    result['event_key'] = event_key
     return jsonify(result)
 
 

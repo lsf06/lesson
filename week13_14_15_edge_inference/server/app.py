@@ -3,6 +3,7 @@ import sqlite3
 import time
 import os
 import base64
+import hashlib
 import logging
 import random
 import re
@@ -179,7 +180,8 @@ def init_vision_db():
                     created_at TEXT
                 )''')
     # 第9周新增：用户操作记录（retake / ignore）与操作时间
-    for col, col_type in [('user_action', 'TEXT'), ('action_at', 'TEXT')]:
+    for col, col_type in [('user_action', 'TEXT'), ('action_at', 'TEXT'),
+                          ('event_key', 'TEXT')]:
         try:
             c.execute(f'ALTER TABLE vision_results ADD COLUMN {col} {col_type}')
         except Exception:
@@ -269,6 +271,15 @@ def update_source_state(source_name, status, latest_value, observation_time=None
         # Preserve previous value if new status is failed and we had a success before
         c.execute('SELECT status, latest_value, last_observation_time FROM source_states WHERE source_name=?', (source_name,))
         row = c.fetchone()
+        if row is None:
+            # 新来源（如第14周 device_cache）首次出现：插入而不是静默丢弃
+            c.execute('''INSERT INTO source_states
+                         (source_name, status, latest_value, last_observation_time, last_receive_time, transmission_status)
+                         VALUES (?,?,?,?,?,?)''',
+                      (source_name, status, latest_value, obs, now, transmission_status))
+            conn.commit()
+            conn.close()
+            return
         prev_val = None
         prev_obs = None
         if row and row[0] == 'success' and status in ('failed', 'no_fix'):
@@ -391,7 +402,7 @@ def upload():
     existing_status = None
     if request_id:
         existing = c.execute(
-            'SELECT status FROM collection_requests WHERE request_id=?',
+            'SELECT status, expire_at FROM collection_requests WHERE request_id=?',
             (request_id,)
         ).fetchone()
         if existing:
@@ -417,6 +428,24 @@ def upload():
             log.info('Task expired receipt recorded: request_id=%s (was=%s)',
                      request_id, existing_status or 'UNKNOWN')
             return jsonify({'status': 'ok', 'expired': True, 'server_time': server_time})
+
+        # ②' 命令已过期（expire_at 早于当前时间）→ 控制任务不得执行，原始观测仅留档
+        # 修复（2026-11-30）：此前只在 CANCELLED/EXPIRED 状态拦截，PENDING 但已过期的请求仍会被执行
+        if existing_status in ('PENDING', 'RECEIVED', 'TIMEOUT'):
+            _exp = existing['expire_at']
+            try:
+                _exp_val = float(_exp) if _exp is not None else 0
+            except Exception:
+                _exp_val = 0
+            if _exp_val and _exp_val < time.time():
+                late_response = True
+                c.execute(
+                    '''UPDATE collection_requests SET status='EXPIRED', completed_at=?
+                       WHERE request_id=? AND status IN ('PENDING','RECEIVED','TIMEOUT')''',
+                    (server_time, request_id)
+                )
+                log.info('Expired command response ignored: request_id=%s expire_at=%s (raw only)',
+                         request_id, _exp)
 
         # ③ 已取消/已过期 → 原始数据可留，但推理结果不得覆盖最新状态
         if existing_status in ('CANCELLED', 'EXPIRED'):
@@ -613,6 +642,29 @@ def pending_request():
 
     _check_timeouts()
     update_source_state('network', 'success', 'WiFi connected', receive_time=datetime.now().isoformat())
+
+    # 第14周：设备轮询时上报缓存状态（容量/当前/累计丢弃），用于页面"不静默隐藏"
+    try:
+        c_count = int(request.args.get('cache_count', -1))
+        c_cap = int(request.args.get('cache_cap', -1))
+        c_drops = int(request.args.get('cache_drops', -1))
+        if c_count >= 0:
+            cache_info = {
+                'count': c_count,
+                'capacity': c_cap,
+                'drops': c_drops,
+                'full': (c_cap > 0 and c_count >= c_cap),
+                'device_id': device_id,
+            }
+            update_source_state('device_cache', 'success',
+                                json.dumps(cache_info, ensure_ascii=False),
+                                observation_time=datetime.now().strftime('%Y-%m-%dT%H:%M:%S'),
+                                receive_time=datetime.now().isoformat())
+            if c_drops > 0:
+                log.warning('DEVICE_CACHE: queue=%d/%d, dropped_total=%d（缓存满丢最旧）',
+                            c_count, c_cap, c_drops)
+    except Exception as e:
+        log.warning('device_cache: 解析缓存状态失败 %s', e)
     conn = get_db()
     c = conn.cursor()
     row = c.execute(
@@ -1106,10 +1158,18 @@ def image_history():
         ).fetchall()
         conn.close()
         history = []
+        static_dir = os.path.join(os.path.dirname(__file__), 'static')
         for r in rows:
-            fpath = os.path.join(os.path.dirname(__file__), 'static', 'precaptured_images', r['filename'])
+            # 修复（2026-11-30）：ESP32 实时抓拍存 static/captured/，原实现只查 precaptured_images/，
+            # 导致图片历史全部 image=null（页面上"看不了"）。现在按 captured → precaptured → static 根目录依次查找。
+            candidates = [
+                os.path.join(static_dir, 'captured', r['filename']),
+                os.path.join(static_dir, 'precaptured_images', r['filename']),
+                os.path.join(static_dir, r['filename']),
+            ]
+            fpath = next((p for p in candidates if os.path.isfile(p)), None)
             img_b64 = None
-            if os.path.isfile(fpath):
+            if fpath:
                 with open(fpath, 'rb') as f:
                     raw = f.read()
                 img_b64 = base64.b64encode(raw).decode('utf-8')
@@ -1120,6 +1180,8 @@ def image_history():
             history.append({
                 'id': r['id'],
                 'image': img_b64,
+                'exists': bool(img_b64),
+                'filename': r['filename'],
                 'source': r['source'],
                 'created_at': r['created_at']
             })
@@ -1207,6 +1269,36 @@ def api_capture_image():
         # 第10周：更新摄像头源状态
         update_source_state('camera', 'success', json.dumps({'filename': fname, 'bytes': len(raw)}),
                            receive_time=datetime.now().isoformat())
+
+        # 第13周：目标端推理结果（设备在拍照时现场跑 ESP-DL 模型，随 JPEG 一并回传）
+        # 标签语义注意：catdog_mobilenet_v2 的标签是 cat/dog，不是本周场景标签，前端/报告必须标注
+        dev_label = (request.args.get('device_label') or '').strip()
+        dev_model = (request.args.get('device_model') or '').strip()
+        if dev_label and dev_label != 'unknown':
+            try:
+                dev_score = float(request.args.get('device_score') or 0)
+            except Exception:
+                dev_score = 0.0
+            try:
+                dev_ms = int(float(request.args.get('device_ms') or 0))
+            except Exception:
+                dev_ms = 0
+            dev_payload = {
+                'label': dev_label,
+                'score': dev_score,
+                'infer_ms': dev_ms,
+                'model': dev_model or 'catdog_mobilenet_v2',
+                'framework': 'ESP-DL (esp32-s3, on-device)',
+                'label_scope': 'cat/dog —— 非本课程场景标签，仅作"目标端真实推理已接入"的证据',
+                'image': fname,
+            }
+            update_source_state('device_inference', 'success', json.dumps(dev_payload, ensure_ascii=False),
+                                observation_time=datetime.now().strftime('%Y-%m-%dT%H:%M:%S'),
+                                receive_time=datetime.now().isoformat())
+            log.info('DEV_INFER: label=%s score=%.4f ms=%d model=%s (on-device ESP-DL)',
+                     dev_label, dev_score, dev_ms, dev_payload['model'])
+        elif request.args.get('device_label'):
+            log.warning('DEV_INFER: device reported unknown label (model not ready?)')
 
         return jsonify({'success': True, 'message': 'image saved', 'filename': fname})
 
@@ -1991,6 +2083,14 @@ capabilities = [
         "note": "ESP32-S3-EYE QMA6100P 直接计算"
     },
     {
+        "name": "目标端视觉推理（ESP-DL）",
+        "location": "device",
+        "offline_available": True,
+        "status": "not_attempted",
+        "note": "ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；"
+                "标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据"
+    },
+    {
         "name": "离线缓存补传",
         "location": "device",
         "offline_available": True,
@@ -2022,9 +2122,34 @@ capabilities = [
 
 @app.route('/api/capabilities', methods=['GET'])
 def api_capabilities():
+    # 第13周：目标端推理状态从 source_states 里实时读取（有没有真的在设备上跑过）
+    dev_info = None
+    try:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT latest_value, last_observation_time, status FROM source_states "
+            "WHERE source_name='device_inference'").fetchone()
+        conn.close()
+        if row:
+            dev_info = {
+                'latest_value': row['latest_value'],
+                'observation_time': row['last_observation_time'],
+                'status': row['status'],
+            }
+    except Exception as e:
+        log.warning('capabilities: 读取 device_inference 失败 %s', e)
     for cap in capabilities:
         if cap["name"] == "云端大模型推理":
             cap["status"] = "fallback" if OFFLINE_MODE else "available"
+        if cap["name"] == "目标端视觉推理（ESP-DL）":
+            if dev_info:
+                cap["status"] = "available"
+                cap["note"] = ("ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；"
+                               "最近一次：%s（%s）；标签集 cat/dog，非本课程场景标签，"
+                               "仅作「目标端真实推理已接入」证据"
+                               % (str(dev_info.get('latest_value'))[:120], dev_info.get('observation_time')))
+            else:
+                cap["status"] = "not_attempted"
     return jsonify({
         "success": True,
         "offline_mode": OFFLINE_MODE,
@@ -2108,14 +2233,80 @@ def api_local_infer():
         }), 500
 
 
+def _latest_event_key():
+    """第9/13周：事件指纹（图片内容哈希），同一画面重放用于去重。"""
+    try:
+        p = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        if os.path.isfile(p):
+            with open(p, 'rb') as f:
+                return 'evt_' + hashlib.sha256(f.read()).hexdigest()[:16]
+    except Exception:
+        pass
+    return None
+
+
+def _record_vision_result(label, score, model_version, status, source=None):
+    """把 /api/infer 的结果落库（vision_results），返回 (result_id, event_key)。
+    修复（2026-11-30）：/api/infer 原实现不写库、不返回 result_id，
+    导致页面"推理成功"后点"人工纠正"提示"请先执行推理"。"""
+    try:
+        image_path = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        ev = _latest_event_key()
+        conn = get_db()
+        cur = conn.execute(
+            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, event_key, created_at) '
+            'VALUES (?,?,?,?,?,?,?)',
+            (image_path, label, score, model_version, status, ev, datetime.now().isoformat()))
+        rid = cur.lastrowid
+        conn.commit()
+        conn.close()
+        return rid, ev
+    except Exception as e:
+        log.error('record vision result failed: %s', e)
+        return None, None
+
+
+def _finalize_infer(payload):
+    """给 /api/infer 的所有返回路径统一补 result_id / event_key，供人工纠正与去重使用。"""
+    if not isinstance(payload, dict):
+        return jsonify(payload)
+    rid, ev = _record_vision_result(payload.get('label'), payload.get('score'),
+                                    payload.get('model_version') or payload.get('source'),
+                                    payload.get('status'), payload.get('source'))
+    if rid:
+        payload['result_id'] = rid
+        payload['event_key'] = ev
+    return jsonify(payload)
+
+
 @app.route('/api/infer', methods=['POST'])
 def api_infer():
-    """云优先+本地回退推理。不预检外网，仅在真实调用失败时标记离线；成功时自动恢复。"""
+    """云优先+本地回退推理。不预检外网，仅在真实调用失败时标记离线；成功时自动恢复。
+    2026-11-30 修复：前端"边缘推理"按钮语义应为**近端边缘（本地规则）**，
+    原来无条件先走云端（实测 24~60s 才返回），用户看到的是"卡住/推理不了"。
+    现支持 body {"mode":"edge"} → 直接本地规则推理，不依赖外网、毫秒级返回。
+    """
     global OFFLINE_MODE, OFFLINE_REASON
+    _body = request.get_json(silent=True) or {}
+    if str(_body.get('mode', '')).lower() == 'edge':
+        log.info('Edge infer requested → local near-edge rules (no cloud call)')
+        resp = api_local_infer()
+        try:
+            payload = resp[0].get_json() if isinstance(resp, tuple) else resp.get_json()
+            if isinstance(payload, dict):
+                payload['location_note'] = '近端边缘（本地规则，非云端 VLM 模型）'
+                payload['mode'] = 'edge'
+                return _finalize_infer(payload)
+        except Exception:
+            pass
+        return resp
     if not _OPENAI_AVAILABLE:
         OFFLINE_REASON = "no_api_key"
         log.info('API key not configured — using local inference only')
-        return api_local_infer()
+        payload = api_local_infer().get_json()
+        payload['location_note'] = '近端边缘（本地规则，无云端 Key）'
+        payload['mode'] = 'local'
+        return _finalize_infer(payload)
     # 有 API Key：始终尝试云调用（即使上次失败），成功则自动恢复
     try:
         import base64 as _b64
@@ -2124,6 +2315,7 @@ def api_infer():
             _t0 = time.time()
             img_b64, _sz, _orig, _sent = _prepare_image_b64(latest_path)
             resp = _openai_client.chat.completions.create(
+                timeout=min(30.0, float(VLM_TIMEOUT or 120)),
                 model=VLM_MODEL,
                 messages=[{
                     "role": "system",
@@ -2153,7 +2345,7 @@ def api_infer():
             # 云调用成功 → 恢复在线状态
             OFFLINE_MODE = False
             OFFLINE_REASON = ""
-            return jsonify({
+            return _finalize_infer({
                 "success": True, "label": label, "score": round(score, 4),
                 "status": "success" if (label != '未识别' and score >= 0.7) else "uncertain",
                 "source": "cloud", "location_note": "云端视觉模型推理（" + VLM_MODEL + "）",
@@ -2168,7 +2360,11 @@ def api_infer():
         OFFLINE_MODE = True
         OFFLINE_REASON = "network_unreachable"
     log.info('Using local inference (near_edge)')
-    return api_local_infer()
+    payload = api_local_infer().get_json()
+    payload['location_note'] = '近端边缘（云端不可用，自动回退本地规则）'
+    payload['mode'] = 'local_fallback'
+    payload['offline_fallback'] = True
+    return _finalize_infer(payload)
 
 
 @app.route('/api/offline_status', methods=['GET'])
@@ -2180,7 +2376,37 @@ def api_offline_status():
             banner = "云端大模型不可用：已切换至本地安全推理"
         else:
             banner = "网络离线：云端大模型不可用，已切换至本地安全推理"
-    return jsonify({"offline_mode": OFFLINE_MODE, "cloud_available": not OFFLINE_MODE, "banner_text": banner})
+    # 第14周：附带设备缓存状态（页面据此提示"缓存满/已丢弃 N 条"）
+    cache = None
+    try:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT latest_value, last_receive_time FROM source_states WHERE source_name='device_cache'").fetchone()
+        conn.close()
+        if row and row['latest_value']:
+            try:
+                cache = json.loads(row['latest_value'])
+            except Exception:
+                cache = None
+            if cache is not None:
+                cache['receive_time'] = row['last_receive_time']
+    except Exception:
+        cache = None
+    # 第14周：远端已接收累计条数（用于"本地已保存/远端待接收"双重状态）
+    server_received = None
+    try:
+        conn2 = get_db()
+        server_received = conn2.execute('SELECT COUNT(*) FROM accelerometer').fetchone()[0]
+        conn2.close()
+    except Exception:
+        server_received = None
+    if cache and cache.get('drops', 0) > 0:
+        warn = "⚠️ 设备缓存已满：已丢弃 %d 条最旧观测（本地缓存 %s/%s）" % (
+            cache.get('drops', 0), cache.get('count'), cache.get('capacity'))
+        banner = (banner + " | " + warn) if banner else warn
+    return jsonify({"offline_mode": OFFLINE_MODE, "cloud_available": not OFFLINE_MODE,
+                    "banner_text": banner, "device_cache": cache,
+                    "server_received": server_received})
 
 
 if __name__ == '__main__':

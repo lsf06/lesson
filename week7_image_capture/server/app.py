@@ -30,6 +30,49 @@ load_dotenv()
 # https://dashscope.aliyuncs.com/compatible-mode/v1
 LLM_MODEL = os.environ.get('LLM_MODEL', 'deepseek-chat').strip() or 'deepseek-chat'
 
+# ─── 第7周：图像保留策略（最少保留 + 过期清理）──────────────
+# 大纲要求：只在请求/教学事件触发后取图，并"设置最少保留"。
+# 规则：captured/ 下最多保留 CAPTURE_KEEP_MIN 张新图；只有"旧于 CAPTURE_KEEP_DAYS 天"的才删除，
+#       永远不删 latest.jpg。删除写日志，便于核对"最少保留"是否生效。
+CAPTURE_KEEP_MIN = int((os.environ.get('CAPTURE_KEEP_MIN') or '30').strip())
+CAPTURE_KEEP_DAYS = float((os.environ.get('CAPTURE_KEEP_DAYS') or '7').strip())
+
+
+def _purge_captures(captured_dir):
+    """按最少保留策略清理过期抓拍，返回删除数量。"""
+    try:
+        items = []
+        for fn in os.listdir(captured_dir):
+            if not fn.lower().endswith(('.jpg', '.jpeg', '.png')):
+                continue
+            if fn == 'latest.jpg':
+                continue
+            p = os.path.join(captured_dir, fn)
+            if os.path.isfile(p):
+                items.append((os.path.getmtime(p), p))
+        items.sort(reverse=True)
+        if len(items) <= CAPTURE_KEEP_MIN:
+            return 0
+        now = time.time()
+        removed = 0
+        for mt, p in items[CAPTURE_KEEP_MIN:]:
+            if (now - mt) / 86400.0 >= CAPTURE_KEEP_DAYS:
+                try:
+                    os.remove(p)
+                    removed += 1
+                except Exception as e:
+                    log.warning('Retention: 删除失败 %s (%s)', p, e)
+        if removed:
+            log.info('Retention: 清理 %d 张过期抓拍（保留最新 %d 张 / %s 天）',
+                     removed, CAPTURE_KEEP_MIN, CAPTURE_KEEP_DAYS)
+        return removed
+    except Exception as e:
+        log.warning('Retention: 清理异常 %s', e)
+        return 0
+
+
+
+
 _OPENAI_AVAILABLE = False
 _openai_client = None
 try:
@@ -896,8 +939,11 @@ def api_capture_image():
         except Exception as e:
             log.error('Capture: failed to record image/request in DB: %s', e)
 
-        log.info('Image saved from ESP32: %s (%d bytes)', fname, len(raw))
-        return jsonify({'success': True, 'message': 'image saved', 'filename': fname})
+        # 第7周：按"最少保留"策略清理过期抓拍（不删 latest.jpg，不影响本次）
+        removed = _purge_captures(captured_dir)
+        log.info('Image saved from ESP32: %s (%d bytes, retention_removed=%d)', fname, len(raw), removed)
+        return jsonify({'success': True, 'message': 'image saved', 'filename': fname,
+                        'retention_removed': removed})
 
     # ============== Channel 2: Browser call ==============
     # 2a. Check if a recent captured image already exists (< 30s old)

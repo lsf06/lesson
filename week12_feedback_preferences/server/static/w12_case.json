@@ -1,0 +1,53 @@
+{
+  "modal": true,
+  "modalText": "⚠️ 画面不可用/无法确定\n\n置信度过低，模型无法确定画面内容。\n是否重新拍照？\n\n🔄 重拍\n⏰ 稍后(30s)\n⏰ 稍后(5分)\n❌ 忽略",
+  "toast": "本次偏好已记录（30秒），同类事件不会再打扰",
+  "prefsAfterSnooze": {
+    "config_version": 14,
+    "preferences": [
+      {
+        "config_version": 14,
+        "created_at": "2026-11-30T12:46:28.033676",
+        "expires_at": "2026-11-30T12:46:58.033676",
+        "key": "event_snooze_161",
+        "value": "snooze"
+      },
+      {
+        "config_version": 13,
+        "created_at": "2026-11-30T09:31:44.590484",
+        "expires_at": null,
+        "key": "_RESET_",
+        "value": "reset"
+      }
+    ],
+    "success": true
+  },
+  "prefsAfterReset": {
+    "config_version": 15,
+    "preferences": [
+      {
+        "config_version": 15,
+        "created_at": "2026-11-30T12:46:30.040904",
+        "expires_at": null,
+        "key": "_RESET_",
+        "value": "reset"
+      }
+    ],
+    "success": true
+  },
+  "uiVersion": "v15",
+  "prefsList": "⚙️ _RESET_ = reset",
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+2.1s prefs_before={\"config_version\":13,\"preferences\":[{\"config_version\":13,\"created_at\":\"2026-11-30T09:31:44.590484\",\"expires_at\":null,\"key\":\"_RESET_\",\"value\":\"reset\"}],\"success\":true}",
+    "+5.2s modal=true",
+    "+5.2s modalText=\"⚠️ 画面不可用/无法确定\\n\\n置信度过低，模型无法确定画面内容。\\n是否重新拍照？\\n\\n🔄 重拍\\n⏰ 稍后(30s)\\n⏰ 稍后(5分)\\n❌ 忽略\"",
+    "+7.2s prefs_after_snooze={\"config_version\":14,\"preferences\":[{\"config_version\":14,\"created_at\":\"2026-11-30T12:46:28.033676\",\"expires_at\":\"2026-11-30T12:46:58.033676\",\"key\":\"event_snooze_161\",\"value\":\"snooze\"},{\"config_version\":13,\"created_at\":\"2026-11-30T09:31:44.590484\",\"expires_at\":null,\"key\":\"_RESET_\",\"value\":\"reset\"}],\"success\":true}",
+    "+7.2s toast=\"本次偏好已记录（30秒），同类事件不会再打扰\"",
+    "+9.2s prefs_after_reset={\"config_version\":15,\"preferences\":[{\"config_version\":15,\"created_at\":\"2026-11-30T12:46:30.040904\",\"expires_at\":null,\"key\":\"_RESET_\",\"value\":\"reset\"}],\"success\":true}",
+    "+9.2s uiVersion=\"v15\"",
+    "+9.2s prefsList=\"⚙️ _RESET_ = reset\""
+  ]
+}

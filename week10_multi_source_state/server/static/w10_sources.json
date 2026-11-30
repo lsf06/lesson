@@ -1,0 +1,87 @@
+{
+  "api": {
+    "sources": [
+      {
+        "age_seconds": 4498495.8,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": {
+          "bytes": 6712,
+          "filename": "capture_20261009_111022.jpg"
+        },
+        "observation_time": "2026-10-09T11:10:22.299910",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE OV2640 @ COM4",
+        "source_name": "camera",
+        "status": "stale"
+      },
+      {
+        "age_seconds": 2759747,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": "无有效解，非故障",
+        "observation_time": "2026-10-29T14:09:31.120187",
+        "previous_age": 4503031.6,
+        "previous_value": {
+          "lat": 31.2304,
+          "lng": 121.4737,
+          "note": "回放数据-仅供演示"
+        },
+        "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
+        "source_name": "gps",
+        "status": "no_fix"
+      },
+      {
+        "age_seconds": 0.5,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": "WiFi connected",
+        "observation_time": "2026-11-30T12:45:17.643567",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE WiFi @ COM4",
+        "source_name": "network",
+        "status": "success"
+      },
+      {
+        "age_seconds": 45.1,
+        "delay_seconds": 14,
+        "is_delayed": true,
+        "is_stale": true,
+        "latest_value": {
+          "ax": -0.65,
+          "ay": 0.18,
+          "az": -1
+        },
+        "observation_time": "2026-11-30T12:44:33",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "status": "stale"
+      }
+    ],
+    "success": true
+  },
+  "panel": {
+    "text": "📷 摄像头\n🟡 过期\n📊 值: bytes=6712 filename=capture_20261009_111022.jpg\n⏱ 74974分58秒前 [已过期]\n来源: ESP32-S3-EYE OV2640 @ COM4\n📍 位置（GPS）\n🔵 无有效解（非故障）\n📊 值: 无有效解，非故障\n⏱ 45995分49秒前 [已过期]\n陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [75050分34秒前]\n来源: 回放数据-仅供演示（无真实GNSS硬件）\n🌐 网络连接\n✅ 正常\n📊 值: WiFi connected\n⏱ 刚刚\n来源: ESP32-S3-EYE WiFi @ COM4\n📡 加速度传感器\n🟡 过期\n📊 值: ax=-0.65 ay=0.18 az=-1\n⏱ 47秒前 [已过期]\n📦 补传（原始观测时间：2026-11-30T12:44:33，延迟 14.0秒）\n来源: ESP32-S3-EYE QMA6100P @ COM4",
+    "cardCount": 4,
+    "cardClasses": [
+      "source-card stale",
+      "source-card no_fix",
+      "source-card success",
+      "source-card stale"
+    ]
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+4.9s panelCards=4",
+    "+4.9s panelText=\"📷 摄像头\\n🟡 过期\\n📊 值: bytes=6712 filename=capture_20261009_111022.jpg\\n⏱ 74974分58秒前 [已过期]\\n来源: ESP32-S3-EYE OV2640 @ COM4\\n📍 位置（GPS）\\n🔵 无有效解（非故障）\\n📊 值: 无有效解，非故障\\n⏱ 45995分49秒前 [已过期]\\n陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [75050分34秒前]\\n来源: 回放数据-仅供演示（无真实GNSS硬件）\\n🌐 网络连接\\n✅ 正常\\n📊 值: WiFi connected\\n⏱ 刚刚\\n来源: ESP32-S3-EYE WiFi @ COM4\\n📡 加速度传感器\\n🟡 过期\\n📊 值: ax=-0.65 ay=0.18 az=-1\\n⏱ 47秒前 [已过期]\\n📦 补传（原始观测时间：2026-11-30T12:44:33，延迟 14.0秒）\\n来源: ESP32-S3-EYE QMA6100P @ COM4\""
+  ]
+}

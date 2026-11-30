@@ -31,6 +31,15 @@
 #include "driver/gpio.h"
 #include "esp_random.h"
 #include "esp_timer.h"
+#include "img_converters.h"
+
+/* ====== 第13周：目标端推理（ESP-DL，cat/dog 量化模型，嵌入 flash） ====== */
+extern int dev_infer_init(void);
+extern int dev_infer_run_rgb565(const uint8_t *data, int width, int height,
+                                char *label, int label_cap, float *score, int *elapsed_ms);
+extern int dev_infer_run_jpeg(const uint8_t *jpg, int jpg_len,
+                              char *label, int label_cap, float *score, int *elapsed_ms,
+                              int *decoded_w, int *decoded_h);
 
 /* ====== CONFIGURATION ====== */
 #define WIFI_SSID           "431"
@@ -106,6 +115,8 @@ typedef struct {
 
 static cached_record_t g_cache[CACHE_QUEUE_SIZE];
 static volatile int g_cache_count = 0;
+/* 第14周：队列满丢弃计数（随轮询上报给服务端，页面用于"不静默隐藏"提示） */
+static volatile unsigned g_cache_drops = 0;
 static volatile int g_cache_head  = 0;   /* read pointer */
 static SemaphoreHandle_t g_cache_mutex = NULL;
 static volatile bool g_wifi_just_reconnected = false;
@@ -266,8 +277,13 @@ static char *http_poll_request(char **action_out, bool *server_ok, long *expire_
     if (server_ok) *server_ok = false;    /* default: not reachable */
     if (expire_at_out) *expire_at_out = 0;
 
+    /* 第14周：轮询时把缓存状态一并上报，服务端可据此在页面提示"缓存满/丢数据" */
+    char poll_url[320];
+    snprintf(poll_url, sizeof(poll_url),
+             "%s&cache_count=%d&cache_cap=%d&cache_drops=%u",
+             SERVER_POLL_URL, g_cache_count, CACHE_QUEUE_SIZE, g_cache_drops);
     esp_http_client_config_t config = {
-        .url = SERVER_POLL_URL,
+        .url = poll_url,
         .method = HTTP_METHOD_GET,
         .timeout_ms = HTTP_TIMEOUT_MS,
         .keep_alive_enable = false,
@@ -394,7 +410,8 @@ static void cache_enqueue(cached_record_t *rec) {
     if (g_cache_count >= CACHE_QUEUE_SIZE) {
         g_cache_head = (g_cache_head + 1) % CACHE_QUEUE_SIZE;
         g_cache_count--;
-        ESP_LOGW(TAG, "QUEUE FULL, dropped oldest record");
+        g_cache_drops++;
+        ESP_LOGW(TAG, "QUEUE FULL, dropped oldest record (total_dropped=%u)", g_cache_drops);
     }
     int tail = (g_cache_head + g_cache_count) % CACHE_QUEUE_SIZE;
     memcpy(&g_cache[tail], rec, sizeof(cached_record_t));
@@ -936,7 +953,7 @@ static esp_err_t camera_init(void)
         .xclk_freq_hz = 20000000,
         .ledc_timer = LEDC_TIMER_0,
         .ledc_channel = LEDC_CHANNEL_0,
-        .pixel_format = PIXFORMAT_JPEG,
+        .pixel_format = PIXFORMAT_JPEG,     /* 拍照用 JPEG；推理前用 ESP-DL 软解成 RGB888（避免改摄像头格式导致取帧失败） */
         .frame_size = FRAMESIZE_QVGA,
         .jpeg_quality = 12,
         .fb_count = 1,
@@ -952,6 +969,12 @@ static esp_err_t camera_init(void)
     return ret;
 }
 
+/* 第13周：目标端推理 + 拍照上传
+ * 1) 摄像头 RGB565 QVGA 取帧
+ * 2) 现场跑 ESP-DL 量化模型（cat/dog），记录 label/score/耗时
+ * 3) frame2jpg 转 JPEG 上传，并把推理结果作为 query 参数带给服务端
+ * 注意：模型标签是 cat/dog，不是本周场景标签 —— 服务端/页面必须如实标注。
+ */
 static esp_err_t capture_and_upload(void)
 {
     camera_fb_t *fb = esp_camera_fb_get();
@@ -959,12 +982,30 @@ static esp_err_t capture_and_upload(void)
         ESP_LOGE(TAG, "Camera capture failed: fb_get returned NULL");
         return ESP_FAIL;
     }
-    ESP_LOGI(TAG, "Captured JPEG: %zu bytes", fb->len);
+    ESP_LOGI(TAG, "Captured JPEG: %zu bytes (%zux%zu)", fb->len, fb->width, fb->height);
+
+    /* --- 目标端真实推理：JPEG 软解 -> ESP-DL 量化模型（cat/dog） --- */
+    char dlabel[16] = {0};
+    float dscore = 0.0f;
+    int dms = 0, dw = 0, dh = 0;
+    int infer_ok = dev_infer_run_jpeg((const uint8_t *)fb->buf, (int)fb->len,
+                                      dlabel, sizeof(dlabel), &dscore, &dms, &dw, &dh);
+    if (infer_ok) {
+        ESP_LOGI(TAG, "DEV_INFER: label=%s score=%.4f ms=%d decoded=%dx%d (ESP-DL catdog_mobilenet_v2)",
+                 dlabel, dscore, dms, dw, dh);
+    } else {
+        ESP_LOGW(TAG, "DEV_INFER: failed (model not ready / decode failed)");
+    }
+
+    char url[320];
+    snprintf(url, sizeof(url),
+             "%s?device_label=%s&device_score=%.4f&device_ms=%d&device_model=catdog_mobilenet_v2",
+             CAPTURE_SERVER_URL, infer_ok ? dlabel : "unknown", dscore, dms);
 
     esp_http_client_config_t http_cfg = {
-        .url = CAPTURE_SERVER_URL,
+        .url = url,
         .method = HTTP_METHOD_POST,
-        .timeout_ms = 10000,
+        .timeout_ms = 15000,
         .keep_alive_enable = false,
         .disable_auto_redirect = true,
     };
@@ -975,12 +1016,13 @@ static esp_err_t capture_and_upload(void)
         return ESP_FAIL;
     }
     esp_http_client_set_header(client, "Content-Type", "image/jpeg");
-    esp_http_client_set_post_field(client, (const char *)fb->buf, fb->len);
+    esp_http_client_set_post_field(client, (const char *)fb->buf, (int)fb->len);
 
     esp_err_t err = esp_http_client_perform(client);
     if (err == ESP_OK) {
         int status = esp_http_client_get_status_code(client);
-        ESP_LOGI(TAG, "CAPTURE: HTTP %d", status);
+        ESP_LOGI(TAG, "CAPTURE: HTTP %d (infer=%d label=%s score=%.3f ms=%d)",
+                 status, infer_ok, infer_ok ? dlabel : "-", dscore, dms);
     } else {
         ESP_LOGE(TAG, "CAPTURE: HTTP failed: %s (0x%x)", esp_err_to_name(err), err);
     }

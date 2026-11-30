@@ -1,3 +1,4 @@
 dependencies:
   espressif/esp32_s3_eye: "^6.0.0"
   espressif/qma6100p: "^2.0.1"
+  espressif/esp-dl: "3.3.11"

@@ -1,0 +1,78 @@
+{
+  "api": {
+    "sources": [
+      {
+        "age_seconds": 4498472.2,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": {
+          "bytes": 6712,
+          "filename": "capture_20261009_111022.jpg"
+        },
+        "observation_time": "2026-10-09T11:10:22.299910",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE OV2640 @ COM4",
+        "source_name": "camera",
+        "status": "stale"
+      },
+      {
+        "age_seconds": 2759723.4,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": "无有效解，非故障",
+        "observation_time": "2026-10-29T14:09:31.120187",
+        "previous_age": 4503008,
+        "previous_value": {
+          "lat": 31.2304,
+          "lng": 121.4737,
+          "note": "回放数据-仅供演示"
+        },
+        "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
+        "source_name": "gps",
+        "status": "no_fix"
+      },
+      {
+        "age_seconds": 0.9,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": "WiFi connected",
+        "observation_time": "2026-11-30T12:44:53.617973",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE WiFi @ COM4",
+        "source_name": "network",
+        "status": "success"
+      },
+      {
+        "age_seconds": 21.5,
+        "delay_seconds": 14,
+        "is_delayed": true,
+        "is_stale": true,
+        "latest_value": {
+          "ax": -0.65,
+          "ay": 0.18,
+          "az": -1
+        },
+        "observation_time": "2026-11-30T12:44:33",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "status": "stale"
+      }
+    ],
+    "success": true
+  },
+  "pageText": "EgoLink DevBench group01_esp32s3eye\nSERVER: 12:44:47\nDEVICE: 12:44:33\n⚡ 5\n🔬 采集一次最新数据\n未发起\n按键: 已取消\n📊 仪表盘\n📷 图像采集\n🤖 自然语言助手\n📜 数据历史\n📊 多源状态\n◈ Oscilloscope (Acc X/Y/Z)\nBUFFER: 79 pts\n◈ Real-Time Acceleration\nQMA6100P\nAX\n-0.65\nm/s²\nAY\n0.18\nm/s²\nAZ\n-1.00\nm/s²\n◈ 3D Device Attitude\nPitch / Roll\nACCEL\nAX\nAX\nAZ\nAZ\nPITCH (X)\n8.6°\nROLL (Y)\n147.0°\nDEVICE ID\ngroup01_esp32s3eye\nRECORDS\n56\nQMA6100P 3-Axis Accelerometer\n● STALE\n📷 图像采集\n📁 预存图片（回放）\n📷 拍照\n💡 点击「拍照」采集图像\n📵 图像历史记录 (点击展开)\n🧠 AI 视觉推理\n🖥️ 模型：Web 后端 Flask（模拟推理 MOCK-V1）\n📷 设备：ESP32-S3-EYE 摄像头（COM4）\n🌐 服务：Flask @ 10.1.41.43:5000\n💡 拍照后可进行 AI 推理\n🔮 自然语言查询\n本地规则引擎\n👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"\n🎙 待机\n🎙 按住说话\n发送\n⏹ 停止\n📊 传感器数据历史\n🔄 刷新\n#\tAX\tAY\tAZ\t时间\n1\t-0.80\t0.45\t-1.08\t2026-09-30 19:29:34\n2\t-0.79\t0.43\t-1.08\t2026-09-30 19:31:05\n3\t-0.74\t0.48\t-1.06\t2026-09-30 19:53:27\n4\t-0.75\t0.48\t-1.07\t2026-09-30 19:54:56\n5\t-0.69\t0.16\t-1.02\t2026-09-30 19:56:06\n6\t-0.75\t0.46\t-1.06\t2026-09-30 20:27:27\n7\t-0.74\t0.45\t-1.06\t2026-09-30 20:27:49\n8\t-0.73\t0.46\t-1.06\t2026-09-30 20:28:36\n9\t-0.74\t0.45\t-1.06\t2026-09-30 20:28:55\n10\t-0.74\t0.46\t-1.06\t2026-09-30 20:30:16\n11\t-0.69\t1.03\t-0.92\t2026-10-01 10:01:10\n12\t-0.75\t0.61\t-1.06\t2026-10-01 10:20:47\n13\t-0.75\t0.58\t-1.06\t2026-10-01 10:33:07\n14\t-0.74\t0.58\t-1.07\t2026-10-01 10:33:24\n15\t-0.74\t0.57\t-1.05\t2026-10-01 10:33:30\n16\t-0.75\t0.59\t-1.06\t2026-10-01 10:36:14\n17\t-0.74\t0.59\t-1.06\t2026-10-01 10:36:16\n18\t-0.51\t0.46\t-1.03\t2026-10-01 10:40:24\n19\t-1.59\t0.42\t-0.39\t2026-10-01 10:40:27\n20\t-1.04\t1.48\t-0.07\t2026-10-01 10:40:31\n21\t-0.76\t0.73\t-1.05\t2026-10-01 10:43:36\n22\t-0.75\t0.73\t-1.04\t2026-10-01 10:49:01\n23\t-0.74\t0.55\t-1.07\t2026-10-01 11:26:08\n24\t-0.58\t0.75\t-1.07\t2026-10-01 11:28:57\n25\t-0.74\t0.54\t-1.06\t2026-10-01 11:29:07\n26\t-0.74\t0.53\t-1.06\t2026-10-01 11:32:58\n27\t-0.74\t0.52\t-1.07\t2026-10-01 11:34:04\n28\t-1.22\t-0.09\t-0.57\t2026-10-01 11:34:09\n29\t-0.73\t0.52\t-1.06\t2026-10-01 11:34:19\n30\t-0.74\t0.52\t-1.07\t2026-10-01 11:39:03\n31\t-0.65\t0.19\t-1.01\t2026-10-01 12:25:49\n32\t-0.66\t0.18\t-1.01\t2026-10-01 12:25:59\n33\t-0.66\t0.18\t-1.01\t2026-10-01 12:28:18\n34\t-0.88\t0.47\t-0.74\t2026-10-01 16:15:17\n35\t-0.90\t0.41\t-0.74\t2026-10-01 16:26:37\n36\t-0.73\t0.47\t-1.07\t2026-10-08 16:05:41\n37\t-0.70\t0.47\t-1.06\t2026-10-08 16:05:44\n38\t-0.70\t0.48\t-1.05\t2026-10-08 16:06:07\n39\t-0.74\t0.48\t-1.06\t2026-10-09 09:55:33\n40\t-1.16\t-0.16\t0.58\t2026-10-09 09:55:37\n41\t-1.39\t0.35\t-0.81\t2026-10-09 09:59:18\n42\t-1.44\t0.39\t-0.77\t2026-10-09 09:59:22\n43\t-0.54\t0.54\t-1.04\t2026-10-09 10:00:08\n44\t-0.64\t0.42\t-1.05\t2026-10-09 10:00:21\n45\t-0.72\t0.53\t-1.05\t2026-10-09 10:25:52\n46\t-0.72\t0",
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+2.1s api={\"sources\":[{\"age_seconds\":4498472.2,\"delay_seconds\":0,\"is_delayed\":false,\"is_stale\":true,\"latest_value\":{\"bytes\":6712,\"filename\":\"capture_20261009_111022.jpg\"},\"observation_time\":\"2026-10-09T11:10:22.299910\",\"previous_age\":null,\"previous_value\":null,\"source_location\":\"ESP32-S3-EYE OV2640 @ COM4\",\"source_name\":\"camera\",\"status\":\"stale\"},{\"age_seconds\":2759723.4,\"delay_seconds\":0,\"is_delayed\":false,\"is_stale\":true,\"latest_value\":\"无有效解，非故障\",\"observation_time\":\"2026-10-29T14:09:31.120187\",\"previous_age\":4503008,\"previous_value\":{\"lat\":31.2304,\"lng\":121.4737,\"note\":\"回放数据-仅供演示\"},\"source_location\":\"回放数据-仅供演示（无真实GNSS硬件）\",\"source_name\":\"gps\",\"status\":\"no_fix\"},{\"age_seconds\":0.9,\"delay_seconds\":0,\"i",
+    "+5.1s pageText=\"EgoLink DevBench group01_esp32s3eye\\nSERVER: 12:44:47\\nDEVICE: 12:44:33\\n⚡ 5\\n🔬 采集一次最新数据\\n未发起\\n按键: 已取消\\n📊 仪表盘\\n📷 图像采集\\n🤖 自然语言助手\\n📜 数据历史\\n📊 多源状态\\n◈ Oscilloscope (Acc X/Y/Z)\\nBUFFER: 79 pts\\n◈ Real-Time Acceleration\\nQMA6100P\\nAX\\n-0.65\\nm/s²\\nAY\\n0.18\\nm/s²\\nAZ\\n-1.00\\nm/s²\\n◈ 3D Device Attitude\\nPitch / Roll\\nACCEL\\nAX\\nAX\\nAZ\\nAZ\\nPITCH (X)\\n8.6°\\nROLL (Y)\\n147.0°\\nDEVICE ID\\ngroup01_esp32s3eye\\nRECORDS\\n56\\nQMA6100P 3-Axis Accelerometer\\n● STALE\\n📷 图像采集\\n📁 预存图片（回放）\\n📷 拍照\\n💡 点击「拍照」采集图像\\n📵 图像历史记录 (点击展开)\\n🧠 AI 视觉推理\\n🖥️ 模型：Web 后端 Flask（模拟推理 MOCK-V1）\\n📷 设备：ESP32-S3-EYE 摄像头（COM4）\\n🌐 服务：Flask @ 10.1.41.43:5000\\n💡 拍照后可进行 AI 推理\\n🔮 自然语\""
+  ]
+}

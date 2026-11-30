@@ -1,0 +1,35 @@
+{
+  "first": {
+    "modal": false,
+    "modalText": "",
+    "label": "画面不可用",
+    "score": "99.0%",
+    "status": "✅ 成功 (success)",
+    "compare": "",
+    "human": "环境正常",
+    "modelSaid": "画面不可用"
+  },
+  "correct": {
+    "compare": "",
+    "modelSaid": "画面不可用",
+    "humanSaid": "环境正常"
+  },
+  "second": {
+    "modal": false,
+    "modalText": "",
+    "label": "画面不可用",
+    "score": "99.0%",
+    "status": "⚠️ 画面不可用（同一画面已询问过，未重复提示）",
+    "compare": "none",
+    "human": "环境正常",
+    "modelSaid": "画面不可用"
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+5.2s 1st={\"modal\":true,\"buttons\":\"⚠️ 画面不可用/无法确定 |  | 置信度过低，模型无法确定画面内容。 | 是否重新拍照？ |  | 🔄 重拍 | ✏️ 纠正 | ❌ 忽略\"}",
+    "+16.4s correct={\"compare\":\"\",\"modelSaid\":\"画面不可用\",\"humanSaid\":\"环境正常\",\"status\":\"✅ 成功 (success)\"}",
+    "+29.9s 2nd={\"modal\":false,\"status\":\"⚠️ 画面不可用（同一画面已询问过，未重复提示）\"}"
+  ]
+}

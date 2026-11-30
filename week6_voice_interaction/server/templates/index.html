@@ -585,4 +585,153 @@ function showTimeMetrics(){
 }
 
 </script>
+<script>
+/* ─── 第6周：在"可澄清/可停止"的基础上接真实音频（2026-11-30 本地实现） ────
+   录音 → 本机 Vosk 识别 → 走原有任务状态机（含 generation token 迟到隔离）
+   播报 → 本机 SAPI 合成；"停止"按钮会同时停录音、停播报、取消任务。
+   运行位置：录音在浏览器（电脑/耳机麦克风），识别与合成在本机服务器。
+*/
+(function () {
+  if (window.__realAudioInstalled) return;
+  window.__realAudioInstalled = true;
+
+  var legacyStart = window.startVoice;
+  var legacyStop = window.stopVoice;
+  var legacySpeak = window.speakText;
+  var legacyCancel = window.cancelNlp;
+  var A = { ctx: null, stream: null, node: null, buf: [], recording: false };
+  var TTS = { audio: null };
+
+  function status(state, msg) {
+    if (typeof window.setVoiceStatus === 'function') window.setVoiceStatus(state, msg);
+  }
+
+  function encodeWav(samples, rate) {
+    var buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+    function w(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, samples.length * 2, true);
+    for (var i = 0; i < samples.length; i++) {
+      var s = Math.max(-1, Math.min(1, samples[i]));
+      v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  function merge() {
+    var n = 0; A.buf.forEach(function (c) { n += c.length; });
+    var out = new Float32Array(n), o = 0;
+    A.buf.forEach(function (c) { out.set(c, o); o += c.length; });
+    return out;
+  }
+
+  function stopAudio() {
+    try { if (TTS.audio) { TTS.audio.pause(); TTS.audio.currentTime = 0; TTS.audio = null; window.__ttsAudio = null; } } catch (e) { }
+  }
+
+  function discardRecording() {
+    if (!A.recording) return false;
+    A.recording = false;
+    try {
+      if (A.node) A.node.disconnect();
+      if (A.stream) A.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (A.ctx) A.ctx.close();
+    } catch (e) { }
+    A.buf = [];
+    return true;
+  }
+
+  async function startReal() {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      status('error', '⚠️ 浏览器不支持录音，改用浏览器识别');
+      if (legacyStart) legacyStart();
+      return;
+    }
+    stopAudio();
+    try {
+      A.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      var AC = window.AudioContext || window.webkitAudioContext;
+      A.ctx = new AC({ sampleRate: 16000 });
+      var src = A.ctx.createMediaStreamSource(A.stream);
+      A.node = A.ctx.createScriptProcessor(4096, 1, 1);
+      A.buf = []; A.recording = true;
+      A.node.onaudioprocess = function (ev) {
+        if (!A.recording) return;
+        A.buf.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+      };
+      src.connect(A.node); A.node.connect(A.ctx.destination);
+      status('recording', '🔴 录音中… 松开结束（本机识别）');
+      window.__audioPath = 'pcm16k-local-asr';
+    } catch (e) {
+      status('error', '⚠️ 麦克风不可用：' + e.message + '（改用浏览器识别）');
+      if (legacyStart) legacyStart();
+    }
+  }
+
+  async function stopReal() {
+    if (!A.recording) return;
+    A.recording = false;
+    try {
+      if (A.node) A.node.disconnect();
+      if (A.stream) A.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (A.ctx) A.ctx.close();
+    } catch (e) { }
+    var samples = merge();
+    if (samples.length / 16000 < 0.3) { status('error', '⚠️ 录音太短，请再说一次'); return; }
+    status('recognizing', '🧠 识别中…（本机 Vosk）');
+    try {
+      var resp = await fetch('/api/asr', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: encodeWav(samples, 16000) });
+      var j = await resp.json();
+      if (!j.ok) {
+        if (j.reason === 'empty_text' || (!j.error && !(j.text || '').trim())) { status('error', '⚠️ 没听清，请再说一次'); return; }
+        status('error', '⚠️ 识别失败：' + (j.error || j.reason || '未知')); return;
+      }
+      var text = (j.text || '').trim();
+      if (!text) { status('error', '⚠️ 没听清，请再说一次'); return; }
+      document.getElementById('nlp-input').value = text;
+      status('executing', '🗣 识别结果：' + text + '（' + j.elapsed_s + 's）');
+      window.__lastAsr = j;
+      if (typeof window.sendNlp === 'function') window.sendNlp(true);
+    } catch (e) {
+      status('error', '⚠️ 识别服务无响应：' + e.message);
+    }
+  }
+
+  window.startVoice = function () { startReal(); };
+  window.stopVoice = function () { stopReal(); };
+
+  // 停止按钮：先停录音/播报，再走原有取消逻辑（迟到隔离由 generation token 保证）
+  window.cancelNlp = function () {
+    discardRecording();
+    stopAudio();
+    if (legacyCancel) return legacyCancel();
+  };
+
+  window.speakText = async function (text) {
+    try {
+      status('broadcasting', '🔊 播报中…（本机合成）');
+      var r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) });
+      var j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'tts failed');
+      stopAudio();
+      var audio = new Audio(j.url);
+      TTS.audio = audio; window.__ttsAudio = audio;
+      audio.onended = function () {
+        var vs = document.getElementById('voice-status');
+        if (vs && vs.className.indexOf('error') < 0) setTimeout(function () { status('idle', '🎤 待机'); }, 300);
+      };
+      await audio.play();
+      window.__lastTts = { url: j.url, engine: j.engine, elapsed_s: j.elapsed_s };
+      return;
+    } catch (e) {
+      console.warn('服务器 TTS 失败，回退浏览器 speechSynthesis：', e);
+      if (legacySpeak) return legacySpeak(text);
+    }
+  };
+})();
+</script>
 </html>

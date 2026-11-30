@@ -1,0 +1,29 @@
+{
+  "capture": {
+    "badge": "📷 实时拍摄"
+  },
+  "infer": {
+    "label": "画面不可用",
+    "score": "80.0%",
+    "model": ""
+  },
+  "correction": {
+    "visible": "",
+    "model": "画面不可用",
+    "human": "环境正常"
+  },
+  "recapture": {
+    "badge": "⚠️ 历史缓存",
+    "status": "⚠️ 采集超时：当前展示为历史缓存，非本次实时拍摄"
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+5.0s capture={\"badge\":\"📷 实时拍摄\",\"status\":\"✅ 摄像头实时拍摄\"}",
+    "+11.7s infer={\"label\":\"画面不可用\",\"score\":\"80.0%\",\"model\":\"\"}",
+    "+12.2s correct={\"compare\":\"\",\"modelSaid\":\"画面不可用\",\"humanSaid\":\"环境正常\"}",
+    "+43.1s recapture={\"badge\":\"⚠️ 历史缓存\",\"status\":\"⚠️ 采集超时：当前展示为历史缓存，非本次实时拍摄\"}"
+  ]
+}

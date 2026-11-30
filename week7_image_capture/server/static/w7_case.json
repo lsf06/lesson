@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "live": {
+    "badge": "📷 实时拍摄",
+    "status": "✅ 摄像头实时拍摄",
+    "ok": true
+  },
+  "cache": {
+    "badge": "⚠️ 历史缓存",
+    "status": "⚠️ 采集超时：当前展示为历史缓存，非本次实时拍摄",
+    "ok": true
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+1.8s before={\"badge\":\"📁 预存图片（回放）\",\"status\":\"💡 点击「拍照」采集图像\",\"area\":\"\\n                        📸 点击上方按钮拍照\\n                    \",\"areaHtml\":\"\\n                        <div class=\\\"empty-hint\\\">📸 点击上方按钮拍照</div>\\n                    \",\"btnDisabled\":false}",
+    "+5.9s after1={\"badge\":\"📷 实时拍摄\",\"status\":\"✅ 摄像头实时拍摄\",\"area\":\"📷 实时拍摄（ESP32-CAM）\"}",
+    "+6.2s after2={\"badge\":\"⚠️ 历史缓存\",\"status\":\"⚠️ 采集超时：当前展示为历史缓存，非本次实时拍摄\",\"area\":\"⚠️ 当前展示为历史缓存，非本次实时拍摄（2026-11-30 11:25:21 上传，0.9s 前）\"}"
+  ]
+}

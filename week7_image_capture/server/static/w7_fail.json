@@ -1,0 +1,27 @@
+{
+  "badge": "❌ 采集失败",
+  "status": "❌ no images",
+  "area": "⚠️ no images",
+  "ok": true,
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+1.6s clicked capture, waiting up to 150s",
+    "+2.1s status=\"⏳ 正在采集...\"",
+    "+12.4s status=\"⏳ 正在采集...\"",
+    "+22.6s status=\"⏳ 正在采集...\"",
+    "+32.9s status=\"⏳ 等待ESP32拍照重试 (2)...\"",
+    "+43.1s status=\"⏳ 正在采集...\"",
+    "+53.3s status=\"⏳ 正在采集...\"",
+    "+63.5s status=\"⏳ 正在采集...\"",
+    "+73.8s status=\"⏳ 正在采集...\"",
+    "+84.0s status=\"⏳ 正在采集...\"",
+    "+94.3s status=\"⏳ 正在采集...\"",
+    "+97.8s final={\"badge\":\"❌ 采集失败\",\"status\":\"❌ no images\",\"area\":\"⚠️ no images\",\"btnDisabled\":false}",
+    "+97.8s failureUI=true"
+  ]
+}

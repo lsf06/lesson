@@ -1,0 +1,15 @@
+{
+  "result": {
+    "label": "未识别",
+    "score": "0.0%",
+    "status": "⚠️ 不确定 (uncertain)",
+    "version": "qwen2.5vl:3b",
+    "statusClass": "vr-value uncertain"
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+8.5s infer={\"label\":\"未识别\",\"score\":\"0.0%\",\"status\":\"⚠️ 不确定 (uncertain)\",\"version\":\"qwen2.5vl:3b\",\"statusClass\":\"vr-value uncertain\"}"
+  ]
+}

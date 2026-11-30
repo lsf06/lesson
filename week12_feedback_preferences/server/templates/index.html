@@ -875,6 +875,7 @@ function captureImage(retriesLeft) {
             document.getElementById('vision-btns').style.display = '';
             document.getElementById('vision-empty').textContent = '📸 图片已采集，点击「推理」进行分析';
             lastVisionResultId = null;
+        lastEventKey = null;
         } else {
             throw new Error('返回数据异常');
         }
@@ -1036,6 +1037,7 @@ function loadImageHistory() {
 // ═══════════════════════════════════════════════════════════
 
 var lastVisionResultId = null;
+var lastEventKey = null;   // 第12周：事件指纹（图片内容哈希），用于"同一事件重放不重复提醒"
 var proactiveCooldownUntil = 0;
 var cooldownTimer = null;
 
@@ -1093,10 +1095,16 @@ function runInference() {
 
             // Store result ID for correction
             lastVisionResultId = data.result_id || null;
+            lastEventKey = data.event_key || null;
 
-            // 第9周：低分/uncertain 时主动弹出询问
-            if (data.status === 'uncertain' && lastVisionResultId) {
-                showProactiveInquiry(lastVisionResultId);
+            // 第9周：低分/uncertain/**画面不可用**时主动弹出询问
+            // 2026-11-30 修复：真实云端模型对全黑/遮挡给 success+高分，原条件只看 uncertain → 永远不弹
+            var _score = (typeof data.score === 'number') ? data.score : 1;
+            var _needAsk = (data.status === 'uncertain') ||
+                           (data.label === '画面不可用') ||
+                           _score < 0.7;
+            if (_needAsk && lastVisionResultId) {
+                showProactiveInquiry(lastVisionResultId, lastEventKey);
             }
 
             // Show buttons
@@ -1169,7 +1177,7 @@ function recapture() {
 // 第9周：主动询问 (Proactive Inquiry)
 // ═══════════════════════════════════════════════════════════
 
-function showProactiveInquiry(resultId) {
+function showProactiveInquiry(resultId, eventKey) {
     // 冷却检查
     if (Date.now() < proactiveCooldownUntil) {
         updateCooldownHint();
@@ -1177,8 +1185,10 @@ function showProactiveInquiry(resultId) {
     }
     // 防止重复弹出
     if (document.getElementById('proactive-overlay')) return;
-    // 第12周：去重拦截 - 查 preference 表
-    var ignoreKey = 'event_ignore_' + resultId;
+    // 第12周：去重拦截 —— 以"事件指纹"为键：同一画面重放（即使 result_id 不同）也不再打扰
+    var eventId = eventKey || resultId;
+    window.__lastProactiveEventKey = eventId;
+    var ignoreKey = 'event_ignore_' + eventId;
     fetch('/api/check_preference?key=' + encodeURIComponent(ignoreKey))
     .then(function(r){return r.json();})
     .then(function(d){
@@ -1186,12 +1196,21 @@ function showProactiveInquiry(resultId) {
             showPrefsToast('已忽略（偏好生效中）');
             return;
         }
-        _showProactiveModal(resultId);
+        // 再查"稍后"偏好：同一事件在稍后窗口内也不再弹
+        return fetch('/api/check_preference?key=' + encodeURIComponent('event_snooze_' + eventId))
+            .then(function(r){return r.json();})
+            .then(function(s){
+                if (s && s.preference_exists) {
+                    showPrefsToast('已稍后（偏好生效中）');
+                    return;
+                }
+                _showProactiveModal(resultId, eventId);
+            });
     })
-    .catch(function(){ _showProactiveModal(resultId); });
+    .catch(function(){ _showProactiveModal(resultId, eventId); });
 }
 
-function _showProactiveModal(resultId) {
+function _showProactiveModal(resultId, eventId) {
     if (document.getElementById('proactive-overlay')) return;
     var overlay = document.createElement('div');
     overlay.className = 'proactive-overlay';
@@ -1221,7 +1240,7 @@ function _showProactiveModal(resultId) {
         fetch('/api/preference', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({key: 'event_snooze_'+resultId, value: 'snooze', duration: 30})
+            body: JSON.stringify({key: 'event_snooze_'+eventId, value: 'snooze', duration: 30})
         }).catch(function(){});
         showPrefsToast('本次偏好已记录（30秒），同类事件不会再打扰');
     };
@@ -1230,7 +1249,7 @@ function _showProactiveModal(resultId) {
         fetch('/api/preference', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({key: 'event_snooze_'+resultId, value: 'snooze', duration: 300})
+            body: JSON.stringify({key: 'event_snooze_'+eventId, value: 'snooze', duration: 300})
         }).catch(function(){});
         showPrefsToast('本次偏好已记录（5分钟），同类事件不会再打扰');
     };
@@ -1239,7 +1258,13 @@ function _showProactiveModal(resultId) {
         fetch('/api/record_user_action', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({result_id: resultId, action: 'ignore'})
+            body: JSON.stringify({result_id: resultId, action: 'ignore', event_key: eventId})
+        }).catch(function(){});
+        // 关键：把"忽略"固化为事件级偏好，之后同一事件重放（result_id 变化）也不会再弹
+        fetch('/api/preference', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({key: 'event_ignore_'+eventId, value: 'ignore'})
         }).catch(function(){});
         proactiveCooldownUntil = Date.now() + 60000;
         localStorage.setItem('proactiveCooldownUntil', proactiveCooldownUntil);

@@ -87,3 +87,12 @@ week13_14_15_edge_inference/esp32_firmware/components/esp32-camera/
 
 # 2026-11-30: deploy/ 本地验证日志属于可核验产物，单独放行
 !/deploy/VERIFY_LOCAL.log
+# 第5/6周：真实音频链路测试产物（体积大，运行时生成，不进仓库）
+week5_voice_agent/server/static/audio/
+week5_voice_agent/server/static/tts/
+week6_voice_interaction/server/static/audio/
+week6_voice_interaction/server/static/tts/
+# 第16周：测试记录数据（真实测试由本人现场录入）
+week16_usability_test/data/
+# 运行时日志
+week13_14_15_edge_inference/server/_*.log

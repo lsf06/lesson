@@ -1,0 +1,32 @@
+{
+  "modal": {
+    "modal": true,
+    "label": "画面不可用",
+    "score": "99.0%",
+    "version": "qwen3.8-max"
+  },
+  "retake": {
+    "badge": "📷 实时拍摄",
+    "camStatus": "✅ 摄像头实时拍摄",
+    "serverCooldown": {
+      "cooldown_s": 60,
+      "cooling": false,
+      "remaining_s": 0,
+      "success": true
+    }
+  },
+  "correction": {
+    "visible": "none",
+    "modelSaid": "--",
+    "humanSaid": "--"
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+4.9s modal={\"modal\":true,\"label\":\"画面不可用\",\"score\":\"99.0%\",\"version\":\"qwen3.8-max\"}",
+    "+5.9s afterRetake={\"modalGone\":true,\"badge\":\"📷 实时拍摄\",\"camStatus\":\"✅ 摄像头实时拍摄\",\"serverCooldown\":{\"cooldown_s\":60,\"cooling\":false,\"remaining_s\":0,\"success\":true}}",
+    "+26.3s correction={\"visible\":\"none\",\"modelSaid\":\"--\",\"humanSaid\":\"--\"}"
+  ]
+}

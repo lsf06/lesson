@@ -3,6 +3,7 @@ import sqlite3
 import time
 import os
 import base64
+import hashlib
 import logging
 import random
 import re
@@ -59,6 +60,8 @@ ENABLE_SLOW_INJECTION = False
 # 不满足大纲第9周"补上确认、忽略与冷却时间"的要求。此处把冷却截止时间落库，
 # 由服务端裁决，前端只负责显示倒计时。
 PROACTIVE_COOLDOWN_S = int(os.environ.get('PROACTIVE_COOLDOWN_S', '60'))
+# 第9周：同一"事件"（同一张画面）在窗口内只主动询问一次，避免重放/重复推理反复打扰
+PROACTIVE_EVENT_WINDOW_S = int(os.environ.get('PROACTIVE_EVENT_WINDOW_S', '300'))
 
 
 def _cooldown_remaining():
@@ -75,6 +78,39 @@ def _cooldown_remaining():
     except Exception as e:
         log.warning('Cooldown read failed: %s', e)
         return 0
+
+
+def _event_asked_recently(event_key):
+    """同一事件（event_key）在窗口期内是否已经主动询问过。"""
+    if not event_key:
+        return False
+    try:
+        conn = get_db()
+        row = conn.execute("SELECT value FROM proactive_state WHERE key=?",
+                           ('asked_' + event_key,)).fetchone()
+        conn.close()
+        if not row or not row['value']:
+            return False
+        return (time.time() - float(row['value'])) < PROACTIVE_EVENT_WINDOW_S
+    except Exception as e:
+        log.warning('event asked read failed: %s', e)
+        return False
+
+
+def _mark_event_asked(event_key):
+    """记录"该事件已询问过"。"""
+    if not event_key:
+        return
+    try:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO proactive_state(key, value, updated_at) VALUES(?,?,?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
+            ('asked_' + event_key, str(int(time.time())), datetime.now().isoformat()))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        log.warning('event asked write failed: %s', e)
 
 
 def _set_cooldown(seconds):
@@ -169,8 +205,10 @@ def init_vision_db():
                     corrected_at TEXT,
                     created_at TEXT
                 )''')
-    # 第9周新增：用户操作记录（retake / ignore）与操作时间
-    for col, col_type in [('user_action', 'TEXT'), ('action_at', 'TEXT')]:
+    # 第9周新增：用户操作记录（retake / ignore）与操作时间；事件指纹用于"同一事件只问一次"
+    for col, col_type in [('user_action', 'TEXT'), ('action_at', 'TEXT'),
+                          ('event_key', 'TEXT'), ('corrected_at', 'TEXT'),
+                          ('human_corrected_label', 'TEXT')]:
         try:
             c.execute(f'ALTER TABLE vision_results ADD COLUMN {col} {col_type}')
         except Exception:
@@ -1204,6 +1242,14 @@ def api_infer_image():
 
     image_path = latest_path
 
+    # 第9周：事件指纹 = 图片内容哈希（同一画面重放 → 同一个 event_key）
+    event_key = None
+    try:
+        with open(image_path, 'rb') as _f:
+            event_key = 'evt_' + hashlib.sha256(_f.read()).hexdigest()[:16]
+    except Exception as e:
+        log.warning('event_key 计算失败: %s', e)
+
     if ENABLE_MOCK_VISION:
         result = _mock_infer()
         log.info('Mock infer | label=%s score=%.4f status=%s', result['label'], result['score'], result['status'])
@@ -1227,12 +1273,26 @@ def api_infer_image():
             return jsonify({'success': False, 'error': 'model_infer_failed',
                             'detail': str(e)[:300], 'model_version': VLM_MODEL}), 502
 
+    # 第9周：是否允许主动询问 —— 同一 event_key 在窗口内只问一次（重放不重复打扰）
+    _need_ask = (result.get('status') == 'uncertain') or \
+                (result.get('label') == '画面不可用') or \
+                (float(result.get('score') or 1) < 0.7)
+    already_asked = _event_asked_recently(event_key) if _need_ask else False
+    result['event_key'] = event_key
+    result['proactive_allowed'] = bool(_need_ask and not already_asked)
+    result['already_asked'] = bool(_need_ask and already_asked)
+    if _need_ask and not already_asked:
+        _mark_event_asked(event_key)
+        log.info('proactive: 首次询问 event_key=%s label=%s', event_key, result.get('label'))
+    elif already_asked:
+        log.info('proactive: 同一事件已在窗口内询问过，跳过 event_key=%s', event_key)
+
     # 写入 vision_results 表
     try:
         conn = get_db()
         cursor = conn.execute(
-            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, created_at) VALUES (?,?,?,?,?,?)',
-            (image_path, result['label'], result['score'], result['model_version'], result['status'], datetime.now().isoformat())
+            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, event_key, created_at) VALUES (?,?,?,?,?,?,?)',
+            (image_path, result['label'], result['score'], result['model_version'], result['status'], event_key, datetime.now().isoformat())
         )
         result_id = cursor.lastrowid
         conn.commit()
@@ -1278,6 +1338,15 @@ def api_record_user_action():
         )
         conn.commit()
         conn.close()
+        # 该事件已有用户动作 → 视为已询问（重放不再弹）
+        try:
+            conn2 = get_db()
+            row_ev = conn2.execute('SELECT event_key FROM vision_results WHERE id=?', (result_id,)).fetchone()
+            conn2.close()
+            if row_ev and row_ev['event_key']:
+                _mark_event_asked(row_ev['event_key'])
+        except Exception:
+            pass
         log.info('User action recorded | result_id=%s action=%s', result_id, action)
         # 第9周：忽略即进入冷却，由服务端记录，防止换个浏览器又被弹一次
         cooldown_until = None
@@ -1311,6 +1380,13 @@ def api_correct_label():
             'UPDATE vision_results SET human_corrected_label=?, corrected_at=? WHERE id=?',
             (corrected_label, datetime.now().isoformat(), result_id)
         )
+        # 人工纠正后，该事件视为已处理：重放同一画面不再主动询问
+        try:
+            row_ev = conn.execute('SELECT event_key FROM vision_results WHERE id=?', (result_id,)).fetchone()
+            if row_ev and row_ev['event_key']:
+                _mark_event_asked(row_ev['event_key'])
+        except Exception:
+            pass
         conn.commit()
         conn.close()
         log.info('Label corrected | result_id=%s corrected_label=%s', result_id, corrected_label)

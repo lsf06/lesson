@@ -624,6 +624,161 @@ def nlp_query():
     return jsonify({'reply': '🤷 未识别的操作。', 'success': False}), 400
 
 
+# ─── 第5周：真实音频链路（本机 Vosk ASR + Windows SAPI TTS）──────────
+# 运行位置：本机服务器（识别与合成都在本机，不依赖外网）。
+# 浏览器只负责采集 PCM 并上传 WAV，以及播放服务器合成的 wav。
+import io
+import wave
+import threading
+import hashlib
+import json as _json
+import subprocess
+
+VOSK_MODEL_DIR = (os.environ.get('VOSK_MODEL_DIR') or r'D:\lesson\models\vosk-model-small-cn-0.22').strip()
+TTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'tts')
+AUDIO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'audio')
+os.makedirs(TTS_DIR, exist_ok=True)
+os.makedirs(AUDIO_DIR, exist_ok=True)
+
+_asr_state = {'model': None, 'err': None, 'lock': threading.Lock()}
+
+
+def _get_asr():
+    """懒加载 Vosk 模型（首次识别会慢几秒）。返回 (model, err)。"""
+    if _asr_state['model'] is not None:
+        return _asr_state['model'], None
+    with _asr_state['lock']:
+        if _asr_state['model'] is not None:
+            return _asr_state['model'], None
+        try:
+            from vosk import Model
+            if not os.path.isdir(VOSK_MODEL_DIR):
+                raise RuntimeError('Vosk 模型目录不存在: %s' % VOSK_MODEL_DIR)
+            _asr_state['model'] = Model(VOSK_MODEL_DIR)
+            log.info('ASR: Vosk 模型已加载 %s', VOSK_MODEL_DIR)
+            return _asr_state['model'], None
+        except Exception as e:
+            _asr_state['err'] = str(e)
+            log.error('ASR: 模型加载失败 %s', e)
+            return None, str(e)
+
+
+def _sapi_tts_fallback(text, fpath):
+    """pyttsx3 失败时用 PowerShell + System.Speech 兜底。文本经 UTF-8 临时文件传递，避免引号问题。"""
+    txt_path = fpath + '.txt'
+    with open(txt_path, 'w', encoding='utf-8') as f:
+        f.write(text)
+    ps = (
+        "Add-Type -AssemblyName System.Speech; "
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$s.SetOutputToWaveFile('%s'); "
+        "$t = Get-Content -Raw -Encoding UTF8 '%s'; "
+        "$s.Speak($t); $s.Dispose()" % (fpath.replace("'", "''"), txt_path.replace("'", "''"))
+    )
+    try:
+        subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', ps],
+                       check=True, capture_output=True, timeout=60)
+    finally:
+        try:
+            os.remove(txt_path)
+        except Exception:
+            pass
+
+
+@app.route('/api/asr', methods=['POST'])
+def api_asr():
+    """接收 16 kHz / 16 bit / 单声道 WAV，返回识别文本与耗时。"""
+    raw = None
+    if 'audio' in request.files:
+        raw = request.files['audio'].read()
+    else:
+        raw = request.get_data()
+    if not raw or len(raw) < 44:
+        return jsonify({'ok': False, 'error': 'empty audio'}), 400
+
+    # 存一份原始录音，便于复核（也作为“真实音频输入”的证据）
+    try:
+        fn = 'asr_%s.wav' % time.strftime('%Y%m%d_%H%M%S')
+        with open(os.path.join(AUDIO_DIR, fn), 'wb') as f:
+            f.write(raw)
+    except Exception:
+        fn = None
+
+    model, err = _get_asr()
+    if model is None:
+        return jsonify({'ok': False, 'error': 'asr_unavailable', 'detail': err}), 503
+
+    t0 = time.time()
+    try:
+        wf = wave.open(io.BytesIO(raw), 'rb')
+        ch, sw, sr, n = wf.getnchannels(), wf.getsampwidth(), wf.getframerate(), wf.getnframes()
+        frames = wf.readframes(n)
+        wf.close()
+        if ch != 1 or sw != 2:
+            return jsonify({'ok': False, 'error': 'expect_mono16bit', 'got': {'channels': ch, 'sampwidth': sw}}), 400
+        if sr != 16000:
+            return jsonify({'ok': False, 'error': 'expect_16k', 'got': sr}), 400
+        import vosk
+        rec = vosk.KaldiRecognizer(model, sr)
+        rec.AcceptWaveform(frames)
+        res = _json.loads(rec.FinalResult())
+        text = (res.get('text') or '').replace(' ', '')
+        el = round(time.time() - t0, 3)
+        log.info('ASR: %d bytes %.1fs -> %r', len(frames), el, text)
+        return jsonify({'ok': bool(text), 'text': text, 'elapsed_s': el,
+                        'model': 'vosk-small-cn', 'saved': fn,
+                        'reason': '' if text else 'empty_text',
+                        'duration_s': round(n / float(sr), 2)})
+    except Exception as e:
+        log.error('ASR: 识别失败 %s', e)
+        return jsonify({'ok': False, 'error': 'asr_failed', 'detail': str(e)}), 500
+
+
+@app.route('/api/tts', methods=['POST'])
+def api_tts():
+    """文本 -> 本机合成 wav（Windows SAPI，中文优先），返回可播放 URL。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get('text') or '').strip()
+    if not text:
+        return jsonify({'ok': False, 'error': 'empty text'}), 400
+    # 播报前清洗：去掉 emoji / 换行 / 多余空白（SAPI 读 emoji 会卡）
+    import re as _re
+    text = _re.sub(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+', '', text)
+    text = _re.sub(r'\s+', ' ', text).strip()
+    text = text[:220]
+    if not text:
+        return jsonify({'ok': False, 'error': 'empty_after_clean'}), 400
+    fname = 'tts_%s.wav' % hashlib.md5(text.encode('utf-8')).hexdigest()[:12]
+    fpath = os.path.join(TTS_DIR, fname)
+    t0 = time.time()
+    try:
+        if not os.path.exists(fpath) or os.path.getsize(fpath) < 1000:
+            made = False
+            try:
+                import pyttsx3
+                eng = pyttsx3.init()
+                for v in eng.getProperty('voices') or []:
+                    name = '%s %s' % (getattr(v, 'id', ''), getattr(v, 'name', ''))
+                    if 'zh' in name.lower() or 'huihui' in name.lower() or 'chinese' in name.lower():
+                        eng.setProperty('voice', v.id)
+                        break
+                eng.setProperty('rate', 165)
+                eng.save_to_file(text, fpath)
+                eng.runAndWait()
+                made = os.path.exists(fpath) and os.path.getsize(fpath) > 1000
+            except Exception as e:
+                log.warning('TTS: pyttsx3 失败 %s，改用 SAPI 兜底', e)
+            if not made:
+                _sapi_tts_fallback(text, fpath)
+        el = round(time.time() - t0, 3)
+        log.info('TTS: %r -> %s (%.2fs)', text[:30], fname, el)
+        return jsonify({'ok': True, 'url': '/static/tts/' + fname, 'text': text,
+                        'elapsed_s': el, 'engine': 'sapi-zh'})
+    except Exception as e:
+        log.error('TTS: 合成失败 %s', e)
+        return jsonify({'ok': False, 'error': 'tts_failed', 'detail': str(e)}), 503
+
+
 # ─── Main ──────────────────────────────────────────────────
 if __name__ == '__main__':
     init_db()

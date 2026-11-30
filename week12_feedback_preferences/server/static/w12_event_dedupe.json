@@ -1,0 +1,61 @@
+{
+  "afterSnooze": {
+    "config_version": 1,
+    "preferences": [
+      {
+        "config_version": 1,
+        "created_at": "2026-11-30T14:09:06.939350",
+        "expires_at": "2026-11-30T14:09:36.939350",
+        "key": "event_snooze_evt_804d5dcd9e5f52ef",
+        "value": "snooze"
+      }
+    ],
+    "success": true
+  },
+  "second": {
+    "modal": false,
+    "toast": "已稍后（偏好生效中）"
+  },
+  "afterIgnore": {
+    "config_version": 3,
+    "preferences": [
+      {
+        "config_version": 3,
+        "created_at": "2026-11-30T14:09:25.869823",
+        "expires_at": null,
+        "key": "event_ignore_evt_804d5dcd9e5f52ef",
+        "value": "ignore"
+      },
+      {
+        "config_version": 3,
+        "created_at": "2026-11-30T14:09:25.884341",
+        "expires_at": null,
+        "key": "event_ignore_166",
+        "value": "ignore"
+      },
+      {
+        "config_version": 2,
+        "created_at": "2026-11-30T14:09:21.980719",
+        "expires_at": null,
+        "key": "_RESET_",
+        "value": "reset"
+      }
+    ],
+    "success": true
+  },
+  "fourth": {
+    "modal": false,
+    "toast": "本次偏好已记录，同类事件不会再打扰"
+  },
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+5.5s 1st modal=true",
+    "+7.5s snoozeKeys=[\"event_snooze_evt_804d5dcd9e5f52ef\"]",
+    "+20.6s 2nd modal=false toast=\"已稍后（偏好生效中）\"",
+    "+24.4s 3rd modal=true",
+    "+26.5s ignoreKeys=[\"event_ignore_evt_804d5dcd9e5f52ef\",\"event_ignore_166\",\"_RESET_\"]",
+    "+46.5s 4th modal=false toast=\"本次偏好已记录，同类事件不会再打扰\""
+  ]
+}

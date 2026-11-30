@@ -203,6 +203,9 @@
         .offline-banner{background:rgba(210,153,29,.15);border:1px solid var(--orange);border-radius:6px;padding:8px 16px;margin:6px 10px 0;font-size:.78em;color:var(--orange);text-align:center;font-weight:600;display:none}
         .offline-banner.visible{display:block}
         .offline-banner .hint-text{color:var(--dim);font-weight:400;font-size:.9em}
+        .sync-strip{margin:8px 16px 0;padding:6px 12px;border-radius:6px;font-size:.78em;color:var(--dim);
+                    background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.25)}
+        .sync-strip.pending{color:var(--orange);background:rgba(210,153,29,.10);border-color:var(--orange)}
         /* ─── 第13周：能力表 ─── */
         .capabilities-container{display:flex;flex-direction:column;gap:16px;padding:16px;max-height:calc(100vh - 200px);overflow-y:auto}
         .cap-section h3{font-size:.9em;font-weight:700;color:var(--accent);margin-bottom:10px;letter-spacing:.5px}
@@ -297,6 +300,10 @@
         <!-- 第13周：离线状态横幅 / 第17周：按第16周测试反馈改写文案（去掉"不可用/故障"语义） -->
         <div class="offline-banner" id="offline-banner">
             ⚠️ 网络离线：<span class="hint-text">云端大模型不可用，已切换至本地安全推理</span>
+        </div>
+        <!-- 第14周：本地已保存 / 远端待接收 双重状态 -->
+        <div class="sync-strip" id="sync-strip">
+            <span id="sync-text">📦 设备同步状态：检查中…</span>
         </div>
         <div class="tab-content">
             <div class="tab-page active" id="tab-dashboard">
@@ -1075,8 +1082,12 @@ function loadCameraImageHistory() {
         data.history.forEach(function(item) {
             var el = document.createElement('div');
             el.className = 'history-item';
+            // 修复：文件已被保留策略清理时显示占位，不再塞一个坏掉的 <img src="null">
+            var thumb = item.image
+                ? '<img class="h-thumb" src="' + item.image + '" alt="thumb" loading="lazy">'
+                : '<div class="h-thumb" style="display:flex;align-items:center;justify-content:center;font-size:.62em;color:var(--dim);background:rgba(255,255,255,.04);">图片已清理</div>';
             el.innerHTML =
-                '<img class="h-thumb" src="' + item.image + '" alt="thumb" loading="lazy">' +
+                thumb +
                 '<div class="h-meta">' +
                 '  <span class="h-time">' + (item.created_at || '--') + '</span>' +
                 '  <span class="h-src ' + item.source + '">' +
@@ -1105,8 +1116,11 @@ function loadImageHistory() {
         data.history.forEach(function(item) {
             var el = document.createElement('div');
             el.className = 'history-item';
+            var thumb2 = item.image
+                ? '<img class="h-thumb" src="' + item.image + '" alt="thumb" loading="lazy">'
+                : '<div class="h-thumb" style="display:flex;align-items:center;justify-content:center;font-size:.62em;color:var(--dim);background:rgba(255,255,255,.04);">图片已清理</div>';
             el.innerHTML =
-                '<img class="h-thumb" src="' + item.image + '" alt="thumb" loading="lazy">' +
+                thumb2 +
                 '<div class="h-meta">' +
                 '  <span class="h-time">' + (item.created_at || '--') + '</span>' +
                 '  <span class="h-src ' + item.source + '">' +
@@ -1114,6 +1128,7 @@ function loadImageHistory() {
                 '</span>' +
                 '</div>';
             el.addEventListener('click', function() {
+                if (!item.image) { alert('该图片已被保留策略清理，仅保留记录'); return; }
                 var area = document.getElementById('image-area');
                 if (area) {
                     area.innerHTML = '';
@@ -1260,7 +1275,8 @@ function runEdgeInference() {
     btn.textContent = '⏳ 推理中...';
     resultDiv.style.display = 'none';
     emptyHint.textContent = '⏳ 正在边缘推理...';
-    fetch('/api/infer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    // 2026-11-30 修复：明确请求"edge"模式（本地规则推理），不再无条件等云端 24~60s
+    fetch('/api/infer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({mode: 'edge'}) })
         .then(function(r) {
             if (!r.ok) {
                 return r.text().then(function(txt) {
@@ -1300,8 +1316,11 @@ function runEdgeInference() {
                 document.getElementById('vr-status').parentNode.parentNode.appendChild(dn);
             }
             if (data.source === 'local_near_edge') {
-                st.className = 'source-tag local'; st.textContent = '近端边缘验证'; st.style.display = '';
-                dn.textContent = '目标设备验收待补'; dn.style.display = '';
+                st.className = 'source-tag local';
+                st.textContent = (data.mode === 'edge') ? '近端边缘·本地规则' : '近端边缘验证';
+                st.style.display = '';
+                dn.textContent = '不依赖外网（本地规则，非云端 VLM）；目标设备端推理见运行位置清单';
+                dn.style.display = '';
             } else if (data.source === 'cloud') {
                 st.className = 'source-tag cloud'; st.textContent = '云端推理'; st.style.display = '';
                 dn.style.display = 'none';
@@ -1797,11 +1816,36 @@ function checkOfflineStatus() {
     .then(function(r) { return r.json(); })
     .then(function(d) {
         var b = document.getElementById('offline-banner');
-        if (d.offline_mode) {
+        // 第14周：缓存满/丢数据必须显式提示（不能静默隐藏），即使云端在线也要显示
+        var cache = d.device_cache || null;
+        var cacheWarn = '';
+        if (cache && cache.drops > 0) {
+            cacheWarn = '⚠️ 设备缓存已满：已丢弃 ' + cache.drops + ' 条最旧观测（本地缓存 '
+                      + cache.count + '/' + cache.capacity + '，数据未丢失的部分已按原始时间补传）';
+        } else if (cache && cache.full) {
+            cacheWarn = '⚠️ 设备缓存已满（' + cache.count + '/' + cache.capacity + '），新观测将覆盖最旧记录';
+        }
+        if (d.offline_mode || cacheWarn) {
             b.classList.add('visible');
-            b.innerHTML = '⚠️ ' + htmlEsc(d.banner_text || '网络离线：云端大模型不可用，已切换至本地安全推理');
+            b.innerHTML = htmlEsc(cacheWarn || '') + (d.offline_mode ? (cacheWarn ? ' | ' : '') + '⚠️ ' + htmlEsc(d.banner_text || '网络离线：云端大模型不可用，已切换至本地安全推理') : '');
         }
         else { b.classList.remove('visible'); }
+        // 第14周：更新"本地已保存 / 远端待接收"状态条
+        var strip = document.getElementById('sync-strip');
+        var stxt = document.getElementById('sync-text');
+        if (strip && stxt) {
+            var c = d.device_cache;
+            var recv = (d.server_received === 0 || d.server_received) ? d.server_received : '--';
+            if (c && c.count > 0) {
+                strip.classList.add('pending');
+                stxt.innerHTML = '📦 设备本地已保存 <b>' + c.count + '</b> 条，远端尚未接收'
+                    + '（联网后自动补传）；远端已接收累计 ' + recv + ' 条';
+            } else {
+                strip.classList.remove('pending');
+                stxt.innerHTML = '✅ 本地已保存记录均已送达：远端累计接收 <b>' + recv + '</b> 条'
+                    + (c ? '（设备本地缓存 0/' + c.capacity + '）' : '');
+            }
+        }
     })
     .catch(function(e) { console.warn('offline status check error:', e); });
 }
