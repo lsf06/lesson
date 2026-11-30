@@ -1698,3 +1698,16 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 `/audio/transcriptions` 返回 **404**、`/audio/speech` 返回 **400 (url error)**、chat 里塞 `input_audio`/`audio_url` 也 **400**。
 → 第5/6周**仍没有可用的云端 ASR/TTS**，继续用浏览器 Web Speech API（并标注运行位置），或改本机离线方案。
 
+
+### C.10 演示/验收操作手册（2026-11-30 追加）
+
+- 新增 `DEMO_RUNBOOK.md`：**逐周最小演示表**（启动命令 / 打开什么 / 点什么 / 看什么判据 / 证据位置）、
+  **第18周 10 分钟验收脚本**（正常任务 + 失败任务 + 异常恢复 + 核对清单）、第17周个人迁移模板、常见故障对照表。
+- 新增 `tools/run_week.ps1`：一键把指定周的服务切到 5000 端口（板端固件写死该地址，同时只能跑一个）：
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -List      # 看周次映射
+  powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 4    # 起第4周
+  powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 1 -Vps  # 第1周 VPS 转发版
+  ```
+  已实测：`-Week 2` 启动后 5000 监听、`GET / = 200`。
+
