@@ -1,0 +1,83 @@
+# 18 周交付物清单（提交与迁移对照）
+
+> 版本：v1.7.0（2026-11-30）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
+> 用途：老师/AI 按周核对「当堂验证点 → 代码 → 证据 → 复跑命令」。**未完成项如实列出，不编造**。
+
+## 0. 通用启动方式
+
+板端固件写死服务器 `http://10.1.41.43:5000`，同一时间只能起一个周的服务：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -List      # 看周次 → 目录映射
+powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 9    # 起第9周服务（5000）
+```
+
+浏览器打开 `http://127.0.0.1:5000/`（本机）或 `http://10.1.41.43:5000/`（局域网/板子同网）。
+
+## 1. 第1–15 周逐项清单
+
+| 周 | 当堂验证点（大纲） | 代码入口 | 证据文件 | 状态 |
+|:--:|---|---|---|:--:|
+| 1 | IMU 采集值 = VPS 原始记录 = 页面变化；停采保留旧时间 | `week1_periodic_upload/`（server+firmware）、`deploy/` | `evidence/week01/`、README 第1周 | ✅ |
+| 2 | 点击采集产生**新**观测并关联 request_id；关机→TIMEOUT 不冒充完成 | `week2_request_collection/` | `evidence/week02/TIMEOUT_FIX_20261130.md` | ✅ |
+| 3 | 按键触发→本地确认→远端显示→回应/取消；无远端证据不显示"已收到" | `week3_key_feedback/` | `evidence/week3/`（81 文件） | ✅ |
+| 4 | "查看上次数据"保留旧时间；"重新采集"等新结果；越界/含糊有处理 | `week4_nlp_agent/` | `evidence/week04/LLM_REAL_DEVICE_20261130.md` | ✅（非教师端点） |
+| 5 | 录音→识别→任务→播报；无声/识别失败/超时都有反馈 | `week5_voice_agent/`（`/api/asr` Vosk、`/api/tts` SAPI） | `server/static/audio/`（WAV）、README 第5周 | ✅（电脑麦克风） |
+| 6 | 取消后迟到结果不重新播报/触发；新任务不被旧结果覆盖 | `week6_voice_interaction/`（`/api/cancel`、生成令牌） | `evidence/week06/RERUN_AFTER_FIX_20261130.md` | ✅ |
+| 7 | 本次采集≠上次图；采集中/成功/遮挡/失败状态明确；最少保留 | `week7_image_capture/`（`/api/capture_image`、保留策略） | `evidence/week07/`、`static/w7_case.*`、`w7_fail.*` | ✅ |
+| 8 | 结构化结果 + 低分/未知反馈 + 重新采集 + 人工纠正；分数不写成正确率 | `week8_vision_feedback/`（真实 VLM、`/api/correct_label`） | `evidence/week08/`、`static/w8_case.*`、`w8_uncertain.*` | ✅ |
+| 9 | 画面不可用→主动问；拒绝后不反复打扰；误判可纠正 | `week9_proactive_inquiry/` | `evidence/week09/`、`static/w9_event_dedupe.*`、`w9_retake.*` | ✅ |
+| 10 | 各来源独立状态与数据年龄；补传按原始时间；GNSS no_fix 不写故障 | `week10_multi_source_state/` | `evidence/week10/`、`static/w10_sources.*` | 🟡（无 GNSS，回放标注） |
+| 11 | 原始观测/已知事实/待确认三层；保留规则版本；遮挡不算危险 | `week11_context_engine/`（`/api/context`） | `evidence/week11/`、`static/w11_context.*` | ✅ |
+| 12 | 同一事件重放不重复提醒；关闭后不打扰；可查看/清除偏好 | `week12_feedback_preferences/` | `evidence/week12/`、`static/w12_event_dedupe.*` | ✅（无真人） |
+| 13 | 运行位置清单；目标端真实推理记录；本地/联网能力表；断外网本地仍可用 | `week13_14_15_edge_inference/`（ESP-DL 固件 + `device_inference` + `/api/capabilities`） | `static/w13_capabilities.png`、`w13_edge_infer.png` | ✅（物理拔网未做） |
+| 14 | 本地缓存不显示为远端已收；缓存满不静默；补传不冒充实时 | `week13_14_15_edge_inference/`（`delivery_status`、`device_cache`、双状态条） | `evidence/week14/`、`static/w14_dual_state.*`、`w14_cache_banner.png` | ✅ |
+| 15 | 重复不重复提醒；取消/过期不复活；故障可定位 | `week13_14_15_edge_inference/`（幂等、EXPIRED、`tools/anomaly_replay.py`） | `static/w15_anomaly_report.json`（4/4 PASS） | ✅（注入非抓包） |
+
+## 2. 第16–18 周
+
+### 第16周：体验测试（工具已完成，真人待录）
+
+```powershell
+cd week16_usability_test
+python session_tool.py --record --participant P01 --round 1 --task T1
+python session_tool.py --analyze            # 两轮对照表 + data/report.json
+```
+
+- 任务集：T1 查看最新数据并说时间／T2 请求采集并确认是新数据／T3 画面不可用时重拍或忽略并说明／T4 断网后确认"本地已保存、远端未接收"；
+- 要求：≥8 名成年同伴、两轮；如实标"同伴测试"，不外推；`synthetic` 演示数据默认排除；
+- **未完成**：真实参与者记录（0 份）。
+
+### 第17周：个人项目迁移（迁移已完成，本人答辩待做）
+
+- 课程侧可迁移模块：`week17_migration/module/delivery_status.py`（双时间戳 + 双重状态），单测 8/8；
+- 个人项目（守护星 Guardian-Star）本地提交 `e2ba184`：`src/delivery.py` 离线补发队列 + `voice.py` 改造 + 10 条单测；
+- 修改前后对照：`python week17_migration/regression.py`（2/5 用例结论变化）；
+- **未完成**：本人当堂解释 + 独立一处小改动。
+
+### 第18周：现场验收（脚本已完成，现场待做）
+
+```powershell
+python week18_acceptance/acceptance_runner.py
+```
+
+- 结果：`week18_acceptance/report.json` —— **3/3 PASS**（A 真机采集 COMPLETED；B 设备不可达 TIMEOUT 且不新增观测；C 重复/过期后仍能完成正常任务）；
+- **未完成**：现场执行与答辩。
+
+## 3. 证据索引
+
+| 目录 | 内容 |
+|---|---|
+| `evidence/week01…week15/` | 各周真机/真实模型/浏览器原始记录（md/json/png/txt） |
+| `evidence/ui_evidence/` | Chrome CDP 真实 DOM 断言与截图 |
+| 各周 `server/static/w*.json/png` | 本轮 2026-11-30 新增证据（w7–w15） |
+| `week16_usability_test/data/` | 测试记录（运行时生成，默认不入库） |
+| `week18_acceptance/report.json` | 现场验收报告（3 用例） |
+
+## 4. 未完成项（如实，勿当已完成）
+
+1. 第16周 ≥8 人真人测试、第17周本人解释/小改动、第18周现场答辩；
+2. 第13周物理拔网线（现有为配置注入）；第14周 4G 切换（无双链路设备）；
+3. 第15周真实抓包重放（现为 HTTP 注入，已标注）；
+4. 硬件未到货：GNSS、MAX30102、板载 I2S 麦克风、守护星雷达/门磁 → 相关指标"未测"；
+5. VPS 公网托管（平台无 SSH/静态托管）、教师授权模型端点（现用商用网关）。

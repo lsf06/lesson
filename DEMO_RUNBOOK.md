@@ -99,3 +99,46 @@
 - GNSS / MAX30102（10、17 周，你已确认没有 → 保持"待补验"）
 - VPS 的 SSH/静态托管（1、18 周网页上线）
 - 第5/6周音频留证（你戴耳机说 3–5 句，约 30 分钟）
+
+---
+
+## 7. v1.7.0 新增：16/17/18 周与三个已修界面的操作
+
+### 7.1 第16周 体验测试（需真人）
+```powershell
+cd week16_usability_test
+python session_tool.py --record --participant P01 --round 1 --task T1
+python session_tool.py --analyze
+```
+判据：输出两轮指标对照表（完成率/理解率/误触发率/恢复率）；`synthetic` 演示数据默认不计入。
+
+### 7.2 第17周 个人项目迁移
+```powershell
+python week17_migration/regression.py        # 旧规则 vs 新模块 + 8 条单测
+cd D:\lesson\xiaolin\Guardian-Star
+python -m unittest discover -s tests -v      # 守护星迁移：10 条单测
+python src/selftest.py ; python src/mock_run.py
+```
+判据：单测全过；`regression.py` 输出"变化用例 2/5"；守护星 selftest PASS、mock_run 回归 PASS。
+
+### 7.3 第18周 现场验收
+```powershell
+python week18_acceptance/acceptance_runner.py
+```
+判据：`report.json` 中 `all_pass: true`；三例：真机采集 COMPLETED / 设备不可达 TIMEOUT / 重复与过期后恢复。
+
+### 7.4 界面上三个已修点（现场可直接演示）
+1. **图片历史**：图像采集页 →「📵 图像历史记录(点击展开)」→ 应显示缩略图（修复前全是 null）；
+2. **边缘推理**：先「拍照」→ 点「🔌 边缘推理」→ 约 0.3 s 出结果，标签「近端边缘·本地规则」（修复前会被云端拖 24–60 s）；
+3. **人工纠正**：推理后点「✏️ 人工纠正」→ 输入标签 → 出现"模型说 / 人工纠正为"对照（修复前提示"请先执行推理"）。
+
+### 7.5 双状态与队列满（第14周现场演示）
+1. 停掉服务端 60–120 s（板子转本地缓存）；
+2. 重启服务端 → 页面顶部同步条先显示「📦 本地已保存 N 条，远端尚未接收」→ 补传完成后变「✅ 均已送达」；
+3. 若断网超过缓存容量（90 条），页面横幅显示「已丢弃 N 条最旧观测」，串口同时有 `QUEUE FULL, dropped oldest record`。
+
+### 7.6 第15周 异常序列（确定性注入）
+```powershell
+python week13_14_15_edge_inference/tools/anomaly_replay.py
+```
+判据：4/4 PASS 并生成 `server/static/w15_anomaly_report.json`（重复/乱序/过期/超时）。
