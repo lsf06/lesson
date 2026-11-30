@@ -63,7 +63,11 @@ ENABLE_SLOW_INJECTION = False
 
 # ─── Active Task State (取消/隔离) ───────────────────────────
 active_task = {"request_id": None, "task_state": "idle", "start_time": None}
-task_lock = threading.Lock()
+# 2026-11-30 修复死锁：_cancel_collection() 在 with task_lock: 内被调用，
+# 而它内部又 with task_lock:。threading.Lock 不可重入 → 取消后请求线程永久持锁，
+# 之后所有 /api/nlp 挂起（浏览器实测：取消后 /api/nlp 6s 不返回）。
+# 改用 RLock：同线程可重入，行为与原来一致。
+task_lock = threading.RLock()
 
 # ─── Database ──────────────────────────────────────────────
 def get_db():
@@ -1159,14 +1163,44 @@ def api_capture_image():
             f.write(raw)
 
         # Update DB
+        # 2026-11-30 修复（从 week7_image_capture 回补到合并工程）：
+        # 原 week13 合并版本只写 captured_images，不闭环对应的 capture 请求，
+        # 导致该请求停在 RECEIVED，5 s 后被 _check_timeouts() 刷成 TIMEOUT ——状态图与统计全错。
+        # 固件当前不带 request_id（CAPTURE_SERVER_URL 无 query），故回退到
+        # 「该设备最新一条未完成的 capture 请求」。
+        rid = (request.args.get('request_id') or request.headers.get('X-Request-Id') or '').strip()
+        dev = (request.args.get('device_id') or 'group01_esp32s3eye').strip()
+        now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         try:
             conn = get_db()
             conn.execute('INSERT INTO captured_images (filename, source, created_at) VALUES (?,?,?)',
                          (fname, 'esp32_camera', datetime.now().isoformat()))
+            if rid:
+                cur = conn.execute(
+                    "UPDATE collection_requests SET status='COMPLETED', completed_at=? "
+                    "WHERE request_id=? AND status IN ('PENDING','RECEIVED')",
+                    (now_str, rid)
+                )
+            else:
+                cur = conn.execute(
+                    "UPDATE collection_requests SET status='COMPLETED', completed_at=? "
+                    "WHERE request_id = ("
+                    "    SELECT request_id FROM collection_requests "
+                    "    WHERE device_id=? AND action='capture' AND status IN ('PENDING','RECEIVED') "
+                    "    ORDER BY created_at DESC, rowid DESC LIMIT 1)",
+                    (now_str, dev)
+                )
             conn.commit()
+            matched = cur.rowcount
             conn.close()
-        except Exception:
-            pass
+            if matched:
+                log.info('Capture: collection_requests COMPLETED (request_id=%s, matched=%d, completed_at=%s)',
+                         rid or 'auto:latest_pending_capture', matched, now_str)
+            else:
+                log.warning('Capture: no PENDING/RECEIVED capture request to complete '
+                            '(request_id=%s, device=%s)', rid or 'auto', dev)
+        except Exception as e:
+            log.error('Capture: failed to record image/request in DB: %s', e)
 
         log.info('Image saved from ESP32: %s (%d bytes)', fname, len(raw))
 

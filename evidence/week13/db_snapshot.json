@@ -1,0 +1,43 @@
+{
+  "db": "week1314",
+  "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week13_14_15_edge_inference\\server\\sensor_data.db",
+  "exists": true,
+  "at": "2026-11-30T09:19:38",
+  "sql": "SELECT id, device_id, ax, ay, az, device_time, server_time, delivery_status, data_origin FROM accelerometer ORDER BY id DESC LIMIT 3",
+  "rows": [
+    {
+      "id": 85,
+      "device_id": "group01_esp32s3eye",
+      "ax": -0.75,
+      "ay": 0.37,
+      "az": -1.05,
+      "device_time": "2026-11-30 09:17:19",
+      "server_time": "2026-11-30 09:17:31",
+      "delivery_status": "live",
+      "data_origin": "device"
+    },
+    {
+      "id": 84,
+      "device_id": "group01_esp32s3eye",
+      "ax": -0.76,
+      "ay": 0.37,
+      "az": -1.05,
+      "device_time": "2026-11-30 09:11:25",
+      "server_time": "2026-11-30 09:11:37",
+      "delivery_status": "live",
+      "data_origin": "device"
+    },
+    {
+      "id": 83,
+      "device_id": "group01_esp32s3eye",
+      "ax": -0.75,
+      "ay": 0.36,
+      "az": -1.05,
+      "device_time": "2026-11-30 09:10:37",
+      "server_time": "2026-11-30 09:10:48",
+      "delivery_status": "live",
+      "data_origin": "device"
+    }
+  ],
+  "row_count": 3
+}

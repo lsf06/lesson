@@ -1,0 +1,1160 @@
+I (118) esp_image: segment 1: paddr=00038658 vaddr=3fc9e800 sizeI (4738) esp_netif_handlers: sta ip: 10.1.41.175, mask: 255.255.255.0, gw: 10.1.41.254
+I (4738) MAIN: Got IP: 10.1.41.175
+I (4738) MAIN: WiFi CONNECTED!
+I (4838) wifi:<ba-add>idx:1 (ifx:0, 3c:cd:57:f9:76:82), tid:0, ssn:1, winSize:64
+I (4918) MAIN: SNTP: time synced, TZ=CST-8 active
+I (4938) MAIN: SNTP synced in 0.2s
+I (4938) MAIN: I2C device speed overridden to 100kHz
+I (4938) MAIN: WHO_AM_I: 0x90
+I (4938) MAIN: NVM load: ESP_OK
+I (5038) MAIN: camera_init() start
+I (5038) s3 ll_cam: DMA Channel=1
+I (5038) cam_hal: cam init ok
+I (5048) camera: Camera PID=0x26 VER=0x42 MIDL=0x7f MIDH=0xa2
+I (5048) camera: Detected OV2640 camera
+I (5048) camera: Detected camera at address=0x30
+I (5118) cam_hal: PSRAM DMA mode disabled
+I (5118) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 15
+I (5118) cam_hal: Allocating 15360 Byte frame buffer in PSRAM
+I (5128) cam_hal: cam config ok
+I (5128) ov2640: Set PLL: clk_2x: 0, clk_div: 0, pclk_auto: 0, pclk_div: 8
+I (5198) MAIN: Camera OV2640 initialized: QVGA JPEG PSRAM
+I (5198) MAIN: Sensor ready, initializing LCD...
+I (5328) ESP32-S3-EYE: Display initialized with resolution 240x240
+I (5328) ESP32-S3-EYE: Setting LCD backlight: 100%
+I (5348) MAIN: LCD ready (bare-metal, no LVGL)
+I (5348) gpio: GPIO[0]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (5348) MAIN: poll_service started
+I (5348) MAIN: poll_svc: subscribed to WDT
+I (5348) MAIN: WiFi reconnected, flushing cached records...
+I (5358) MAIN: Week3: button_task(8192) + trigger_http_task(8192) + poll_svc created
+I (5368) MAIN: All tasks created, app_main exiting
+I (5448) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (6608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (7858) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (8978) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (10038) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (11088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (12178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (13238) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (14348) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (15408) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (16458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (17508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (18588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (19868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (21088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (22148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (23228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (24318) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (25388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (26438) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (27498) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (28588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (29628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (30708) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (31738) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (32788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (33868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (34938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (36118) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (37168) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (38208) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (39268) MAIN: Poll response (98 bytes): {"action":"data","expire_at":1796001156,"has_request":true,"request_id":"20261130_091136_4E9537"}
+
+I (39278) MAIN: Poll: received request_id=20261130_091136_4E9537
+REQUEST [20261130_091136_4E9537]: ax=-0.76 ay=0.37 az=-1.05 @ 2026-11-30 09:11:25
+I (39298) MAIN: Sending to URL: http://10.1.41.43:5000/api/upload
+I (39418) MAIN: UPLOAD OK (live)
+I (39418) MAIN: STATS: ok=1 fail=0 sensor_err=0 polls=32 cache=0
+I (40468) MAIN: Poll response (98 bytes): {"action":"data","expire_at":1796001156,"has_request":true,"request_id":"20261130_091136_4E9537"}
+
+I (40468) MAIN: Poll: received request_id=20261130_091136_4E9537
+W (40468) MAIN: Duplicate request_id skipped: 20261130_091136_4E9537
+I (41528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (42578) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (43628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (44668) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (45718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (46788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (47878) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (48958) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (50008) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (51068) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (52108) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (53148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (54208) MAIN: Poll response (98 bytes): {"action":"data","expire_at":1796001081,"has_request":true,"request_id":"20261130_091151_3C6C0B"}
+
+I (54208) MAIN: Poll: received request_id=20261130_091151_3C6C0B
+W (54218) MAIN: Task expired, skipped: request_id=20261130_091151_3C6C0B now=1796001100 expire_at=1796001081
+I (54328) MAIN: EXPIRED receipt sent (request_id=20261130_091151_3C6C0B)
+I (55448) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (56518) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (57568) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (58598) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (59688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (60728) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (61808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (62838) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (63888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (64998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (66048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (67098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (68148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (69188) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (70218) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (71348) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (72808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (73848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (74908) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (75948) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (76988) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (78058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (79138) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (80188) MAIN: Poll response (101 bytes): {"action":"capture","expire_at":1796001197,"has_request":true,"request_id":"20261130_091217_83657A"}
+
+I (80188) MAIN: Poll: received request_id=20261130_091217_83657A
+I (80198) MAIN: Action = capture, taking photo...
+I (80198) MAIN: Captured JPEG: 8721 bytes
+I (80358) MAIN: CAPTURE: HTTP 200
+I (81458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (82538) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (83578) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (84648) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (85698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (86728) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (87858) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (88938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (90008) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (91058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (92108) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (93168) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (94218) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (95288) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (96328) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (97358) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (98488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (99528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (100578) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (101628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (102698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (103788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (104848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (105898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (106968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (108008) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (109058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (110098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (111158) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (112198) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (113248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (114298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (115358) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (116398) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (117638) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (118728) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (119798) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (120868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (121908) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (122948) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (124198) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (125308) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (126358) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (127508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (128568) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (129688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (130758) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (131888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (132938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (133998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (135038) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (136088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (137138) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (138258) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (139298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (140348) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (141378) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (142438) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (143488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (144528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (145568) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (146658) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (147798) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (148868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (149928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (150978) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (152048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (153128) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (154208) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (155298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (156368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (157458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (158538) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (159608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (160718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (161778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (162868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (163928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (165088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (166208) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (167248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (168438) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (169668) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (170718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (171778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (172848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (173888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (174928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (175968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (177048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (178088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (179118) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (180238) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (181298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (182368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (183418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (184508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (185648) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (186688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (187758) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (188818) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (189938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (191008) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (192098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (193208) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (194248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (195368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (196458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (197518) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (198558) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (199628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (200738) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (201808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (202848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (203898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (204958) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (206148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (207198) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (208268) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (209318) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (210448) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (211508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (212568) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (213618) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (214708) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (215788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (216868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (217968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (219038) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (220108) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (221178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (222248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (223328) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (224388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (225478) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (226538) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (227608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (228718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (229878) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (230978) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (232058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (233258) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (234328) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (235368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (236398) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (237548) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (238688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (239788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (240928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (241968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (243008) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (244078) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (245138) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (246178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (247218) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (248268) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (249338) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (250418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (251488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (252528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (253598) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (254658) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (255718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (256778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (257838) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (258888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (259928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (260978) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (262058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (263218) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (264288) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (265348) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (266398) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (267438) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (268508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (269588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (270768) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (271848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (272878) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (273918) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (275058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (276088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (277158) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (278248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (279308) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (280388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (281468) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (282538) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (283608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (284688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (285768) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (286878) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (287938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (289018) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (290098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (291178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (292248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (293388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (294488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (295608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (296728) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (297778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (298828) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (299998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (301058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (302098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (303188) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (304228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (305278) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (306338) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (307388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (308448) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (309528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (310618) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (311668) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (312848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (313938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (314978) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (316028) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (317078) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (318128) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (319238) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (320298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (321368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (322528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (323578) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (324628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (325698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (326778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (327848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (328928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (329998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (331068) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (332148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (333328) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (334378) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (335418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (336488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (337588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (338718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (339768) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (340808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (341868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (342948) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (344018) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (345108) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (346178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (347438) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (348508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (349558) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (350598) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (351638) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (352678) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (353748) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (354798) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (355868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (356948) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (358048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (359118) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (360178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (361258) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (362408) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (363478) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (364538) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (365688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (366748) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (367838) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (368888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (369928) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (371018) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (372098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (373238) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (374468) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (375528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (376588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (377638) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (378698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (379758) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (380818) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (381908) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (382958) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (383998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (385068) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (386148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (387228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (388418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (389488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (390528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (391578) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (392648) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (393718) MAIN: Poll response (98 bytes): {"action":"data","expire_at":1796001510,"has_request":true,"request_id":"20261130_091730_3E60D7"}
+
+I (393718) MAIN: Poll: received request_id=20261130_091730_3E60D7
+REQUEST [20261130_091730_3E60D7]: ax=-0.75 ay=0.37 az=-1.05 @ 2026-11-30 09:17:19
+I (393748) MAIN: Sending to URL: http://10.1.41.43:5000/api/upload
+I (393888) MAIN: UPLOAD OK (live)
+I (393888) MAIN: STATS: ok=2 fail=0 sensor_err=0 polls=361 cache=0
+I (394948) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (396038) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (397088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (398128) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (399268) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (400338) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (401388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (402458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (403508) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (404568) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (405608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (406688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (407728) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (408838) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (409898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (410968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (412058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (413238) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (414288) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (415328) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (416378) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (417468) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (418638) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (419688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (420718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (421788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (422868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (423948) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (425018) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (426108) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (427178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (428258) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (429338) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (430418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (431608) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (432658) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (433708) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (434748) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (435808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (436888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (438088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+E (442098) esp-tls: [sock=54] select() timeout
+E (442098) transport_base: Failed to open a new connection: 32774
+E (442098) HTTP_CLIENT: Connection failed, sock < 0
+E (442098) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+I (443148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (444198) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (445228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (446278) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (447338) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (448388) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (449458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (450758) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (451888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (452968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (454008) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (455088) MAIN: Poll response (101 bytes): {"action":"capture","expire_at":1796001571,"has_request":true,"request_id":"20261130_091831_986B53"}
+
+I (455088) MAIN: Poll: received request_id=20261130_091831_986B53
+I (455098) MAIN: Action = capture, taking photo...
+I (455098) MAIN: Captured JPEG: 6310 bytes
+I (455328) MAIN: CAPTURE: HTTP 200
+I (456398) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (457438) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (458498) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (459588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (460628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (461738) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (462798) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (463888) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (465018) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (466188) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (467228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (468298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (469368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (470518) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (471628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (472708) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (473758) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (474788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (475848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (476898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (477938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (478978) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (480078) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (481138) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (482228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (483298) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (484378) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (485458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (486518) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (487688) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (488728) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (489778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (490838) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (492048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (493098) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (494148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (495228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (496478) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (497528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (498678) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (499908) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (500998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (502038) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (503088) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (504148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (505208) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (506248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (507288) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (508368) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (509408) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (510458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (511498) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (512578) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (513618) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (514668) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (515748) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (516808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (517848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (518898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (519968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (521038) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (522138) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (523228) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (524278) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (525358) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (526458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (527528) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (528648) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (529708) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (530828) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (531968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (533188) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (534248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (535408) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (536598) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (537658) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (538718) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (539788) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (540838) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (541898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (542938) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (543998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (545078) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (546128) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (547178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (548218) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (549268) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (550358) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (551428) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (552488) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (553568) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (554618) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (555748) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (556808) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (557898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (558958) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (560048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (561128) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (562198) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (563328) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (564418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (565458) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (566588) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (567628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (568698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (569778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (570858) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (571968) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (573018) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (574108) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (575178) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (576248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (577318) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (578408) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (579498) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (580598) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (581698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (582748) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (583818) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (584898) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (586048) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (587148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (588208) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (589248) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (590318) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (591378) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (592498) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (593558) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (594638) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (595698) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (596778) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (597848) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (598958) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (600068) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (601148) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (602198) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (603288) MAIN: Poll response (22 bytes): {"has_request":false}
+

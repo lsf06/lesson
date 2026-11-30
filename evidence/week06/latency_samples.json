@@ -1,0 +1,325 @@
+{
+  "fast": [
+    {
+      "i": 1,
+      "intent": "query",
+      "a_firstFeedbackMs": 6.6,
+      "b_taskCompleteMs": 6.6,
+      "submit_offset_ms": 0.2,
+      "httpDurationMs": 2.6,
+      "marks": [
+        {
+          "name": "submit",
+          "t": 264.6
+        },
+        {
+          "name": "first_response",
+          "t": 271
+        },
+        {
+          "name": "task_complete",
+          "t": 271
+        },
+        {
+          "name": "tts_speak",
+          "t": 274.1
+        }
+      ],
+      "chatMsgs": 3,
+      "tts": 1
+    },
+    {
+      "i": 2,
+      "intent": "query",
+      "a_firstFeedbackMs": 6.1,
+      "b_taskCompleteMs": 6.1,
+      "submit_offset_ms": 0.1,
+      "httpDurationMs": 2.3,
+      "marks": [
+        {
+          "name": "submit",
+          "t": 327.5
+        },
+        {
+          "name": "first_response",
+          "t": 333.5
+        },
+        {
+          "name": "task_complete",
+          "t": 333.5
+        },
+        {
+          "name": "tts_speak",
+          "t": 333.9
+        }
+      ],
+      "chatMsgs": 5,
+      "tts": 1
+    },
+    {
+      "i": 3,
+      "intent": "query",
+      "a_firstFeedbackMs": 10.5,
+      "b_taskCompleteMs": 10.6,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 2.8,
+      "marks": [
+        {
+          "name": "submit",
+          "t": 389.9
+        },
+        {
+          "name": "first_response",
+          "t": 400.4
+        },
+        {
+          "name": "task_complete",
+          "t": 400.5
+        },
+        {
+          "name": "tts_speak",
+          "t": 400.7
+        }
+      ],
+      "chatMsgs": 7,
+      "tts": 1
+    },
+    {
+      "i": 4,
+      "intent": "query",
+      "a_firstFeedbackMs": 14.4,
+      "b_taskCompleteMs": 14.4,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 2.1,
+      "marks": [
+        {
+          "name": "submit",
+          "t": 452.7
+        },
+        {
+          "name": "first_response",
+          "t": 467.1
+        },
+        {
+          "name": "task_complete",
+          "t": 467.1
+        },
+        {
+          "name": "tts_speak",
+          "t": 467.5
+        }
+      ],
+      "chatMsgs": 9,
+      "tts": 1
+    },
+    {
+      "i": 5,
+      "intent": "query",
+      "a_firstFeedbackMs": 4.5,
+      "b_taskCompleteMs": 4.5,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 2.4,
+      "marks": [
+        {
+          "name": "submit",
+          "t": 529.3
+        },
+        {
+          "name": "first_response",
+          "t": 533.8
+        },
+        {
+          "name": "task_complete",
+          "t": 533.8
+        },
+        {
+          "name": "tts_speak",
+          "t": 534.1
+        }
+      ],
+      "chatMsgs": 11,
+      "tts": 1
+    },
+    {
+      "i": 6,
+      "intent": "query",
+      "a_firstFeedbackMs": 9.3,
+      "b_taskCompleteMs": 9.3,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 2.6,
+      "marks": [
+        {
+          "name": "submit",
+          "t": 591.4
+        },
+        {
+          "name": "first_response",
+          "t": 600.7
+        },
+        {
+          "name": "task_complete",
+          "t": 600.7
+        },
+        {
+          "name": "tts_speak",
+          "t": 601.1
+        }
+      ],
+      "chatMsgs": 13,
+      "tts": 1
+    }
+  ],
+  "slow": [
+    {
+      "i": 1,
+      "intent": "collection",
+      "a_firstFeedbackMs": 10173.9,
+      "b_taskCompleteMs": 10173.9,
+      "httpDurationMs": 10172.8,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261130_093624_9450A3\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+    },
+    {
+      "i": 2,
+      "intent": "collection",
+      "a_firstFeedbackMs": 10135,
+      "b_taskCompleteMs": 10135,
+      "httpDurationMs": 10134.1,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261130_093634_7DAE2B\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+    },
+    {
+      "i": 3,
+      "intent": "collection",
+      "a_firstFeedbackMs": 10154.5,
+      "b_taskCompleteMs": 10154.5,
+      "httpDurationMs": 10152.9,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261130_093644_9C713A\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+    }
+  ],
+  "stats": {
+    "sA": {
+      "n": 6,
+      "min": 4.5,
+      "max": 14.4,
+      "median": 8,
+      "mean": 8.6,
+      "samples": [
+        4.5,
+        6.1,
+        6.6,
+        9.3,
+        10.5,
+        14.4
+      ]
+    },
+    "sB": {
+      "n": 6,
+      "min": 4.5,
+      "max": 14.4,
+      "median": 8,
+      "mean": 8.6,
+      "samples": [
+        4.5,
+        6.1,
+        6.6,
+        9.3,
+        10.6,
+        14.4
+      ]
+    },
+    "sC": {
+      "n": 3,
+      "min": 10135,
+      "max": 10173.9,
+      "median": 10154.5,
+      "mean": 10154.5,
+      "samples": [
+        10135,
+        10154.5,
+        10173.9
+      ]
+    },
+    "sD": {
+      "n": 3,
+      "min": 10135,
+      "max": 10173.9,
+      "median": 10154.5,
+      "mean": 10154.5,
+      "samples": [
+        10135,
+        10154.5,
+        10173.9
+      ]
+    },
+    "sHttp": {
+      "n": 6,
+      "min": 2.1,
+      "max": 2.8,
+      "median": 2.5,
+      "mean": 2.5,
+      "samples": [
+        2.1,
+        2.3,
+        2.4,
+        2.6,
+        2.6,
+        2.8
+      ]
+    },
+    "httpStat": {
+      "n": 3,
+      "min": 15.7,
+      "max": 24.9,
+      "median": 15.9,
+      "mean": 18.9,
+      "samples": [
+        15.7,
+        15.9,
+        24.9
+      ]
+    }
+  },
+  "voice": {
+    "a_firstFeedbackMs": 5,
+    "b_taskCompleteMs": 5,
+    "marks": [
+      "submit",
+      "first_response",
+      "task_complete",
+      "tts_speak"
+    ],
+    "chatText": [
+      "chat-msg bot | 👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"",
+      "chat-msg user | 🙋 查看最新数据",
+      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.38　AZ=-1.05\n　📅 设备时间：2026-11-30 09:35:19\n　⏱ 服务器时间：2026-11-30 09:35:31"
+    ]
+  },
+  "httpRoundTrip": [
+    {
+      "i": 0,
+      "elapsed_ms": 24.91,
+      "status": 200,
+      "task_state": "completed",
+      "tool_used": "tool_query_latest",
+      "reply_head": "📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.38　AZ=-1.05\n　📅 ",
+      "success": true
+    },
+    {
+      "i": 1,
+      "elapsed_ms": 15.71,
+      "status": 200,
+      "task_state": "completed",
+      "tool_used": "tool_query_latest",
+      "reply_head": "📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.38　AZ=-1.05\n　📅 ",
+      "success": true
+    },
+    {
+      "i": 2,
+      "elapsed_ms": 15.94,
+      "status": 200,
+      "task_state": "completed",
+      "tool_used": "tool_query_latest",
+      "reply_head": "📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.38　AZ=-1.05\n　📅 ",
+      "success": true
+    }
+  ]
+}

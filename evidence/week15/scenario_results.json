@@ -1,0 +1,34 @@
+{
+  "normal": {
+    "request_id": "20261130_091136_4E9537",
+    "transitions": [
+      "PENDING",
+      "RECEIVED",
+      "COMPLETED"
+    ],
+    "elapsed_s": 0.876,
+    "final": "COMPLETED"
+  },
+  "duplicate": {
+    "request_id": "20261130_091136_4E9537",
+    "rows_before": 84,
+    "rows_after": 84,
+    "delta": 0,
+    "status_after": "RECEIVED",
+    "completed_at": null
+  },
+  "expired": {
+    "request_id": "20261130_091151_3C6C0B",
+    "transitions": [
+      "PENDING",
+      "RECEIVED",
+      "EXPIRED"
+    ],
+    "final": "EXPIRED",
+    "elapsed_s": 0.909,
+    "db_status": "EXPIRED",
+    "completed_at": "2026-11-30 09:11:51",
+    "expire_at": 1796001081
+  },
+  "run_at": "2026-11-30T09:11:52.007545"
+}

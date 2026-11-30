@@ -1,0 +1,16 @@
+{
+  "db": "week2",
+  "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week2_request_collection\\server\\sensor_data.db",
+  "exists": true,
+  "at": "2026-11-30T09:26:14",
+  "sql": "SELECT request_id, status, created_at, completed_at FROM collection_requests ORDER BY created_at DESC, rowid DESC LIMIT 5",
+  "rows": [
+    {
+      "request_id": "20261130_092609_D31506",
+      "status": "PENDING",
+      "created_at": "2026-11-30 09:26:09",
+      "completed_at": null
+    }
+  ],
+  "row_count": 1
+}

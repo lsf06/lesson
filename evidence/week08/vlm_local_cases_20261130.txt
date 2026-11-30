@@ -1,0 +1,77 @@
+第8周 真实视觉模型验证记录（本机 Ollama，2026-11-30）
+生成时间: 2026-11-30 09:39:55
+运行位置: 本机 Ollama 127.0.0.1:11434（OpenAI 兼容端点），模型 qwen2.5vl:3b（3.2GB，CPU 推理）
+说明: 本文件由真实 HTTP 响应原文生成；模型自评分未校准，不等于现实正确率；不是教师基线、不是端侧推理
+========================================================================
+
+[遮挡-设备实拍全黑(2026-10-01)] 输入图: capture_20261001_100041_631162.jpg
+    sha256(前16): 804d5dcd9e5f52ef  原始字节: 5427  期望: 画面不可用
+    HTTP 200  往返耗时 0.36s
+    success:        true
+    label:          "画面不可用"
+    score:          1.0
+    status:         "success"
+    model_version:  "qwen2.5vl:3b"
+    elapsed_s:      0.24
+    reason:         "全黑，无法识别内容。"
+    result_id:      10
+    判定: PASS
+
+[正常-椅子样例] 输入图: sample_chair.jpg
+    sha256(前16): f2cdbec11a34e70e  原始字节: 5794102  期望: 非画面不可用
+    HTTP 200  往返耗时 0.68s
+    success:        true
+    label:          "画面不可用"
+    score:          0.9
+    status:         "success"
+    model_version:  "qwen2.5vl:3b"
+    elapsed_s:      0.56
+    reason:         "全黑，无法识别内容。"
+    result_id:      11
+    判定: FAIL
+
+[正常-户外样例] 输入图: sample_outdoor.jpg
+    sha256(前16): d92aa214cabd659a  原始字节: 4730197  期望: 非画面不可用
+    HTTP 200  往返耗时 0.67s
+    success:        true
+    label:          "未识别"
+    score:          0.0
+    status:         "uncertain"
+    model_version:  "qwen2.5vl:3b"
+    elapsed_s:      0.55
+    reason:         ""
+    result_id:      12
+    判定: PASS
+
+[正常-桌面样例] 输入图: sample_desk.jpg
+    sha256(前16): cb436f008fd21655  原始字节: 4100105  期望: 非画面不可用
+    HTTP 200  往返耗时 0.69s
+    success:        true
+    label:          "环境正常"
+    score:          0.9
+    status:         "success"
+    model_version:  "qwen2.5vl:3b"
+    elapsed_s:      0.58
+    reason:         "画面清晰，无遮挡，无异常现象。"
+    result_id:      13
+    判定: PASS
+
+[本次真机实拍(2026-11-30 09:39)] 输入图: real_capture_20261130.jpg
+    sha256(前16): 0e04a57accdc7802  原始字节: 5705  期望: 由模型判断
+    HTTP 200  往返耗时 0.19s
+    success:        true
+    label:          "画面不可用"
+    score:          0.9
+    status:         "success"
+    model_version:  "qwen2.5vl:3b"
+    elapsed_s:      0.17
+    reason:         "全黑，无法识别内容"
+    result_id:      14
+    判定: PASS
+
+========================================================================
+汇总: PASS=4 FAIL=1
+边界: ① qwen2.5vl:3b 是 3.2GB 量化模型、CPU 推理，时延远高于云端；
+      ② score 是模型自评把握度，未校准，不能写成正确率；
+      ③ 运行位置是“本机服务”，不是教师授权基线、不是 ESP32 端侧；
+      ④ 真机帧被判“画面不可用”是模型的真实输出（该帧偏暗偏绿、细节不清），未做任何修饰。

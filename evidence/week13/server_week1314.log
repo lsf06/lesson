@@ -1,0 +1,45 @@
+[2026-11-30 09:19:37] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
+[2026-11-30 09:19:37] INFO VISION: 真实模型 qwen3.8-max | timeout=60.0s max_edge=768px
+[2026-11-30 09:19:37] INFO Offline mode: ENABLE_CLOUD_INFER=False — using local inference only
+[2026-11-30 09:19:37] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-11-30 09:19:37] INFO Vision database initialized
+[2026-11-30 09:19:37] INFO Source states seeded
+[2026-11-30 09:19:37] INFO User preferences table initialized
+ * Serving Flask app 'app'
+ * Debug mode: off
+[2026-11-30 09:19:37] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5014
+[2026-11-30 09:19:37] INFO [33mPress CTRL+C to quit[0m
+[2026-11-30 09:19:37] INFO >>> GET / ?   from 127.0.0.1
+[2026-11-30 09:19:37] INFO 127.0.0.1 - - [30/Nov/2026 09:19:37] "GET / HTTP/1.1" 200 -
+[2026-11-30 09:19:37] INFO >>> GET / ?   from 127.0.0.1
+[2026-11-30 09:19:37] INFO 127.0.0.1 - - [30/Nov/2026 09:19:37] "GET / HTTP/1.1" 200 -
+[2026-11-30 09:19:37] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-11-30 09:19:37] INFO 127.0.0.1 - - [30/Nov/2026 09:19:37] "GET /static/echarts.min.js HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-11-30 09:19:38] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/source_states HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO History: returned 85 records
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/preferences HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /favicon.ico ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/context HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/count HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/latest HTTP/1.1" 200 -
+[2026-11-30 09:19:38] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-11-30 09:19:38] INFO 127.0.0.1 - - [30/Nov/2026 09:19:38] "GET /api/count HTTP/1.1" 200 -

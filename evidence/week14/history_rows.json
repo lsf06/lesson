@@ -1,0 +1,134 @@
+[
+  {
+    "text": "1 1.11 2.22 3.33 2026-10-21 19:27:54 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "2 9.90 8.80 7.70 2026-10-21 19:27:56 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "3 1.11 2.22 3.33 2026-10-21 19:28:32 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "4 9.90 8.80 7.70 2026-10-21 19:28:35 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "5 4.40 5.50 6.60 2026-10-21 19:29:20 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "6 0.10 0.20 0.30 2026-10-23 09:51:52 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "7 0.10 -0.20 9.81 2026-10-29 12:17:07 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "8 0.11 -0.21 9.82 2026-10-29 12:17:07 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "9 0.12 -0.22 9.83 2026-10-29 12:17:07 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "10 0.10 -0.20 9.81 2026-10-29 12:37:01 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "11 0.11 -0.21 9.82 2026-10-29 12:37:01 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "12 0.12 -0.22 9.83 2026-10-29 12:37:01 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  }
+]

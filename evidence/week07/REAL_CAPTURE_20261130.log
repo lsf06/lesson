@@ -1,0 +1,12 @@
+[09:12:17.309] captured_images before=1 vision_results before=3
+[09:12:17.309] latest.jpg mtime=2026-11-02 10:38:58
+[09:12:17.309] === POST /api/capture_image (browser channel, waits for a NEW device frame) ===
+[09:12:18.361] HTTP 200 in 1.05s | success=True source=esp32_camera error=None
+[09:12:18.362] saved 8721 bytes sha256=03365D98429533785683BFFDC899F61DD989BF77BFAA8F12A76AB8142C2200C6 SOI=ffd8 EOI=ffd9
+[09:12:18.363] captured_images after=2
+[09:12:18.363] === POST /api/infer_image (real VLM) ===
+[09:12:20.323] HTTP 502 in 1.96s -> {"detail": "Error code: 429 - {'error': {'message': 'Your token-plan quota has been exhausted.', 'id': '5e02d25d-9029-9361-8d5f-f9191e05e525', 'type': 'insufficient_quota', 'code': 'insufficient_quota'}}", "error": "model_infer_failed", "model_version": "qwen3.8-max", "success": false}
+[09:12:20.324] vision_results after=4
+[09:12:20.324]   vision row: {'id': 4, 'model_label': None, 'model_score': None, 'model_version': 'qwen3.8-max', 'status': 'failed', 'created_at': '2026-11-30T09:12:20.319152'}
+[09:12:20.324]   vision row: {'id': 3, 'model_label': '环境正常', 'model_score': 0.92, 'model_version': 'qwen3.8-max', 'status': 'success', 'created_at': '2026-11-27T11:41:50.715405'}
+[09:12:20.324]   vision row: {'id': 2, 'model_label': '环境正常', 'model_score': 0.95, 'model_version': 'qwen3.8-max', 'status': 'success', 'created_at': '2026-11-27T11:38:07.105439'}

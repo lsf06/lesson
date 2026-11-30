@@ -1,0 +1,105 @@
+﻿diff --git a/week6_voice_interaction/server/templates/index.html b/week6_voice_interaction/server/templates/index.html
+index 34bb2f7..ecf2529 100644
+--- a/week6_voice_interaction/server/templates/index.html
++++ b/week6_voice_interaction/server/templates/index.html
+@@ -392,6 +392,7 @@ function speakText(text){
+     utterance.onstart=function(){setVoiceStatus('broadcasting','🔊 正在播报...');};
+     utterance.onend=function(){setVoiceStatus('idle','🎤 待机');};
+     utterance.onerror=function(){setVoiceStatus('idle','🎤 待机');};
++    uiPerfMark('tts_speak', String(text||'').slice(0,40));
+     window.speechSynthesis.speak(utterance);
+ }
+ var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+@@ -402,9 +403,21 @@ var voiceTimeout=null;
+ /* ─── Week 6: Cancel / Isolation / Timing ─── */
+ var currentRequestId = null;
+ var lastCompletedRequestId = null;
++/* 2026-11-30 修复：迟到结果隔离。每次提交/取消都递增 taskGeneration，
++   只有“当前代”的响应才允许渲染；取消或新任务开始后，旧响应一律丢弃。
++   （浏览器实测暴露：取消后 10s 的“设备无响应”仍被渲染出来。） */
++var taskGeneration = 0;
+ var endOfSpeechTime = null;
+ var firstFeedbackTime = null;
+ var taskCompleteTime = null;
++/* ─── 最小埋点（仅供 UI 证据采集读取；只记 performance mark，不改任何业务逻辑） ─── */
++function uiPerfMark(name, extra){
++    try{
++        if(!window.__uiPerf){window.__uiPerf={note:'week6 minimal instrumentation marks', marks:[]};}
++        window.__uiPerf.marks.push({name:name, t:performance.now(), wall:Date.now(), extra:(extra===undefined?null:extra)});
++        if(window.performance&&performance.mark){performance.mark('ui:'+name);}
++    }catch(e){}
++}
+ function startVoice(){
+     if(!SpeechRecognition){setVoiceStatus('error','⚠️ 浏览器不支持语音识别，请改用文字输入');return;}
+     if(isRecording)return;
+@@ -464,6 +477,7 @@ function sendNlp(spoken){
+     var btn=document.getElementById('nlp-send-btn');
+     var text=input.value.trim();
+     if(!text)return;
++    uiPerfMark('submit', text);
+     if(!endOfSpeechTime) endOfSpeechTime = Date.now();
+     addChatMsg('🙋 '+text,'user');
+     setVoiceStatus('executing','⚡ 任务执行中...');
+@@ -473,6 +487,7 @@ function sendNlp(spoken){
+     currentRequestId = null;
+     firstFeedbackTime = null;
+     taskCompleteTime = null;
++    var myGen = ++taskGeneration;   /* 本次任务的代次；取消/新任务会让它失效 */
+     document.getElementById('time-metrics').className = 'time-metrics';
+     fetch('/api/nlp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
+     .then(function(r){
+@@ -480,17 +495,26 @@ function sendNlp(spoken){
+         return r.json();
+     })
+     .then(function(d){
++        if(myGen !== taskGeneration){
++            var lateRid = (d && d.request_id) || null;
++            uiPerfMark('late_cancelled', {request_id:lateRid, task_state:(d&&d.task_state)||null, reason:'cancelled_or_superseded'});
++            console.log('Late result dropped (cancelled or superseded):', lateRid);
++            return;
++        }
+         if(firstFeedbackTime===null) firstFeedbackTime = Date.now();
+         var rid = d.request_id || null;
+         var ts = d.task_state || 'unknown';
+         currentRequestId = rid;
+-        if(ts === 'stale'){console.log('Stale result ignored, request_id:', rid);return;}
++        uiPerfMark('first_response', {task_state:ts, request_id:rid});
++        if(ts === 'stale'){uiPerfMark('stale_ignored', rid);console.log('Stale result ignored, request_id:', rid);return;}
+         if(ts === 'cancelled' || d.reason === 'cancelled'){
++            uiPerfMark('late_cancelled', rid);
+             addChatMsg('⏹ '+ (d.reply||'任务已取消'), 'error');
+             setVoiceStatus('idle','🎤 待机');
+             return;
+         }
+         taskCompleteTime = Date.now();
++        uiPerfMark('task_complete', {task_state:ts, request_id:rid});
+         lastCompletedRequestId = rid;
+         var reply=d.reply||'[空回复]';
+         addChatMsg(reply,d.success!==false?'bot':'error');
+@@ -505,10 +529,16 @@ function sendNlp(spoken){
+         }
+         showTimeMetrics();
+     }).catch(function(e){
++        if(myGen !== taskGeneration){
++            uiPerfMark('late_cancelled', {request_id:null, task_state:'error', reason:'cancelled_or_superseded'});
++            console.log('Late error dropped (cancelled or superseded):', e && e.message);
++            return;
++        }
+         var msg='⚠️ 服务无响应: '+e.message;
+         addChatMsg(msg,'error');
+         setVoiceStatus('error',msg);
+     }).finally(function(){
++        if(myGen !== taskGeneration){ return; }   /* 已被取消/新任务取代：不要动按钮与状态 */
+         btn.disabled=false;btn.textContent='发送';
+         document.getElementById('stop-btn').disabled=true;
+         var vs=document.getElementById('voice-status');
+@@ -519,6 +549,9 @@ function sendNlp(spoken){
+ }
+ 
+ function cancelNlp(){
++    uiPerfMark('cancel_click');
++    taskGeneration++;   /* 让在途请求的迟到响应整体失效 */
++    currentRequestId = null;
+     var btn=document.getElementById('stop-btn');
+     btn.disabled=true;
+     setVoiceStatus('executing','⏹ 正在取消...');

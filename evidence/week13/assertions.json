@@ -1,0 +1,159 @@
+{
+  "case": "week13_dashboard",
+  "title": "第13周仪表盘真实渲染（ECharts canvas / 数值卡片 / 无 JS 错误）",
+  "status": "PASS",
+  "startedAt": "2026-11-30T01:19:37.784Z",
+  "durationMs": 573,
+  "meta": {
+    "被测地址": "http://127.0.0.1:5014/",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5014)\" (PID 22328)",
+    "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
+    "窗口": "1440x1000",
+    "数据来源": "各周 SQLite 库内历史数据（accelerometer 最新行为 2026-11-02 的实机批次）；不是本次实测",
+    "服务启动开关": "ENABLE_CLOUD_INFER=false（离线模式注入，见 week14 用例）"
+  },
+  "steps": [
+    {
+      "name": "导航到仪表盘首页",
+      "detail": "http://127.0.0.1:5014/",
+      "at": "2026-11-30T01:19:37.784Z",
+      "tRelMs": 0
+    },
+    {
+      "name": "页面 load 事件",
+      "detail": "260 ms",
+      "at": "2026-11-30T01:19:38.044Z",
+      "tRelMs": 260
+    },
+    {
+      "name": "ECharts canvas 出现",
+      "detail": "11 ms",
+      "at": "2026-11-30T01:19:38.055Z",
+      "tRelMs": 271
+    },
+    {
+      "name": "读取 canvas 像素统计",
+      "detail": "{\"width\":1028,\"height\":736,\"cssW\":1028,\"cssH\":736,\"pixels\":756608,\"nonTransparent\":41235,\"ratioPct\":5.45,\"colorCount\":2287,\"bbox\":{\"minX\":25,\"maxX\":1013,\"minY\":9,\"maxY\":718}}",
+      "at": "2026-11-30T01:19:38.205Z",
+      "tRelMs": 421
+    },
+    {
+      "name": "读取数值卡片",
+      "detail": "AX=-0.75 AY=0.37 AZ=-1.05 total=85",
+      "at": "2026-11-30T01:19:38.209Z",
+      "tRelMs": 425
+    },
+    {
+      "name": "/api/latest",
+      "detail": "status=200 body={\"ax\":-0.75,\"ay\":0.37,\"az\":-1.05,\"device_id\":\"group01_esp32s3eye\",\"device_time\":\"2026-11-30 09:17:19\",\"server_time\":\"2026-11-30 09:17:31\"}",
+      "at": "2026-11-30T01:19:38.213Z",
+      "tRelMs": 429
+    }
+  ],
+  "assertions": [
+    {
+      "name": "页面标题为设备仪表盘（非错误页）",
+      "ok": true,
+      "detail": "title=\"group01_esp32s3eye | QMA6100P EgoLink DevBench\"",
+      "at": "2026-11-30T01:19:38.194Z"
+    },
+    {
+      "name": "页面主体有可见文本（不是空白壳）",
+      "ok": true,
+      "detail": "innerText 长度=6425",
+      "at": "2026-11-30T01:19:38.194Z"
+    },
+    {
+      "name": "ECharts canvas 存在且有尺寸",
+      "ok": true,
+      "detail": "1028x736 (css 1028x736)",
+      "at": "2026-11-30T01:19:38.205Z"
+    },
+    {
+      "name": "canvas 有实际绘制内容（非透明像素占比 > 1%）",
+      "ok": true,
+      "detail": "非透明像素 41235/756608 = 5.45%",
+      "at": "2026-11-30T01:19:38.205Z"
+    },
+    {
+      "name": "绘制内容横跨画布（bbox 宽度 > 画布 50%，说明真的画了曲线而不是一角的小点）",
+      "ok": true,
+      "detail": "{\"minX\":25,\"maxX\":1013,\"minY\":9,\"maxY\":718} / canvas 1028x736",
+      "at": "2026-11-30T01:19:38.205Z"
+    },
+    {
+      "name": "canvas 颜色数 > 3（画了曲线/网格，而不是纯色块）",
+      "ok": true,
+      "detail": "颜色数=2287",
+      "at": "2026-11-30T01:19:38.205Z"
+    },
+    {
+      "name": "ECharts 实例已挂载且 series 有数据点",
+      "ok": true,
+      "detail": "{\"ok\":true,\"series\":3,\"dataLens\":[86,86,86],\"xs\":86}",
+      "at": "2026-11-30T01:19:38.208Z"
+    },
+    {
+      "name": "AX/AY/AZ 卡片显示数值文本",
+      "ok": true,
+      "detail": "AX=-0.75 / AY=0.37 / AZ=-1.05",
+      "at": "2026-11-30T01:19:38.209Z"
+    },
+    {
+      "name": "累计记录数卡片显示数字",
+      "ok": true,
+      "detail": "total-records=85",
+      "at": "2026-11-30T01:19:38.209Z"
+    },
+    {
+      "name": "无数据遮罩已隐藏（页面已进入有数据状态）",
+      "ok": true,
+      "detail": "no-data-overlay display=none",
+      "at": "2026-11-30T01:19:38.210Z"
+    },
+    {
+      "name": "卡片数值与 /api/latest 返回一致（±0.006 四舍五入误差）",
+      "ok": true,
+      "detail": "API ax=-0.75 ay=0.37 vs DOM -0.75 / 0.37",
+      "at": "2026-11-30T01:19:38.213Z"
+    },
+    {
+      "name": "无 JS 控制台错误（含未捕获异常）",
+      "ok": true,
+      "detail": "console.error / exceptionThrown 共 0 条",
+      "at": "2026-11-30T01:19:38.317Z"
+    },
+    {
+      "name": "数据库中存在与页面同源的加速计行",
+      "ok": true,
+      "detail": "最新行 id=85 server_time=2026-11-30 09:17:31",
+      "at": "2026-11-30T01:19:38.357Z"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "JS 控制台错误数",
+      "value": 0,
+      "unit": "条",
+      "extra": null
+    },
+    {
+      "name": "资源加载 error 日志数（含 favicon 404，仅记录不判定）",
+      "value": 1,
+      "unit": "条",
+      "extra": "[{\"source\":\"network\",\"text\":\"Failed to load resource: the server responded with a status of 404 (NOT FOUND)\",\"url\":\"http://127.0.0.1:5014/favicon.ico\",\"t\":1796001578089}]"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "evidence/week13/01_dashboard_full.png",
+      "bytes": 92504,
+      "at": "2026-11-30T01:19:38.317Z"
+    }
+  ],
+  "notes": [
+    "数值卡片与图表的数字来自本机共享 SQLite 库（最新行 server_time=2026-11-30 09:17:31 / device_time=2026-11-30 09:17:19，见 db_snapshot.json）。该库可能同时被主代理会话的真机联调写入，所以本证据只主张「页面能把库里的数渲染出来」，不主张这些行是本证据运行期间采集的。",
+    "页面是真实 Chrome 渲染：canvas 像素统计、series 数据点、DOM 文本都取自页面运行时，不是拼图。"
+  ],
+  "error": null
+}

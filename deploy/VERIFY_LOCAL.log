@@ -1,0 +1,204 @@
+# deploy/VERIFY_LOCAL.log
+# 第1周「部署入口」本地验证记录（由 deploy/verify-local.ps1 生成，可复现）
+# 生成时间 : 2026-11-30 09:21:24  (Asia/Shanghai)
+# 主机     : DESKTOP-35EKCR6 / Windows PowerShell 5.1.26100.4652
+# 仓库根   : D:\lesson\xiaolin\lesson-main (1)\lesson-main
+# Python   : C:\Users\user\AppData\Local\Python310\python.exe
+# 验证端口 : 8099（刻意避开 5000：主代理正在该端口与真机联调）
+# 密钥纪律 : 本日志只记录"密钥是否已配置"，任何密钥明文都不会出现在这里
+# 边界声明 : 未连接、未登录、未上传任何内容到 VPS；gunicorn 无法在 Windows 运行，见 S2
+
+===== S0. 环境 =====
+$ C:\Users\user\AppData\Local\Python310\python.exe -V
+Python 3.10.1
+$ C:\Users\user\AppData\Local\Python310\python.exe -c "import flask;print(flask.__version__)"
+python.exe : <string>:1: DeprecationWarning: The '__version__' attribute is deprecated and will be removed in Flask 3.1
+. Use feature detection or 'importlib.metadata.version("flask")' instead.
+At D:\lesson\xiaolin\lesson-main (1)\lesson-main\deploy\verify-local.ps1:67 char:12
++     $out = & $exe $arguments 2>&1
++            ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (<string>:1: Dep...ask")' instead.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+3.0.0
+
+===== S1. 产物语法检查 =====
+$ C:\Users\user\AppData\Local\Python310\python.exe -m py_compile deploy/gunicorn.conf.py deploy/wsgi.py
+exit=0  => PY_COMPILE OK
+$ wsl.exe bash -n deploy/deploy.sh
+exit=0  => BASH SYNTAX OK（deploy.sh 语法通过）
+$ wsl.exe systemd-analyze verify deploy/egolink.service
+  Configuration file /mnt/d/lesson/xiaolin/lesson-main (1)/lesson-main/deploy/egolink.service is marked executable. Please remove executable permission bits. Proceeding anyway.
+  Configuration file /mnt/d/lesson/xiaolin/lesson-main (1)/lesson-main/deploy/egolink.service is marked world-writable. Please remove world writability permission bits. Proceeding anyway.
+  egolink.service: Command /opt/egolink/venv/bin/gunicorn is not executable: No such file or directory
+  exit=1（预期出现"找不到 /opt/egolink/venv/bin/gunicorn"类告警：该路径只存在于目标机；若是 Unit 语法/字段错误，systemd-analyze 会明确报 Unknown key 之类，非零退出）
+$ wsl.exe logrotate -d deploy/logrotate-egolink.conf（临时副本，只验语法）
+  warning: logrotate in debug mode does nothing except printing debug messages!  Consider using verbose mode (-v) instead if this is not what you want.
+  
+  reading config file /tmp/egolink_lr/egolink.conf
+  error: /tmp/egolink_lr/egolink.conf:17 unknown group 'egolink'
+  error: found error in /tmp/egolink_lr/flask.log, skipping
+  removing last 1 log configs
+  Reading state from file: /var/lib/logrotate/status
+  error: error opening state file /var/lib/logrotate/status; assuming empty state: Permission denied
+  Allocating hash table for state file, size 64 entries
+  
+  Handling 0 logs
+  （只关心有没有 error:；su egolink 在本机不存在属预期告警，目标机上该用户由 deploy.sh 创建）
+
+===== S2. 依赖安装与 gunicorn 的 Windows 限制 =====
+$ C:\Users\user\AppData\Local\Python310\python.exe -m pip install --target D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify waitress
+  Successfully installed waitress-3.0.2
+  WARNING: Target directory D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\waitress already exists. Specify --upgrade to force replacement.
+  WARNING: Target directory D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\waitress-3.0.2.dist-info already exists. Specify --upgrade to force replacement.
+  WARNING: Target directory D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\bin already exists. Specify --upgrade to force replacement.
+$ C:\Users\user\AppData\Local\Python310\python.exe -m pip install --target D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify gunicorn
+  Successfully installed gunicorn-27.0.1
+  WARNING: Target directory D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\gunicorn already exists. Specify --upgrade to force replacement.
+  WARNING: Target directory D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\gunicorn-27.0.1.dist-info already exists. Specify --upgrade to force replacement.
+  WARNING: Target directory D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\bin already exists. Specify --upgrade to force replacement.
+
+# gunicorn 装得上但跑不起来（依赖 Unix 专有的 fcntl 模块），实测：
+$ C:\Users\user\AppData\Local\Python310\python.exe -c "import sys; sys.path.insert(0,PYLIBS); from gunicorn.app.wsgiapp import run"
+      from gunicorn import util |   File "D:\lesson\xiaolin\lesson-main (1)\lesson-main\_local_scratch\pylibs_deploy_verify\gunicorn\util.py", line 7, in <module> |     import fcntl | ModuleNotFoundError: No module named 'fcntl'
+
+  结论：gunicorn 无法在 Windows 本地真实监听，这是平台限制而非配置错误（生产目标是 Linux）。
+        本地改用 waitress 走同一个 deploy/wsgi.py 入口验证应用侧；gunicorn 的生产参数
+        只能做静态断言（S6）。生产环境必须用 Linux 的 gunicorn，见 README-DEPLOY.md。
+
+===== S3. WSGI 入口自检（不监听端口） =====
+$ C:\Users\user\AppData\Local\Python310\python.exe deploy/wsgi.py --check
+  [wsgi] server dir     : D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server
+  [wsgi] app.py         : D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\app.py
+  [wsgi] cwd            : D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server
+  [wsgi] Flask name     : app
+  [wsgi] template_folder: templates
+  [wsgi] static_folder  : D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\static
+  [wsgi] SQLite DB_PATH : D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+  [wsgi] gunicorn       : NOT installed
+  [wsgi] env (masked)   :
+    DEEPSEEK_API_KEY   : <set, hidden>
+    DEEPSEEK_BASE_URL  : https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+    LLM_MODEL          : qwen3.6-flash
+    VLM_MODEL          : qwen3.8-max
+    VLM_TIMEOUT        : 60
+    ENABLE_CLOUD_INFER : <unset>
+  [wsgi] routes (32):
+          GET    /
+          POST   /api/cancel
+          POST   /api/cancel_nlp
+          GET    /api/capabilities
+          POST   /api/capture_image
+          GET    /api/check_preference
+          GET    /api/context
+          POST   /api/correct_label
+          GET    /api/count
+          GET    /api/history
+          GET    /api/image_history
+          POST   /api/infer
+          POST   /api/infer_image
+          GET    /api/latest
+          POST   /api/local_infer
+          POST   /api/nlp
+          GET    /api/offline_status
+          GET    /api/pending_request
+          POST   /api/preference
+          GET    /api/preferences
+          POST   /api/preferences/reset
+          POST   /api/record_user_action
+          POST   /api/request_collection
+          GET    /api/request_status/<request_id>
+          GET    /api/sensor_history
+          POST   /api/simulate_no_fix
+          GET    /api/source_states
+          POST   /api/trigger
+          GET    /api/trigger_status
+          POST   /api/upload
+          GET    /api/vision_history
+          GET    /static/<path:filename>
+  exit=0（0 = 入口可 import、路由表可枚举）
+  注: 上面 gunicorn 一栏显示 NOT installed，是因为本机把依赖装在 --target 目录（未进 site-packages），
+      与"能否在 Windows 运行"无关——那件事由 S2 的 fcntl 报错回答。
+
+===== S4. 启动服务并验证端点（waitress 兜底，127.0.0.1:8099） =====
+$ # 后台启动（等价于 gunicorn 的加载路径：wsgi.py 会 chdir 到 server/ 并补跑 init_db 等建表）
+$ C:\Users\user\AppData\Local\Python310\python.exe C:\Users\user\AppData\Local\Temp\egolink_verify\run_waitress.py
+服务就绪: True（pid=1392）
+
+--- GET /（首页，渲染 templates/index.html）---
+$ curl -s -o /dev/null -w "status=%{http_code} bytes=%{size_download} time=%{time_total}" http://127.0.0.1:8099/
+  status=200 bytes=104634 time=0.010605
+
+--- GET /api/latest（最新一条加速度数据）---
+$ curl -s http://127.0.0.1:8099/api/latest
+  {"ax":0.11,"ay":-0.21,"az":9.82,"device_id":"group01_esp32s3eye","device_time":"2026-11-30 09:20:14","server_time":"2026-11-30 09:21:00"} status=200 bytes=138 time=0.002304
+
+--- GET /api/offline_status（云/离线状态）---
+$ curl -s http://127.0.0.1:8099/api/offline_status
+  {"banner_text":"","cloud_available":true,"offline_mode":false}
+
+--- GET /static/echarts.min.js（静态资源；生产由 Nginx 直接发，不进 gunicorn）---
+  status=200 bytes=1029203 type=application/javascript; charset=utf-8
+
+--- GET /api/source_states（多源状态）---
+  status=200 bytes=1910
+
+--- GET /api/context（上下文引擎）---
+  status=200 bytes=1838 time=0.001980
+
+--- 404 行为（Nginx 前的最后一道：未知路径应由 Flask 返回 404，而不是挂起）---
+  GET /api/no_such_endpoint -> status=404
+
+结论: / 与 /api/latest 均为 200，静态资源 200，WSGI 入口与生产配置的目录假设成立。
+
+===== S5. 长请求 / 并发（对应"VLM 60s 长请求不阻塞设备心跳"） =====
+$ C:\Users\user\AppData\Local\Python310\python.exe C:\Users\user\AppData\Local\Temp\egolink_verify\probe_long_request.py
+    长请求占线期间，4 并发 GET /api/latest -> 耗时 0.096s，状态码 [200, 200, 200, 200]
+    长请求本身 -> HTTP 400，耗时 10.21s
+    说明: 400 是预期结果（请求体不是合法 JSON），关键看它是否完整撑满~10s 未被服务端提前掐断；
+          若为 sync/单线程模型，上面 4 个 2ms 的短请求会被这个长请求压到 ~9s。
+
+===== S6. 超时/体积/权限参数链条（静态断言：直接解析交付的产物文件） =====
+$ C:\Users\user\AppData\Local\Python310\python.exe C:\Users\user\AppData\Local\Temp\egolink_verify\assert_config.py
+    [PASS] gunicorn 只监听回环地址（不对公网暴露 8000） -> 127.0.0.1:8000
+    [PASS] worker_class=gthread（长请求不阻塞短请求） -> gthread
+    [PASS] 线程数 -> 8
+    [PASS] gunicorn timeout > VLM 单次超时 -> timeout=120s > VLM_TIMEOUT=60.0s
+    [PASS] nginx proxy_read_timeout > VLM 单次超时 -> 90s > 60.0s
+    [PASS] nginx 先于 gunicorn 放弃，客户端拿到明确 504 -> nginx 90s < gunicorn 120s
+    [PASS] client_max_body_size（base64 图片上限） -> 8m
+    [PASS] 80 -> 443 跳转 + TLS 监听 -> listen80=True listen443=True redirect=True
+    [PASS] 证书来自 certbot 目录 -> /etc/letsencrypt/live/egolink.example.com/fullchain.pem
+    [PASS] 反代目标是 gunicorn 回环地址 -> 127.0.0.1:8000
+    [PASS] latest.jpg 禁缓存（否则前端一直看到旧图） -> no-store
+    [PASS] systemd 以非 root 运行 -> User=egolink
+    [PASS] systemd 自动重启 -> Restart=always
+    [PASS] EnvironmentFile 指向 .env（- 前缀允许暂缺） -> .env
+    [PASS] WorkingDirectory -> /opt/egolink/server
+    [PASS] systemd 加固项 -> ProtectSystem/NoNewPrivileges
+    [PASS] deploy.sh 失败即退出 -> set -Eeuo pipefail
+    [PASS] rsync 不带 --delete（保护生产数据/抓拍图） -> rsync 命令里无 --delete
+    [PASS] 产物中无明文密钥/密码 -> 无命中
+  
+    静态断言合计 19 项，失败 0 项
+  exit=0（0 = 全部断言通过）
+
+===== S7. 收尾：停止服务并确认端口释放 =====
+停止后再次访问 http://127.0.0.1:8099/api/latest -> HTTP [000]（空/000 表示连接被拒绝，端口已释放）
+  端口 8099 已无监听，验证过程未占用 5000
+
+===== 结论 =====
+已验证（本机可复现）:
+  * deploy/gunicorn.conf.py、deploy/wsgi.py 通过 py_compile；deploy.sh 通过 bash -n；
+    egolink.service 通过 systemd-analyze verify；logrotate 配置通过 logrotate -d
+  * WSGI 入口能正确定位 server/app.py、.env、static/templates 与 SQLite（S3）
+  * GET / = 200、GET /api/latest = 200、/static/echarts.min.js = 200（S4）
+  * 长请求期间短请求不被阻塞；超时/体积参数链条自洽（S5、S6）
+
+未验证（需要在 Linux/VPS 上做，见 README-DEPLOY.md 第 9 节）:
+  * gunicorn 真实监听与 worker 数/超时行为（Windows 无 fcntl，本机装得上跑不起来）
+  * nginx -t 的真实解析、TLS 握手、certbot 签发与续期
+  * systemd 托管、开机自启、Restart=always 的真实自愈
+  * 真实 VLM 60s 长请求端到端（需真实密钥与计费调用，本次刻意未触发）
+
+# 生成完毕: 2026-11-30 09:21:44

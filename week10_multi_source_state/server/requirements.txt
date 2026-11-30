@@ -3,3 +3,5 @@ openai
 python-dotenv
 requests
 opencv-python
+# 2026-11-30：app.py 图片分支 from PIL import Image（缺它会导致 /api/capture_image、/api/infer_image 500）
+Pillow>=9.0

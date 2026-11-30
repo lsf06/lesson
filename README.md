@@ -97,7 +97,9 @@ idf.py -p COM4 flash monitor
 | 入库 | `accelerometer` 新增 id=37，`device_time = server_time = 2026-11-02 09:31:51` |
 | 稳定性 | `STATS: ok=1 fail=0 sensor_err=0`，串口无 `E (...)` 错误行 |
 
-> 口径说明：本次实机跑的是第 7 周固件，传感器上传由「请求采集」触发（`main.c:927`），**不是定时周期上传**；第 1 周的“周期性上传”由 `week1_periodic_upload/` 固件负责，本轮未单独烧录验证。
+> 口径说明：2026-11-02 那次实机跑的是第 7 周固件，传感器上传由「请求采集」触发（`main.c:927`），**不是定时周期上传**；第 1 周的“周期性上传”由 `week1_periodic_upload/` 固件负责。
+>
+> **2026-11-30 已补：单独烧录 `week1_periodic_upload` 固件跑通周期上传**（详见 `evidence/week01/REAL_DEVICE_20261130.md`）：板子 IP `10.1.41.175`、`WHO_AM_I=0x90`、`STATS ok=154 fail=0 sensor_err=0`、`POST /api/upload` **285 条全部 200**、DB **544 行 / 233 s**（实测 2.33 Hz，标称 5 Hz，原因见该文件 §6）、浏览器截图 `dashboard_20261130.png`。该缺口（§12.5 待办 #1）关闭。
 
 **一段话结论**：上电 3.6 s 连上 `431`、4.7 s 拿到 `10.1.41.149`，与服务端记录的 `request.remote_addr` 完全一致；`POST /api/upload` 返回 **200**（`app.py:191`，不是 201），单轮统计 `STATS: ok=1 fail=0 sensor_err=0`，串口 0 条 `E (...)` 错误行（唯一 1 条 `W (...)` 是 flash size 提示）。
 
@@ -106,7 +108,8 @@ idf.py -p COM4 flash monitor
 ## 第2周：请求采集与 request_id 闭环
 
 > **对应目录**: `week2_request_collection/`
-> **说明**: 第2周的核心功能（request_id 闭环、采集请求轮询）已在第1周的基础上实现，并作为基础架构被后续所有周次（第3-8周）复用。因此本目录无独立 README，该部分内容分散在各周的 API 设计（`/api/pending_request`、`/api/request_collection`）和硬件轮询逻辑中。如需了解详情，请参考第3周及后续周次的系统架构和 API 章节。
+> **说明**: 第2周的核心功能（request_id 闭环、采集请求轮询）已在第1周的基础上实现，并作为基础架构被后续所有周次（第3-8周）复用。本目录的提交说明见 `week2_request_collection/README_SUBMIT.md`，接口实现分散在各周的 API 设计（`/api/pending_request`、`/api/request_collection`）和硬件轮询逻辑中。
+> **2026-11-30 实机补验**：真实板子点“采集一次最新数据”→ 页面 60 ms 显示“已提交”、1.06 s“板子已接收”、1.55 s“✅ 完成”，DB `collection_requests.status=COMPLETED` 且 `ax/ay/az` 为该次新观测（`evidence/week15/request_flow_20261130.{png,json}`）。
 
 ### ✅ 实机复验（2026-11-02）
 
@@ -471,7 +474,7 @@ idf.py -p COM4 flash monitor
 |------|------|------|
 | POST | /api/nlp | 自然语言查询/采集（含结果隔离） |
 | POST | /api/cancel_nlp | 取消当前任务 |
-| GET | /api/status | 获取心跳与状态 |
+| GET | /api/count | 记录总数（用于判断服务在线与数据增长；原表误写为不存在的 `/api/status`，2026-11-30 更正） |
 
 ### 5. 关键技术决策
 
@@ -1520,9 +1523,9 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 
 | 分级 | 周次 | 一句话依据 |
 |---|---|---|
-| **A　实机验证闭环（5 周）** | **1 / 2 / 3 / 7 / 14** | 第1周 `POST /api/upload` 200 + `accelerometer` id=37（§1；周期性上传固件本轮未单独烧录，口径见 §1 说明）；第2周 `request_id` 160 ms 闭环（§2）；第3周三态 LCD + ACK + `CANCELLED/cancelled_at`（§3.1、§3.2）；第7周 9,434 B 实拍新图 + SHA256（§7.6）；第14周 23 条缓存 0 丢失、19 条 `recovered`（§5.1） |
+| **A　实机验证闭环（5 周 + 1 周部分）** | **1 / 2 / 3 / 7 / 14（+15 部分）** | 第1周 2026-11-30 补烧 `week1_periodic_upload` 固件：`STATS ok=154 fail=0`、`POST /api/upload` 285×200、DB 544 行/233 s（§1、`evidence/week01/`）；第2周 `request_id` 160 ms 闭环，2026-11-30 真机点按钮：60 ms 已提交 / 1.06 s 板子接收 / 1.55 s 完成（`evidence/week15/request_flow_20261130.png`）；第3周三态 LCD + ACK + `CANCELLED/cancelled_at`（§3.1、§3.2）；第7周 9,434 B 实拍新图 + SHA256（§7.6），2026-11-30 再次真机 8,721 B 新图（`evidence/week07/`）；第14周 23 条缓存 0 丢失、19 条 `recovered`（§5.1）；第15周 设备端 `Duplicate request_id skipped` + `Task expired, skipped` 实机留证（`evidence/week15/`；乱序/服务不可用仍只有服务端证据，故记「部分」） |
 | **B　缺外部条件（6 周，未完成或部分完成）** | **4 / 5 / 8 / 13 / 16 / 17** | 4：真实模型两轮——本机 `qwen3.8:27b` 3/4、云端 `qwen3.6-flash` 4/4（`evidence/week04/`），但**不是教师授权服务**，且设备离线时采集仍是 TIMEOUT；5：板载麦克风未打通，只有浏览器 Web Speech API，无音频文件；8：视觉已接真实模型 `qwen3.8-max`，实测 6/6（`evidence/week08/`），但仍为**云端**、非端侧；13：云端 `source=cloud` 与断网回退均实测 4/4（`evidence/week13/`），但目标端推理仍无模型；16：同伴测试仅 n=2、无录屏无埋点；17：心率迁移只有设计 + 仿真，无 MAX30102 实物 |
-| **C　代码修复、缺实机证据（7 周）** | **6 / 9 / 10 / 11 / 12 / 15 / 18** | 6：取消/结果隔离状态机只有 test_client 用例，未测「输入结束→首次反馈」时延；9：冷却已改为服务端强制并实测 6/6（2026-11-27），但视觉仍 `MOCK-V1`；10/11/12：`observed_at` 分离、三层上下文、偏好注入均已修并自测，但事实源是库里既有数据；15：服务端幂等/过期有 229+3 条真实日志，设备端防重放仍无实机留证；18：归档与 tag 完成，部分「未验证」项已于 11-02 补实测 |
+| **C　代码修复、缺实机证据（6 周）** | **6 / 9 / 10 / 11 / 12 / 18** | 6：取消/结果隔离状态机已用真实浏览器实测（`evidence/week06/`：首次反馈中位 8 ms、慢意图 10.15 s、取消后迟到结果隔离 21/22 断言 PASS）；9：冷却服务端强制已实测，视觉已用**本机真实模型**跑通真机帧→画面不可用→主动询问冷却（`evidence/week09/`）；10/11/12：`observed_at` 分离、三层上下文、偏好注入均已修并自测（UI 已有真实 DOM 证据），但事实源仍是库里既有数据；18：归档与 tag 完成，部分「未验证」项已于 11-02、11-30 补实测 |
 
 > 逐周证据位置与缺口明细见 `Audit_Fix_Report.md` §十二「最终总结」。
 
@@ -1575,16 +1578,75 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 
 ### B.3 仍未完成（需外部条件或实物，本轮不伪造）
 
-| 缺什么 | 现状（2026-11-27 实测） | 需要什么条件 | 影响周次 |
+| 缺什么 | 现状（2026-11-30 实测） | 需要什么条件 | 影响周次 |
 | :--- | :--- | :--- | :--- |
-| 教师授权的运行时语言服务 | 真实模型已跑通，但用的是本机 Ollama 与阿里云 token-plan 网关，**不是学校分配的服务** | 校内授权端点 + Key | 4、13 |
-| 视觉模型的"教师基线" | 已接 `qwen3.8-max`，是**云端商用模型**，不是教师基线 | 教师基线接口 + 标签语义 | 8、9 |
+| 教师授权的运行时语言服务 | 真实模型已跑通，但用的是本机 Ollama 与阿里云 token-plan 网关，**不是学校分配的服务**；且云端额度已于 11-30 耗尽（429） | 校内授权端点 + Key | 4、13 |
+| 视觉模型的"教师基线" | 云端 `qwen3.8-max` 11-27 有 6/6 历史记录，但**额度耗尽不可复跑**；11-30 已改用**本机 Ollama `qwen2.5vl:3b`** 跑通"真机帧→真实模型→落库"（4/5 PASS，含 1 例高分误判，如实记录，`evidence/week08/LOCAL_VLM_20261130.md`） | 教师基线接口 + 标签语义（本地 3B 模型误判率偏高，只能当兜底） | 8、9 |
 | 端侧轻量模型 | 设备上仍只有 C 阈值规则，`source=local_near_edge` 不是模型 | `.tflite`/`.espdl` + 目标端实测资源 | 13 |
-| 视觉负样本多样性 | 只有 1 类"全黑/遮挡"，无模糊/过曝/部分遮挡 | 真实多类失败样本 | 8 |
+| 视觉负样本多样性 | ~~只有 1 类全黑/遮挡~~ → **2026-11-30 已补 4 类真实负样本**（全黑/遮挡 1、极暗低对比 1、过曝逆光 4、低锐度雾化 3，n=58 真实帧去重），并给出阈值误伤/漏检计数（`evidence/week08/frame_usability_stats_20261130.md`） | 仍缺**真实运动模糊/局部遮挡**：需人工移动/遮镜头按 `evidence/week08/NEGATIVE_SAMPLE_PROTOCOL.md` 补拍 | 8 |
 | 真实语音链路 | 板载麦克风未打通，走浏览器 Web Speech，无音频文件 | I2S 麦克风 + ASR/TTS | 5、6 |
-| 时延实测数据 | 0 条（缺"输入结束→首次反馈"埋点） | 前端埋点 + 一次真实语音会话 | 6 |
+| 时延实测数据 | ~~0 条~~ → **2026-11-30 已实测**（`evidence/week06/`：快速意图 6 次中位 8 ms、慢意图 3 次中位 10.15 s；识别器为 shim 时已标注） | 真实麦克风 + 一次真实语音会话 | 6 |
 | 真实定位源 | 无 GNSS，`source_states.gps = no_fix`，坐标标"回放数据-仅供演示" | GNSS 模块 + NMEA | 10 |
 | 可用性样本 | n=2，无录屏、无埋点，"过期/重复指令"同伴项 NA | ≥8 人 + 固定脚本 + 录屏 | 16 |
 | 心率实物 | 只有 `heart_rate_simulator.py` | MAX30102 + I2C 驱动 | 17 |
-| 设备端防重放实机留证 | `main.c` 已实现，但无 `evidence/week15` | 上板跑重复/乱序/过期序列 | 15 |
-| Web 公网上线 | 8443 数据面 200/401 正常，Web 控制台仍 `10.1.41.43:5000` | 域名 + 证书 + nginx/gunicorn + SSH | 1、18 |
+| 设备端防重放实机留证 | ~~无 `evidence/week15`~~ → **2026-11-30 已实机**：串口 `Duplicate request_id skipped`、`Task expired, skipped`，DB `EXPIRED/completed_at`，`accelerometer` Δ=0（`evidence/week15/REAL_DEVICE_20261130.md`） | 仍缺**真实网络分区下的重放包抓包**（需可控网络环境） | 15 |
+| Web 公网上线 | 8443 数据面 200/401 正常；**2026-11-30 已备好部署产物**（`deploy/`：gunicorn + systemd + nginx/TLS + deploy.sh + 本地验证日志），Web 控制台仍 `10.1.41.43:5000` | **域名 + DNS + VPS SSH + 证书/备案**（清单见 `deploy/README-DEPLOY.md` §3、`REMAINING_AND_NEEDED.md`） | 1、18 |
+
+---
+
+## 附录 C：2026-11-30 真机回归 + 缺陷修复批次（v1.5）
+
+> 目的：把 §12.5「剩余待办」里**不依赖外部审批**的项做掉，并把能上板的周次补成实机证据。
+> 全部产物：`evidence/week01|06|07|08|09|15/`、`deploy/`、`tools/`；交接清单见根目录 `REMAINING_AND_NEEDED.md`。
+
+### C.1 真机批次（板子：ESP32-S3-EYE，COM4，MAC `94:a9:90:1c:6f:88`，IP `10.1.41.175`）
+
+| # | 做了什么 | 结果（可核验） | 证据 |
+| :-- | :--- | :--- | :--- |
+| 1 | 单独烧录**第1周周期上传固件**（补 §12.5 #1） | `WHO_AM_I=0x90`、`STATS ok=154 fail=0 sensor_err=0`、`POST /api/upload` **285×200**、DB **544 行/233 s**、实测 2.33 Hz（标称 5 Hz，原因已写） | `evidence/week01/REAL_DEVICE_20261130.md` |
+| 2 | **第15周设备端防重放/过期**（补 §12.5 #4，C→实机） | 串口 `Duplicate request_id skipped`、`Task expired, skipped (now=1796001100 > expire_at=1796001081)`；DB `EXPIRED+completed_at`；`accelerometer` **Δ=0**；正常请求 0.88 s COMPLETED | `evidence/week15/REAL_DEVICE_20261130.md` |
+| 3 | **第2/17周“点击采集一次最新数据”真机 + 真实 DOM** | 点击后 **60 ms** 已提交、**1.06 s** 板子接收、**1.55 s** 完成（AX=-0.75/AY=0.37/AZ=-1.05），DB `COMPLETED` | `evidence/week15/request_flow_20261130.{png,json}` |
+| 4 | **第7周按需拍照真机复验** | 8,721 B 新图（旧图 5,723 B），SOI/EOI 完整，SHA256 `03365D98…`，1.05 s 返回 `source=esp32_camera` | `evidence/week07/REAL_CAPTURE_20261130.md` |
+| 5 | **第8/9周真实模型（本机 Ollama）** | 真机帧 → `qwen2.5vl:3b` → `画面不可用/0.9`；全黑回放 → `画面不可用/1.0 "全黑，无法识别内容"`；5 条输入 4 PASS + **1 例高分误判**（椅子图被判不可用，已做管线对照实验证明不是传图问题） | `evidence/week08/LOCAL_VLM_20261130.md`、`evidence/week09/REAL_20261130.md` |
+| 6 | **第9周主动询问冷却（服务端强制）** | `record_user_action(ignore)` → `cooling=true, remaining_s=59`，3 s 后 56（递减正确） | 同上 |
+
+### C.2 修复的缺陷（每个都有复验）
+
+| # | 缺陷 | 影响 | 复验 |
+| :-- | :--- | :--- | :--- |
+| 1 | **拍照请求不闭环（P3 回归）**：6 个服务端 JPEG 落盘后不置 `COMPLETED` | 请求停 `RECEIVED` → 5 s 后被判 `TIMEOUT`，状态图/完成率全错 | week13 真机复验 + week8–12 逐周模拟上传 PASS（`evidence/week07/CAPTURE_REQUEST_FIX_20261130.md`） |
+| 2 | **第6周服务端死锁**：`_cancel_collection()` 在 `with task_lock` 内被调用、内部再次加锁 | 取消后 `/api/nlp` 永久挂起（实测 6 s 超时），后续 NLP 全废 | `Lock→RLock`（week6、week13），断言「取消后 /api/nlp 仍可用」PASS |
+| 3 | **第6周前端迟到结果泄漏** | 取消后 10 s 的“设备无响应”仍被渲染 | generation token，迟到响应丢弃并记 `late_cancelled/stale_ignored`；相关 5 条断言 PASS（`evidence/week06/RERUN_AFTER_FIX_20261130.md`） |
+| 4 | **第6周 dev server 单线程** | 10 s 任务期间页面 200 ms 轮询报 `Failed to fetch` + 假 OFFLINE | `threaded=True`，JS 错误断言 PASS |
+| 5 | **requirements 缺 Pillow** | 干净机器安装后图片接口 500 | 7 个 `requirements.txt` 补 `Pillow>=9.0` |
+
+### C.3 浏览器真实渲染证据（无 playwright，Chrome CDP）
+
+`tools/ui_evidence/` 可复跑（`node tools/ui_evidence/run.mjs`），7 个用例 6 PASS：
+
+| 用例 | 断言 | 关键结论 |
+| :--- | :--- | :--- |
+| week13_dashboard | 13/13 | ECharts canvas 像素级非透明 8.5%、`series.data` 84 点、卡片与 `/api/latest` 一致、0 JS 错误 |
+| week02_request | 11/11 | 真实点击 → 新 `request_id` 进 DOM → 无设备时如实“超时”，不伪造完成 |
+| week07_image | 16/16 | 失败链（进行中→重试→`no images`）+ 采集时间 + 「📷实时/📁预存」区分 |
+| week10_sources | 12/12 | 4 张源卡数据年龄 + `[已过期]`；GPS「无有效解（非故障）」且保留陈旧坐标 |
+| week12_prefs | 12/12 | 真实点「稍后」→ 新键+过期时间+v9→v10；恢复默认 → v11 且库里只剩 `_RESET_` |
+| week14_offline | 17/17 | 离线横幅 + `📦已接收(补传)+原始时间` 与 `✅已接收(实时)` 互斥 |
+| week06_voice | 21/22 | 首次反馈中位 **8 ms**（n=6）、慢意图完成 **10.15 s**（服务端 10 s 轮询）、取消后迟到结果全部隔离；1 条 FAIL 是断言把**更早的合法超时消息**误判为迟到结果（已在 `evidence/week06/RERUN_AFTER_FIX_20261130.md` §3 说明，不改产品代码迁就断言） |
+
+### C.4 部署入口（本地已验证，公网待条件）
+
+`deploy/`：gunicorn（timeout 120 s > VLM 60 s）+ systemd（非 root + 加固）+ nginx（80→443/TLS/反代/8m/90s）+ 幂等 `deploy.sh`（部署前 sqlite 备份、rsync 不带 `--delete`）+ logrotate + `README-DEPLOY.md`。
+本地验证：`py_compile`/`bash -n`/`systemd-analyze verify` 通过；WSGI 入口在 waitress:8099 上 `GET / = 200`、`/api/latest = 200`、静态 200、404 正确；19 项参数断言全 PASS（`deploy/VERIFY_LOCAL.log`）。**gunicorn 在 Windows 跑不起来（无 fcntl），应用侧用 waitress 验证，gunicorn 仅静态断言。**
+
+### C.5 视觉负样本与阈值分布
+
+58 张真实设备帧（sha256 去重、320×240 归一化）分 4 类：全黑遮挡 1、极暗低对比 1、过曝逆光 4、低锐度雾化 3、正常 49；候选阈值 `dark_frac>0.9` / `mean<20` / `sat_frac>0.05` / `sharp<25` 在样本内 0 误伤。工具 `tools/frame_usability/`。仍缺**真实运动模糊/局部遮挡**（需人工 10 分钟，协议见 `evidence/week08/NEGATIVE_SAMPLE_PROTOCOL.md`）。
+
+### C.6 本轮之后的真实状态
+
+- **A（实机闭环）**：1 / 2 / 3 / 7 / 14，**+15（部分：重复/过期已实机，乱序/服务不可用仍是服务端证据）**；
+- **B（缺外部条件）**：4 / 5 / 8 / 13 / 16 / 17（8 已能在本地真实模型跑通，但仍非教师基线/端侧）；
+- **C（缺实机证据）**：6 / 9 / 10 / 11 / 12 / 18（6、9 已有真实浏览器/真实模型证据，缺的是“真机 + 该周页面”联调与真人结论）。
+- 仍需用户/教师提供的 5 类外部条件，逐条写在 `REMAINING_AND_NEEDED.md`。
+

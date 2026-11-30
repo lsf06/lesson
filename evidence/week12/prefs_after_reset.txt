@@ -1,0 +1,4 @@
+toast: 已恢复默认
+version: v13
+list:
+⚙️ _RESET_ = reset

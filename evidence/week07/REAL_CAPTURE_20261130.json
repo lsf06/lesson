@@ -1,0 +1,24 @@
+{
+  "capture": {
+    "status": 200,
+    "elapsed_s": 1.051,
+    "source": "esp32_camera",
+    "bytes": 8721,
+    "sha256": "03365D98429533785683BFFDC899F61DD989BF77BFAA8F12A76AB8142C2200C6",
+    "soi": "ffd8",
+    "eoi": "ffd9"
+  },
+  "infer": {
+    "success": false,
+    "label": null,
+    "score": null,
+    "status": null,
+    "model_version": "qwen3.8-max",
+    "elapsed_s": null,
+    "result_id": null,
+    "reason": null,
+    "error": "model_infer_failed"
+  },
+  "infer_http": 502,
+  "infer_elapsed_s": 1.96
+}

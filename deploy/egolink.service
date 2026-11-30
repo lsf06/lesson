@@ -1,0 +1,56 @@
+# /etc/systemd/system/egolink.service
+# 第13/14/15周 边缘推理 Web 控制台 —— systemd 托管单元
+# 安装：deploy/deploy.sh 会把它复制到 /etc/systemd/system/ 并 enable --now。
+# 手动安装：
+#   sudo cp deploy/egolink.service /etc/systemd/system/egolink.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now egolink
+#
+# 设计要点：
+#   * 以非 root 的专用用户 egolink 运行（Web 面暴露公网，绝不 su root）。
+#   * EnvironmentFile 前面的 "-" 表示"文件可以不存在"：这样首次部署、.env 还没填密钥时
+#     服务不会因为 unit 解析失败而整个起不来（app.py 无密钥会降级到本地规则引擎）。
+#     但 deploy.sh 会在部署时生成 .env 模板并 chmod 600，正常不会有这个窗口。
+#   * Type=simple 而不是 notify：gunicorn 只有在带 systemd 支持编译并开启 notify 时才发
+#     sd_notify，课程环境不保证；用 simple + 显式健康检查（deploy.sh 里 curl /api/latest）
+#     比依赖 notify 更可靠。
+#   * Restart=always + RestartSec=3：VLM/opencv 段错误、OOM kill 都能自愈。
+#   * RuntimeDirectory=egolink 提供 /run/egolink 放 gunicorn pidfile（见 gunicorn.conf.py）。
+
+[Unit]
+Description=Egolink Edge Inference Dashboard (Flask + Gunicorn)
+Documentation=file:///opt/egolink/deploy/README-DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=egolink
+Group=egolink
+WorkingDirectory=/opt/egolink/server
+EnvironmentFile=-/opt/egolink/server/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=GUNICORN_BIND=127.0.0.1:8000
+ExecStart=/opt/egolink/venv/bin/gunicorn --config /opt/egolink/deploy/gunicorn.conf.py wsgi:application
+# HUP = 平滑重载（不中断在途请求，VLM 长请求不会被砍）
+ExecReload=/bin/kill -s HUP $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=45
+Restart=always
+RestartSec=3
+
+# /run/egolink 由 systemd 创建/销毁，gunicorn.conf.py 的 pidfile 依赖它
+RuntimeDirectory=egolink
+RuntimeDirectoryMode=0750
+
+# ── 加固（课程项目也按最小权限来）────────────────────────────
+UMask=0027
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/egolink/server
+
+[Install]
+WantedBy=multi-user.target

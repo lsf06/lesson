@@ -54,7 +54,11 @@ ENABLE_SLOW_INJECTION = False
 
 # ─── Active Task State (取消/隔离) ───────────────────────────
 active_task = {"request_id": None, "task_state": "idle", "start_time": None}
-task_lock = threading.Lock()
+# 2026-11-30 修复死锁：_cancel_collection() 在 with task_lock: 内被调用，
+# 而它内部又 with task_lock:。threading.Lock 不可重入 → 取消后请求线程永久持锁，
+# 之后所有 /api/nlp 挂起（浏览器实测：取消后 /api/nlp 6s 不返回）。
+# 改用 RLock：同线程可重入，行为与原来一致。
+task_lock = threading.RLock()
 
 # ─── Database ──────────────────────────────────────────────
 def get_db():
@@ -729,4 +733,6 @@ def _cancel_collection(request_id, device_id, task_request_id):
 if __name__ == '__main__':
     init_db()
     log.info('Starting sensor dashboard on http://0.0.0.0:5000')
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    # 2026-11-30：dev server 必须开线程，否则 10 s 的 /api/nlp 会阻塞前端每 200 ms 的
+    # /api/latest 轮询（浏览器实测：长任务期间出现 "Fetch error: Failed to fetch" 与假 OFFLINE）。
+    app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)

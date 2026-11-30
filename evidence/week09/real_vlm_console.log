@@ -1,0 +1,20 @@
+[09:39:11.905] baseline /api/proactive_state -> {"cooldown_s": 60, "cooling": false, "remaining_s": 0, "success": true}
+[09:39:11.905] === 1) 真机按需采集（浏览器通道，等待设备新帧）===
+[09:39:12.925] capture HTTP 200 in 1.02s success=True source=esp32_camera
+[09:39:12.925] saved real frame 5705 bytes
+[09:39:12.925] === 2) 真实本地 VLM 推理（qwen2.5vl:3b, Ollama CPU）===
+[09:39:15.822] infer HTTP 200 in 2.90s
+[09:39:15.822] infer result -> {"success": true, "label": "画面不可用", "score": 0.9, "status": "success", "model_version": "qwen2.5vl:3b", "elapsed_s": 2.81, "result_id": 30, "error": null}
+[09:39:15.822] === 3) 画面不可用分支：用 2026-10-01 真机全黑帧回放（已标注回放）===
+[09:39:16.401] black-frame infer HTTP 200 in 0.58s
+[09:39:16.401] black result -> {"success": true, "label": "画面不可用", "score": 1.0, "status": "success", "model_version": "qwen2.5vl:3b", "elapsed_s": 0.56, "result_id": 31, "reason": "全黑，无法识别内容。", "error": null}
+[09:39:16.401] === 4) 用户回应 ignore → 服务端冷却 ===
+[09:39:16.435] record_user_action -> {"action": "ignore", "cooldown_until": 1796002816, "result_id": 31, "success": true}
+[09:39:16.460] proactive_state after ignore -> {"cooldown_s": 60, "cooling": true, "remaining_s": 59, "success": true}
+[09:39:19.466] proactive_state +3s (冷却递减，仍未到 0) -> {"cooldown_s": 60, "cooling": true, "remaining_s": 56, "success": true}
+[09:39:19.466] === 5) 人工纠正（correct_label）===
+[09:39:19.487] correct_label -> {"message": "label corrected", "result_id": 31, "success": true}
+[09:39:19.489] vision_results: {"id": 31, "model_label": "画面不可用", "model_score": 1.0, "model_version": "qwen2.5vl:3b", "status": "success", "user_action": "ignore", "human_corrected_label": "画面不可用"}
+[09:39:19.489] vision_results: {"id": 30, "model_label": "画面不可用", "model_score": 0.9, "model_version": "qwen2.5vl:3b", "status": "success", "user_action": null, "human_corrected_label": null}
+[09:39:19.489] vision_results: {"id": 29, "model_label": "设备异常", "model_score": 0.4093, "model_version": "MOCK-V1", "status": "uncertain", "user_action": "retake", "human_corrected_label": null}
+[09:39:19.489] latest.jpg restored

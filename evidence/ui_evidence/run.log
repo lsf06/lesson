@@ -1,0 +1,11 @@
+[2026-11-30T01:36:22.432Z] 用例选择: week06_voice_latency
+[2026-11-30T01:36:22.681Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
+[2026-11-30T01:36:22.681Z] Node: v24.22.1
+[2026-11-30T01:36:22.681Z] 启动 week6 服务: week6_voice_interaction (端口 5006)
+[2026-11-30T01:36:23.735Z] 服务就绪: http://127.0.0.1:5006
+[2026-11-30T01:36:23.760Z] --- 用例开始: week06_voice_latency
+[2026-11-30T01:37:23.451Z] --- 用例结束: week06_voice_latency => FAIL (59.7s, 断言 22)
+[2026-11-30T01:37:23.616Z] 已停止 week6 服务 (端口 5006)
+[2026-11-30T01:37:24.169Z] 
+[2026-11-30T01:37:24.169Z] ==== 汇总: 1 个用例, PASS 0, FAIL 1, ERROR 0 ====
+[2026-11-30T01:37:24.169Z]   FAIL  week06_voice_latency  (1/22 失败)

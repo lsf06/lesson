@@ -1,0 +1,19 @@
+[09:11:36.160] === Scenario 0: baseline / board online ===
+[09:11:36.170]   /api/latest -> {"ax": -0.75, "ay": 0.36, "az": -1.05, "device_id": "group01_esp32s3eye", "device_time": "2026-11-30 09:10:37", "server_time": "2026-11-30 09:10:48"}
+[09:11:36.170] === Scenario 1: normal request -> device collects -> COMPLETED ===
+[09:11:36.194]   created request_id=20261130_091136_4E9537 expire_at=1796001156
+[09:11:36.221]   request 20261130_091136_4E9537: status -> PENDING (t+0.03s)
+[09:11:36.903]   request 20261130_091136_4E9537: status -> RECEIVED (t+0.71s)
+[09:11:37.070]   request 20261130_091136_4E9537: status -> COMPLETED (t+0.88s)
+[09:11:37.070]   RESULT: final=COMPLETED transitions=['PENDING', 'RECEIVED', 'COMPLETED'] elapsed=0.88s
+[09:11:37.070] === Scenario 2: duplicate delivery (server re-issues same request_id) ===
+[09:11:37.073]   DB: forced status=PENDING for same request_id (state injection, documented)
+[09:11:37.073]   accelerometer rows before wait = 84
+[09:11:51.087]   after 14s: accelerometer rows = 84 (delta=0), request status=RECEIVED
+[09:11:51.087] === Scenario 3: expired task (expire_at in the past) ===
+[09:11:51.098]   created request_id=20261130_091151_3C6C0B, then forced expire_at=1796001081 (now=1796001111)
+[09:11:51.121]   request 20261130_091151_3C6C0B: status -> PENDING (t+0.02s)
+[09:11:51.833]   request 20261130_091151_3C6C0B: status -> RECEIVED (t+0.74s)
+[09:11:52.007]   request 20261130_091151_3C6C0B: status -> EXPIRED (t+0.91s)
+[09:11:52.007]   RESULT: final=EXPIRED transitions=['PENDING', 'RECEIVED', 'EXPIRED'] elapsed=0.91s
+[09:11:52.007] === Scenario 4: TIMEOUT path (device offline) is out of scope here; documented separately ===

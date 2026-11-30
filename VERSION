@@ -1,4 +1,4 @@
-v1.4
+v1.5
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,51 +8,58 @@ v1.4
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.4
-previous: v1.3
-released: 2026-11-27
-changes_since_v1_3:
-  - 视觉推理从"只能 mock"改为"可配置真实模型"：6 个周文件（week1_vps_upload / 8 / 9 / 10 / 11 / 12）
-    的 mock 块统一替换；有 VLM_MODEL 且凭据可用走真实模型，否则保留 MOCK-V1
-  - 修复"开关形同虚设"缺陷：原 ENABLE_MOCK_VISION=False 的分支仍调用 _mock_infer()，
-    等于无论怎么配都返回 MOCK-V1
-  - 失败不再静默回退 mock：真实推理异常返回 502 并落库 status=failed，不写任何标签/分数
-  - 第13周 /api/infer 云端分支：解析失败不再默认"环境正常/0.85"，改为"未识别/0.0/uncertain"
-  - 第13周补模块级 import base64（此前缺失，真实推理直接 NameError）
-  - 本地规则回退的固定分 0.85 增加 score_note 标注"非模型输出，未校准"
-  - 真实实测：第8周视觉 6/6、第13周云端与回退 4/4、第4周云端语言 4/4（详见 evidence/）
-  - 第4周验证脚本不再用 setdefault 写死本机 Ollama，改为一律读 .env 并在表头如实标注运行位置
-changes_since_v1_2:
-  - 第4周首次跑通真实语言模型：本机 Ollama qwen3.8:27b（OpenAI 兼容端点、CPU），
-    4 条用例留档 evidence/week04/llm_real_cases_20261127.txt，脚本 verify_llm_nlp.py 可复跑
-  - 实测发现模型对含糊输入不稳定（同句 5 次：query 3 / 追问 2），已如实记录，不宣称"能处理歧义"
-  - 修复第4周两处缺陷：device_id 为空时误报"不在白名单"（改为追问）；
-    提示词原先要求"device_id 只能是白名单设备"，导致模型丢弃非法设备名、白名单校验失效
-  - 第4周 README_SUBMIT 增加 5.1 节：真实模型结果表 + 稳定性分布 + 运行位置说明
-changes_since_v1_1:
-  - 模型名前移为环境变量 LLM_MODEL（此前 13 处硬编码 deepseek-chat，无法使用非 DeepSeek 端点）
-  - 第13周新增 VLM_MODEL，视觉模型与文本模型分开配置
-  - 修复第13周 /api/infer 云端分支「图片未真正进入请求体」的缺陷（现已按多模态 data URI 传递）
-  - 新增 server/test_cloud_infer_payload.py：抓包断言 image_url 存在（只验请求格式，不验模型效果）
-  - 11 个 .env.example 补充 LLM_MODEL / VLM_MODEL 与阿里百炼接入说明
-changes_since_v1_0:
-  - 第9周主动询问冷却由前端 localStorage 改为服务端强制（新增 /api/proactive_state、proactive_state 表）
-  - evidence/ 解除 gitignore，串口/Flask 日志与数据库导出随代码一起入库
-  - 新增各周 README_SUBMIT.md（此前 11 个周目录无任何说明文档）
-  - 修正第18周归档中「第9周冷却未实现」等已过时口径
+version: v1.5
+previous: v1.4
+released: 2026-11-30
+changes_since_v1_4:
+  - 真机回归（ESP32-S3-EYE，COM4，MAC 94:a9:90:1c:6f:88）：
+    · 第1周 week1_periodic_upload 固件单独烧录跑通：WHO_AM_I=0x90、STATS ok=154 fail=0、
+      POST /api/upload 285×200、DB 544 行/233 s（evidence/week01/）
+    · 第15周设备端防重放/过期实机留证：串口 Duplicate request_id skipped、
+      Task expired, skipped；DB EXPIRED/completed_at；accelerometer Δ=0（evidence/week15/）
+    · 第2/17周真机点“采集一次最新数据”：60 ms 已提交、1.06 s 板子接收、1.55 s 完成
+    · 第7周真机按需拍照：8,721 B 新图、SHA256 固定、source=esp32_camera
+  - 修复 P3 回归：week13/8/9/10/11/12 的 /api/capture_image 落盘后未闭环 capture 请求，
+    导致请求停 RECEIVED、5 s 后被 _check_timeouts() 误判 TIMEOUT。已按 week7 既有实现补齐，
+    week13 真机复验 + week8-12 逐周模拟上传 PASS（evidence/week07/CAPTURE_REQUEST_FIX_20261130.md）
+  - 修复部署级缺陷：7 个 server/requirements.txt 缺 Pillow（app.py 有 from PIL import Image），
+    干净机器安装后图片接口直接 500；已补 Pillow>=9.0
+  - 新增 deploy/ 生产部署入口（gunicorn + systemd + nginx/TLS + deploy.sh + 本地验证）：
+    Windows 无 fcntl，gunicorn 本机跑不起来，应用侧用 waitress 验证（GET / = 200，19 项参数断言 PASS）
+  - 新增 tools/ui_evidence/：无 playwright 依赖的 Chrome CDP 证据工具（真实 DOM 断言 + 截图 + 时延）
+  - 新增 tools/frame_usability/ 与 evidence/week08 负样本统计：58 张真实设备帧去重后分 4 类
+    （全黑/极暗/过曝/低锐度），给出带误伤计数的候选阈值；仍缺运动模糊与局部遮挡
+  - README 更正 3 处与代码不一致：不存在的 /api/status → /api/count；“第2周无 README” → README_SUBMIT.md；
+    第1周“周期固件未单独验证”口径 → 补 2026-11-30 实机
+  - 新增 REMAINING_AND_NEEDED.md：仍需用户/教师提供的外部条件（模型额度、域名+VPS、真人、器件…）
+  - 第6周修掉 3 个真缺陷（浏览器实测暴露）：
+    · 服务端死锁：_cancel_collection() 在 with task_lock 内被调用、内部再次加锁，
+      threading.Lock 不可重入 → 取消后 /api/nlp 永久挂起；week6/week13 改 RLock
+    · 前端迟到结果泄漏：取消后 10 s 的“设备无响应”仍被渲染；加 generation token 丢弃迟到响应
+    · dev server 单线程：10 s 任务阻塞页面 200 ms 轮询 → 假 OFFLINE；改 threaded=True
+    复跑 21/22 断言 PASS（evidence/week06/RERUN_AFTER_FIX_20261130.md）
+  - 真实视觉模型改为可复跑：本机 Ollama qwen2.5vl:3b（3.2GB，CPU）真机帧 4/5 PASS，
+    含 1 例高分误判（椅子图→画面不可用 0.9），已做“描述同一张图”对照实验证明不是传图问题
+    （evidence/week08/LOCAL_VLM_20261130.md、evidence/week09/REAL_20261130.md）
 contains:
   - 18 周主线代码：week1 - week18
   - 最终合并工程：week13_14_15_edge_inference
+  - 部署产物：deploy/
+  - 证据工具：tools/
   - 证据归档：evidence/
 known_limits:
-  - 语言/视觉模型跑在外部 OpenAI 兼容网关（阿里云 token-plan）与/或本机 Ollama，
-    不是教师授权运行时服务，也不是设备端推理
-  - 端侧无轻量模型，设备上仍只有 C 语言阈值规则；target-end 推理未验收
-  - 视觉负样本只有"全黑/遮挡"一类，模糊/过曝/部分遮挡未采；拒识阈值未做分布统计
+  - 语言/视觉模型跑在本机 Ollama（qwen3.8 / qwen2.5vl:3b）与外部 OpenAI 兼容网关，不是教师授权运行时服务，
+    也不是设备端推理；云端 token-plan 额度已于 11-30 耗尽（429），云端路径不可复跑，只能引用 11-27 的历史响应原文；
+    本地 3B 视觉模型在“画面可用性”上有高分误判（1/4 有效样本），只能当断网兜底，不能当教师基线
+  - 端侧无轻量模型，设备上仍只有 C 语言阈值规则；target-end 推理未接入（wei/ 下有同一板卡验证过的
+    ESP-DL cat/dog 模型，但标签语义与本课程场景任务不一致，未擅自接入）
+  - 视觉负样本 4 类但只有 58 帧、场景单一；无真实运动模糊/局部遮挡；阈值未经校准，不等于准确率
   - 模型 score 为自评把握度，未校准，不构成现实正确率
   - 板载麦克风未打通，语音走浏览器 Web Speech API；无音频文件留证
-  - 无 GNSS 硬件，位置源为回放（已在数据里标注"回放数据-仅供演示"）
-  - Web 控制台未上公网（仅数据面通过 VPS），无域名/nginx/gunicorn 部署产物
-  - 第6周未做「输入结束→首次反馈」时延实测
+  - 无 GNSS 硬件，位置源为回放（已在数据里标注“回放数据-仅供演示”）
+  - Web 控制台未上公网；deploy/ 产物已本地验证，缺域名/证书/备案与 VPS SSH 授权
+  - 第6周时延为浏览器真实渲染 + 状态机实测，语音识别器为 shim 时已明确标注；未做真实语音会话
   - 第17周心率迁移只有仿真，无 MAX30102 驱动与实物采样
-  - 第15周设备端防重放有代码，无实机串口留证
+  - 第15周设备端防重放已有实机留证，但“真实网络分区下的重放包”未抓包（本轮用服务端状态注入触发）
+  - 第16周可用性样本仍为 n=2，未补足 ≥8 人
+  - 电脑时钟比互联网时间快约 12 s（2026-11-30 实测），时间类断言需先校时
