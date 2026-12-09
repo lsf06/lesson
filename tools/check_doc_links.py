@@ -59,6 +59,19 @@ ALLOW = {
     'esp_ppq/api/espdl_interface.py': 'ESP-PPQ 第三方包内文件',
     'microcourses/02_quantize_sin_model/quantize_onnx_model.py': '乐鑫官方示例里的路径，不在本仓库',
     'bsp_storage.c': 'ESP-IDF 组件内文件，未随仓库分发',
+    # 远端 VPS 部署平台（123.58.43.162）上的路径，不属于本仓库。
+    # 2026-12-09 实测确认：该平台 SFTP 根为 /workspace，部署入口是 app/server.py + control/deploy.json，
+    # 状态与日志在 /status/。平台原始文件已另存 evidence/week01/vps_platform_original/。
+    'app/server.py': '远端 VPS 平台上的程序入口路径（/workspace/app/server.py），非仓库文件；原件已存 evidence/week01/vps_platform_original/server.py',
+    'control/deploy.json': '远端 VPS 平台的部署指令路径（/workspace/control/deploy.json），非仓库文件',
+    'control/deploy.example.json': '远端 VPS 平台自带的示例文件路径，非仓库文件；原件已存 evidence/week01/vps_platform_original/deploy.example.json',
+    'deploy.example.json': '同上，远端平台示例文件的简称',
+    'deploy.json': '同上，远端平台部署指令的简称',
+    'server.py': '远端 VPS 平台程序入口的简称（与仓库内各周 server.py 不同）',
+    'status/status.json': '远端 VPS 平台写入的部署状态文件路径（/status/status.json），非仓库文件',
+    'status/runtime.log': '远端 VPS 平台写入的容器运行日志路径（/status/runtime.log），非仓库文件',
+    'runtime.log': '同上，远端平台日志的简称',
+    'workspace/control/deploy.json': '远端 VPS 平台绝对路径的写法（/workspace/control/deploy.json），非仓库文件',
 }
 
 # 明显不是仓库内路径的扩展名/片段

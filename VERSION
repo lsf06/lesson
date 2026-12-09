@@ -8,9 +8,28 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.9.0
-previous: v1.8.0
+version: v1.9.1
+previous: v1.9.0
 released: 2026-12-09
+changes_since_v1_9_0:
+  - **更正一个错误结论**：2026-11-30 记的「VPS 账号是平台 API 账号、不是 SSH 账号，所以网页部署做不到」
+    是**错的**。用教师给的完整凭据（含密码）重测：SSH 认证**成功**，但账号被限制为 SFTP-only
+    （exec_command 一律返回 "This service allows sftp connections only."）；
+    /workspace/{app,control,data} 与 /status 均可读写（已实测写入+回读+删除）。
+    当年那条「认证失败」是因为密码用了 123456，不是账号性质问题
+  - 摸清平台部署机制（来自平台自己 503 页正文）：上传 app/server.py + control/deploy.json，
+    程序监听 0.0.0.0:8000，平台约每 20 s 检查一次；状态写 /status/status.json、日志写 /status/runtime.log
+  - **真实阻塞点已定位到平台侧**：按规则上传后平台报
+    {"state":"error","message":"docker start failed (125)"}，
+    runtime.log: "failed to initialize logging driver: compression cannot be enabled when max file count is 1"。
+    这是宿主 Docker daemon 的 max-file=1 与 compress 互斥，**报错发生在 docker create 阶段、
+    容器根本没创建**，与上传的 server.py 内容无关；重传 deploy.json 重试仍同样报错（稳定复现）。
+    账号 SFTP-only、无 Shell、无 docker 权限 → 账号侧无法修，需平台管理员改 daemon 配置
+  - 现场已完整还原：app/server.py 复位为平台原始 439 B、删除我上传的 control/deploy.json、
+    data/ 仍为空（已核对 app=['server.py']、control=['deploy.example.json']、data=[]）
+  - 新增 evidence/week01/VPS_DEPLOY_20261209.md：连通性/目录/权限/两次部署实测/报错原文/还原记录，
+    并在正文顶部明确标注「本文档更正了之前的一个错误结论」
+  - 同步更正 REMAINING_AND_NEEDED.md §2.2 与 GAP_ANALYSIS_20261130.md 第1周行
 changes_since_v1_8_0:
   - 浏览器取证用例补齐 3 个（第9/11/14周），全量由 7 PASS + 1 FAIL + 1 ERROR → **10/10 PASS，160 条断言全绿**
   - **修掉 2 个真缺陷**（都是跑用例暴露的，不是推测）：
@@ -188,8 +207,14 @@ contains:
   - 证据工具：tools/
   - 证据归档：evidence/
 known_limits:
-  - VPS 平台（123.58.43.162:8443）只提供 /api/login、/api/data、/api/me 三个 JSON 接口，无静态托管、
-    无 SSH（账号是平台 API 账号）；"数据上云"已真机闭环，"网页部署到 VPS"需教师另给 SSH 或改用其它宿主
+  - VPS 平台（123.58.43.162）：**2026-12-09 更正**——账号 linsufan/group19 是**部署账号**，SSH 认证成功
+    但被限制为 SFTP-only；/workspace 可读写；部署机制=上传 app/server.py + control/deploy.json，
+    程序监听 0.0.0.0:8000，平台约每 20 s 检查一次。**网页仍未能上线**，原因是平台侧 Docker 配置 bug：
+    "docker start failed (125) / failed to initialize logging driver: compression cannot be enabled
+    when max file count is 1"，报错在 docker create 阶段、容器未创建，与上传代码无关，两次复现。
+    账号无 Shell、无 docker 权限，需平台管理员改 daemon 的 max-file/compress 配置后才能部署，
+    程序侧无需改动。详见 evidence/week01/VPS_DEPLOY_20261209.md
+    （旧记录「无 SSH、是 API 账号」已被推翻，保留此更正以免再按旧结论办事）
   - 用户 2026-11-30 提供的第二个模型 Key 实测 401 invalid_api_key（长度 115 vs 旧 Key 116），
     云端语言/视觉模型仍不可用；本地 Ollama qwen2.5vl:3b 可跑但非教师基线
   - 语言/视觉模型跑在本机 Ollama（qwen3.8 / qwen2.5vl:3b）与外部 OpenAI 兼容网关，不是教师授权运行时服务，

@@ -83,17 +83,34 @@
   ```
   重启服务 → 真机采一张 → 复跑 `evidence/week08/verify_vlm_real.py` → 归档响应原文。第9周再把“画面不可用→主动询问→冷却”走一遍（脚本/页面都已就绪）。
 
+> **2026-12-09 重要更正**：下面「这套账号是平台 API 账号，不是 SSH 账号，所以网页部署做不到」这句话**是错的**，
+> 已用教师提供的完整凭据实测推翻。该账号是**部署账号**：SSH 认证**成功**但被限制为 SFTP-only，
+> `/workspace` 可读写，部署机制是上传 `app/server.py` + `control/deploy.json`，平台自动拉容器。
+> 真正的阻塞点是**平台侧 Docker 配置 bug**（`docker start failed (125)`：
+> `compression cannot be enabled when max file count is 1`），两次复现、容器根本没创建，
+> 账号无 Shell 无法修。完整实测见 **`evidence/week01/VPS_DEPLOY_20261209.md`**。
+> 原结论保留在下方仅作过程留痕，**请以更正为准**。
+
 ### 2.2 【部署】VPS 平台：数据面已真机跑通，网页托管需要另找宿主（第1、18周）
 
 - **已完成（2026-11-30 真机）**：板端 ≈2.3 Hz → 本地 Flask → 平台 `POST /api/data` **201**（id=2464…），
   平台 `/api/me` = `rows:290, oldest_id:2464`，平台最新行 payload 与本地 DB 最新行 **完全一致**；
   页面「☁️ VPS 云端记录」拉到 50 条平台记录；停采后 DEVICE 时间停住、状态 **STALE**。
   证据：`evidence/week01/VPS_REAL_20261130.md` + 三张截图。
-- **实测到的平台边界**：`123.58.43.162:8443` 只有 `/api/login`、`/api/data`、`/api/me` 三个 JSON 接口，
-  `/`、`/dashboard`、`/static`、`/docs` 全 **404**；22 端口虽是 OpenSSH 9.9，但 `linsufan/123456` 和 `root/123456`
-  都认证失败 —— **这套账号是平台 API 账号，不是 SSH 账号**。所以"数据上云"能交付，"把网页部署到 VPS"在这套平台上做不到。
+- **2026-12-09 新增实测（推翻旧结论）**：SSH `linsufan` 认证**成功**（旧记录写的 `linsufan/123456` 认证失败，
+  是因为密码不对，不是账号性质问题）。账号为 **SFTP-only**，`exec_command` 一律返回
+  `This service allows sftp connections only.`；`/workspace/{app,control,data}` 与 `/status` 可读写。
+  平台主页 503 页正文明确写了部署方式：上传 `app/server.py` + `control/deploy.json`，
+  程序监听 `0.0.0.0:8000`，平台约每 20 s 检查一次。
+- **仍然阻塞（平台侧，非代码侧）**：按规则上传后平台报
+  `{"state":"error","message":"docker start failed (125)"}`，
+  `runtime.log`：`failed to initialize logging driver: compression cannot be enabled when max file count is 1`。
+  这是宿主机 Docker daemon 的 `max-file=1` 与 `compress=true` 互斥，**容器未创建**，与 `server.py` 内容无关；
+  重传 `deploy.json` 重试仍同样报错。账号无 Shell / 无 docker 权限 → **我修不了**。
+  已完整还原现场（`server.py` 复位、删除我加的 `deploy.json`、`data/` 仍空）。
 - **需要你选一条路**：
-  1. **向教师申请 SSH 或静态托管权限**（如果有，我按 `deploy/README-DEPLOY.md` 一次部署完）；
+  1. **把这条报错转给教师/平台管理员**：让管理员改宿主机 Docker daemon 配置
+     （`log-opts.max-file` 与 `compress` 二选一），改完我这边程序侧**不需要任何改动**就能上线；
   2. **用另一台可公网访问的机器**（例如你自己的云主机/学校服务器），或本机 + 内网穿透（frp/ngrok），我把 `deploy/` 落上去；
   3. **接受"数据面部署"作为第1周部署入口**（课程原文允许"VPS故障可在本地服务定位，明确部署待补"），Web 控制台继续跑局域网并在报告里写明。
 

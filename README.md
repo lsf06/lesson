@@ -1653,7 +1653,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | 可用性样本 | n=2，无录屏、无埋点，"过期/重复指令"同伴项 NA | ≥8 人 + 固定脚本 + 录屏 | 16 |
 | 心率实物 | 只有 `heart_rate_simulator.py` | MAX30102 + I2C 驱动 | 17 |
 | 设备端防重放实机留证 | ~~无 `evidence/week15`~~ → **2026-11-30 已实机**：串口 `Duplicate request_id skipped`、`Task expired, skipped`，DB `EXPIRED/completed_at`，`accelerometer` Δ=0（`evidence/week15/REAL_DEVICE_20261130.md`） | 仍缺**真实网络分区下的重放包抓包**（需可控网络环境） | 15 |
-| Web 公网上线 | 8443 数据面 200/401 正常；**2026-11-30 真机联调通过**：板端 5 Hz→本地 Flask→平台 `POST /api/data 201`（`rows:290, oldest_id:2464`），页面「VPS 云端记录」拉到 50 条真实记录，停采后 STALE + 旧时间（`evidence/week01/VPS_REAL_20261130.md`）；部署产物 `deploy/` 已本地验证 | **平台只有 JSON API，无 SSH/静态托管**（`linsufan/123456` 登 API 成功、SSH 认证失败）→ Web 控制台要另找宿主；若要在平台侧上线页面，需教师提供 SSH 或静态托管能力 | 1、18 |
+| Web 公网上线 | 8443 数据面 200/401 正常；**2026-11-30 真机联调通过**：板端 5 Hz→本地 Flask→平台 `POST /api/data 201`（`rows:290, oldest_id:2464`），页面「VPS 云端记录」拉到 50 条真实记录，停采后 STALE + 旧时间（`evidence/week01/VPS_REAL_20261130.md`）；部署产物 `deploy/` 已本地验证。**2026-12-09 新增**：SFTP 部署通道打通（认证成功、`/workspace` 可读写、机制=`app/server.py`+`control/deploy.json`，见 `evidence/week01/VPS_DEPLOY_20261209.md`） | **平台侧 Docker 配置 bug 挡住上线**：`docker start failed (125)`／`compression cannot be enabled when max file count is 1`，报错在 docker create 阶段、容器未创建，两次复现；账号 SFTP-only 无 Shell 无法修。**更正**：旧记录「无 SSH、是 API 账号」已推翻 | 1、18 |
 
 ---
 
@@ -1729,8 +1729,21 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | 平台 | `/api/me` → `rows:290, oldest_id:2464`；最新行 `id=2753` 的 `payload` 与本地 DB 最新行 `device_time/server_time/ax/ay/az` **完全一致** |
 | 页面 | 「☁️ VPS 云端记录」拉取 50 条平台记录（`vps_records_tab_20261130.png`）；停采后 `DEVICE` 时间停住、状态 `STALE`（`vps_page_stale_20261130.png`） |
 
-**边界（已实测，不是猜测）**：该平台只有 `/api/login`、`/api/data`、`/api/me` 三个接口，`/`、`/dashboard`、`/static`、`/docs` 全部 404；22 端口虽是 OpenSSH 9.9，但 `linsufan/123456` 与 `root/123456` 均认证失败 —— **这套账号是平台 API 账号，不是 SSH**。所以"数据上云"已闭环，"网页部署到 VPS"在这套平台上无法完成，需要教师提供 SSH/静态托管或改用其它宿主。
-详见 `evidence/week01/VPS_REAL_20261130.md`。
+**边界（已实测，不是猜测）**：该平台的 `/api/login`、`/api/data`、`/api/me` 可用，`/`、`/dashboard`、`/static`、`/docs` 在 8443 上 404。
+
+> **2026-12-09 更正（重要）**：上面曾经写「这套账号是平台 API 账号，不是 SSH，所以网页部署做不到」——**这个结论是错的**。
+> 用教师提供的完整凭据重测：**SSH 认证成功**，但账号被限制为 **SFTP-only**（`exec_command` 返回
+> `This service allows sftp connections only.`）；`/workspace/{app,control,data}`、`/status` 均可读写。
+> 平台在 503 页里写明了部署方式：上传 `app/server.py` + `control/deploy.json`，程序监听 `0.0.0.0:8000`，
+> 平台约每 20 s 检查一次。当年「认证失败」是因为用了 `123456` 这个错密码，不是账号性质问题。
+>
+> **但网页仍未上线**，卡在平台自己的 Docker 配置：`{"state":"error","message":"docker start failed (125)"}`，
+> `runtime.log` 为 `failed to initialize logging driver: compression cannot be enabled when max file count is 1`。
+> 报错发生在 `docker create` 阶段、**容器根本没创建**，与上传的代码无关；重试两次均复现。
+> 账号无 Shell、无 docker 权限，需平台管理员改宿主机 daemon 的 `max-file`/`compress` 配置。
+> 完整实测（含目录、权限探针、两次报错原文、现场还原）见 **`evidence/week01/VPS_DEPLOY_20261209.md`**。
+
+详见 `evidence/week01/VPS_REAL_20261130.md`、`evidence/week01/VPS_DEPLOY_20261209.md`。
 
 
 ### C.8 第2周「设备离线 → 超时」缺陷修复（2026-11-30 追加，13 个服务端）
