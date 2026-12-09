@@ -31,7 +31,9 @@ const CASE_FILES = [
   'week02_request.mjs',
   'week06_latency.mjs',
   'week07_image.mjs',
+  'week09_proactive.mjs',
   'week10_sources.mjs',
+  'week11_context.mjs',
   'week12_prefs.mjs',
 ];
 

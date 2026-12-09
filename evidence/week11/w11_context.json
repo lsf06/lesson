@@ -1,90 +1,67 @@
 {
-  "api": {
-    "derived_states": {
-      "accel_magnitude": 1.383,
-      "camera_usable": false,
-      "is_moving": "静止",
-      "position_trustworthy": false
-    },
-    "interaction": {
-      "known_facts": [
-        {
-          "fact": "当前可能静止",
-          "observed_at": "09:27:00",
-          "source": "规则推断"
-        },
-        {
-          "fact": "网络连接正常",
-          "observed_at": "12:45:37",
-          "source": "网络连接"
-        }
-      ],
-      "question": "需要确认：当前位置，画面内容。需要我重新采集吗？",
-      "rule_version": "v1.0",
-      "uncertain_items": [
-        {
-          "item": "当前位置",
-          "reason": "GPS 无有效解，非故障"
-        },
-        {
-          "item": "画面内容",
-          "reason": "画面不可用"
-        }
-      ]
-    },
-    "raw_observations": {
-      "camera": {
-        "age_seconds": 4418310.2,
-        "observation_time": "2026-10-10T09:27:07.664168",
-        "source_location": "ESP32-S3-EYE OV2640 @ COM4",
-        "status": "success",
-        "value": {
-          "bytes": 6118,
-          "filename": "capture_20261010_092707.jpg"
-        }
-      },
-      "gps": {
-        "age_seconds": 4419071.9,
-        "observation_time": "2026-10-10T09:14:26.015703",
-        "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
-        "status": "failed",
-        "value": "无有效解，非故障"
-      },
-      "network": {
-        "age_seconds": 0.8,
-        "observation_time": "2026-11-30T12:45:37.084438",
-        "source_location": "ESP32-S3-EYE WiFi @ COM4",
-        "status": "success",
-        "value": "WiFi connected"
-      },
-      "sensor": {
-        "age_seconds": 4418317.9,
-        "observation_time": "2026-10-10T09:27:00",
-        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
-        "status": "success",
-        "value": {
-          "ax": -0.72,
-          "ay": 0.52,
-          "az": -1.06
-        }
-      }
-    },
-    "success": true
+  "derived_states": {
+    "accel_magnitude": 1.383,
+    "camera_usable": false,
+    "is_moving": "静止",
+    "position_trustworthy": false
   },
-  "panel": {
-    "text": "📊 原始观测\n📷 摄像头: {\"bytes\":6118,\"filename\":\"capture_20261010_092707.jpg\"} (73638分33秒前)\n📍 位置GPS: 无有效解，非故障 (73651分14秒前)\n🌐 网络连接: WiFi connected (刚刚)\n📡 加速度传感器: {\"ax\":-0.72,\"ay\":0.52,\"az\":-1.06} (73638分40秒前)\n✅ 已知事实\n当前可能静止规则推断 09:27:00\n网络连接正常网络连接 12:45:40\n❓ 待确认信息\n⚠ 当前位置 GPS 无有效解，非故障\n⚠ 画面内容 画面不可用\n💬 需要确认：当前位置，画面内容。需要我重新采集吗？\n规则版本 v1.0",
-    "cardCount": 3,
-    "cardClasses": [
-      "context-block",
-      "context-block",
-      "context-block"
+  "interaction": {
+    "known_facts": [
+      {
+        "fact": "当前可能静止",
+        "observed_at": "09:27:00",
+        "source": "规则推断"
+      }
+    ],
+    "question": "需要确认：当前位置，画面内容。需要我重新采集吗？",
+    "rule_version": "v1.0",
+    "uncertain_items": [
+      {
+        "item": "当前位置",
+        "reason": "GPS 无有效解，非故障"
+      },
+      {
+        "item": "画面内容",
+        "reason": "画面不可用"
+      }
     ]
   },
-  "js_errors": [
-    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
-  ],
-  "log": [
-    "+5.8s panelCards=3",
-    "+5.8s panelText=\"📊 原始观测\\n📷 摄像头: {\\\"bytes\\\":6118,\\\"filename\\\":\\\"capture_20261010_092707.jpg\\\"} (73638分33秒前)\\n📍 位置GPS: 无有效解，非故障 (73651分14秒前)\\n🌐 网络连接: WiFi connected (刚刚)\\n📡 加速度传感器: {\\\"ax\\\":-0.72,\\\"ay\\\":0.52,\\\"az\\\":-1.06} (73638分40秒前)\\n✅ 已知事实\\n当前可能静止规则推断 09:27:00\\n网络连接正常网络连接 12:45:40\\n❓ 待确认信息\\n⚠ 当前位置 GPS 无有效解，非故障\\n⚠ 画面内容 画面不可用\\n💬 需要确认：当前位置，画面内容。需要我重新采集吗？\\n规则版本 v1.0\""
-  ]
+  "raw_observations": {
+    "camera": {
+      "age_seconds": 5187649.6,
+      "observation_time": "2026-10-10T09:27:07.664168",
+      "source_location": "ESP32-S3-EYE OV2640 @ COM4",
+      "status": "success",
+      "value": {
+        "bytes": 6118,
+        "filename": "capture_20261010_092707.jpg"
+      }
+    },
+    "gps": {
+      "age_seconds": 5188411.3,
+      "observation_time": "2026-10-10T09:14:26.015703",
+      "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
+      "status": "failed",
+      "value": "无有效解，非故障"
+    },
+    "network": {
+      "age_seconds": 769311.6,
+      "observation_time": "2026-11-30T12:46:05.689210",
+      "source_location": "ESP32-S3-EYE WiFi @ COM4",
+      "status": "success",
+      "value": "WiFi connected"
+    },
+    "sensor": {
+      "age_seconds": 5187657.3,
+      "observation_time": "2026-10-10T09:27:00",
+      "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+      "status": "success",
+      "value": {
+        "ax": -0.72,
+        "ay": 0.52,
+        "az": -1.06
+      }
+    }
+  },
+  "success": true
 }

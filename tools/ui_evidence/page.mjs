@@ -16,6 +16,13 @@ export class Page {
     this.requests = [];        // 网络请求时间线（含耗时）
     this.consoleAll = [];
     this._reqByTs = new Map();
+    // 2026-12-09 新增：原生对话框自动应答。
+    // 背景：第9周 openCorrection() 里用了原生 prompt()，CDP 默认不处理
+    // Page.javascriptDialogOpening，页面线程被对话框阻塞，后续 evaluate 全部挂死
+    // （实测表现为用例截图停在 02、进程被 kill，看不出任何报错）。
+    // 这里统一记录 + 自动应答，避免用例静默卡死；promptText 决定 prompt 的返回值。
+    this.dialogs = [];
+    this.dialogPolicy = { accept: true, promptText: '' };
   }
 
   static async create(browser, { width = 1440, height = 1000 } = {}) {
@@ -79,6 +86,22 @@ export class Page {
     this.cdp.on('Network.loadingFailed', (p) => {
       const r = this._reqByTs.get(p.requestId);
       if (r) { r.failed = p.errorText; r.durationMs = Math.round((p.timestamp - r.startTs) * 1000 * 10) / 10; this.requests.push(r); }
+    }, ses);
+
+    // 2026-12-09 新增：原生 alert/confirm/prompt 一律自动应答，否则页面线程被阻塞
+    this.cdp.on('Page.javascriptDialogOpening', async (p) => {
+      const rec = { type: p.type, message: p.message || '', defaultPrompt: p.defaultPrompt || '', t: Date.now() };
+      this.dialogs.push(rec);
+      const accept = this.dialogPolicy.accept;
+      const promptText = this.dialogPolicy.promptText || '';
+      rec.accepted = accept;
+      rec.promptText = p.type === 'prompt' ? promptText : '';
+      try {
+        await this.cdp.send('Page.handleJavaScriptDialog', {
+          accept,
+          ...(p.type === 'prompt' && accept ? { promptText } : {}),
+        }, this.sessionId);
+      } catch (e) { /* 对话框可能已被页面自己关掉 */ }
     }, ses);
   }
 

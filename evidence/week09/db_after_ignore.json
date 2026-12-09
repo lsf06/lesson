@@ -1,0 +1,15 @@
+{
+  "db": "week9",
+  "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
+  "exists": true,
+  "at": "2026-12-09T10:27:53",
+  "sql": "SELECT id, user_action, action_at FROM vision_results WHERE id=43",
+  "rows": [
+    {
+      "id": 43,
+      "user_action": "ignore",
+      "action_at": "2026-12-09T10:27:51.748648"
+    }
+  ],
+  "row_count": 1
+}

@@ -97,20 +97,34 @@ export const uiCase = {
     // ── 5. 历史表：📦 补传 + 🧪 注入样例 ──
     await page.click('.tab-btn[data-tab="history"]');
     await page.waitFor('document.querySelectorAll("#sensor-tbody tr").length > 0', { timeoutMs: 10000 });
+    // 2026-12-09 修：表格只在 DOMContentLoaded 拉一次 /api/sensor_history（index.html:1541），
+    // 而补传注入发生在本用例开页之后，不刷新就还是注入前的旧快照。
+    // 这里直接调页面自身的 loadSensorHistory()（与点「🔄 刷新」按钮同一函数）。
+    await page.evaluate('(() => { loadSensorHistory(); return true; })()');
+    await page.waitFor('document.querySelectorAll("#sensor-tbody tr").length > 0', { timeoutMs: 15000 });
+    // 注意：/api/sensor_history 是 ORDER BY id DESC LIMIT 200 之后 result.reverse()（app.py:1138），
+    // 即**按时间正序**返回，最新行在表格底部。原来只取前 12 行（slice(0,12)）看到的是最老的
+    // 真机数据，永远看不到刚注入的 simulated 行——那是取行姿势错了，不是页面没打标记。
+    // 这里扫全部行，并额外断言「最新一行就在末尾」。
     const histRows = await page.evaluate([
       '(() => {', 
       '  const rows = [...document.querySelectorAll("#sensor-tbody tr")];',
-      '  return rows.slice(0, 12).map((tr) => ({',
+      '  return rows.map((tr) => ({',
       '    text: tr.innerText.replace(/\\s+/g, " ").trim(),',
       '    badges: [...tr.querySelectorAll(".origin-badge")].map((b) => ({ cls: b.className, text: b.innerText.trim() })),',
       '  }));',
       '})()',
     ].join('\n'));
     fs.writeFileSync(path.join(rec.outDir, 'history_rows.json'), JSON.stringify(histRows, null, 2), 'utf8');
+    rec.step('历史表行数', histRows.length + ' 行；首行=' + (histRows[0] || {}).text + '；末行=' + ((histRows[histRows.length - 1] || {}).text));
     const recBadges = histRows.flatMap((r) => r.badges).filter((b) => /\brec\b/.test(b.cls));
     const simBadges = histRows.flatMap((r) => r.badges).filter((b) => /\bsim\b/.test(b.cls));
     rec.assert('历史表出现「📦 补传」徽章', recBadges.length > 0, JSON.stringify(recBadges.slice(0, 3)));
-    rec.assert('补传行同时标注「🧪 注入样例」（诚实标注，未冒充真机）', simBadges.length > 0, JSON.stringify(simBadges.slice(0, 3)));
+    rec.assert('补传行同时标注「🧪 注入样例」（诚实标注，未冒充真机）', simBadges.length > 0,
+      'sim 徽章数=' + simBadges.length + '；含注入样例的行数=' + histRows.filter((r) => /注入样例/.test(r.text)).length);
+    rec.assert('表格按时间正序展示（最新一行为刚注入的样例，在表末）',
+      /注入样例/.test((histRows[histRows.length - 1] || {}).text || ''),
+      '末行=' + ((histRows[histRows.length - 1] || {}).text));
     const shot3 = await page.screenshot(path.join(rec.outDir, '03_history_backfill_badges.png'));
     rec.screenshots.push({ file: 'evidence/week14/03_history_backfill_badges.png', bytes: shot3.bytes, at: new Date().toISOString() });
 

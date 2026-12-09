@@ -97,20 +97,35 @@ def _event_asked_recently(event_key):
         return False
 
 
-def _mark_event_asked(event_key):
-    """记录"该事件已询问过"。"""
+def _mark_event_asked(event_key, conn=None):
+    """记录"该事件已询问过"。
+
+    2026-12-09 修（自死锁）：原实现无条件 get_db() 新开一个连接写库。若调用方
+    （如 /api/correct_label）已经开了写事务但尚未 commit，SQLite 的 RESERVED 锁
+    被调用方持有，新连接拿不到写锁 → 等到 timeout=10s 后抛 "database is locked"。
+    实测日志：10:12:07 进 POST /api/correct_label，10:12:18 才报
+    "event asked write failed: database is locked"，正好 11s，与此吻合。
+    修法：允许传入既有连接复用同一事务；只有没传时才自己开/关连接。
+    """
     if not event_key:
         return
+    own = conn is None
     try:
-        conn = get_db()
-        conn.execute(
+        c = conn or get_db()
+        c.execute(
             "INSERT INTO proactive_state(key, value, updated_at) VALUES(?,?,?) "
             "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
             ('asked_' + event_key, str(int(time.time())), datetime.now().isoformat()))
-        conn.commit()
-        conn.close()
+        if own:
+            c.commit()
     except Exception as e:
         log.warning('event asked write failed: %s', e)
+    finally:
+        if own:
+            try:
+                c.close()
+            except Exception:
+                pass
 
 
 def _set_cooldown(seconds):
@@ -1384,7 +1399,8 @@ def api_correct_label():
         try:
             row_ev = conn.execute('SELECT event_key FROM vision_results WHERE id=?', (result_id,)).fetchone()
             if row_ev and row_ev['event_key']:
-                _mark_event_asked(row_ev['event_key'])
+                # 复用当前连接：本函数已开写事务但还没 commit，另开连接会自锁
+                _mark_event_asked(row_ev['event_key'], conn=conn)
         except Exception:
             pass
         conn.commit()

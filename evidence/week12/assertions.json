@@ -2,11 +2,11 @@
   "case": "week12_preferences",
   "title": "第12周 偏好设置：可修改 / 可恢复默认 / 版本与状态可见",
   "status": "PASS",
-  "startedAt": "2026-12-09T01:51:25.488Z",
-  "durationMs": 3693,
+  "startedAt": "2026-12-09T02:27:59.332Z",
+  "durationMs": 3612,
   "meta": {
     "被测地址": "http://127.0.0.1:5012/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5012)\" (PID 38532)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5012)\" (PID 17444)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "弹窗来源": "用页面自身的 _showProactiveModal(resultId, eventId) 打开（未接真实低置信度推理链路），按钮点击是真实的",
@@ -17,131 +17,131 @@
   "steps": [
     {
       "name": "/api/preferences（初始）",
-      "detail": "version=12 条数=1",
-      "at": "2026-12-09T01:51:25.491Z",
+      "detail": "version=16 条数=1",
+      "at": "2026-12-09T02:27:59.335Z",
       "tRelMs": 3
     },
     {
       "name": "偏好面板初始状态",
-      "detail": "版本=v12 | 列表=⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:25.836Z",
-      "tRelMs": 348
+      "detail": "版本=v16 | 列表=⚙️ _RESET_ = reset",
+      "at": "2026-12-09T02:27:59.651Z",
+      "tRelMs": 319
     },
     {
       "name": "打开主动询问弹窗",
       "detail": "#proactive-overlay 出现",
-      "at": "2026-12-09T01:51:25.958Z",
-      "tRelMs": 470
+      "at": "2026-12-09T02:27:59.770Z",
+      "tRelMs": 438
     },
     {
       "name": "点击「⏰ 稍后(30s)」",
       "detail": "toast=本次偏好已记录（30秒），同类事件不会再打扰",
-      "at": "2026-12-09T01:51:26.023Z",
-      "tRelMs": 535
+      "at": "2026-12-09T02:27:59.807Z",
+      "tRelMs": 475
     },
     {
       "name": "偏好写入后的面板",
-      "detail": "版本=v13 | 列表=⏰ event_snooze_900001 = snooze (过期:09:51:56) / ⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:28.865Z",
-      "tRelMs": 3377
+      "detail": "版本=v17 | 列表=⏰ event_snooze_900001 = snooze (过期:10:28:29) / ⚙️ _RESET_ = reset",
+      "at": "2026-12-09T02:28:02.637Z",
+      "tRelMs": 3305
     },
     {
       "name": "点击「🔄 恢复默认」",
-      "detail": "toast=已恢复默认 版本=v14 列表=⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:29.075Z",
-      "tRelMs": 3587
+      "detail": "toast=已恢复默认 版本=v18 列表=⚙️ _RESET_ = reset",
+      "at": "2026-12-09T02:28:02.838Z",
+      "tRelMs": 3506
     }
   ],
   "assertions": [
     {
       "name": "偏好面板可见并显示配置版本（v数字）",
       "ok": true,
-      "detail": "prefs-version=v12",
-      "at": "2026-12-09T01:51:25.836Z"
+      "detail": "prefs-version=v16",
+      "at": "2026-12-09T02:27:59.651Z"
     },
     {
       "name": "点击后出现「本次偏好已记录（30秒）」提示",
       "ok": true,
       "detail": "本次偏好已记录（30秒），同类事件不会再打扰",
-      "at": "2026-12-09T01:51:26.023Z"
+      "at": "2026-12-09T02:27:59.807Z"
     },
     {
       "name": "偏好列表出现新键 event_snooze_900001",
       "ok": true,
-      "detail": "⏰ event_snooze_900001 = snooze (过期:09:51:56) / ⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:28.865Z"
+      "detail": "⏰ event_snooze_900001 = snooze (过期:10:28:29) / ⚙️ _RESET_ = reset",
+      "at": "2026-12-09T02:28:02.637Z"
     },
     {
       "name": "列表显示该偏好的过期时间（30 秒后过期）",
       "ok": true,
-      "detail": "⏰ event_snooze_900001 = snooze (过期:09:51:56) / ⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:28.865Z"
+      "detail": "⏰ event_snooze_900001 = snooze (过期:10:28:29) / ⚙️ _RESET_ = reset",
+      "at": "2026-12-09T02:28:02.637Z"
     },
     {
       "name": "配置版本号递增（写偏好会 +1）",
       "ok": true,
-      "detail": "v12 -> v13",
-      "at": "2026-12-09T01:51:28.865Z"
+      "detail": "v16 -> v17",
+      "at": "2026-12-09T02:28:02.637Z"
     },
     {
       "name": "后端 /api/preferences 与 DOM 版本一致",
       "ok": true,
-      "detail": "API=13 DOM=13",
-      "at": "2026-12-09T01:51:28.868Z"
+      "detail": "API=17 DOM=17",
+      "at": "2026-12-09T02:28:02.640Z"
     },
     {
       "name": "点击「恢复默认」后提示「已恢复默认」",
       "ok": true,
       "detail": "已恢复默认",
-      "at": "2026-12-09T01:51:29.075Z"
+      "at": "2026-12-09T02:28:02.839Z"
     },
     {
       "name": "恢复默认后该偏好被清除（列表不再含 event_snooze_900001）",
       "ok": true,
       "detail": "⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:29.075Z"
+      "at": "2026-12-09T02:28:02.839Z"
     },
     {
       "name": "列表只剩 _RESET_ 标记行（后端 reset 会写一条内部标记，页面把它也显示成一条偏好；不是缺陷但不美观）",
       "ok": true,
       "detail": "⚙️ _RESET_ = reset",
-      "at": "2026-12-09T01:51:29.075Z"
+      "at": "2026-12-09T02:28:02.839Z"
     },
     {
       "name": "恢复默认后版本号继续递增",
       "ok": true,
-      "detail": "v13 -> v14",
-      "at": "2026-12-09T01:51:29.075Z"
+      "detail": "v17 -> v18",
+      "at": "2026-12-09T02:28:02.839Z"
     },
     {
       "name": "库内只剩 _RESET_ 标记行（偏好已清空）",
       "ok": true,
       "detail": "[\"_RESET_\"]",
-      "at": "2026-12-09T01:51:29.181Z"
+      "at": "2026-12-09T02:28:02.944Z"
     },
     {
       "name": "全程无 JS 控制台错误",
       "ok": true,
       "detail": "0 条",
-      "at": "2026-12-09T01:51:29.181Z"
+      "at": "2026-12-09T02:28:02.944Z"
     }
   ],
   "metrics": [],
   "screenshots": [
     {
       "file": "evidence/week12/01_prefs_initial.png",
-      "bytes": 107673,
-      "at": "2026-12-09T01:51:25.957Z"
+      "bytes": 107149,
+      "at": "2026-12-09T02:27:59.768Z"
     },
     {
       "file": "evidence/week12/02_prefs_after_set.png",
-      "bytes": 53917,
-      "at": "2026-12-09T01:51:28.925Z"
+      "bytes": 53710,
+      "at": "2026-12-09T02:28:02.690Z"
     },
     {
       "file": "evidence/week12/03_prefs_after_reset.png",
-      "bytes": 49433,
-      "at": "2026-12-09T01:51:29.124Z"
+      "bytes": 49395,
+      "at": "2026-12-09T02:28:02.889Z"
     }
   ],
   "notes": [

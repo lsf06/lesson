@@ -2,38 +2,38 @@
   "db": "week2",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week2_request_collection\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-09T09:48:39",
+  "at": "2026-12-09T10:25:07",
   "sql": "SELECT request_id, status, created_at, completed_at FROM collection_requests ORDER BY created_at DESC, rowid DESC LIMIT 5",
   "rows": [
     {
+      "request_id": "20261209_102501_139586",
+      "status": "TIMEOUT",
+      "created_at": "2026-12-09 10:25:01",
+      "completed_at": "2026-12-09 10:25:07"
+    },
+    {
+      "request_id": "20261209_101757_3B0AF6",
+      "status": "TIMEOUT",
+      "created_at": "2026-12-09 10:17:57",
+      "completed_at": "2026-12-09 10:25:01"
+    },
+    {
+      "request_id": "20261209_101553_9C5DF3",
+      "status": "TIMEOUT",
+      "created_at": "2026-12-09 10:15:53",
+      "completed_at": "2026-12-09 10:17:56"
+    },
+    {
+      "request_id": "20261209_100339_D94ADB",
+      "status": "TIMEOUT",
+      "created_at": "2026-12-09 10:03:39",
+      "completed_at": "2026-12-09 10:15:53"
+    },
+    {
       "request_id": "20261209_094834_145234",
-      "status": "PENDING",
+      "status": "TIMEOUT",
       "created_at": "2026-12-09 09:48:34",
-      "completed_at": null
-    },
-    {
-      "request_id": "20261209_093149_942E14",
-      "status": "TIMEOUT",
-      "created_at": "2026-12-09 09:31:49",
-      "completed_at": "2026-12-09 09:31:55"
-    },
-    {
-      "request_id": "20261209_092432_709C92",
-      "status": "TIMEOUT",
-      "created_at": "2026-12-09 09:24:32",
-      "completed_at": "2026-12-09 09:31:49"
-    },
-    {
-      "request_id": "20261209_091537_2435A1",
-      "status": "TIMEOUT",
-      "created_at": "2026-12-09 09:15:37",
-      "completed_at": "2026-12-09 09:24:31"
-    },
-    {
-      "request_id": "20261130_092609_D31506",
-      "status": "TIMEOUT",
-      "created_at": "2026-11-30 09:26:09",
-      "completed_at": "2026-11-30 10:45:54"
+      "completed_at": "2026-12-09 10:03:39"
     }
   ],
   "row_count": 5

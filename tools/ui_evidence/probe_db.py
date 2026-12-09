@@ -25,7 +25,10 @@ DBS = {
     'week2': 'week2_request_collection',
     'week6': 'week6_voice_interaction',
     'week7': 'week7_image_capture',
+    # 2026-12-09：新增第9/11周用例（主动询问、三层上下文），需要各自库直读
+    'week9': 'week9_proactive_inquiry',
     'week10': 'week10_multi_source_state',
+    'week11': 'week11_context_engine',
     'week12': 'week12_feedback_preferences',
     'week1314': 'week13_14_15_edge_inference',
 }

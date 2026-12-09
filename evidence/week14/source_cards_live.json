@@ -3,22 +3,22 @@
     "name": "📷 摄像头",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "41分14秒前 [已过期]",
-    "text": "📷 摄像头 🟡 过期 📊 值: bytes=1828 filename=capture_20261209_090719.jpg ⏱ 41分14秒前 [已过期] 来源: ESP32-S3-EYE OV2640 @ COM4"
+    "age": "77分41秒前 [已过期]",
+    "text": "📷 摄像头 🟡 过期 📊 值: bytes=1828 filename=capture_20261209_090719.jpg ⏱ 77分41秒前 [已过期] 来源: ESP32-S3-EYE OV2640 @ COM4"
   },
   {
     "name": "❓ device_cache",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "12541分13秒前 [已过期]",
-    "text": "❓ device_cache 🟡 过期 📊 值: capacity=90 count=0 device_id=group01_esp32s3eye drops=18 full=false ⏱ 12541分13秒前 [已过期] 来源: --"
+    "age": "12577分40秒前 [已过期]",
+    "text": "❓ device_cache 🟡 过期 📊 值: capacity=90 count=0 device_id=group01_esp32s3eye drops=18 full=false ⏱ 12577分40秒前 [已过期] 来源: --"
   },
   {
     "name": "🧮 设备端加速度规则推理",
     "badge": "✅ 正常",
     "delay": "",
     "age": "刚刚",
-    "text": "🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-09 09:48:33 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4"
+    "text": "🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-09 10:25:00 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4"
   },
   {
     "name": "🧠 设备端视觉推理（ESP-DL）",
@@ -31,8 +31,8 @@
     "name": "📍 位置（GPS）",
     "badge": "🔵 无有效解（非故障）",
     "delay": "",
-    "age": "58781分57秒前 [已过期]",
-    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 58781分57秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [69981分43秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
+    "age": "58818分24秒前 [已过期]",
+    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 58818分24秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [70018分10秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
   },
   {
     "name": "🌐 网络连接",

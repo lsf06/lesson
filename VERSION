@@ -8,9 +8,49 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.8.0
-previous: v1.7.0
+version: v1.9.0
+previous: v1.8.0
 released: 2026-12-09
+changes_since_v1_8_0:
+  - 浏览器取证用例补齐 3 个（第9/11/14周），全量由 7 PASS + 1 FAIL + 1 ERROR → **10/10 PASS，160 条断言全绿**
+  - **修掉 2 个真缺陷**（都是跑用例暴露的，不是推测）：
+    · 第9周 /api/correct_label 自死锁：UPDATE 已持有 RESERVED 锁但未 commit，就在 try 块里
+      调 _mark_event_asked()，而它内部又 get_db() 新开连接写同一个库 → 自锁，等满
+      timeout=10s 报 "database is locked"。服务端日志实证 10:12:07 进、10:12:18 出（11s），
+      同时前端报 Unexpected token '<'。修法：_mark_event_asked(event_key, conn=None) 支持复用
+      调用方连接，把两条写并入同一事务。复验：locked 告警 0 次、接口回到毫秒级、
+      用例耗时 24.6s → 2.4s。另两处调用点都在自身 commit() 之后调用，不构成自锁，行为不变
+    · 取证工具 page.mjs 未处理原生对话框：页面 openCorrection() 用 prompt()，CDP 默认不处理
+      Page.javascriptDialogOpening，对话框一弹出页面线程即阻塞，后续 Runtime.evaluate 永久挂起
+      （表现为截图停在第2张、无 assertions.json、被外部 timeout 杀掉且不报错）。
+      修法：订阅该事件 + 按 page.dialogPolicy 自动应答（可指定 promptText），并记入 page.dialogs
+  - 新增用例：
+    · week09_proactive.mjs（17 断言）弹窗三选一/忽略后冷却/误判可纠正/运行位置说明
+    · week11_context.mjs（25 断言）三层上下文 + 证据来源 + 规则版本 + GPS「无有效解≠故障」
+    · week14_offline 由 17 → 18 断言（补「表格按时间正序，最新行在表末」）
+  - 4 处用例口径纠正（**均非产品缺陷，产品代码未改**）：
+    · 第9周「冷却期内不再弹窗」：原调 renderProactiveInquiry()，该函数只画弹窗、不做冷却判断，
+      必然失败 → 改调真实入口 showProactiveInquiry()
+    · 第9周「纠正入口可见」：原查 #correct-btn 的 offsetParent，但它在默认 display:none 的
+      #vision-btns 里，恒为 null → 改查「模型说 vs 人工纠正为」对比区是否渲染出内容，
+      并与库内 model_label 做跨层对照
+    · 第14周「🧪 注入样例」徽章：表格只在 DOMContentLoaded 拉一次数据，注入发生在开页之后，
+      不刷新看到的是旧快照 → 补调 loadSensorHistory()；且 /api/sensor_history 是
+      id DESC LIMIT 200 后 result.reverse()（app.py:1138，时间正序），原 slice(0,12) 只取最老
+      12 行，永远看不到新注入行 → 改扫全表并断言最新行在表末
+    · 第9周冷却读取时序：前端冷却提示可能由 localStorage 兜底先渲染，不代表服务端已落库
+      → 改为轮询 /api/proactive_state 直到 cooling=true（仍以服务端裁决为准）
+  - 定性第11周 gps.status='failed'（**历史残留，非缺陷**）：commit 872df4f（2026-10-29 15:32）
+    之前的 /api/simulate_no_fix 写的就是 'failed'，之后改 'no_fix' 但未迁移库内旧行
+    （obs=2026-10-10T09:14:26）。已在服务端副本实测：当前代码写 'no_fix' 且保留 previous_value；
+    把副本强行改回 'failed'，/api/context 仍把「当前位置」列入 uncertain_items、reason 写
+    「无有效解，非故障」、position_trustworthy=false、全文无「危险」——即 app.py:1626 对两种状态
+    同等处理，红线成立。故断言按大纲红线判定（{failed,no_fix} 均不得解释为设备故障），
+    而不是绑定某个状态字符串（绑定会让用例因一行历史数据假失败）
+  - 新增 tools/ui_evidence/probe_db.py 支持 week9/week11/week12/week10/week1314 库直读
+  - 更新 evidence/week09/REAL_20261130.md 第6节：如实记录上述 2 个真缺陷的根因/修法/复验，
+    并把「弹窗只在 API 层验证」更正为「已有 DOM 取证」，同时标注该弹窗是用页面自身
+    renderProactiveInquiry() 渲染、**未**再跑一次真实低置信度推理触发
 changes_since_v1_7_0:
   - 第13周修掉 3 个会伪造成绩的真缺陷：
     · device_inference 键被两处写：5 Hz 加速度规则推理（label=moving）覆盖抓拍时的 ESP-DL 视觉

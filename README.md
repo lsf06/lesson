@@ -1685,17 +1685,20 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 
 ### C.3 浏览器真实渲染证据（无 playwright，Chrome CDP）
 
-`tools/ui_evidence/` 可复跑（`node tools/ui_evidence/run.mjs`），7 个用例 6 PASS：
+`tools/ui_evidence/` 可复跑（`node tools/ui_evidence/run.mjs all`），**10 个用例 10 PASS、160 条断言全绿**：
 
 | 用例 | 断言 | 关键结论 |
 | :--- | :--- | :--- |
 | week13_dashboard | 13/13 | ECharts canvas 像素级非透明 8.5%、`series.data` 84 点、卡片与 `/api/latest` 一致、0 JS 错误 |
+| week13_dev_infer_capability | 14/14 | 「目标端视觉推理（ESP-DL）」双状态（未尝试 / 可用）真实渲染，不把种子行判成可用 |
+| week14_offline | **18/18** | 离线横幅 + `📦已接收(补传)+原始时间` 与 `✅已接收(实时)` 互斥；表格按时间正序、最新注入行在表末 |
 | week02_request | 11/11 | 真实点击 → 新 `request_id` 进 DOM → 无设备时如实“超时”，不伪造完成 |
-| week07_image | 16/16 | 失败链（进行中→重试→`no images`）+ 采集时间 + 「📷实时/📁预存」区分 |
-| week10_sources | 12/12 | 4 张源卡数据年龄 + `[已过期]`；GPS「无有效解（非故障）」且保留陈旧坐标 |
-| week12_prefs | 12/12 | 真实点「稍后」→ 新键+过期时间+v9→v10；恢复默认 → v11 且库里只剩 `_RESET_` |
-| week14_offline | 17/17 | 离线横幅 + `📦已接收(补传)+原始时间` 与 `✅已接收(实时)` 互斥 |
 | week06_voice | **22/22** | 首次反馈中位 **105 ms**（n=6，云端 LLM 解析，历次 105–110；规则引擎路径为 8 ms，两套口径已分开）、慢意图完成 **10.43 s**（服务端 10 s 轮询）、取消后迟到结果全部隔离。2026-12-09 修掉 2 条**用例口径**问题（TTS 只统计了已降级为回退的 speechSynthesis；迟到检查误把取消前合法超时消息算进来），详见 `evidence/week06/RERUN_AFTER_FIX_20261130.md` §3 |
+| week07_image | 16/16 | 失败链（进行中→重试→`no images`）+ 采集时间 + 「📷实时/📁预存」区分 |
+| **week09_proactive** | **17/17** | 弹窗三选一（真实点击）/ 忽略后服务端冷却且不再弹 / 误判可纠正且不覆盖模型原判 / 运行位置说明。**本轮查出 2 个真缺陷**：`/api/correct_label` 自死锁卡 11 s（已修）、CDP 未处理原生 `prompt()` 致页面线程卡死（已修在取证工具）。**诚实说明**：弹窗是调页面自身 `renderProactiveInquiry()` 渲染的，未再跑一次真实低置信度推理触发 |
+| week10_sources | 12/12 | 4 张源卡数据年龄 + `[已过期]`；GPS「无有效解（非故障）」且保留陈旧坐标 |
+| **week11_context** | **25/25** | 三层上下文（原始观测/派生状态/交互决策）+ 每条事实带 `source`/`observed_at` + `rule_version` + GPS 进待确认且原因写「非故障」+ 全文无「危险」推断 |
+| week12_prefs | 12/12 | 真实点「稍后」→ 新键+过期时间+v9→v10；恢复默认 → v11 且库里只剩 `_RESET_` |
 
 ### C.4 部署入口（本地已验证，公网待条件）
 

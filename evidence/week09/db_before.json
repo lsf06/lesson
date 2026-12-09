@@ -1,0 +1,50 @@
+{
+  "db": "week9",
+  "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
+  "exists": true,
+  "at": "2026-12-09T10:27:51",
+  "sql": "SELECT id, event_key, model_label, model_score, user_action, human_corrected_label FROM vision_results ORDER BY id DESC LIMIT 5",
+  "rows": [
+    {
+      "id": 43,
+      "event_key": "evt_804d5dcd9e5f52ef",
+      "model_label": "画面不可用",
+      "model_score": 0.99,
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
+    },
+    {
+      "id": 42,
+      "event_key": "evt_804d5dcd9e5f52ef",
+      "model_label": "画面不可用",
+      "model_score": 0.99,
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
+    },
+    {
+      "id": 41,
+      "event_key": "evt_804d5dcd9e5f52ef",
+      "model_label": "画面不可用",
+      "model_score": 0.99,
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
+    },
+    {
+      "id": 40,
+      "event_key": "evt_804d5dcd9e5f52ef",
+      "model_label": "画面不可用",
+      "model_score": 0.99,
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
+    },
+    {
+      "id": 39,
+      "event_key": null,
+      "model_label": "画面不可用",
+      "model_score": 0.99,
+      "user_action": "retake",
+      "human_corrected_label": null
+    }
+  ],
+  "row_count": 5
+}

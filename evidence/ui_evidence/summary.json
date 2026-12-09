@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-09T01:51:30.136Z",
+  "at": "2026-12-09T02:28:03.928Z",
   "chrome": "Chrome/154.0.8037.58",
   "node": "v22.23.4",
   "totals": {
-    "cases": 8,
-    "pass": 8,
+    "cases": 10,
+    "pass": 10,
     "fail": 0,
     "error": 0
   },
@@ -13,7 +13,7 @@
       "id": "week13_dashboard",
       "title": "第13周仪表盘真实渲染（ECharts canvas / 数值卡片 / 无 JS 错误）",
       "status": "PASS",
-      "durationMs": 532,
+      "durationMs": 582,
       "assertions": 13,
       "failed": 0,
       "dir": "evidence/week13"
@@ -22,7 +22,7 @@
       "id": "week13_dev_infer_capability",
       "title": "第13周能力表「目标端视觉推理（ESP-DL）」双状态（未尝试 / 可用）真实渲染",
       "status": "PASS",
-      "durationMs": 665,
+      "durationMs": 565,
       "assertions": 14,
       "failed": 0,
       "dir": "evidence/week13"
@@ -31,8 +31,8 @@
       "id": "week14_offline",
       "title": "第14周断网态：离线横幅 + 本地缓存后补传的双状态渲染",
       "status": "PASS",
-      "durationMs": 1218,
-      "assertions": 17,
+      "durationMs": 1057,
+      "assertions": 18,
       "failed": 0,
       "dir": "evidence/week14"
     },
@@ -40,7 +40,7 @@
       "id": "week02_request_collection",
       "title": "第2周 采集请求状态链（已提交 / 设备接收 / 完成 或 超时）",
       "status": "PASS",
-      "durationMs": 5538,
+      "durationMs": 6022,
       "assertions": 11,
       "failed": 0,
       "dir": "evidence/week02"
@@ -49,7 +49,7 @@
       "id": "week06_voice_latency",
       "title": "第6周 文字入口时延实测（>=5 次）+ 取消后迟到结果隔离",
       "status": "PASS",
-      "durationMs": 62225,
+      "durationMs": 62544,
       "assertions": 22,
       "failed": 0,
       "dir": "evidence/week06"
@@ -58,25 +58,43 @@
       "id": "week07_image_capture",
       "title": "第7周 图像采集：采集时间 / 本次 vs 历史区分 / 失败态文案",
       "status": "PASS",
-      "durationMs": 97190,
+      "durationMs": 96954,
       "assertions": 16,
       "failed": 0,
       "dir": "evidence/week07"
     },
     {
+      "id": "week09_proactive_modal",
+      "title": "第9周 主动询问：弹窗三选一 / 忽略后冷却 / 误判可纠正",
+      "status": "PASS",
+      "durationMs": 2466,
+      "assertions": 17,
+      "failed": 0,
+      "dir": "evidence/week09"
+    },
+    {
       "id": "week10_multi_source_states",
       "title": "第10周 多源卡片：数据年龄/陈旧态 + no_fix 不写成故障",
       "status": "PASS",
-      "durationMs": 489,
+      "durationMs": 503,
       "assertions": 12,
       "failed": 0,
       "dir": "evidence/week10"
     },
     {
+      "id": "week11_context_layers",
+      "title": "第11周 三层上下文：原始/派生/决策 + 证据来源 + 规则版本",
+      "status": "PASS",
+      "durationMs": 570,
+      "assertions": 25,
+      "failed": 0,
+      "dir": "evidence/week11"
+    },
+    {
       "id": "week12_preferences",
       "title": "第12周 偏好设置：可修改 / 可恢复默认 / 版本与状态可见",
       "status": "PASS",
-      "durationMs": 3693,
+      "durationMs": 3612,
       "assertions": 12,
       "failed": 0,
       "dir": "evidence/week12"
