@@ -555,4 +555,5 @@ time curl -s -o /dev/null -w '%{http_code}\n' -X POST https://你的域名/api/i
   仓库侧的 requirements.txt 本身**没有改**（本次任务不允许动 server/）。
 * 同一份 requirements 里 `opencv-python` 在 week13 的 app.py 中**没有被 import**（无 cv2），
   属多余依赖（约 90MB+），不影响运行，只是让部署变慢。
-* 完整清单见 `_local_scratch/repo_audit_20261130.md`（该目录被 .gitignore，属本地附件）。
+* 本轮依赖审计的完整清单未入库（原为本地 `_local_scratch/` 下的临时审计稿，已随 `.gitignore` 排除）。
+  上面两条（漏 Pillow、多 opencv-python）是可独立复核的结论，复核方式：直接看 `week13_14_15_edge_inference/server/requirements.txt` 与 `app.py` 的 import 段。

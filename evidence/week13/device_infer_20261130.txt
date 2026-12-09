@@ -1,0 +1,61 @@
+================================================================================
+第13周 目标端推理（ESP32-S3 上跑 ESP-DL 量化模型）— 原始留证
+================================================================================
+归档日期   : 2026-11-30
+归档来源   : week13_14_15_edge_inference/server/flask.log（该文件 533,654 行，
+             因 .gitignore 的 *.log 规则未入库；本文件是从中按 device_label 抽取的
+             全部 8 条设备端推理上传记录，未做任何改写）
+设备来源   : 10.1.41.175（ESP32-S3-EYE，与 evidence 其他文件同一块板）
+模型       : catdog_mobilenet_v2.espdl（2,372,240 B，嵌入 app 分区）
+固件调用链 : main.c:991 dev_infer_run_jpeg() -> inference.cpp:44 -> ESP-DL
+             见 week13_14_15_edge_inference/esp32_firmware/main/main.c
+                week13_14_15_edge_inference/esp32_firmware/main/inference.cpp
+--------------------------------------------------------------------------------
+抽取命令（可复跑，复核者请自行执行）：
+  grep "device_label=" week13_14_15_edge_inference/server/flask.log \
+    | grep "? device_label="
+--------------------------------------------------------------------------------
+
+【原始日志行 · 全量 8 条，按时间顺序】
+
+[2026-11-30 13:06:48] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.5927&device_ms=3307&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 13:07:59] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.7341&device_ms=3310&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 13:08:35] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.7957&device_ms=3304&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 14:20:43] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.7905&device_ms=3318&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 14:23:21] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.8267&device_ms=3299&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 14:25:43] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.5927&device_ms=3346&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 14:27:54] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.8267&device_ms=3322&device_model=catdog_mobilenet_v2  from 10.1.41.175
+[2026-11-30 14:29:46] INFO >>> POST /api/capture_image ? device_label=cat&device_score=0.8723&device_ms=3299&device_model=catdog_mobilenet_v2  from 10.1.41.175
+
+--------------------------------------------------------------------------------
+【对应的 HTTP 200 响应行（同一次请求的服务端记录，抽样 4 条）】
+
+[2026-11-30 13:06:48] INFO 10.1.41.175 - - [30/Nov/2026 13:06:48] "POST /api/capture_image?device_label=cat&device_score=0.5927&device_ms=3307&device_model=catdog_mobilenet_v2 HTTP/1.1" 200 -
+[2026-11-30 14:20:43] INFO 10.1.41.175 - - [30/Nov/2026 14:20:43] "POST /api/capture_image?device_label=cat&device_score=0.7905&device_ms=3318&device_model=catdog_mobilenet_v2 HTTP/1.1" 200 -
+[2026-11-30 14:23:21] INFO 10.1.41.175 - - [30/Nov/2026 14:23:21] "POST /api/capture_image?device_label=cat&device_score=0.8267&device_ms=3299&device_model=catdog_mobilenet_v2 HTTP/1.1" 200 -
+[2026-11-30 14:29:46] INFO 10.1.41.175 - - [30/Nov/2026 14:29:46] "POST /api/capture_image?device_label=cat&device_score=0.8723&device_ms=3299&device_model=catdog_mobilenet_v2 HTTP/1.1" 200 -
+
+--------------------------------------------------------------------------------
+【这 8 条能证明什么 / 不能证明什么】
+
+能证明：
+  1. ESP32-S3 板端确实加载并执行了 ESP-DL 量化模型（请求里的 device_model
+     参数由固件在推理后填入，值为 catdog_mobilenet_v2，不是服务端补的）；
+  2. 推理耗时为 3299 / 3304 / 3307 / 3310 / 3318 / 3322 / 3346 ms，
+     即板端单次推理稳定在 3.30 ± 0.05 s；
+  3. 分类输出为 cat，score 范围 0.5927 ~ 0.8723，8 次全部成功
+     （HTTP 200），无一次 DEV_INFER failed 降级；
+  4. 时间跨度 13:06:48 → 14:29:46，跨进程/跨小时重复可复现，非偶然一次。
+
+不能证明（必须如实说明，不得据此夸大）：
+  1. 模型标签是 cat / dog，**不是**课程第8/13周要求的「画面可用性 / 场景标签」。
+     故本文件只能证明「目标端真实推理链路已通」，不能宣称第8/13周的
+     视觉语义任务已在设备端完成；
+  2. 同一张画面重复出现相同 score（如 0.5927 出现 2 次、0.8267 出现 2 次），
+     说明这 8 次中有重复拍摄同一场景的情况，不构成 8 个独立样本；
+  3. 无串口原始日志入库（本文件来自服务端 Flask 日志）。串口侧
+     "DEV_INFER: label=... score=... ms=... decoded=..." 那行未归档，
+     如需可现场重烧复现（main.c:991-999）；
+  4. score 是模型自评把握度，未做校准，不等于现实正确率；
+  5. 训练集/验证集 acc 仅约 0.61（3 epoch），不构成分类能力证据。
+--------------------------------------------------------------------------------

@@ -1,0 +1,13 @@
+{
+  "tag": "silence",
+  "wav": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week5_voice_agent\\server\\static\\audio\\silence_2s.wav",
+  "status": "⚠️ 没听清，请再说一次",
+  "asr": null,
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "2026-11-30T03:19:55.280Z finalStatus=\"⚠️ 没听清，请再说一次\"",
+    "2026-11-30T03:19:55.281Z asr=null"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "asr": {
+    "duration_s": 2.56,
+    "elapsed_s": 0.919,
+    "model": "vosk-small-cn",
+    "ok": true,
+    "saved": "asr_20261130_111850.wav",
+    "text": "查看最新数据茶"
+  },
+  "tts": {
+    "url": "/static/tts/tts_103c141d4ad8.wav",
+    "engine": "sapi-zh",
+    "elapsed_s": 0.194
+  },
+  "bodyTail": "EgoLink DevBench group01_esp32s3eye\nSERVER: 11:18:05\nDEVICE: 11:17:35\n⚡ 5\n🔬 采集一次最新数据\n未发起\n按键: 远端已确认\n◈ Oscilloscope (Acc X/Y/Z)\nBUFFER: 126 pts\n◈ Real-Time Acceleration\nQMA6100P\nAX\n-0.75\nm/s²\nAY\n0.38\nm/s²\nAZ\n-1.03\nm/s²\n◈ 3D Device Attitude\nPitch / Roll\nACCEL\nAX\nAX\nAZ\nAZ\nPITCH (X)\n16.6°\nROLL (Y)\n143.9°\nDEVICE ID\ngroup01_esp32s3eye\nRECORDS\n96\nQMA6100P 3-Axis Accelerometer\n● STALE\n🔮 自然语言查询\n📡 查询\n👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"\n🙋 查看最新数据茶\n📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.38　AZ=-1.03\n　📅 设备时间：2026-11-30 11:17:35\n　⏱ 服务器时间：2026-11-30 11:18:05\n🔊 播报中…（本机合成）\n🎤 按住说话\n发送",
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "2026-11-30T03:18:47.448Z audioPatch=true",
+    "2026-11-30T03:18:47.454Z voiceStatus0=\"🎤 待机\"",
+    "2026-11-30T03:18:47.457Z start=\"started\"",
+    "2026-11-30T03:18:50.270Z stop=\"stopped\"",
+    "2026-11-30T03:18:51.836Z asr={\"duration_s\":2.56,\"elapsed_s\":0.919,\"model\":\"vosk-small-cn\",\"ok\":true,\"saved\":\"asr_20261130_111850.wav\",\"text\":\"查看最新数据茶\"}",
+    "2026-11-30T03:18:51.836Z tts={\"url\":\"/static/tts/tts_103c141d4ad8.wav\",\"engine\":\"sapi-zh\",\"elapsed_s\":0.194}",
+    "2026-11-30T03:18:51.962Z screenshot_bytes=69697",
+    "2026-11-30T03:18:51.962Z js_errors=[\"Failed to load resource: the server responded with a status of 404 (NOT FOUND)\",\"Failed to load resource: the server responded with a status of 404 (NOT FOUND)\"]"
+  ]
+}

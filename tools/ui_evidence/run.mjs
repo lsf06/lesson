@@ -26,6 +26,7 @@ const RUN_LOG = path.join(EVIDENCE, 'ui_evidence', 'run.log');
 
 const CASE_FILES = [
   'week13_dashboard.mjs',
+  'week13_dev_infer_capability.mjs',
   'week14_offline.mjs',
   'week02_request.mjs',
   'week06_latency.mjs',
@@ -195,6 +196,10 @@ function findSubdir(all, caseId) {
 
 function renderSummary(summary, results) {
   const p = [];
+  // 2026-12-09 修：原实现用 r.dir 取证据目录，但 results 来自 rec.save() 的载荷，
+  // 里面根本没有 dir 字段（dir 只写在 summary.cases 上），于是整列全渲染成 `/`。
+  // 改为从 summary.cases 反查，与 summary.json 保持一致。
+  const dirByCase = new Map((summary.cases || []).map((c) => [c.id, c.dir]));
   p.push('# 浏览器渲染证据汇总（headless Chrome + CDP）');
   p.push('');
   p.push('- 生成时间：' + summary.at);
@@ -205,7 +210,7 @@ function renderSummary(summary, results) {
   p.push('| 用例 | 结论 | 断言 | 耗时 | 证据目录 |');
   p.push('| :-- | :-- | :-- | :-- | :-- |');
   for (const r of results) {
-    const sub = findSubdirByResult(r);
+    const sub = dirByCase.get(r.case) || '';
     p.push('| ' + r.case + ' | ' + (r.status === 'PASS' ? 'PASS' : '**' + r.status + '**') + ' | ' +
       (r.assertions.length - r.assertions.filter((a) => !a.ok).length) + '/' + r.assertions.length + ' | ' +
       (r.durationMs / 1000).toFixed(1) + ' s | `' + sub + '/` |');
@@ -216,8 +221,6 @@ function renderSummary(summary, results) {
   p.push('');
   return p.join('\n');
 }
-
-function findSubdirByResult(r) { return r.dir || ''; }
 
 main().then((code) => { process.exitCode = code; }).catch((e) => {
   console.error('run.mjs 致命错误:', e);

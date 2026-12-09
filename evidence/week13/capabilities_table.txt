@@ -1,0 +1,44 @@
+URL: http://127.0.0.1:5014/api/capabilities
+
+【阶段1 未尝试 · API 条目】
+{
+  "location": "device",
+  "name": "目标端视觉推理（ESP-DL）",
+  "note": "ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签",
+  "offline_available": true,
+  "status": "not_attempted"
+}
+
+【阶段1 未尝试 · 页面该行】
+目标端视觉推理（ESP-DL）	📟 设备端	✅	未尝试	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签
+
+【阶段2 可用 · API 条目】
+{
+  "location": "device",
+  "name": "目标端视觉推理（ESP-DL）",
+  "note": "ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{\"label\":\"cat\",\"score\":0.7341,\"infer_ms\":3310,\"model\":\"catdog_mobilenet_v2\",\"framework\":\"ESP-DL (esp32-s3, on-device)\",\"（2026-11-30T13:06:48）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据",
+  "offline_available": true,
+  "status": "available"
+}
+
+【阶段2 可用 · 页面该行】
+目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13:06:48）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据
+
+【阶段2 页面能力表全文】
+📋 本地/联网能力表
+功能	运行位置	离线可用	当前状态	备注
+传感器采集	📟 设备端	✅	可用	ESP32-S3-EYE QMA6100P @ COM4
+视觉推理	🖥️ 近端边缘	✅	可用	本周指「画面可用性判定」：由近端边缘规则/云端模型完成；设备端视觉模型（ESP-DL cat/dog）已接入但标签非课程场景标签，见下一行
+设备端加速度规则推理	📟 设备端	✅	可用	ESP32-S3-EYE QMA6100P 直接计算
+目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13:06:48）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据
+离线缓存补传	📟 设备端	✅	可用	ESP32-S3-EYE 断网时缓存≤20条，恢复后按采集顺序补传
+NLP意图解析	🖥️ 近端边缘	✅	可用	本地规则引擎
+语音播报	🖥️ 近端边缘	✅	可用	Web Speech API
+云端大模型推理	☁️ 云端	❌	回退	需外网，未配置时回退本地
+🗺️ 运行位置清单
+层级	节点	详情
+📟 设备端	ESP32-S3-EYE @ COM4	运行中
+🖥️ 近端边缘	Flask @ 10.1.41.43:5000	运行中
+
+【注入的记录（仅用于验证渲染链路，不是真机新数据）】
+{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","label_scope":"cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据"}

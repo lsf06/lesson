@@ -8,9 +8,45 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.7.0
-previous: v1.6.2
-released: 2026-11-30
+version: v1.8.0
+previous: v1.7.0
+released: 2026-12-09
+changes_since_v1_7_0:
+  - 第13周修掉 3 个会伪造成绩的真缺陷：
+    · device_inference 键被两处写：5 Hz 加速度规则推理（label=moving）覆盖抓拍时的 ESP-DL 视觉
+      结果（label=cat），能力表把规则推理的成果当成模型的 → 新增独立源 device_vision
+      （verify_device_vision_isolation.py 5/5 PASS，含「缺陷复现点」断言）
+    · 能力表把种子行（status=not_attempted / latest_value=NULL）判成 available，
+      页面显示「最近一次：None（None）」→ 加 latest_value 且 status=='success' 双条件
+    · 前端把 not_attempted 渲染成「回退」，让「从没跑过」看起来像「跑过但降级了」
+      → 四档状态映射 + .status-none 灰色样式
+  - 板端推理原始证据入库：从 week13 flask.log（533,654 行，被 *.log 忽略）抽出 8 条真实
+    upload 记录（10.1.41.175，2026-11-30 13:06–14:29，score 0.5927–0.8723，单次 3.30±0.05 s）
+    → evidence/week13/device_infer_20261130.txt，并写明「能证明什么/不能证明什么」
+  - 第12周偏好用例 ERROR 定性为**用例调用错**（非产品缺陷）：_showProactiveModal(resultId, eventId)
+    漏传第二个参数，真实写入键是 event_snooze_undefined（服务端日志实证），断言却找
+    event_snooze_900001 → 改为传两个参数，12/12 PASS
+  - 第6周 2 条 FAIL 定性为**用例口径过时**（非产品缺陷）：
+    · TTS 只统计 speechSynthesis.speak，但真实链路早已是 POST /api/tts → new Audio().play()
+      → shim 同时统计两条路径；实测 /api/tts 1 次、真实播放 1 次、回退 0 次
+    · 「旧任务迟到结果」在整段聊天记录里搜，把取消前合法超时消息也算进来
+      → 改为只看第二个任务之后新增的消息
+    用例由 20/22 → 22/22 PASS
+  - **时延口径重大更正**：早期文档写「快速意图中位 8 ms」，那是本地规则引擎路径的数字；
+    server/.env 配好云端 Key 后 /api/nlp 走 _llm_nlp_parse，实测中位 105 ms（历次 105–110，n=6），
+    慢意图 10.43 s（原 10.15 s）。两套数字已在 README/README_SUBMIT/RERUN/GAP_ANALYSIS 分开列明
+  - 新增 tools/check_doc_links.py：全仓 831 个路径引用体检，四层解析 + 白名单，
+    当前【缺失】0 项（弱引用 310 项按「仅文件名能对上」单独列出，不混报）
+  - tools/run_week.ps1 重写：1–18 周全可用（含只有工具脚本的第16/17/18周），实测 -Week 17 通过
+  - 第17/18周各有两个目录（代码 + 归档文档），已在 README 总表与各自 README 顶部标明
+    「合起来才是该周完整交付」，避免按目录批改时误判为重复
+  - 音频证据补正：「周老师资料/hiesp.wav、hilexin.wav」经 md5 比对确认就是第5周两次 ASR 的
+    输入音频（d102af32…/d7f20473…），是真实证据源，故 git mv 到 week5_voice_agent/sample_audio/，
+    **未删除**；另补建 evidence/week05/（17 文件）与 evidence/week11/
+  - 「不是本课程内容」的核查结论：**本轮未删除任何文件**。逐一查实 wei/(24M)、2/(1.3M)、
+    _local_scratch/(2.0M) 的 git ls-files 均为 0（.gitignore 早已声明排除，从未入库）；
+    evidence/week03 与 week3 md5 不同，是两次不同调试尝试，不是重复
+  - 密钥检查：仓库只提交 .env.example，11 个 .env 全部未入库，全仓 git grep 无 sk- 明文
 changes_since_v1_6_2:
   - 第13周「目标端推理」真实接入完成：ESP32-S3 上跑 ESP-DL 量化模型
     catdog_mobilenet_v2.espdl（2.37MB，嵌入 app 分区），真机实测

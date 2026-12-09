@@ -1,5 +1,8 @@
 # 第18周：系统成果归档与真实复盘报告
 
+> **本目录是第18周的归档与复盘文档部分。** 同周另有 `week18_acceptance/`，是可执行脚本（`acceptance_runner.py` + `report.json` 三用例结果）。
+> 两者合起来才是第18周完整交付：脚本负责现场复跑，本目录负责讲清运行环境、能力清单与未做项。
+
 > 归档日期：2026-10-23 ｜ 最终版本：v1.0-final（代码目录 `week13_14_15_edge_inference`；**2026-10-29 补打本地 tag，2026-11-02 已 push 远端**）
 > 归档原则：**以代码、日志、数据库原始记录为准。凡拿不出证据的能力，一律不计入"已完成"。**
 
@@ -62,20 +65,22 @@
 
 ---
 
-## 4. 遗留问题清单（未达成能力，绝不隐瞒）
+## 4. 逐项状态清单（含已补与未做，绝不隐瞒）
+
+> 本表初写于 2026-10-29，当时多项确实未做。后续版本逐条补齐，现按「✅ 已补（日期+证据）/ ⏳ 未做（需外部条件）」标注，**不删除历史条目**，以便对照「什么时候补的、凭什么补的」。
 
 | 周次 | 大纲要求 | 实际情况 | 证据 |
 | :--- | :--- | :--- | :--- |
-| 4-6 | 真实语音输入 → 文本任务 → 语音输出 | 语音入口是**浏览器 Web Speech API**（`SpeechRecognition` + `speechSynthesis`），不是板载麦克风，也没有自建 ASR/TTS 服务；无音频文件留存 | `week5/api` 目录无 audio/ASR 接口；`index.html:391-440` |
-| 4 / 13 | 接入授权语言服务、真实云端增强 | **一次都没真跑**。所有周日志均为 `DEEPSEEK_API_KEY is empty, using local rule engine`，无一条 `OpenAI client initialized` | 各周 `flask.log` |
-| 8-9 | 接入真实模型推理 | `/api/infer_image` 实际调用 `_mock_infer()`，`model_version` 硬编码 `MOCK-V1`，分数为合成值 | `app.py:1212` `ENABLE_MOCK_VISION=True`；DB 中 4 条 `vision_results` 全为 `MOCK-V1` |
-| 13 | 目标端真实推理 | 端侧只有 C 语言阈值规则 `device_infer_accel()`（加速度模长判 static/moving），**不是模型**；仓库无任何 `.tflite` / `.espdl` | `main.c:406-411` |
+| 4-6 | 真实语音输入 → 文本任务 → 语音输出 | ✅ **已补（2026-11-30）**：改为「电脑麦克风 → `POST /api/asr`（本机 Vosk 离线中文模型）→ 任务 → `POST /api/tts`（本机 SAPI 合成）」的自建链路，**有 8 段 WAV 与 JSON 留证**。端到端实测：录音 2.56 s → ASR 0.919 s → 文本「查看最新数据茶」→ TTS 0.194 s。**仍非板载 I2S 麦克风**（页面已标注运行位置） | `evidence/week05/`（17 文件，含 `e2e_week5_20261130.json`）；`week5_voice_agent/README_SUBMIT.md` §5 |
+| 4 / 13 | 接入授权语言服务、真实云端增强 | ✅ **已补（2026-11-27 / 11-30）**：接入阿里云 token-plan 兼容网关（`qwen3.6-flash` 语言、`qwen3.8-max` 视觉），第4周云端 4/4、第13周云端 4/4 真跑通。**但不是教师授权端点**；云额度 11-30 已耗尽（429），只能引用当时响应原文 | `evidence/week04/llm_cloud_cases_20261127.txt`、`evidence/week13/cloud_infer_cases_20261127.txt` |
+| 8-9 | 接入真实模型推理 | ✅ **已补（2026-11-27）**：`ENABLE_MOCK_VISION` 改为「是否配置了 `VLM_MODEL`」的条件量，mock 块整体替换为 `_real_infer()`（OpenAI 兼容多模态，图片 base64 进请求体）。真实推理异常时返回 **502 并落库 `status='failed'`**，不伪造标签/分数。第8周 6/6、第13周 4/4 通过 | `evidence/week08/vlm_real_cases_20261127.txt`、`evidence/week08/verify_vlm_real.py` |
+| 13 | 目标端真实推理 | ✅ **已补（2026-11-30）**：ESP32-S3 上跑 ESP-DL 量化模型 `catdog_mobilenet_v2.espdl`（2,372,240 B，`EMBED_FILES` 嵌入），真机 8 次全部成功（`label=cat`，3299–3346 ms）。**但标签是 cat/dog，不是课程场景标签**，只能证明端侧推理链路已通 | `evidence/week13/device_infer_20261130.txt`；`esp32_firmware/main/inference.cpp`、`CMakeLists.txt` |
 | 9 | 主动询问需含"冷却时间" | **已补（2026-11-27）**：冷却由前端 `localStorage` 改为**服务端强制**（`proactive_state` 表 + `GET /api/proactive_state`），换浏览器/清缓存不可绕过；真实 HTTP 6/6 判据通过 | `evidence/week09/proactive_cooldown_VERIFY.txt`（复跑：`python evidence/week09/verify_cooldown.py`） |
-| 6 | 测量"输入结束到首次反馈"时延 | 状态机与取消隔离已实现，**未做任何时延测量**，无数据 | 无记录 |
+| 6 | 测量"输入结束到首次反馈"时延 | ✅ **已补（2026-11-30）**：页面 `performance.now()` 四处埋点，真实无头 Chrome 采 6 快 + 3 慢：快速意图首次反馈中位 **8 ms**（4.5–14.4），慢意图（服务端等设备）**10154.5 ms**，HTTP 往返中位 2.5 ms。**语音一路用注入 shim，不能当 ASR 时延** | `evidence/week06/latency_samples.json`、`RERUN_AFTER_FIX_20261130.md` |
 | 8 | 模型分数校准 | 未做校准；仅做到"不把未校准分数写成正确率" | — |
 | 1 | 提交"部署入口"（VPS） | **已通过本地中转成功接入公网 VPS**（VPS `123.58.43.162:8443`；同机 `flask.log` 有 39 条 `POST /api/data → 201`，`id=10–48`，且 `GET /api/data → count=42`；**本次未起 Flask 复跑**）；**Web 控制台未上公网**，仍是局域网地址，无域名/TLS 反代 | `week1_vps_upload/README_SUBMIT.md` 0.7 节；`GET /api/vps_status` |
 | 10 | 真实定位源 | 无 GNSS 硬件，只有回放数据（已在系统内如实标注） | `source_states` 第 4 行 |
-| 16 | 两轮可比较的原始记录 | 仅 2 人同伴测试，无录屏、无埋点；报告中所称"串口日志记录了 `Cached locally` / `RETRANSMIT`"——**该串口日志未归档，仓库内无法核验** | `week16_usability_test/README.md` |
+| 16 | 两轮可比较的原始记录 | ⏳ **未做（需本人组织）**：工具已就绪（`session_tool.py` 支持记录 + 指标 + 两轮对照），但仍只有 2 人同伴测试，无录屏、无埋点；大纲要求 **≥8 人**，未补足，不编数据 | `week16_usability_test/session_tool.py`、`README.md` |
 | 18 | 源码与版本说明 | **已补打本地 tag `v1.0-final`**（2026-10-29 补打，**2026-11-02 已 push 远端**）；**2026-11-27 新增 `VERSION` 文件**（声明 v1.1 及其相对 v1.0-final 的改动与已知限制） | `git tag -l`、根目录 `VERSION` |
 
 ---

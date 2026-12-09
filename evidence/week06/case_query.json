@@ -1,0 +1,27 @@
+{
+  "mode": "query",
+  "asr": {
+    "duration_s": 2.56,
+    "elapsed_s": 0.929,
+    "model": "vosk-small-cn",
+    "ok": true,
+    "reason": "",
+    "saved": "asr_20261130_112116.wav",
+    "text": "查看最新数据"
+  },
+  "tts": {
+    "url": "/static/tts/tts_85684987eb1e.wav",
+    "engine": "sapi-zh",
+    "elapsed_s": 0.291
+  },
+  "chatTail": "EgoLink DevBench group01_esp32s3eye\nSERVER: 09:35:31\nDEVICE: 09:35:19\n⚡ 5\n🔬 采集一次最新数据\n未发起\n按键: 远端已确认\n◈ Oscilloscope (Acc X/Y/Z)\nBUFFER: 50 pts\n◈ Real-Time Acceleration\nQMA6100P\nAX\n-0.75\nm/s²\nAY\n0.38\nm/s²\nAZ\n-1.05\nm/s²\n◈ 3D Device Attitude\nPitch / Roll\nACCEL\nAX\nAX\nAZ\nAZ\nPITCH (X)\n16.4°\nROLL (Y)\n144.5°\nDEVICE ID\ngroup01_esp32s3eye\nRECORDS\n20\nQMA6100P 3-Axis Accelerometer\n● STALE\n🔮 自然语言查询\n📡 查询\n👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"\n🙋 查看最新数据\n📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.38　AZ=-1.05\n　📅 设备时间：2026-11-30 09:35:19\n　⏱ 服务器时间：2026-11-30 09:35:31\n🔊 播报中…（本机合成）\n🎤 按住说话\n发送\n⏹ 停止\n🎤→完成: 0.3s\n🎤→首响应: 0.3s\n⏱ 总耗时: 0.3s",
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+5.9s asr={\"duration_s\":2.56,\"elapsed_s\":0.929,\"model\":\"vosk-small-cn\",\"ok\":true,\"reason\":\"\",\"saved\":\"asr_20261130_112116.wav\",\"text\":\"查看最新数据\"}",
+    "+6.5s tts={\"url\":\"/static/tts/tts_85684987eb1e.wav\",\"engine\":\"sapi-zh\",\"elapsed_s\":0.291}",
+    "+6.5s hasDeviceReply=true"
+  ]
+}

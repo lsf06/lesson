@@ -1,5 +1,5 @@
 toast: 本次偏好已记录（30秒），同类事件不会再打扰
-version: v12
+version: v13
 list:
-⏰ event_snooze_900001 = snooze (过期:09:32:11)
+⏰ event_snooze_900001 = snooze (过期:09:51:56)
 ⚙️ _RESET_ = reset

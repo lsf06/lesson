@@ -16,9 +16,11 @@ export const uiCase = {
   evidenceSubdir: 'week12',
   server: { dir: 'week12_feedback_preferences', port: 5012 },
   meta: {
-    '弹窗来源': '用页面自身的 _showProactiveModal(resultId) 打开（未接真实低置信度推理链路），按钮点击是真实的',
+    '弹窗来源': '用页面自身的 _showProactiveModal(resultId, eventId) 打开（未接真实低置信度推理链路），按钮点击是真实的',
     '会改库': '会写入 user_preferences（写入后立刻点「恢复默认」清空；库为 .gitignore 的运行时文件）',
-    '数据来源': '偏好面板初始内容为上次人工测试留下的演示行（event_retake_155 / event_ignore_159）',
+    '数据来源': '偏好面板初始内容为上次运行残留的偏好行（键名随上次操作而变，不固定）',
+    '已修用例缺陷': '2026-12-09：原调用 _showProactiveModal(900001) 少传第二个参数 eventId，导致真实写入的键是 ' +
+                    'event_snooze_undefined，而断言去找 event_snooze_900001，必然超时。已改为传两个参数。',
   },
 
   async run({ page, rec, server, http, probeDb }) {
@@ -39,7 +41,12 @@ export const uiCase = {
     rec.screenshots.push({ file: 'evidence/week12/01_prefs_initial.png', bytes: fs.statSync(path.join(rec.outDir, '01_prefs_initial.png')).size, at: new Date().toISOString() });
 
     // ── 1. 改偏好：走真实弹窗按钮 ──
-    await page.evaluate('(() => { _showProactiveModal(900001); return true; })()');
+    // 注意 _showProactiveModal(resultId, eventId) 是两参数：真实链路 showProactiveInquiry()
+    // 会传 eventId = eventKey || resultId，弹窗里的偏好键是 'event_snooze_' + eventId。
+    // 2026-12-09 修：原用例只传了 resultId，eventId 为 undefined，键被写成
+    // event_snooze_undefined（服务端日志实证：Preference set: event_snooze_undefined=snooze ver=4），
+    // 断言却找 event_snooze_900001，于是必然超时。这是用例调用错，不是产品缺陷。
+    await page.evaluate('(() => { _showProactiveModal(900001, 900001); return true; })()');
     await page.waitForSelector('#proactive-overlay', { timeoutMs: 5000 });
     rec.step('打开主动询问弹窗', '#proactive-overlay 出现');
     await page.click('#btn-pro-snooze30');
@@ -88,6 +95,7 @@ export const uiCase = {
     rec.assert('全程无 JS 控制台错误', page.consoleErrors.length === 0, page.consoleErrors.length ? JSON.stringify(page.consoleErrors.slice(0, 5)) : '0 条');
     rec.note('偏好写入走的是页面真实的「主动询问弹窗」按钮（⏰ 稍后(30s)），但弹窗是用页面自身 _showProactiveModal() 打开的，没有接真实低置信度推理链路。');
     rec.note('「恢复默认」是真实点击 #prefs-panel 里的按钮，走 POST /api/preferences/reset，版本号 +1 并在 DOM 体现。');
-    rec.note('初始列表里的 event_retake_155 / event_ignore_159 是上次人工测试留下的演示行，本次「恢复默认」已把它们清掉（清空是预期的默认行为）。');
+    rec.note('初始列表里的历史偏好行是之前运行留下的（键名随运行而变，不写死），本次「恢复默认」会把它们清掉（清空是预期的默认行为）。');
+    rec.note('2026-12-09 用例修正：原用例调用 _showProactiveModal(900001) 时漏传 eventId，页面真实写入的键是 event_snooze_undefined（服务端日志可证），断言却在找 event_snooze_900001，属用例调用错误而非产品缺陷；改为 _showProactiveModal(900001, 900001) 后键名与断言一致。');
   },
 };

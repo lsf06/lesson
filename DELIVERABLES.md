@@ -51,7 +51,7 @@ python session_tool.py --analyze            # 两轮对照表 + data/report.json
 ### 第17周：个人项目迁移（迁移已完成，本人答辩待做）
 
 - 课程侧可迁移模块：`week17_migration/module/delivery_status.py`（双时间戳 + 双重状态），单测 8/8；
-- 个人项目（守护星 Guardian-Star）本地提交 `e2ba184`：`src/delivery.py` 离线补发队列 + `voice.py` 改造 + 10 条单测；
+- 个人项目（守护星 Guardian-Star）本地提交 `e2ba184`：其仓库内 `src/delivery.py` 做离线补发队列、`src/voice.py` 改造，10 条单测（**该仓库不在本仓库内**，无法在此 clone 复核；本仓库可复核的是 `week17_migration/module/delivery_status.py` 与 8 条单测）;
 - 修改前后对照：`python week17_migration/regression.py`（2/5 用例结论变化）；
 - **未完成**：本人当堂解释 + 独立一处小改动。
 

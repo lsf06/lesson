@@ -205,6 +205,10 @@ SOURCE_LOCATIONS = {
     'camera':  'ESP32-S3-EYE OV2640 @ COM4',
     'gps':     '回放数据-仅供演示（无真实GNSS硬件）',
     'device_inference': 'ESP32-S3-EYE @ COM4',
+    # 2026-11-30：ESP-DL 视觉推理必须与「加速度规则推理」分开存。
+    # 原实现两者共用 device_inference 键，5 Hz 的加速度推理每秒写 5 次，
+    # 会立刻覆盖抓拍时算出的 cat/dog 结果，导致能力表把 label=moving 当成「最近一次视觉推理」。
+    'device_vision': 'ESP32-S3-EYE @ COM4 (ESP-DL)',
 }
 
 def init_source_states_db():
@@ -239,7 +243,7 @@ def _seed_source_states():
     """Ensure all 4 sources have a row, populated with demo data for GPS."""
     conn = get_db()
     c = conn.cursor()
-    for src in ['sensor', 'network', 'camera', 'gps', 'device_inference']:
+    for src in ['sensor', 'network', 'camera', 'gps', 'device_inference', 'device_vision']:
         c.execute('INSERT OR IGNORE INTO source_states (source_name, status, source_location) VALUES (?,?,?)',
                   (src, 'not_attempted', SOURCE_LOCATIONS.get(src, '')))
     # GPS: seed with demo replay data so it's visible immediately
@@ -1292,7 +1296,8 @@ def api_capture_image():
                 'label_scope': 'cat/dog —— 非本课程场景标签，仅作"目标端真实推理已接入"的证据',
                 'image': fname,
             }
-            update_source_state('device_inference', 'success', json.dumps(dev_payload, ensure_ascii=False),
+            # 写独立源 device_vision（不用 device_inference，否则会被 5 Hz 加速度规则覆盖）
+            update_source_state('device_vision', 'success', json.dumps(dev_payload, ensure_ascii=False),
                                 observation_time=datetime.now().strftime('%Y-%m-%dT%H:%M:%S'),
                                 receive_time=datetime.now().isoformat())
             log.info('DEV_INFER: label=%s score=%.4f ms=%d model=%s (on-device ESP-DL)',
@@ -2073,7 +2078,8 @@ capabilities = [
         "location": "near_edge",
         "offline_available": True,
         "status": "available",
-        "note": "近端边缘规则推理 + 设备端加速度规则推理已接入，目标设备视觉模型验收待补"
+        "note": "本周指「画面可用性判定」：由近端边缘规则/云端模型完成；"
+                "设备端视觉模型（ESP-DL cat/dog）已接入但标签非课程场景标签，见下一行"
     },
     {
         "name": "设备端加速度规则推理",
@@ -2128,16 +2134,18 @@ def api_capabilities():
         conn = get_db()
         row = conn.execute(
             "SELECT latest_value, last_observation_time, status FROM source_states "
-            "WHERE source_name='device_inference'").fetchone()
+            "WHERE source_name='device_vision'").fetchone()
         conn.close()
-        if row:
+        # 只有「真的跑过一次」才算：种子行是 status=not_attempted / latest_value=NULL，
+        # 不能因为表里有行就报 available（否则会显示「最近一次：None（None）」）。
+        if row and row['latest_value'] and (row['status'] or '') == 'success':
             dev_info = {
                 'latest_value': row['latest_value'],
                 'observation_time': row['last_observation_time'],
                 'status': row['status'],
             }
     except Exception as e:
-        log.warning('capabilities: 读取 device_inference 失败 %s', e)
+        log.warning('capabilities: 读取 device_vision 失败 %s', e)
     for cap in capabilities:
         if cap["name"] == "云端大模型推理":
             cap["status"] = "fallback" if OFFLINE_MODE else "available"
@@ -2150,6 +2158,9 @@ def api_capabilities():
                                % (str(dev_info.get('latest_value'))[:120], dev_info.get('observation_time')))
             else:
                 cap["status"] = "not_attempted"
+                cap["note"] = ("ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；"
+                               "尚未收到过板端视觉推理结果（device_vision 无有效记录）；"
+                               "标签集 cat/dog，非本课程场景标签")
     return jsonify({
         "success": True,
         "offline_mode": OFFLINE_MODE,

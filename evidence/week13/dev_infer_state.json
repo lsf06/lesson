@@ -1,0 +1,16 @@
+{
+  "db": "week1314",
+  "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week13_14_15_edge_inference\\server\\sensor_data.db",
+  "exists": true,
+  "at": "2026-12-09T09:08:07",
+  "sql": "SELECT source_name, status, last_observation_time, substr(latest_value,1,200) AS val FROM source_states WHERE source_name='device_inference'",
+  "rows": [
+    {
+      "source_name": "device_inference",
+      "status": "success",
+      "last_observation_time": "2026-11-30T16:32:21",
+      "val": "{\"label\": \"moving\", \"source\": \"device\", \"computed_at\": \"2026-11-30 16:32:21\"}"
+    }
+  ],
+  "row_count": 1
+}

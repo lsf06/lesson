@@ -1,0 +1,50 @@
+{
+  "mode": "collect",
+  "collect1": {
+    "asr": {
+      "duration_s": 2.56,
+      "elapsed_s": 0.741,
+      "model": "vosk-small-cn",
+      "ok": true,
+      "reason": "",
+      "saved": "asr_20261130_112128.wav",
+      "text": "重新采集一次"
+    },
+    "success": true
+  },
+  "collect2": {
+    "asr": {
+      "duration_s": 2.56,
+      "elapsed_s": 0.741,
+      "model": "vosk-small-cn",
+      "ok": true,
+      "reason": "",
+      "saved": "asr_20261130_112128.wav",
+      "text": "重新采集一次"
+    },
+    "cancelled": true,
+    "lateSuccessLeak": false,
+    "tail": " 按住说话\n⏳\n⏹ 停止"
+  },
+  "marks": [
+    "submit",
+    "first_response",
+    "task_complete",
+    "submit",
+    "cancel_click",
+    "late_cancelled"
+  ],
+  "chatTail": "EgoLink DevBench group01_esp32s3eye\nSERVER: 11:21:35\nDEVICE: 11:21:23\n⚡ 5\n🔬 采集一次最新数据\n未发起\n按键: 远端已确认\n◈ Oscilloscope (Acc X/Y/Z)\nBUFFER: 132 pts\n◈ Real-Time Acceleration\nQMA6100P\nAX\n-0.75\nm/s²\nAY\n0.37\nm/s²\nAZ\n-1.04\nm/s²\n◈ 3D Device Attitude\nPitch / Roll\nACCEL\nAX\nAX\nAZ\nAZ\nPITCH (X)\n16.1°\nROLL (Y)\n144.2°\nDEVICE ID\ngroup01_esp32s3eye\nRECORDS\n22\nQMA6100P 3-Axis Accelerometer\n● STALE\n🔮 自然语言查询\n📥 采集\n👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"\n🙋 重新采集一次\n✅ 采集成功！设备 group01_esp32s3eye 已上报：\n　AX=-0.75　AY=0.36　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:18\n　🔖 request_id: 20261130_112129_5A5454\n🙋 重新采集一次重生\n⏹ 已取消 — 回到空闲状态\n🎤 待机\n🎤 按住说话\n⏳\n⏹ 停止",
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ],
+  "log": [
+    "+5.6s asr={\"duration_s\":2.56,\"elapsed_s\":0.741,\"model\":\"vosk-small-cn\",\"ok\":true,\"reason\":\"\",\"saved\":\"asr_20261130_112128.wav\",\"text\":\"重新采集一次\"}",
+    "+7.1s collect1 done, success=true",
+    "+10.3s asr={\"duration_s\":2.56,\"elapsed_s\":0.741,\"model\":\"vosk-small-cn\",\"ok\":true,\"reason\":\"\",\"saved\":\"asr_20261130_112128.wav\",\"text\":\"重新采集一次\"}",
+    "+10.9s cancel clicked",
+    "+22.9s after cancel newTail=\" 按住说话\\n⏳\\n⏹ 停止\"",
+    "+22.9s lateSuccessLeak=false"
+  ]
+}

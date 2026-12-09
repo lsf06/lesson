@@ -18,12 +18,47 @@ import { stats } from '../report.mjs';
 
 const execFileAsync = promisify(execFile);
 
-/* headless Chrome 没有音频设备，用一个可观测的 speechSynthesis shim 记录播报调用 */
+/* headless Chrome 没有音频设备，用一个可观测的 TTS shim 记录播报调用。
+ *
+ * 2026-12-09 修正：第5/6周的真实播报链路是 `POST /api/tts` → `new Audio(url).play()`，
+ * speechSynthesis 只作为服务端 TTS 失败时的回退（见 week6 index.html 的 window.speakText）。
+ * 原 shim 只统计 speechSynthesis.speak，所以在 headless 里永远数到 0 次，
+ * 「只播放了 1 次 TTS」这条断言必然 FAIL——这是**度量口径过时**，不是功能缺失。
+ * 现在两条路径都计数：__tts.speaks 统一记一次「真的播报了一次」。
+ */
 const TTS_SHIM = `
 (() => {
-  window.__tts = { speaks: [], cancels: 0 };
+  window.__tts = { speaks: [], cancels: 0, viaServerTts: 0, viaSpeechSynthesis: 0, serverTtsCalls: 0 };
+  // ① 真实链路：new Audio(url).play() —— 包一层 Audio，记录每次真实播放
+  const RealAudio = window.Audio;
+  window.Audio = function (src) {
+    const a = new RealAudio(src);
+    const realPlay = a.play.bind(a);
+    a.play = function () {
+      window.__tts.viaServerTts++;
+      window.__tts.speaks.push({ text: '[server-tts] ' + String(src || ''), at: performance.now() });
+      // headless 下真实音频可能因自动播放策略 reject，吞掉异常但仍算「发起过播放」
+      try { const p = realPlay(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ }
+      // 模拟播放结束，让 onended 回调（页面靠它回到待机态）能触发
+      setTimeout(() => { try { a.onended && a.onended(); } catch (e) {} }, 40);
+      return Promise.resolve();
+    };
+    return a;
+  };
+  window.Audio.prototype = RealAudio.prototype;
+  // ② 统计 /api/tts 请求次数（服务端合成是否被调用），不改变响应
+  const realFetch = window.fetch;
+  window.fetch = function (u, opt) {
+    try {
+      const url = typeof u === 'string' ? u : (u && u.url) || '';
+      if (/\\/api\\/tts(\\?|$)/.test(url)) window.__tts.serverTtsCalls++;
+    } catch (e) { /* ignore */ }
+    return realFetch.apply(this, arguments);
+  };
+  // ③ 回退链路：speechSynthesis.speak
   const fake = {
     speak(u) {
+      window.__tts.viaSpeechSynthesis++;
       window.__tts.speaks.push({ text: (u && u.text) || '', at: performance.now() });
       setTimeout(() => { try { u && u.onstart && u.onstart(); } catch (e) {} }, 5);
       setTimeout(() => { try { u && u.onend && u.onend(); } catch (e) {} }, 40);
@@ -97,7 +132,7 @@ const CLEAR = `
 (() => {
   if (window.__uiPerf) window.__uiPerf.marks.length = 0;
   if (window.__probe) { window.__probe.enterAt = null; window.__probe.chatMutations.length = 0; window.__probe.statusMutations.length = 0; }
-  if (window.__tts) { window.__tts.speaks.length = 0; window.__tts.cancels = 0; }
+  if (window.__tts) { window.__tts.speaks.length = 0; window.__tts.cancels = 0; window.__tts.viaServerTts = 0; window.__tts.viaSpeechSynthesis = 0; window.__tts.serverTtsCalls = 0; }
   return true;
 })()
 `;
@@ -109,6 +144,7 @@ const READ = `
   chat: window.__probe ? window.__probe.chatMutations : [],
   status: window.__probe ? window.__probe.statusMutations : [],
   tts: window.__tts ? window.__tts.speaks : [],
+  ttsKind: window.__tts ? { viaServerTts: window.__tts.viaServerTts, viaSpeechSynthesis: window.__tts.viaSpeechSynthesis, serverTtsCalls: window.__tts.serverTtsCalls } : null,
   cancels: window.__tts ? window.__tts.cancels : 0,
   chatText: [...document.querySelectorAll('#chat-log .chat-msg')].map((e) => e.className + ' | ' + e.innerText),
   stopDisabled: (document.getElementById('stop-btn') || {}).disabled,
@@ -129,7 +165,8 @@ export const uiCase = {
   meta: {
     '被测路径': '文字输入框 #nlp-input -> 回车 -> POST /api/nlp（页面自身状态机，未改业务逻辑）',
     '页面埋点': '模板新增 15 行 uiPerfMark 埋点（performance.now 时间轴），业务逻辑 0 改动',
-    'TTS': 'headless 无声卡，speechSynthesis 用 shim 记录调用（只影响播报状态文案，不影响测点时延）',
+    'TTS': 'headless 无声卡。真实链路是 POST /api/tts → new Audio(url).play()，shim 包一层 Audio 统计「真正播放次数」，' +
+           '同时统计 speechSynthesis 回退路径（2026-12-09 修正：原 shim 只统计 speechSynthesis，导致次数恒为 0）',
     '设备条件': '本机没有 ESP32，采集类意图会走满服务端 10s 轮询后返回「设备无响应」',
   },
 
@@ -283,18 +320,25 @@ export const uiCase = {
       await page.type('#nlp-input', '帮我采集一次', { pressEnter: true });
       await page.waitFor('document.getElementById("voice-status").innerText.indexOf("执行中") >= 0', { timeoutMs: 10000, label: '长任务执行中' });
       await sleepMs(1000);
+      // 2026-12-09 修：原断言在**整段聊天记录**里搜「设备无响应」，会把取消之前就已合法返回的
+      // 更早超时消息也算作「旧任务的迟到结果」——这是断言口径错，不是隔离失效。
+      // 改为只检查「提交第二个任务之后新增的那几条消息」。
+      const chatCountBeforeStale = await page.count('#chat-log .chat-msg');
       await page.type('#nlp-input', '查看最新数据', { pressEnter: true });
       await page.waitFor('(() => { const m = (window.__uiPerf && window.__uiPerf.marks) || []; return m.filter((x) => x.name === "task_complete").length >= 1; })()', { timeoutMs: 20000, intervalMs: 50, label: '第二个任务完成' });
-      rec.step('长任务进行中提交第二个任务（查询）', '收到第二个任务的 task_complete 埋点');
+      rec.step('长任务进行中提交第二个任务（查询）', '收到第二个任务的 task_complete 埋点；基线消息数=' + chatCountBeforeStale);
       await sleepMs(12000);
       const stale = await page.evaluate(READ);
       fs.writeFileSync(path.join(rec.outDir, 'stale_chat_state.json'), JSON.stringify(stale, null, 2), 'utf8');
-      const staleChat = stale.chatText.join('\n');
+      const staleChatAll = stale.chatText.join('\n');
+      const staleChatNew = stale.chatText.slice(chatCountBeforeStale).join('\n');   // 只看第二个任务之后新增的消息
       const staleMarks = stale.marks.map((m) => m.name);
       rec.assert('被后发任务顶替的旧任务返回 stale 并被忽略（埋点 stale_ignored）', staleMarks.includes('stale_ignored'), JSON.stringify(staleMarks));
-      rec.assert('旧任务的迟到结果没有出现在聊天区', !/设备无响应|采集成功/.test(staleChat), staleChat.slice(-300));
-      rec.assert('新任务的回复正常渲染', /最新数据/.test(staleChat), staleChat.slice(-200));
-      rec.assert('整个 stale 场景只播放了 1 次 TTS（只播新任务回复）', stale.tts.length === 1, 'speak 次数=' + stale.tts.length);
+      rec.assert('旧任务的迟到结果没有出现在聊天区（只看第二个任务之后新增的消息）', !/设备无响应|采集成功/.test(staleChatNew), '新增消息=' + (staleChatNew || '(无)').slice(-300));
+      rec.assert('新任务的回复正常渲染', /最新数据/.test(staleChatAll), staleChatAll.slice(-200));
+      rec.assert('整个 stale 场景只播放了 1 次 TTS（只播新任务回复）', stale.tts.length === 1,
+        'speak 次数=' + stale.tts.length + '（服务端 /api/tts 调用 ' + ((stale.ttsKind && stale.ttsKind.serverTtsCalls) || 0) + ' 次，' +
+        '真正播放 ' + ((stale.ttsKind && stale.ttsKind.viaServerTts) || 0) + ' 次，回退 speechSynthesis ' + ((stale.ttsKind && stale.ttsKind.viaSpeechSynthesis) || 0) + ' 次）');
     }
 
     // ── 6. 语音入口（SpeechRecognition shim）：只代表前端状态机时延 ──

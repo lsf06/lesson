@@ -2,9 +2,9 @@
 
 - 用例 ID：`week14_offline`
 - 结论：**PASS**（断言 17 条，失败 0 条）
-- 运行开始：2026-11-30T01:24:52.932Z（耗时 1.4 s）
+- 运行开始：2026-12-09T01:48:32.332Z（耗时 1.2 s）
 - 被测地址：http://127.0.0.1:5014/
-- 服务进程：python -u -c "import app; app.app.run(...port=5014)" (PID 34028)
+- 服务进程：python -u -c "import app; app.app.run(...port=5014)" (PID 50960)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 断网态注入方式：启动服务时 ENABLE_CLOUD_INFER=false（app.py:1915-1931 的既有开关，等价于无可用云端），非拔网线
@@ -15,21 +15,21 @@
 
 | # | 断言 | 结果 | 证据 / 详情 |
 | :-- | :-- | :-- | :-- |
-| 1 | /api/offline_status 报告 offline_mode=true | PASS | {"banner_text":"云端大模型不可用：已切换至本地安全推理","cloud_available":false,"offline_mode":true} |
-| 2 | cloud_available=false 且 banner_text 非空 | PASS | banner_text="云端大模型不可用：已切换至本地安全推理" |
+| 1 | /api/offline_status 报告 offline_mode=true | PASS | {"banner_text":"云端大模型不可用：已切换至本地安全推理 \| ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90）","cloud_available":false,"device_cache":{"capacity":90,"count":0,"device_id":"group01_esp32s3eye","drops":18,"full":false,"receive_time":"2026-11-30T16:47:20.696760"},"offline_mode":true,"server_received":635} |
+| 2 | cloud_available=false 且 banner_text 非空 | PASS | banner_text="云端大模型不可用：已切换至本地安全推理 \| ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90）" |
 | 3 | 离线横幅 class 含 visible | PASS | class=offline-banner visible |
 | 4 | 横幅在视口中真实可见（宽高 > 0 且 display 非 none） | PASS | {"w":1420,"h":34,"display":"block"} |
-| 5 | 横幅文案说明已切到本地推理 | PASS | ⚠️ 云端大模型不可用：已切换至本地安全推理 |
+| 5 | 横幅文案说明已切到本地推理 | PASS | ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90，数据未丢失的部分已按原始时间补传） \| ⚠️ 云端大模型不可用：已切换至本地安全推理 \| ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90） |
 | 6 | 补传注入工具返回 PASS（recovered + simulated） | PASS | PASS: 2 行均为 delivery_status=recovered + data_origin=simulated |
-| 7 | /api/history 中存在 data_origin=simulated + delivery_status=recovered 的行 | PASS | 行数=19，延迟(s)=[45,46,47,45,46,47] |
-| 8 | 补传行的「原始观测时刻」与「补传接收时刻」相差 >= 30s（本地缓存后才送达） | PASS | delays=[45,46,47,45,46,47] |
-| 9 | 多源卡片显示「📦 已接收（补传）+ 原始时间」（= 本地缓存时的观测时刻） | PASS | 📦 已接收（补传） 原始时间：2026-11-30T09:24:53.620415 |
-| 10 | 多源卡片同时显示数据年龄（⏱ x秒前 / x分x秒前） | PASS | ["6分21秒前 [已过期]","55秒前","45798分18秒前 [已过期]","刚刚","47秒前 [已过期]"] |
+| 7 | /api/history 中存在 data_origin=simulated + delivery_status=recovered 的行 | PASS | 行数=8，延迟(s)=[45,46,45,46,45,46] |
+| 8 | 补传行的「原始观测时刻」与「补传接收时刻」相差 >= 30s（本地缓存后才送达） | PASS | delays=[45,46,45,46,45,46] |
+| 9 | 多源卡片显示「📦 已接收（补传）+ 原始时间」（= 本地缓存时的观测时刻） | PASS | 📦 已接收（补传） 原始时间：2026-12-09T09:48:32 |
+| 10 | 多源卡片同时显示数据年龄（⏱ x秒前 / x分x秒前） | PASS | ["41分14秒前 [已过期]","12541分13秒前 [已过期]","16分45秒前 [已过期]","","58781分57秒前 [已过期]","刚刚","47秒前 [已过期]"] |
 | 11 | 历史表出现「📦 补传」徽章 | PASS | [{"cls":"origin-badge rec","text":"📦 补传"},{"cls":"origin-badge rec","text":"📦 补传"},{"cls":"origin-badge rec","text":"📦 补传"}] |
 | 12 | 补传行同时标注「🧪 注入样例」（诚实标注，未冒充真机） | PASS | [{"cls":"origin-badge sim","text":"🧪 注入样例"},{"cls":"origin-badge sim","text":"🧪 注入样例"},{"cls":"origin-badge sim","text":"🧪 注入样例"}] |
-| 13 | [注入] 实时上行被服务端判为 delivery_status=live 并返回 ok | PASS | {"server_time":"2026-11-30 09:24:54","status":"ok"} |
-| 14 | /api/history 同时存在 live 与 recovered 两种投递状态的注入行（双状态数据源） | PASS | live=3 / recovered=19 |
-| 15 | 收到实时上行后卡片显示「✅ 已接收（实时）」（与补传态互斥切换） | PASS | ❓ device_inference ✅ 正常 📊 值: computed_at=2026-11-30 09:24:54 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4 |
+| 13 | [注入] 实时上行被服务端判为 delivery_status=live 并返回 ok | PASS | {"server_time":"2026-12-09 09:48:33","status":"ok"} |
+| 14 | /api/history 同时存在 live 与 recovered 两种投递状态的注入行（双状态数据源） | PASS | live=4 / recovered=8 |
+| 15 | 收到实时上行后卡片显示「✅ 已接收（实时）」（与补传态互斥切换） | PASS | 🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-09 09:48:33 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4 |
 | 16 | 同一页面既呈现过「补传」也呈现过「实时」两种投递状态（双状态渲染已验证） | PASS | {"补传":true,"实时":true} |
 | 17 | 整个过程无 JS 控制台错误 | PASS | 0 条 |
 
@@ -37,23 +37,23 @@
 
 | 指标 | 值 | 备注 |
 | :-- | :-- | :-- |
-| 资源加载 error 日志数（含 favicon 404，仅记录） | 1 条 |  |
+| 资源加载 error 日志数（含 favicon 404，仅记录） | 0 条 |  |
 
 ## 截图
 
-- `evidence/week14/01_offline_banner.png`（70923 B）
-- `evidence/week14/02_sources_backfill_card.png`（140737 B）
-- `evidence/week14/03_history_backfill_badges.png`（216208 B）
-- `evidence/week14/04_sources_live_card.png`（138449 B）
+- `evidence/week14/01_offline_banner.png`（63259 B）
+- `evidence/week14/02_sources_backfill_card.png`（145566 B）
+- `evidence/week14/03_history_backfill_badges.png`（223269 B）
+- `evidence/week14/04_sources_live_card.png`（147585 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +4 ms | 2026-11-30T01:24:52.936Z | /api/offline_status | {"banner_text":"云端大模型不可用：已切换至本地安全推理","cloud_available":false,"offline_mode":true} |
-| +347 ms | 2026-11-30T01:24:53.279Z | 读取离线横幅 | offline-banner visible \| ⚠️ 云端大模型不可用：已切换至本地安全推理 \| {"w":1420,"h":34,"display":"block"} |
-| +658 ms | 2026-11-30T01:24:53.590Z | 运行 tools/backfill_fixture.py |  \| PASS: 2 行均为 delivery_status=recovered + data_origin=simulated \| 注意：这是状态注入结果，前端会显示「🧪 注入样例」标记；实物断网补传仍未验证。 \|  |
-| +1136 ms | 2026-11-30T01:24:54.068Z | [注入] 实时上行 | status=200 {"server_time":"2026-11-30 09:24:54","status":"ok"} |
+| +4 ms | 2026-12-09T01:48:32.336Z | /api/offline_status | {"banner_text":"云端大模型不可用：已切换至本地安全推理 \| ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90）","cloud_available":false,"device_cache":{"capacity":90,"count":0,"device_id":"group01_esp32s3eye","drops":18,"full":false,"receive_time":"2026-11-30T16:47:20.696760"},"offline_mode":true,"server_received":635} |
+| +155 ms | 2026-12-09T01:48:32.487Z | 读取离线横幅 | offline-banner visible \| ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90，数据未丢失的部分已按原始时间补传） \| ⚠️ 云端大模型不可用：已切换至本地安全推理 \| ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90） \| {"w":1420,"h":34,"display":"block"} |
+| +397 ms | 2026-12-09T01:48:32.729Z | 运行 tools/backfill_fixture.py |  \| PASS: 2 行均为 delivery_status=recovered + data_origin=simulated \| 注意：这是状态注入结果，前端会显示「🧪 注入样例」标记；实物断网补传仍未验证。 \|  |
+| +904 ms | 2026-12-09T01:48:33.236Z | [注入] 实时上行 | status=200 {"server_time":"2026-12-09 09:48:33","status":"ok"} |
 
 ## 说明 / 数据来源标注
 

@@ -1,0 +1,64 @@
+==============================================================================
+第13周 目标端视觉推理（device_vision）与加速度规则（device_inference）隔离验证
+时间: 2026-12-09 09:07:16
+库  : D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+==============================================================================
+
+[环境] 服务已启动 http://127.0.0.1:5017
+[环境] 源码关键点：
+        'device_vision'                               出现 4 次
+        update_source_state('device_vision'           出现 1 次
+        WHERE source_name='device_vision'             出现 1 次
+[环境] 代码已按修复版运行: 是
+
+------------------------------------------------------------------------------
+阶段 A：/api/upload 写入加速度规则推理（label=moving），模拟 5 Hz 连发 3 次
+------------------------------------------------------------------------------
+  upload#1 -> HTTP 200 {'server_time': '2026-12-09 09:07:18', 'status': 'ok'}
+  upload#2 -> HTTP 200 {'server_time': '2026-12-09 09:07:18', 'status': 'ok'}
+  upload#3 -> HTTP 200 {'server_time': '2026-12-09 09:07:18', 'status': 'ok'}
+  [库] device_inference = {"source_name": "device_inference", "status": "success", "last_observation_time": "2026-12-09T09:07:18", "latest_value": "{\"label\": \"moving\", \"source\": \"device\", \"computed_at\": \"2026-12-09 09:07:18\"}"}
+  [库] device_vision    = {"source_name": "device_vision", "status": "not_attempted", "last_observation_time": null, "latest_value": null}
+  判据 A1 加速度推理写入 device_inference = moving : PASS
+
+------------------------------------------------------------------------------
+阶段 B：/api/capture_image 写入 ESP-DL 视觉推理（label=cat / score=0.7341 / 3310ms）
+------------------------------------------------------------------------------
+  上传图片 1828 B
+  capture_image -> HTTP 200 {'filename': 'capture_20261209_090719.jpg', 'message': 'image saved', 'success': True}
+  [库] device_vision    = {"source_name": "device_vision", "status": "success", "last_observation_time": "2026-12-09T09:07:19", "latest_value": "{\"label\": \"cat\", \"score\": 0.7341, \"infer_ms\": 3310, \"model\": \"catdog_mobilenet_v2\", \"framework\": \"ESP-DL (esp32-s3, on-device)\", \"label_scope\": \"cat/dog —— 非本课程场景标签，仅作\\\"目标端真实推理已接入\\\"的证据\", \"image\": \"capture_20261209_090719.jpg\"}"}
+  判据 B1 ESP-DL 结果写入 device_vision 且 label=cat : PASS
+
+------------------------------------------------------------------------------
+阶段 C：修复前的缺陷复现点 —— 再连发 10 次加速度推理，检查 device_vision 是否被覆盖
+------------------------------------------------------------------------------
+  [库] device_inference 现在 = {"label": "moving", "source": "device", "computed_at": "2026-12-09 09:07:21"}
+  [库] device_vision    现在 = {"label": "cat", "score": 0.7341, "infer_ms": 3310, "model": "catdog_mobilenet_v2", "framework": "ESP-DL (esp32-s3, on-d
+  判据 C1 10 次加速度写入后 device_vision 仍是 cat（未被覆盖）: PASS
+
+------------------------------------------------------------------------------
+阶段 D：/api/capabilities 的「目标端视觉推理（ESP-DL）」条目
+------------------------------------------------------------------------------
+  HTTP 200
+  条目: {"location": "device", "name": "目标端视觉推理（ESP-DL）", "note": "ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{\"label\": \"cat\", \"score\": 0.7341, \"infer_ms\": 3310, \"model\": \"catdog_mobilenet_v2\", \"framework\": \"ESP-DL (esp32-s3, on-d（2026-12-09T09:07:19）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据", "offline_available": true, "status": "available"}
+  判据 D1 能力表 status=available : PASS
+  判据 D2 note 的"最近一次"是 cat 而非 moving : PASS
+
+==============================================================================
+结果汇总
+==============================================================================
+  PASS A1 加速度推理写入 device_inference=moving
+  PASS B1 ESP-DL 写入 device_vision=cat
+  PASS C1 10 次加速度后用 device_vision 未被覆盖
+  PASS D1 能力表 status=available
+  PASS D2 能力表"最近一次"为 cat（不再是 moving）
+  ---- 5/5 PASS ----
+
+说明：
+  1. 本脚本走真实 HTTP（自起 Flask 子进程），落库后用 sqlite3 直读，不经过服务端自述；
+  2. 阶段 C 是缺陷复现点：修复前 device_vision 不存在，写入都进 device_inference，
+     "最近一次"会变回 moving；修复后两键分离，视觉结果保持 cat；
+  3. 本脚本只证明"状态不会被错配覆盖"，不重新跑板端 ESP-DL 推理；
+     板端 8 次真实推理记录见 evidence/week13/device_infer_20261130.txt；
+  4. 测试前后对 device_inference / device_vision 两行做了快照与还原。
+==============================================================================

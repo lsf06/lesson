@@ -1,56 +1,52 @@
-# 用例证据：第13周仪表盘真实渲染（ECharts canvas / 数值卡片 / 无 JS 错误）
+# 用例证据：第13周能力表「目标端视觉推理（ESP-DL）」双状态（未尝试 / 可用）真实渲染
 
-- 用例 ID：`week13_dashboard`
-- 结论：**PASS**（断言 13 条，失败 0 条）
-- 运行开始：2026-11-30T01:19:37.784Z（耗时 0.6 s）
+- 用例 ID：`week13_dev_infer_capability`
+- 结论：**PASS**（断言 14 条，失败 0 条）
+- 运行开始：2026-12-09T01:48:31.665Z（耗时 0.7 s）
 - 被测地址：http://127.0.0.1:5014/
-- 服务进程：python -u -c "import app; app.app.run(...port=5014)" (PID 22328)
+- 服务进程：python -u -c "import app; app.app.run(...port=5014)" (PID 50960)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
-- 数据来源：各周 SQLite 库内历史数据（accelerometer 最新行为 2026-11-02 的实机批次）；不是本次实测
-- 服务启动开关：ENABLE_CLOUD_INFER=false（离线模式注入，见 week14 用例）
+- 被测能力：/api/capabilities 的「目标端视觉推理（ESP-DL）」条目 + 页面能力表渲染
+- 判定逻辑：app.py 读 source_states.device_vision；有 success 记录→available，无→not_attempted
+- 注意：本用例验证「状态判定与渲染链路」两个分支，不重新跑板端推理（真机记录见 device_infer_20261130.txt）
+- 状态还原：阶段 2 注入的记录在 finally 中删除/还原，不影响仓库库文件
 
 ## 断言结果
 
 | # | 断言 | 结果 | 证据 / 详情 |
 | :-- | :-- | :-- | :-- |
-| 1 | 页面标题为设备仪表盘（非错误页） | PASS | title="group01_esp32s3eye \| QMA6100P EgoLink DevBench" |
-| 2 | 页面主体有可见文本（不是空白壳） | PASS | innerText 长度=6425 |
-| 3 | ECharts canvas 存在且有尺寸 | PASS | 1028x736 (css 1028x736) |
-| 4 | canvas 有实际绘制内容（非透明像素占比 > 1%） | PASS | 非透明像素 41235/756608 = 5.45% |
-| 5 | 绘制内容横跨画布（bbox 宽度 > 画布 50%，说明真的画了曲线而不是一角的小点） | PASS | {"minX":25,"maxX":1013,"minY":9,"maxY":718} / canvas 1028x736 |
-| 6 | canvas 颜色数 > 3（画了曲线/网格，而不是纯色块） | PASS | 颜色数=2287 |
-| 7 | ECharts 实例已挂载且 series 有数据点 | PASS | {"ok":true,"series":3,"dataLens":[86,86,86],"xs":86} |
-| 8 | AX/AY/AZ 卡片显示数值文本 | PASS | AX=-0.75 / AY=0.37 / AZ=-1.05 |
-| 9 | 累计记录数卡片显示数字 | PASS | total-records=85 |
-| 10 | 无数据遮罩已隐藏（页面已进入有数据状态） | PASS | no-data-overlay display=none |
-| 11 | 卡片数值与 /api/latest 返回一致（±0.006 四舍五入误差） | PASS | API ax=-0.75 ay=0.37 vs DOM -0.75 / 0.37 |
-| 12 | 无 JS 控制台错误（含未捕获异常） | PASS | console.error / exceptionThrown 共 0 条 |
-| 13 | 数据库中存在与页面同源的加速计行 | PASS | 最新行 id=85 server_time=2026-11-30 09:17:31 |
-
-## 指标 / 时延
-
-| 指标 | 值 | 备注 |
-| :-- | :-- | :-- |
-| JS 控制台错误数 | 0 条 |  |
-| 资源加载 error 日志数（含 favicon 404，仅记录不判定） | 1 条 | [{"source":"network","text":"Failed to load resource: the server responded with a status of 404 (NOT FOUND)","url":"http://127.0.0.1:5014/favicon.ico","t":1796001578089}] |
+| 1 | 阶段1 /api/capabilities 返回 200 | PASS | status=200 |
+| 2 | 阶段1 存在「目标端视觉推理（ESP-DL）」条目 | PASS | name=目标端视觉推理（ESP-DL） |
+| 3 | 阶段1 无记录时 status=not_attempted（不能报 available） | PASS | status=not_attempted |
+| 4 | 阶段1 备注不含 "None"（不能把空值渲染成 None） | PASS | note=ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签 |
+| 5 | 阶段1 页面渲染出该行 | PASS | 目标端视觉推理（ESP-DL）	📟 设备端	✅	未尝试	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签 |
+| 6 | 阶段1 页面状态显示「未尝试」（不能显示「回退」） | PASS | 目标端视觉推理（ESP-DL）	📟 设备端	✅	未尝试	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签 |
+| 7 | 阶段2 有记录时 status=available | PASS | status=available |
+| 8 | 阶段2 该条目 location=device（设备端，不是近端边缘） | PASS | location=device |
+| 9 | 阶段2 备注里"最近一次"是 cat 而非 moving | PASS | note=ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13 |
+| 10 | 阶段2 备注明示标签集 cat/dog 限制 | PASS | ok |
+| 11 | 阶段2 页面状态显示「可用」 | PASS | 目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobi |
+| 12 | 阶段2 页面标注运行位置为设备端 | PASS | 目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobi |
+| 13 | 阶段2 页面备注写明 cat/dog 标签限制 | PASS | 目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13:06:48）；标签集  |
+| 14 | 无 JS 控制台错误 | PASS | 0 条 |
 
 ## 截图
 
-- `evidence/week13/01_dashboard_full.png`（92504 B）
+- `evidence/week13/w13_dev_infer_capability.png`（82498 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +0 ms | 2026-11-30T01:19:37.784Z | 导航到仪表盘首页 | http://127.0.0.1:5014/ |
-| +260 ms | 2026-11-30T01:19:38.044Z | 页面 load 事件 | 260 ms |
-| +271 ms | 2026-11-30T01:19:38.055Z | ECharts canvas 出现 | 11 ms |
-| +421 ms | 2026-11-30T01:19:38.205Z | 读取 canvas 像素统计 | {"width":1028,"height":736,"cssW":1028,"cssH":736,"pixels":756608,"nonTransparent":41235,"ratioPct":5.45,"colorCount":2287,"bbox":{"minX":25,"maxX":1013,"minY":9,"maxY":718}} |
-| +425 ms | 2026-11-30T01:19:38.209Z | 读取数值卡片 | AX=-0.75 AY=0.37 AZ=-1.05 total=85 |
-| +429 ms | 2026-11-30T01:19:38.213Z | /api/latest | status=200 body={"ax":-0.75,"ay":0.37,"az":-1.05,"device_id":"group01_esp32s3eye","device_time":"2026-11-30 09:17:19","server_time":"2026-11-30 09:17:31"} |
+| +56 ms | 2026-12-09T01:48:31.721Z | 备份 source_states 原值 | {"id":268,"source_name":"device_vision","last_observation_time":null,"last_receive_time":null,"status":"not_attempted","latest_value":null,"source_location":"ESP32-S3-EYE @ COM4 (ESP-DL)","previous_value":null,"previous_observation_time":null,"transmission_status":"live"} |
+| +56 ms | 2026-12-09T01:48:31.721Z | 阶段 1 | 清空 device_vision，模拟「从未跑过板端视觉推理」 |
+| +276 ms | 2026-12-09T01:48:31.941Z | 阶段1 页面该行 | 目标端视觉推理（ESP-DL）	📟 设备端	✅	未尝试	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签 |
+| +276 ms | 2026-12-09T01:48:31.941Z | 阶段 2 | 注入一条 label=cat 的 ESP-DL 记录 |
+| +509 ms | 2026-12-09T01:48:32.174Z | 阶段2 页面该行 | 目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13:06:48）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据 |
+| +665 ms | 2026-12-09T01:48:32.330Z | 还原 device_vision | 已按测试前快照还原 |
 
 ## 说明 / 数据来源标注
 
-- 数值卡片与图表的数字来自本机共享 SQLite 库（最新行 server_time=2026-11-30 09:17:31 / device_time=2026-11-30 09:17:19，见 db_snapshot.json）。该库可能同时被主代理会话的真机联调写入，所以本证据只主张「页面能把库里的数渲染出来」，不主张这些行是本证据运行期间采集的。
-- 页面是真实 Chrome 渲染：canvas 像素统计、series 数据点、DOM 文本都取自页面运行时，不是拼图。
+- 阶段 2 注入的 label=cat 记录只用于验证「有记录→可用」这条渲染分支，不是新的真机数据。板端 8 次真实推理的服务端记录见 evidence/week13/device_infer_20261130.txt。
+- 阶段 1 的「未尝试」验证是 2026-11-30 修复后的行为：修复前前端把 not_attempted 一律显示成「回退」，会把"从没跑过"看成"跑过但降级了"。

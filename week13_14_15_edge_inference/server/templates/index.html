@@ -220,6 +220,7 @@
         .cap-table .offline-no{color:var(--red)}
         .cap-table .status-available{color:var(--green);font-weight:600}
         .cap-table .status-fallback{color:var(--orange);font-weight:600}
+        .cap-table .status-none{color:var(--dim);font-weight:600}
         /* ─── 第13周：source 标签 ─── */
         .source-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:.72em;font-weight:700;margin-left:6px}
         .source-tag.local{background:rgba(88,166,255,.15);color:var(--accent)}
@@ -1550,7 +1551,10 @@ var SOURCE_LABELS = {
     sensor: {icon:'📡', name:'加速度传感器'},
     network:{icon:'🌐', name:'网络连接'},
     camera: {icon:'📷', name:'摄像头'},
-    gps:    {icon:'📍', name:'位置（GPS）'}
+    gps:    {icon:'📍', name:'位置（GPS）'},
+    // 2026-11-30：ESP-DL 视觉推理与「加速度规则推理」已拆成两个独立源
+    device_inference:{icon:'🧮', name:'设备端加速度规则推理'},
+    device_vision:   {icon:'🧠', name:'设备端视觉推理（ESP-DL）'}
 };
 
 function formatAge(seconds) {
@@ -1788,8 +1792,17 @@ function loadCapabilities() {
                                c.location === 'near_edge' ? '🖥️ 近端边缘' : '☁️ 云端';
                 var offIcon = c.offline_available ? '<span class="offline-yes">✅</span>' :
                                                     '<span class="offline-no">❌</span>';
-                var sClass = c.status === 'available' ? 'status-available' : 'status-fallback';
-                var sLabel = c.status === 'available' ? '可用' : '回退';
+                // 三种状态分开映射：原实现把 not_attempted 也显示成「回退」，
+                // 会让「从没跑过」看起来像「跑过但降级了」（2026-11-30 修正）
+                var sMap = {
+                    available:     {cls:'status-available', txt:'可用'},
+                    fallback:      {cls:'status-fallback',  txt:'回退'},
+                    not_attempted: {cls:'status-none',      txt:'未尝试'},
+                    failed:        {cls:'status-fallback',  txt:'失败'}
+                };
+                var sInfo = sMap[c.status] || {cls:'status-fallback', txt:c.status || '未知'};
+                var sClass = sInfo.cls;
+                var sLabel = sInfo.txt;
                 html += '<tr><td><b>' + htmlEsc(c.name) + '</b></td>' +
                     '<td><span class="' + locClass + '">' + locLabel + '</span></td>' +
                     '<td>' + offIcon + '</td>' +

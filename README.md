@@ -42,8 +42,11 @@
 | 14 | 断网告知 + 恢复补传 | ✅ | 同目录（`delivery_status`、`device_cache`、双状态条） | `w14_dual_state.*`、`w14_cache_banner.png`、`evidence/week14/` |
 | 15 | 重复/迟到/过期/不可用 | ✅ | 同目录（幂等、EXPIRED 原始留档、`tools/anomaly_replay.py`） | `w15_anomaly_report.json` |
 | 16 | 体验测试（指标+两轮） | ✅工具 / ⏳真人 | `week16_usability_test/session_tool.py` | 运行 `--analyze` 出表；真实记录待录 |
-| 17 | 个人项目迁移 | ✅迁移 / ⏳本人 | `week17_migration/`（delivery_status 模块+单测）；守护星 `e2ba184` | 单测 8/8、前后对照见 `regression.py` |
-| 18 | 现场验收 | ✅脚本 / ⏳现场 | `week18_acceptance/acceptance_runner.py` | `week18_acceptance/report.json`（3/3 PASS） |
+| 17 | 个人项目迁移 | ✅迁移 / ⏳本人 | `week17_migration/`（可复跑的 delivery_status 模块+8 单测+`regression.py`）<br>`week17_migration_and_fix/`（心率场景迁移方案与仿真，含说明文档） | 单测 8/8、前后对照见 `regression.py`；仿真脚本 `heart_rate_simulator.py` |
+| 18 | 现场验收 | ✅脚本 / ⏳现场 | `week18_acceptance/`（可跑的 `acceptance_runner.py`）<br>`week18_final_acceptance/`（归档与复盘报告） | `week18_acceptance/report.json`（3/3 PASS）；复盘见 `week18_final_acceptance/README.md` |
+
+> **为什么第17、18周各有两个目录**：一个是**可执行代码**（能 `python xxx.py` 复跑），另一个是**归档报告/方案文档**（说明与复盘）。
+> 内容互补、不重复，均属同一周交付；按目录批改时把两者合起来看即为该周完整交付。
 
 ### 2026-11-30 本轮新增/修复（v1.7.0）
 
@@ -1585,7 +1588,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 |---|---|---|
 | **A　实机验证闭环（5 周 + 1 周部分）** | **1 / 2 / 3 / 7 / 14（+15 部分）** | 第1周 2026-11-30 补烧 `week1_periodic_upload` 固件：`STATS ok=154 fail=0`、`POST /api/upload` 285×200、DB 544 行/233 s（§1、`evidence/week01/`）；第2周 `request_id` 160 ms 闭环，2026-11-30 真机点按钮：60 ms 已提交 / 1.06 s 板子接收 / 1.55 s 完成（`evidence/week15/request_flow_20261130.png`）；第3周三态 LCD + ACK + `CANCELLED/cancelled_at`（§3.1、§3.2）；第7周 9,434 B 实拍新图 + SHA256（§7.6），2026-11-30 再次真机 8,721 B 新图（`evidence/week07/`）；第14周 23 条缓存 0 丢失、19 条 `recovered`（§5.1）；第15周 设备端 `Duplicate request_id skipped` + `Task expired, skipped` 实机留证（`evidence/week15/`；乱序/服务不可用仍只有服务端证据，故记「部分」） |
 | **B　缺外部条件（6 周，未完成或部分完成）** | **4 / 5 / 8 / 13 / 16 / 17** | 4：真实模型两轮——本机 `qwen3.8:27b` 3/4、云端 `qwen3.6-flash` 4/4（`evidence/week04/`），但**不是教师授权服务**，且设备离线时采集仍是 TIMEOUT；5：板载麦克风未打通，只有浏览器 Web Speech API，无音频文件；8：视觉已接真实模型 `qwen3.8-max`，实测 6/6（`evidence/week08/`），但仍为**云端**、非端侧；13：云端 `source=cloud` 与断网回退均实测 4/4（`evidence/week13/`），但目标端推理仍无模型；16：同伴测试仅 n=2、无录屏无埋点；17：心率迁移只有设计 + 仿真，无 MAX30102 实物 |
-| **C　代码修复、缺实机证据（6 周）** | **6 / 9 / 10 / 11 / 12 / 18** | 6：取消/结果隔离状态机已用真实浏览器实测（`evidence/week06/`：首次反馈中位 8 ms、慢意图 10.15 s、取消后迟到结果隔离 21/22 断言 PASS）；9：冷却服务端强制已实测，视觉已用**本机真实模型**跑通真机帧→画面不可用→主动询问冷却（`evidence/week09/`）；10/11/12：`observed_at` 分离、三层上下文、偏好注入均已修并自测（UI 已有真实 DOM 证据），但事实源仍是库里既有数据；18：归档与 tag 完成，部分「未验证」项已于 11-02、11-30 补实测 |
+| **C　代码修复、缺实机证据（6 周）** | **6 / 9 / 10 / 11 / 12 / 18** | 6：取消/结果隔离状态机已用真实浏览器实测（`evidence/week06/`：首次反馈中位 **105 ms**（云端 LLM 解析，2026-12-09 最近一次；历次 105–110）、慢意图 10.43 s、取消后迟到结果隔离 **22/22 断言 PASS**；早期 8 ms 为规则引擎路径，两套口径已分开列明）；9：冷却服务端强制已实测，视觉已用**本机真实模型**跑通真机帧→画面不可用→主动询问冷却（`evidence/week09/`）；10/11/12：`observed_at` 分离、三层上下文、偏好注入均已修并自测（UI 已有真实 DOM 证据），但事实源仍是库里既有数据；18：归档与 tag 完成，部分「未验证」项已于 11-02、11-30 补实测 |
 
 > 逐周证据位置与缺口明细见 `Audit_Fix_Report.md` §十二「最终总结」。
 
@@ -1645,7 +1648,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | 端侧轻量模型 | 设备上仍只有 C 阈值规则，`source=local_near_edge` 不是模型 | `.tflite`/`.espdl` + 目标端实测资源 | 13 |
 | 视觉负样本多样性 | ~~只有 1 类全黑/遮挡~~ → **2026-11-30 已补 4 类真实负样本**（全黑/遮挡 1、极暗低对比 1、过曝逆光 4、低锐度雾化 3，n=58 真实帧去重），并给出阈值误伤/漏检计数（`evidence/week08/frame_usability_stats_20261130.md`） | 仍缺**真实运动模糊/局部遮挡**：需人工移动/遮镜头按 `evidence/week08/NEGATIVE_SAMPLE_PROTOCOL.md` 补拍 | 8 |
 | 真实语音链路 | 板载麦克风未打通，走浏览器 Web Speech，无音频文件 | I2S 麦克风 + ASR/TTS | 5、6 |
-| 时延实测数据 | ~~0 条~~ → **2026-11-30 已实测**（`evidence/week06/`：快速意图 6 次中位 8 ms、慢意图 3 次中位 10.15 s；识别器为 shim 时已标注） | 真实麦克风 + 一次真实语音会话 | 6 |
+| 时延实测数据 | **已实测（2026-11-30 首测，2026-12-09 复测校正）**（`evidence/week06/`：快速意图 6 次中位 **105 ms**（云端 LLM 解析，历次 105–110）/ 8 ms（规则引擎路径）、慢意图 3 次中位 **10.43 s**；识别器为 shim 时已标注） | 真实麦克风 + 一次真实语音会话 | 6 |
 | 真实定位源 | 无 GNSS，`source_states.gps = no_fix`，坐标标"回放数据-仅供演示" | GNSS 模块 + NMEA | 10 |
 | 可用性样本 | n=2，无录屏、无埋点，"过期/重复指令"同伴项 NA | ≥8 人 + 固定脚本 + 录屏 | 16 |
 | 心率实物 | 只有 `heart_rate_simulator.py` | MAX30102 + I2C 驱动 | 17 |
@@ -1692,7 +1695,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | week10_sources | 12/12 | 4 张源卡数据年龄 + `[已过期]`；GPS「无有效解（非故障）」且保留陈旧坐标 |
 | week12_prefs | 12/12 | 真实点「稍后」→ 新键+过期时间+v9→v10；恢复默认 → v11 且库里只剩 `_RESET_` |
 | week14_offline | 17/17 | 离线横幅 + `📦已接收(补传)+原始时间` 与 `✅已接收(实时)` 互斥 |
-| week06_voice | 21/22 | 首次反馈中位 **8 ms**（n=6）、慢意图完成 **10.15 s**（服务端 10 s 轮询）、取消后迟到结果全部隔离；1 条 FAIL 是断言把**更早的合法超时消息**误判为迟到结果（已在 `evidence/week06/RERUN_AFTER_FIX_20261130.md` §3 说明，不改产品代码迁就断言） |
+| week06_voice | **22/22** | 首次反馈中位 **105 ms**（n=6，云端 LLM 解析，历次 105–110；规则引擎路径为 8 ms，两套口径已分开）、慢意图完成 **10.43 s**（服务端 10 s 轮询）、取消后迟到结果全部隔离。2026-12-09 修掉 2 条**用例口径**问题（TTS 只统计了已降级为回退的 speechSynthesis；迟到检查误把取消前合法超时消息算进来），详见 `evidence/week06/RERUN_AFTER_FIX_20261130.md` §3 |
 
 ### C.4 部署入口（本地已验证，公网待条件）
 

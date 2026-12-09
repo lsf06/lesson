@@ -1,0 +1,14 @@
+{
+  "tag": "asr_unavailable",
+  "wav": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week5_voice_agent\\server\\static\\audio\\fake_mic_0_query.wav",
+  "status": "⚠️ 识别失败：asr_unavailable",
+  "asr": null,
+  "js_errors": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+    "Failed to load resource: the server responded with a status of 503 (SERVICE UNAVAILABLE)"
+  ],
+  "log": [
+    "2026-11-30T03:20:14.130Z finalStatus=\"⚠️ 识别失败：asr_unavailable\"",
+    "2026-11-30T03:20:14.131Z asr=null"
+  ]
+}

@@ -2,7 +2,7 @@
   "db": "week10",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week10_multi_source_state\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-11-30T09:30:19",
+  "at": "2026-12-09T09:51:23",
   "sql": "SELECT source_name, status, latest_value, previous_value, last_observation_time FROM source_states ORDER BY source_name",
   "rows": [
     {
@@ -24,14 +24,14 @@
       "status": "success",
       "latest_value": "WiFi connected",
       "previous_value": null,
-      "last_observation_time": "2026-10-09T11:38:44.608501"
+      "last_observation_time": "2026-11-30T12:45:25.994093"
     },
     {
       "source_name": "sensor",
       "status": "success",
-      "latest_value": "{\"ax\": -0.73, \"ay\": 0.51, \"az\": -1.06}",
+      "latest_value": "{\"ax\": -0.65, \"ay\": 0.18, \"az\": -1.0}",
       "previous_value": null,
-      "last_observation_time": "2026-10-09T11:10:39"
+      "last_observation_time": "2026-11-30T12:44:33"
     }
   ],
   "row_count": 4
