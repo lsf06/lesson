@@ -68,10 +68,13 @@ HTTPServer(("0.0.0.0",int(os.environ.get("PORT","8000"))),Handler).serve_forever
 
 ## 4. 部署实测：平台侧 Docker 配置 bug 导致必然失败
 
+> **2026-12-09 10:49 补做了一次「排除法」验证（见 §4.1），这是最有力的一次。**
+> 下面的 §4.0 是我第一次上传自己的探测程序的结果，§4.1 是用**平台自带原始示例**的结果。
+
+### 4.0 第一次：上传自己的探测程序
+
 按平台规则上传了自己的探测程序（`server.py`，监听 `0.0.0.0:$PORT`）+ `control/deploy.json`
 `{"action":"start","runtime":"python","entry":"server.py"}`，等待平台轮询。
-
-**结果（两次独立尝试，完全一致）：**
 
 `/status/status.json`：
 ```json
@@ -84,28 +87,84 @@ docker: Error response from daemon: failed to create task for container:
 failed to initialize logging driver: compression cannot be enabled when max file count is 1
 ```
 
-**这是平台（宿主机 Docker 日志驱动）的配置问题，不是提交的代码问题：**
-- 报错发生在 `docker create` 阶段，容器**根本没起来**，所以与 `server.py` 里写了什么无关；
-- 根因是宿主 Docker 的 daemon 配置里 `max-file=1` 与 `compress=true` 同时开启，两者互斥；
-- 重传 `deploy.json` 强制重试 → 同样报错，**稳定复现**，不是偶发；
-- 该账号是 SFTP-only、无 Shell、无 docker 权限，**我无法从账号侧修改 daemon 配置**。
+### 4.1 排除法：用平台自带的原始示例，一个字节都不改
 
-## 5. 现场已还原
+**为什么必须补这一次**：§4.0 里我上传的是自己写的程序，严格说存在「是不是我代码的问题」这个疑点。
+官方说明到手后，我按文档流程严格重做了一遍，把所有变量都排除掉：
+
+| 变量 | 这次怎么控制 |
+|---|---|
+| 程序内容 | **直接用平台自带的 `/workspace/app/server.py`**，不覆盖、不改一个字节（439 B 原件） |
+| 发布配置 | **直接用 `/workspace/control/deploy.example.json` 的原始内容**读出来上传，内容完全相同 |
+| 时间间隔 | 文档要求「每组启动至少间隔 60 秒」→ 等到距上次检查 **>60 s** 才操作 |
+| 上传方式 | 按文档建议：先传 `deploy.json.tmp` 再 `rename` 成 `deploy.json`，避免平台读到半个文件 |
+
+**结果（2026-12-09 10:49:41，状态 `checked_at=1796784581`）：**
+
+```json
+{"group":"group19","checked_at":1796784581,"state":"error","message":"docker start failed (125)"}
+```
+
+```
+docker: Error response from daemon: failed to create task for container:
+failed to initialize logging driver: compression cannot be enabled when max file count is 1
+```
+
+**报错与 §4.0 逐字相同。**
+
+### 4.2 结论：平台侧 Docker 日志驱动配置错误
+
+- **决定性依据**：平台自己的原始示例 + 官方文档流程 + 合规时间间隔 → **仍然报同一个错**。
+  这排除了「上传的代码有问题」「上传方式不对」「重试太频繁」三种可能。
+- 报错发生在 `docker create` 阶段（`failed to create task for container`），
+  即**容器根本没被创建**，容器内跑什么代码与报错无关。
+- 根因：宿主机 Docker daemon 的 `log-opts` 里 `max-file=1` 与 `compress=true` 同时开启，两者互斥。
+- 该账号按官方说明「只能使用 SFTP，不能获得服务器终端或 Docker 管理权限」→ **账号侧无法修改**。
+- 影响面：这是**平台级**问题，理论上**所有组**都会撞上，不只 group19。
+
+## 5. 官方说明里的硬约束（已存档，部署时必须遵守）
+
+官方《各组自助发布使用说明》原件已存档：`evidence/week01/vps_platform_original/PLATFORM_GUIDE_official.md`。
+其中与本仓库部署直接相关、且**会决定能不能跑起来**的条款：
+
+| 约束 | 具体数字/要求 | 对本仓库的影响 |
+|---|---|---|
+| 运行时 | 仅 Node 22 / Python **3.12** / Java 21 JRE，Linux | 本仓库 Flask 服务可用 Python 3.12 |
+| 监听地址 | 必须 `0.0.0.0:8000`，平台注入 `PORT=8000` | 不能用 `127.0.0.1` |
+| 依赖安装 | **服务器不执行 `pip install`**，第三方依赖须本地准备成 Linux/py3.12 随包依赖 | 本仓库 `requirements.txt`（flask 等）**需要预先打包**，这是上线前必须做的实际工作 |
+| 容量 | app+data+control 合计 **256 MiB** 独立文件系统，元数据也计入 | 不能塞大量图片/视频/录音 |
+| 内存/CPU | 初始 **384 MiB**、**0.25 核**、最多 64 进程/线程、临时盘 32 MiB | 本仓库多线程 Flask + 视觉推理**可能超限**，需实测 |
+| 外网 | 应用**不能主动访问外网**；外部 AI 服务调用需申请开放 | **第4/8/9/13 周的云端 LLM/VLM 在平台上跑不通**（除非申请开放） |
+| 子路径 | 前端部署在 `/groups/<账号>/` 下，资源与 API 必须用**相对路径**，不能写 `/api/...` | 本仓库页面里写死 `/api/...` 的地方**都要改** |
+| 路径前缀 | 服务收到的请求路径**已去掉** `/groups/<账号>/` 前缀 | 后端路由不用带前缀 |
+| 数据目录 | 程序内路径是 `/data`（不是 `/workspace/data`） | 数据库路径要改成 `/data/xxx.db` |
+| 更新流程 | 改 `stop` → 等停止 → 传新文件 → 改 `start`；**两次启动间隔 ≥60 s** | 我第二次重试只等 35 s，**不规范**，已在 §4.1 按规范重做 |
+| 数据持久 | 发布只替换程序，**不自动清空 `/data`**，不承诺备份 | 需自行备份 |
+| ESP32 接入 | 每组建自己的设备 API；设备请求也要带 Basic 认证或申请独立凭据 | 固件里的地址/凭据要换成本组的 |
+
+> **重要提醒（诚实）**：上述约束里，「不能访问外网」和「384 MiB / 0.25 核」这两条，
+> 会让本仓库**第4/8/9/13 周的云端模型路径在平台侧不可用**，第13周的本地大模型也大概率超内存。
+> 也就是说：即使 Docker 配置修好了，**也不是把现在的代码直接传上去就能全功能跑**，
+> 还需要一轮改造（依赖打包、相对路径、数据目录 `/data`、模型调用降级）。
+> 这一步等平台能起容器后再做，现在做没有意义（无法验证）。
+
+## 6. 现场已还原
 
 为避免把测试残留留在平台上，已完整还原：
-- `app/server.py` 恢复为平台原始 439 B 内容；
+- `app/server.py` 恢复为平台原始 439 B 内容（§4.1 那次本来就没动过它）；
 - 删除我自己上传的 `control/deploy.json`（原目录只有 `deploy.example.json`）；
 - `data/` 仍为空；
-- 已核对：`app=['server.py']`、`control=['deploy.example.json']`、`data=[]`。
+- 已核对：`app=['server.py']`、`control=['deploy.example.json']`、`data=[]`；
+- 平台状态回到 `state=waiting`（无部署请求）。
 
-## 6. 结论（第1周 / 第18周）
+## 7. 结论（第1周 / 第18周）
 
 | 项 | 状态 | 说明 |
 |---|---|---|
 | 板端 → 本地 Flask → 平台 `POST /api/data` | ✅ **A 真机闭环** | 2026-11-30 已验（id=2464…，`/api/me` rows=290） |
 | 平台账号可 SFTP 读写 `/workspace` | ✅ **新证实** | 本次实测，认证成功且可写 |
 | 平台部署机制已摸清 | ✅ **新证实** | `control/deploy.json` + `app/server.py` + 监听 `0.0.0.0:8000` |
-| **网页真正上线可访问** | ❌ **被平台 bug 阻塞** | `docker start failed (125)`，Docker 日志驱动 `max-file=1` 与 `compress` 互斥，两次复现，账号侧无法修 |
+| **网页真正上线可访问** | ❌ **被平台 bug 阻塞** | `docker start failed (125)`，Docker 日志驱动 `max-file=1` 与 `compress` 互斥；**用平台自带原始示例、按官方流程、间隔>60s 仍复现**，账号侧无法修 |
 
 **给教师的一句话**：这套平台的部署入口是通的（SFTP + `control/deploy.json`），
 但宿主机 Docker 的日志驱动配置有误（`compression cannot be enabled when max file count is 1`），

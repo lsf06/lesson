@@ -8,9 +8,28 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.9.1
-previous: v1.9.0
+version: v1.9.2
+previous: v1.9.1
 released: 2026-12-09
+changes_since_v1_9_1:
+  - 收到官方《各组自助发布使用说明》（已存档 evidence/week01/vps_platform_original/PLATFORM_GUIDE_official.md），
+    按官方流程**重做了一次排除法验证**，结论加强：
+    · 用**平台自带的 app/server.py 原件（439 B，一个字节不改）** + **deploy.example.json 原始内容**发布
+    · 遵守文档要求「每组启动至少间隔 60 秒」→ 等到距上次检查 >60s 才操作
+    · 按文档建议「先传 deploy.json.tmp 再 rename」，避免平台读到半个文件
+    · 结果（10:49:41, checked_at=1796784581）仍是 state=error / docker start failed (125)，
+      runtime.log 报错与上次**逐字相同**：compression cannot be enabled when max file count is 1
+    → 这排除了「我上传的代码有问题」「上传方式不对」「重试太频繁」三种可能，
+      定死为**平台侧 Docker 日志驱动配置错误**（log-opts 的 max-file=1 与 compress=true 互斥），
+      且按官方说明账号「不能获得 Docker 管理权限」→ 账号侧无法修，需管理员改 daemon
+  - 自我更正：第一次重试只等了 35s，不符合文档「≥60s」要求，方式不规范；
+    已在 §4.1 按官方流程重做，并把这个疏漏写进文档
+  - 新增 §5「官方说明里的硬约束」：把会决定能否跑起来的条款逐条列出（仅 py3.12、不执行 pip install、
+    384 MiB / 0.25 核、**应用不能主动访问外网**、前端须用相对路径、程序内数据目录是 /data 而非
+    /workspace/data、两次启动间隔≥60s、不自动备份…），并如实指出：
+    **即使 Docker 修好，第4/8/9/13 周的云端模型路径在平台侧也跑不通**（不能访问外网），
+    第13周本地大模型大概率超 384 MiB；还需一轮改造（依赖打包、相对路径、/data、模型降级）才能上线
+  - 章节重编号（原 §5/§6 与新增 §5 重复）
 changes_since_v1_9_0:
   - **更正一个错误结论**：2026-11-30 记的「VPS 账号是平台 API 账号、不是 SSH 账号，所以网页部署做不到」
     是**错的**。用教师给的完整凭据（含密码）重测：SSH 认证**成功**，但账号被限制为 SFTP-only
