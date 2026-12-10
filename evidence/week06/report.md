@@ -2,9 +2,9 @@
 
 - 用例 ID：`week06_clarify`
 - 结论：**PASS**（断言 18 条，失败 0 条）
-- 运行开始：2026-12-10T06:24:24.667Z（耗时 36.7 s）
+- 运行开始：2026-12-10T06:30:16.534Z（耗时 36.7 s）
 - 被测地址：http://127.0.0.1:5006/
-- 服务进程：python -u -c "import app; app.app.run(...port=5006)" (PID 48240)
+- 服务进程：python -u -c "import app; app.app.run(...port=5006)" (PID 40268)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 被测能力：大纲第6周「有限多轮任务上下文」+「澄清、重新输入」
@@ -48,13 +48,13 @@
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +145 ms | 2026-12-10T06:24:24.812Z | 第1轮（含糊） | {"reply":"🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。","state":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1}} |
-| +256 ms | 2026-12-10T06:24:24.923Z | 第2轮（补设备） | {"reply":"🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？","state":{"intent":null,"kind":"intent","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":2}} |
-| +365 ms | 2026-12-10T06:24:25.032Z | 第3轮（补动作 → 执行） | {"tool":"tool_query_latest","state":{"in_giveup_cooldown":false,"pending":false}} |
-| +11784 ms | 2026-12-10T06:24:36.451Z | 场景2（放弃 → 冷却） | {"giveupReason":"clarify_in_giveup_cooldown","state":{"in_giveup_cooldown":true,"pending":false}} |
-| +23129 ms | 2026-12-10T06:24:47.796Z | 场景3（改主意 → 完整句） | {"tool":"tool_query_latest","state":{"in_giveup_cooldown":false,"pending":false}} |
-| +23244 ms | 2026-12-10T06:24:47.911Z | 场景4（越界设备） | {"reply":"⛔ 设备 \"group99_fake\" 不在白名单中。仅支持：group01_e","state":{"in_giveup_cooldown":false,"pending":false}} |
-| +36692 ms | 2026-12-10T06:25:01.359Z | 场景5（TTL） | {"t1":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1},"t2":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":42.8,"ttl_s":45,"turns":1}} |
+| +138 ms | 2026-12-10T06:30:16.672Z | 第1轮（含糊） | {"reply":"🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。","state":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1}} |
+| +248 ms | 2026-12-10T06:30:16.782Z | 第2轮（补设备） | {"reply":"🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？","state":{"intent":null,"kind":"intent","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":2}} |
+| +352 ms | 2026-12-10T06:30:16.886Z | 第3轮（补动作 → 执行） | {"tool":"tool_query_latest","state":{"in_giveup_cooldown":false,"pending":false}} |
+| +11759 ms | 2026-12-10T06:30:28.293Z | 场景2（放弃 → 冷却） | {"giveupReason":"clarify_in_giveup_cooldown","state":{"in_giveup_cooldown":true,"pending":false}} |
+| +23115 ms | 2026-12-10T06:30:39.649Z | 场景3（改主意 → 完整句） | {"tool":"tool_query_latest","state":{"in_giveup_cooldown":false,"pending":false}} |
+| +23232 ms | 2026-12-10T06:30:39.766Z | 场景4（越界设备） | {"reply":"⛔ 设备 \"group99_fake\" 不在白名单中。仅支持：group01_e","state":{"in_giveup_cooldown":false,"pending":false}} |
+| +36668 ms | 2026-12-10T06:30:53.202Z | 场景5（TTL） | {"t1":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1},"t2":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":42.8,"ttl_s":45,"turns":1}} |
 
 ## 说明 / 数据来源标注
 

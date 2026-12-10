@@ -1,7 +1,7 @@
 EgoLink DevBench group01_esp32s3eye
 SERVER: 14:07:37
 DEVICE: 14:07:23
-⚡ 5
+⚡ 等待指令
 🔬 采集一次最新数据
 未发起
 按键: 远端已确认
@@ -10,7 +10,7 @@ DEVICE: 14:07:23
 🤖 自然语言助手
 📜 数据历史
 ◈ Oscilloscope (Acc X/Y/Z)
-BUFFER: 111 pts
+BUFFER: 110 pts
 ◈ Real-Time Acceleration
 QMA6100P
 AX

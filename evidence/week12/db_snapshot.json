@@ -2,14 +2,14 @@
   "db": "week12",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week12_feedback_preferences\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-10T14:27:10",
+  "at": "2026-12-10T14:33:15",
   "sql": "SELECT id, preference_key, preference_value, config_version, expires_at FROM user_preferences ORDER BY id DESC LIMIT 6",
   "rows": [
     {
-      "id": 40,
+      "id": 42,
       "preference_key": "_RESET_",
       "preference_value": "reset",
-      "config_version": 24,
+      "config_version": 26,
       "expires_at": null
     }
   ],

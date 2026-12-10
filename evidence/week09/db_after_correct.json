@@ -2,7 +2,7 @@
   "db": "week9",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-10T14:27:00",
+  "at": "2026-12-10T14:33:06",
   "sql": "SELECT id, model_label, model_score, human_corrected_label, corrected_at FROM vision_results WHERE id=43",
   "rows": [
     {
@@ -10,7 +10,7 @@
       "model_label": "画面不可用",
       "model_score": 0.99,
       "human_corrected_label": "画面可用（人工纠正）",
-      "corrected_at": "2026-12-10T14:27:00.816488"
+      "corrected_at": "2026-12-10T14:33:06.240490"
     }
   ],
   "row_count": 1

@@ -2,9 +2,9 @@
 
 - 用例 ID：`week11_context_layers`
 - 结论：**PASS**（断言 25 条，失败 0 条）
-- 运行开始：2026-12-10T06:27:04.705Z（耗时 0.5 s）
+- 运行开始：2026-12-10T06:33:10.124Z（耗时 0.6 s）
 - 被测地址：http://127.0.0.1:5011/
-- 服务进程：python -u -c "import app; app.app.run(...port=5011)" (PID 43856)
+- 服务进程：python -u -c "import app; app.app.run(...port=5011)" (PID 39136)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 数据来源：库内既有 source_states（gps 为「无有效解」演示态 + 回放坐标；camera 为历史批次）
@@ -22,7 +22,7 @@
 | 4 | 原始观测至少 4 个源（sensor/network/camera/gps） | PASS | 源=["camera","gps","network","sensor"] |
 | 5 | gps 原始观测处于「无有效解」态（no_fix 或历史残留 failed，均非 success） | PASS | status=failed（当前库内值，见下方落库核对） |
 | 6 | 每个源都带 observation_time（原始观测时间，不用接收时间冒充） | PASS | [["camera","2026-10-10T09:27:07.664168"],["gps","2026-10-10T09:14:26.015703"],["network","2026-11-30T12:46:05.689210"],["sensor","2026-10-10T09:27:00"]] |
-| 7 | 每个源都带 age_seconds（数据年龄可计算） | PASS | [["camera",5288397],["gps",5289158.7],["network",870059],["sensor",5288404.7]] |
+| 7 | 每个源都带 age_seconds（数据年龄可计算） | PASS | [["camera",5288762.5],["gps",5289524.1],["network",870424.4],["sensor",5288770.1]] |
 | 8 | 派生状态含 is_moving（由加速度幅值判定） | PASS | is_moving=静止 |
 | 9 | 派生状态含 accel_magnitude（判定依据可核对，不是黑箱结论） | PASS | accel_magnitude=1.383 |
 | 10 | 派生状态区分 position_trustworthy（位置是否可信） | PASS | position_trustworthy=false |
@@ -44,18 +44,18 @@
 
 ## 截图
 
-- `evidence/week11/01_context_three_layers.png`（101795 B）
+- `evidence/week11/01_context_three_layers.png`（103009 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +5 ms | 2026-12-10T06:27:04.710Z | /api/context | status=200 keys=["derived_states","interaction","raw_observations","success"] |
-| +5 ms | 2026-12-10T06:27:04.710Z | 派生状态 | {"accel_magnitude":1.383,"camera_usable":false,"is_moving":"静止","position_trustworthy":false} |
-| +5 ms | 2026-12-10T06:27:04.710Z | 已知事实 | [{"fact":"当前可能静止","observed_at":"09:27:00","source":"规则推断"}] |
-| +5 ms | 2026-12-10T06:27:04.710Z | 待确认项 | [{"item":"当前位置","reason":"GPS 无有效解，非故障"},{"item":"画面内容","reason":"画面不可用"}] |
-| +324 ms | 2026-12-10T06:27:05.029Z | 页面三个块 | ["📊 原始观测","✅ 已知事实","❓ 待确认信息"] |
-| +476 ms | 2026-12-10T06:27:05.181Z | gps 落库明细 | {"status":"failed","obs":"2026-10-10T09:14:26.015703","value":"无有效解，非故障"} |
+| +7 ms | 2026-12-10T06:33:10.131Z | /api/context | status=200 keys=["derived_states","interaction","raw_observations","success"] |
+| +7 ms | 2026-12-10T06:33:10.131Z | 派生状态 | {"accel_magnitude":1.383,"camera_usable":false,"is_moving":"静止","position_trustworthy":false} |
+| +7 ms | 2026-12-10T06:33:10.131Z | 已知事实 | [{"fact":"当前可能静止","observed_at":"09:27:00","source":"规则推断"}] |
+| +7 ms | 2026-12-10T06:33:10.131Z | 待确认项 | [{"item":"当前位置","reason":"GPS 无有效解，非故障"},{"item":"画面内容","reason":"画面不可用"}] |
+| +330 ms | 2026-12-10T06:33:10.454Z | 页面三个块 | ["📊 原始观测","✅ 已知事实","❓ 待确认信息"] |
+| +551 ms | 2026-12-10T06:33:10.675Z | gps 落库明细 | {"status":"failed","obs":"2026-10-10T09:14:26.015703","value":"无有效解，非故障"} |
 
 ## 说明 / 数据来源标注
 

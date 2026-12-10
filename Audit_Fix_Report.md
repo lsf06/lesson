@@ -5,6 +5,23 @@
 > 判定口径：只看三类证据 —— **代码、接口实测输出、数据库原始字段**。口头描述、设计文档、单张截图不算证据。
 > 本报告只写两件事：(1) 已在代码或接口上验证过的；(2) 明确标注「补不上」的。
 
+> ### ⚠️ 时效声明（2026-12-10 补）
+>
+> 本报告是 **2026-10-29 的审计快照**，价值在于「当时发现了什么、怎么修的」。
+> 之后又有多轮改造，因此：
+>
+> 1. **文中的代码行号（如 `week8/server/app.py:957`）已全部失效**——文件后续有增删，行号整体位移。
+>    要核对现状请按**符号**搜索，例如 `grep -n "ENABLE_MOCK_VISION\s*=" week8_vision_feedback/server/app.py`
+>    （现为第 1000 行，且已改成 `not (bool(VLM_MODEL) and _OPENAI_AVAILABLE)` 这个**条件量**）。
+> 2. **文中「视觉为 MOCK / 无真实云端 / 端侧非模型」等结论已被推翻**，现状请看：
+>    - 真实云端视觉：`evidence/week08/vlm_cloud_cases_20261130.txt`（6/6）、`evidence/week08/assertions.json`（人工纠正 18/18）
+>    - 真实云端语言：`evidence/week04/llm_cloud_cases_20261127.txt`、`evidence/week13/cloud_infer_cases_20261127.txt`
+>    - 板端真 ESP-DL 模型：`evidence/week13/device_infer_20261130.txt`（8 次，`label=cat`，3299–3346 ms）
+>    - 第1周网页真上公网：`evidence/week01/VPS_LIVE_20261210.md`
+>    - 浏览器取证全量：`node tools/ui_evidence/run.mjs all` → 12 用例 / 196 断言
+> 3. `_mock_infer()` 函数**仍在代码里**，但只在「没配 `VLM_MODEL`」时才会走到；
+>    配了真实模型就走 `_real_infer()`，失败返回 502 并落 `status='failed'`，不会拿 mock 冒充真结果。
+
 ---
 
 ## 摘要

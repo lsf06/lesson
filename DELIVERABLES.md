@@ -1,7 +1,14 @@
 # 18 周交付物清单（提交与迁移对照）
 
-> 版本：v1.7.0（2026-11-30）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
+> 版本：**v1.9.5**（2026-12-10）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
 > 用途：老师/AI 按周核对「当堂验证点 → 代码 → 证据 → 复跑命令」。**未完成项如实列出，不编造**。
+>
+> **一条命令复跑全部浏览器取证**（12 个用例 / 196 条断言，零 npm 依赖，只需本机 Chrome）：
+> ```powershell
+> node tools\ui_evidence\run.mjs all          # 全量
+> node tools\ui_evidence\run.mjs week8        # 只跑某周
+> node tools\ui_evidence\run.mjs --list       # 看有哪些用例
+> ```
 
 ## 0. 通用启动方式
 
@@ -23,9 +30,9 @@ powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 9    # 起第9
 | 3 | 按键触发→本地确认→远端显示→回应/取消；无远端证据不显示"已收到" | `week3_key_feedback/` | `evidence/week3/`（81 文件） | ✅ |
 | 4 | "查看上次数据"保留旧时间；"重新采集"等新结果；越界/含糊有处理 | `week4_nlp_agent/` | `evidence/week04/LLM_REAL_DEVICE_20261130.md` | ✅（非教师端点） |
 | 5 | 录音→识别→任务→播报；无声/识别失败/超时都有反馈 | `week5_voice_agent/`（`/api/asr` Vosk、`/api/tts` SAPI） | `server/static/audio/`（WAV）、README 第5周 | ✅（电脑麦克风） |
-| 6 | 取消后迟到结果不重新播报/触发；新任务不被旧结果覆盖 | `week6_voice_interaction/`（`/api/cancel`、生成令牌） | `evidence/week06/RERUN_AFTER_FIX_20261130.md` | ✅ |
+| 6 | 取消后迟到结果不重新播报/触发；新任务不被旧结果覆盖；含糊要能追问 | `week6_voice_interaction/`（`/api/cancel`、生成令牌、`/api/clarify_state` 多轮澄清） | `evidence/week06/RERUN_AFTER_FIX_20261130.md`（时延 22/22）、`evidence/week06/assertions.json`（澄清 18/18） | ✅ |
 | 7 | 本次采集≠上次图；采集中/成功/遮挡/失败状态明确；最少保留 | `week7_image_capture/`（`/api/capture_image`、保留策略） | `evidence/week07/`、`static/w7_case.*`、`w7_fail.*` | ✅ |
-| 8 | 结构化结果 + 低分/未知反馈 + 重新采集 + 人工纠正；分数不写成正确率 | `week8_vision_feedback/`（真实 VLM、`/api/correct_label`） | `evidence/week08/`、`static/w8_case.*`、`w8_uncertain.*` | ✅ |
+| 8 | 结构化结果 + 低分/未知反馈 + 重新采集 + 人工纠正；分数不写成正确率 | `week8_vision_feedback/`（真实 VLM、`/api/correct_label`） | `evidence/week08/`、`static/w8_case.*`、`w8_uncertain.*`；**人工纠正浏览器级 18/18**：`evidence/week08/assertions.json`、`correction_triple.json` | ✅（纠正已浏览器级验证；模型对错未校验） |
 | 9 | 画面不可用→主动问；拒绝后不反复打扰；误判可纠正 | `week9_proactive_inquiry/` | `evidence/week09/`、`static/w9_event_dedupe.*`、`w9_retake.*` | ✅ |
 | 10 | 各来源独立状态与数据年龄；补传按原始时间；GNSS no_fix 不写故障 | `week10_multi_source_state/` | `evidence/week10/`、`static/w10_sources.*` | 🟡（无 GNSS，回放标注） |
 | 11 | 原始观测/已知事实/待确认三层；保留规则版本；遮挡不算危险 | `week11_context_engine/`（`/api/context`） | `evidence/week11/`、`static/w11_context.*` | ✅ |
@@ -69,8 +76,9 @@ python week18_acceptance/acceptance_runner.py
 | 目录 | 内容 |
 |---|---|
 | `evidence/week01…week15/` | 各周真机/真实模型/浏览器原始记录（md/json/png/txt） |
-| `evidence/ui_evidence/` | Chrome CDP 真实 DOM 断言与截图 |
-| 各周 `server/static/w*.json/png` | 本轮 2026-11-30 新增证据（w7–w15） |
+| `evidence/ui_evidence/` | Chrome CDP 真实 DOM 断言与截图；`summary.md` 是最近一次全量结果（12 用例 / 196 断言） |
+| 各周 `server/static/w*.json/png` | 2026-11-30 新增证据（w7–w15） |
+| `evidence/week01/VPS_LIVE_20261210.md` | 第1周网页真上线的完整现场（含三份文件 SHA256、12/12 断言、两个残留问题） |
 | `week16_usability_test/data/` | 测试记录（运行时生成，默认不入库） |
 | `week18_acceptance/report.json` | 现场验收报告（3 用例） |
 
@@ -80,4 +88,12 @@ python week18_acceptance/acceptance_runner.py
 2. 第13周物理拔网线（现有为配置注入）；第14周 4G 切换（无双链路设备）；
 3. 第15周真实抓包重放（现为 HTTP 注入，已标注）；
 4. 硬件未到货：GNSS、MAX30102、板载 I2S 麦克风、守护星雷达/门磁 → 相关指标"未测"；
-5. VPS 公网托管（平台无 SSH/静态托管）、教师授权模型端点（现用商用网关）。
+5. ~~VPS 公网托管（平台无 SSH/静态托管）~~ **→ 2026-12-10 已解决（仅第1周）**：
+   第1周网页已在课程平台真上线，`http://123.58.43.162/groups/linsufan/` HTTP 200、
+   `state: running`、12 次上传入 200、ECharts 32 点、无头 Chrome 12/12 PASS
+   （`evidence/week01/VPS_LIVE_20261210.md`）。**但其它周的 Flask 版仍上不去**——
+   平台没有 flask 且**不执行 `pip install`**、前端须用相对路径、数据目录是 `/data`、
+   **应用不能主动访问外网**（第4/8/9/13 周的云端模型因此跑不通）。
+   仍需外部条件的：**教师授权模型端点**（现用商用网关，另额度已于 11-30 耗尽）；
+6. 第8周模型判断的**对错**未校验（需人工标注基准，本仓库没有）；若干视觉任务的负样本
+   只有 58 帧、场景单一，阈值未校准 → 不等于准确率。

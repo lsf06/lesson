@@ -2,7 +2,7 @@
   "db": "week9",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-10T14:26:58",
+  "at": "2026-12-10T14:33:04",
   "sql": "SELECT id, event_key, model_label, model_score, user_action, human_corrected_label FROM vision_results ORDER BY id DESC LIMIT 5",
   "rows": [
     {

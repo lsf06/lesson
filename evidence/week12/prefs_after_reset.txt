@@ -1,4 +1,4 @@
 toast: 已恢复默认
-version: v24
+version: v26
 list:
 ⚙️ _RESET_ = reset
