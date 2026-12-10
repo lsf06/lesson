@@ -1,86 +1,64 @@
-# 用例证据：第6周 文字入口时延实测（>=5 次）+ 取消后迟到结果隔离
+# 用例证据：第6周 有限多轮澄清：补槽位后真的执行、答不上来会放弃、不困住用户
 
-- 用例 ID：`week06_voice_latency`
-- 结论：**PASS**（断言 22 条，失败 0 条）
-- 运行开始：2026-12-10T05:43:54.556Z（耗时 63.2 s）
+- 用例 ID：`week06_clarify`
+- 结论：**PASS**（断言 18 条，失败 0 条）
+- 运行开始：2026-12-10T06:13:35.256Z（耗时 36.8 s）
 - 被测地址：http://127.0.0.1:5006/
-- 服务进程：python -u -c "import app; app.app.run(...port=5006)" (PID 48080)
+- 服务进程：python -u -c "import app; app.app.run(...port=5006)" (PID 21940)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
-- 被测路径：文字输入框 #nlp-input -> 回车 -> POST /api/nlp（页面自身状态机，未改业务逻辑）
-- 页面埋点：模板新增 15 行 uiPerfMark 埋点（performance.now 时间轴），业务逻辑 0 改动
-- TTS：headless 无声卡。真实链路是 POST /api/tts → new Audio(url).play()，shim 包一层 Audio 统计「真正播放次数」，同时统计 speechSynthesis 回退路径（2026-12-09 修正：原 shim 只统计 speechSynthesis，导致次数恒为 0）
-- 设备条件：本机没有 ESP32，采集类意图会走满服务端 10s 轮询后返回「设备无响应」
+- 被测能力：大纲第6周「有限多轮任务上下文」+「澄清、重新输入」
+- 被测接口：POST /api/nlp（文字入口）、GET /api/clarify_state（观测待澄清槽位）
+- 代码位置：week6_voice_interaction/server/app.py：pending_clarify / _clarify_slot_from_text / _clarify_peek / _clarify_giveup
+- 为什么补：原实现只做单轮歧义追问，用户回答后接不上上文，属于功能缺失
+- TTL 与上限：CLARIFY_TTL_S=45s、CLARIFY_MAX_TURNS=2、放弃后冷却 10s
+- 未覆盖：语音说补充句（headless 无麦克风，用文字代替）；多设备选择；真实等满 45s 过期
 
 ## 断言结果
 
 | # | 断言 | 结果 | 证据 / 详情 |
 | :-- | :-- | :-- | :-- |
-| 1 | 页面真实渲染（文字输入框 / 语音按钮 / 聊天区齐全） | PASS | innerText 长度=452 |
-| 2 | 快速意图（查询）6 次都拿到「首次反馈 + 任务完成」两个测点 | PASS | [[311,311],[108,108],[103.4,103.4],[99.9,100],[101,101],[100.2,100.2]] |
-| 3 | 慢意图（采集）3 次都记录到完整测点 | PASS | [10338.8,10457.2,10469.7] |
-| 4 | 无设备时采集类回复是「设备无响应」而不是伪造成功 | PASS | ["chat-msg error \| ⏰ 设备无响应，采集失败。\n　request_","chat-msg error \| ⏰ 设备无响应，采集失败。\n　request_","chat-msg error \| ⏰ 设备无响应，采集失败。\n　request_"] |
-| 5 | (a) 首次反馈：快速意图 6 次样本中位数 < 1000ms（本机 localhost） | PASS | 中位=102.2ms |
-| 6 | (b) 任务完成：慢意图 3 次样本中位数 >= 9000ms（服务端 10s 轮询未连设备） | PASS | 中位=10457.2ms |
-| 7 | 取消后页面出现「已取消」提示 | PASS | chat-msg user \| 🙋 帮我采集一次 \| chat-msg error \| ⏹ 已取消 — 回到空闲状态 |
-| 8 | 取消后本轮没有被渲染出「采集成功」 | PASS | 本轮新增消息=chat-msg user \| 🙋 帮我采集一次 chat-msg error \| ⏹ 已取消 — 回到空闲状态 |
-| 9 | 取消后 TTS 没有被迟到结果触发（speak 调用数未增加） | PASS | cancel 前 0 次，13s 后 0 次 |
-| 10 | 取消后 #stop-btn 回到 disabled（前端状态机回到空闲） | PASS | stop-btn.disabled=true |
-| 11 | 取消路径下没有 task_complete 埋点（任务没有被当成完成） | PASS | ["submit","cancel_click","late_cancelled"] |
-| 12 | 取消场景无 JS 控制台错误 | PASS | [] |
-| 13 | 取消后服务端 /api/nlp 仍可用（未死锁） | PASS | 正常返回 |
-| 14 | 「迟到结果到达后被丢弃」端到端可验证（需要服务端把迟到结果正常返回） | PASS | 埋点 ["submit","cancel_click","late_cancelled"] |
-| 15 | 被后发任务顶替的旧任务返回 stale 并被忽略（埋点 stale_ignored） | PASS | ["submit","submit","first_response","task_complete","stale_ignored"] |
-| 16 | 旧任务的迟到结果没有出现在聊天区（只看第二个任务之后新增的消息） | PASS | 新增消息=chat-msg user \| 🙋 查看最新数据 chat-msg bot \| 📡 设备 group01_esp32s3eye 最新数据： 　AX=-0.75　AY=0.37　AZ=-1.04 　📅 设备时间：2026-11-30 11:21:23 　⏱ 服务器时间：2026-11-30 11:21:35 |
-| 17 | 新任务的回复正常渲染 | PASS |  \| ⏹ 已取消 — 回到空闲状态 chat-msg user \| 🙋 帮我采集一次 chat-msg user \| 🙋 查看最新数据 chat-msg bot \| 📡 设备 group01_esp32s3eye 最新数据： 　AX=-0.75　AY=0.37　AZ=-1.04 　📅 设备时间：2026-11-30 11:21:23 　⏱ 服务器时间：2026-11-30 11:21:35 |
-| 18 | 整个 stale 场景只播放了 1 次 TTS（只播新任务回复） | PASS | speak 次数=1（服务端 /api/tts 调用 1 次，真正播放 1 次，回退 speechSynthesis 0 次） |
-| 19 | 语音路径已注入 SpeechRecognition shim（headless 无麦克风） | PASS | SpeechRecognition 是注入的 shim（headless 无麦克风），本段时延只代表前端状态机 |
-| 20 | 语音入口能走完 识别->提交->完成 状态机 | PASS | ["submit","first_response","task_complete"] |
-| 21 | 语音识别结果进入聊天区（用户消息） | PASS | ["chat-msg bot \| 👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"","chat-msg user \| 🙋 查看最新数据","chat-msg bot \| 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35"] |
-| 22 | 真实 HTTP 往返能取到 200 + completed 响应 | PASS | [{"s":200,"ts":"completed","ms":111.79},{"s":200,"ts":"completed","ms":117.05},{"s":200,"ts":"completed","ms":108.25}] |
+| 1 | 页面真实渲染（澄清能力挂在同一个 /api/nlp 上） | PASS | 找到 #nlp-input |
+| 2 | 含糊输入被识别，并明确追问「缺哪个设备」 | PASS | reply=🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。 \| reason=clarify_need_device |
+| 3 | 追问后进入待澄清状态，且带上 TTL / 追问次数 | PASS | {"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1} |
+| 4 | 补充设备后**接上了上文**（不是重新问设备），转而确认动作 | PASS | reply=🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？ \| reason=clarify_need_intent |
+| 5 | 槽位从「缺设备」切换为「缺意图」，追问次数累加 | PASS | {"intent":null,"kind":"intent","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":2} |
+| 6 | 补完意图后**真的执行了查询**（tool_used 有值），不是又问一遍 | PASS | tool_used=tool_query_latest \| reply=📭 设备 group01_esp32s3eye 暂无数据。 |
+| 7 | 任务完成后待澄清槽位被清空（不残留到下一句） | PASS | {"in_giveup_cooldown":false,"pending":false} |
+| 8 | 场景2 起点：再次进入待澄清 | PASS | clarify_need_device |
+| 9 | 连续答不上来 → 追问到上限明确放弃（给出可照做的说法） | PASS | reason=clarify_giveup \| reply=🙏 追问 2 次仍未确认，先回到空闲。可以直接说「查最新数据」或「重新采集一次」。 |
+| 10 | 放弃后槽位清空（不再 pending） | PASS | {"in_giveup_cooldown":true,"pending":false} |
+| 11 | 放弃冷却期内说听不懂的话 → **不再自动追问**（这才是真放弃） | PASS | reason=clarify_in_giveup_cooldown \| reply=🙏 我没听懂这句。可以再说清楚一点，例如「查最新数据」或「重新采集一次」。 |
+| 12 | 冷却期内也不新开待澄清槽位 | PASS | {"in_giveup_cooldown":true,"pending":false} |
+| 13 | 场景3 起点：进入待澄清（缺设备） | PASS | {"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1} |
+| 14 | 待澄清时直接说完整句 → 当新任务执行（不被旧槽位干扰） | PASS | tool_used=tool_query_latest \| reply=📭 设备 group01_esp32s3eye 暂无数据。 |
+| 15 | 旧槽位被覆盖清空 | PASS | {"in_giveup_cooldown":false,"pending":false} |
+| 16 | 越界设备立即拒绝（白名单校验先于澄清） | PASS | reply=⛔ 设备 "group99_fake" 不在白名单中。仅支持：group01_esp32s3eye。 |
+| 17 | 拒绝后不残留待澄清槽位 | PASS | {"in_giveup_cooldown":false,"pending":false} |
+| 18 | 待澄清有有效期（TTL>0 且剩余时间真实递减，不会把很久以后的一句硬接上文） | PASS | t1=45s → t2=42.8s (ttl=45s) |
 
 ## 指标 / 时延
 
 | 指标 | 值 | 备注 |
 | :-- | :-- | :-- |
-| (a) 首次反馈 · 快速意图 | n=6 中位 102.2 / 最小 99.9 / 最大 311 ms | 样本=[99.9,100.2,101,103.4,108,311] |
-| (b) 任务完成 · 快速意图 | n=6 中位 102.2 / 最小 100 / 最大 311 ms | 样本=[100,100.2,101,103.4,108,311] |
-| (a) 首次反馈 · 慢意图(采集) | n=3 中位 10457.2 / 最小 10338.8 / 最大 10469.7 ms | 样本=[10338.8,10457.2,10469.7] |
-| (b) 任务完成 · 慢意图(采集) | n=3 中位 10457.2 / 最小 10338.8 / 最大 10469.7 ms | 样本=[10338.8,10457.2,10469.7] |
-| 浏览器侧 HTTP 往返 /api/nlp（Network.loadingFinished） | n=6 中位 101.1 / 最小 99 / 最大 305.1 ms | 样本=[99,99.2,99.7,102.4,106.9,305.1] |
-| (语音 shim) 提交->首次反馈 | 238.3 ms | 识别器为 shim，仅代表前端状态机 |
-| (语音 shim) 提交->任务完成 | 238.3 ms | 识别器为 shim，仅代表前端状态机 |
-| 真实 HTTP 往返 /api/nlp（Python 客户端，含服务端处理） | n=3 中位 111.8 / 最小 108.3 / 最大 117.1 ms | ["📡 设备 group01_esp32s3eye 最新数据：","📡 设备 group01_esp32s3eye 最新数据：","📡 设备 group01_esp32s3eye 最新数据："] |
-
-## 截图
-
-- `evidence/week06/01_text_latency_chat.png`（72807 B）
-- `evidence/week06/02_cancel_state.png`（64332 B）
-- `evidence/week06/03_voice_path_shim.png`（77082 B）
+| 待澄清 TTL | 45 s | CLARIFY_TTL_S；追问上限 2 次 |
+| TTL 递减（2.2s 观测） | 2.2 s | 应≈2.2 |
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +1498 ms | 2026-12-10T05:43:56.054Z | 文字查询 #1 | 首次反馈=311ms 完成=311ms HTTP=305.1ms |
-| +1677 ms | 2026-12-10T05:43:56.233Z | 文字查询 #2 | 首次反馈=108ms 完成=108ms HTTP=106.9ms |
-| +1848 ms | 2026-12-10T05:43:56.404Z | 文字查询 #3 | 首次反馈=103.4ms 完成=103.4ms HTTP=102.4ms |
-| +2021 ms | 2026-12-10T05:43:56.577Z | 文字查询 #4 | 首次反馈=99.9ms 完成=100ms HTTP=99ms |
-| +2201 ms | 2026-12-10T05:43:56.757Z | 文字查询 #5 | 首次反馈=101ms 完成=101ms HTTP=99.7ms |
-| +2371 ms | 2026-12-10T05:43:56.927Z | 文字查询 #6 | 首次反馈=100.2ms 完成=100.2ms HTTP=99.2ms |
-| +12808 ms | 2026-12-10T05:44:07.364Z | 文字采集 #1 | 首次反馈=10338.8ms 完成=10338.8ms |
-| +23374 ms | 2026-12-10T05:44:17.930Z | 文字采集 #2 | 首次反馈=10457.2ms 完成=10457.2ms |
-| +33906 ms | 2026-12-10T05:44:28.462Z | 文字采集 #3 | 首次反馈=10469.7ms 完成=10469.7ms |
-| +35404 ms | 2026-12-10T05:44:29.960Z | 点击 #stop-btn 取消 | +1231ms 后点击；页面出现取消文案 |
-| +48683 ms | 2026-12-10T05:44:43.239Z | 取消后探测 /api/nlp | 6s 内正常返回 |
-| +49974 ms | 2026-12-10T05:44:44.530Z | 长任务进行中提交第二个任务（查询） | 收到第二个任务的 task_complete 埋点；基线消息数=22 |
-| +62637 ms | 2026-12-10T05:44:57.193Z | 语音入口（shim） | {"a_firstFeedbackMs":238.3,"b_taskCompleteMs":238.3,"marks":["submit","first_response","task_complete"],"chatText":["chat-msg bot \| 👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"","chat-msg user \| 🙋 查看最新数据","chat-msg bot \| 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35"]} |
+| +156 ms | 2026-12-10T06:13:35.412Z | 第1轮（含糊） | {"reply":"🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。","state":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1}} |
+| +269 ms | 2026-12-10T06:13:35.525Z | 第2轮（补设备） | {"reply":"🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？","state":{"intent":null,"kind":"intent","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":2}} |
+| +379 ms | 2026-12-10T06:13:35.635Z | 第3轮（补动作 → 执行） | {"tool":"tool_query_latest","state":{"in_giveup_cooldown":false,"pending":false}} |
+| +11837 ms | 2026-12-10T06:13:47.093Z | 场景2（放弃 → 冷却） | {"giveupReason":"clarify_in_giveup_cooldown","state":{"in_giveup_cooldown":true,"pending":false}} |
+| +23201 ms | 2026-12-10T06:13:58.457Z | 场景3（改主意 → 完整句） | {"tool":"tool_query_latest","state":{"in_giveup_cooldown":false,"pending":false}} |
+| +23316 ms | 2026-12-10T06:13:58.572Z | 场景4（越界设备） | {"reply":"⛔ 设备 \"group99_fake\" 不在白名单中。仅支持：group01_e","state":{"in_giveup_cooldown":false,"pending":false}} |
+| +36752 ms | 2026-12-10T06:14:12.008Z | 场景5（TTL） | {"t1":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":45,"ttl_s":45,"turns":1},"t2":{"intent":null,"kind":"device","max_turns":2,"pending":true,"remaining_s":42.8,"ttl_s":45,"turns":1}} |
 
 ## 说明 / 数据来源标注
 
-- 所有时延都用页面内 performance.now() 同一条时间轴计算；t_enter 由 document 捕获阶段 keydown 监听记录，早于页面内联 onkeydown 处理。
-- (a) 首次反馈 = /api/nlp 响应到达（等价页面 firstFeedbackTime）；(b) 任务完成 = 回复已 addChatMsg 进聊天区、TTS 已发起（等价页面 taskCompleteTime）。
-- 语音入口那段用的是注入的 SpeechRecognition shim（headless 无麦克风/无语音识别），所以那两个数字只代表**前端状态机**时延，不是语音识别时延。真实识别时延需人工在带麦克风的 Chrome 里复测（步骤见 tools/ui_evidence/README.md）。
-- TTS 同样用 shim 记录（headless 无音频输出），只影响「正在播报」字样，不影响测点。
-- 聊天区里的数据（AX/AY/AZ、设备时间）来自库内 2026-09-30 的历史批次，不是本次实测。
-- 页面埋点仅为 15 行 uiPerfMark，diff 见 evidence/week06/page_instrumentation.diff。
+- 本用例补的是**功能**（多轮澄清原本缺失），不只是补证据：改动见 week6_voice_interaction/server/app.py 的 pending_clarify 段。
+- 「放弃后不再立刻开问」这条是实测踩出来的真缺陷：第一版放弃后紧接着一句又开了新槽位，等于假放弃，已加 10s 冷却。
+- TTL=45s 未真等满；到期作废与 _clarify_peek 里同一处判断覆盖，已在开发时手工验证。
+- 语音补充句未单独测：headless 无麦克风，语音入口最终也走同一个 /api/nlp，状态机一致。

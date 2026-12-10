@@ -4,49 +4,49 @@
     "marks": [
       {
         "name": "submit",
-        "t": 34024.5,
-        "wall": 1796881468587,
+        "t": 33008.700000047684,
+        "wall": 1796883186230,
         "extra": "帮我采集一次"
       },
       {
         "name": "cancel_click",
-        "t": 35282.59999990463,
-        "wall": 1796881469845,
+        "t": 34272.39999997616,
+        "wall": 1796883187494,
         "extra": null
       },
       {
         "name": "late_cancelled",
-        "t": 35339.799999952316,
-        "wall": 1796881469903,
+        "t": 34777.5,
+        "wall": 1796883187999,
         "extra": {
-          "request_id": "f9866a25_1796881468589",
+          "request_id": "87148898_1796883186232",
           "task_state": "cancelled",
           "reason": "cancelled"
         }
       }
     ],
-    "enterAt": 34024.5,
+    "enterAt": 33008.700000047684,
     "chat": [
       {
-        "t": 34025,
+        "t": 33009.200000047684,
         "n": 20
       },
       {
-        "t": 35300,
+        "t": 34283.200000047684,
         "n": 21
       }
     ],
     "status": [
       {
-        "t": 34025,
+        "t": 33009.200000047684,
         "text": "⚡ 任务执行中..."
       },
       {
-        "t": 35282.89999997616,
+        "t": 34272.700000047684,
         "text": "⏹ 正在取消..."
       },
       {
-        "t": 35300,
+        "t": 34283.200000047684,
         "text": "🎤 待机"
       }
     ],
@@ -60,23 +60,23 @@
     "chatText": [
       "chat-msg bot | 👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 帮我采集一次",
-      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_134357_391C5B\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
+      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_141234_F58A05\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
       "chat-msg user | 🙋 帮我采集一次",
-      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_134407_86512C\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
+      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_141245_D372B1\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
       "chat-msg user | 🙋 帮我采集一次",
-      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_134418_3C40D0\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
+      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_141255_61CEB0\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
       "chat-msg user | 🙋 帮我采集一次",
       "chat-msg error | ⏹ 已取消 — 回到空闲状态"
     ],

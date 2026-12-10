@@ -3,22 +3,22 @@
     {
       "i": 1,
       "intent": "query",
-      "a_firstFeedbackMs": 311,
-      "b_taskCompleteMs": 311,
-      "submit_offset_ms": 0.2,
-      "httpDurationMs": 305.1,
+      "a_firstFeedbackMs": 284.1,
+      "b_taskCompleteMs": 284.1,
+      "submit_offset_ms": 0.3,
+      "httpDurationMs": 281.7,
       "marks": [
         {
           "name": "submit",
-          "t": 1164.5
+          "t": 273.3
         },
         {
           "name": "first_response",
-          "t": 1475.3
+          "t": 557.1
         },
         {
           "name": "task_complete",
-          "t": 1475.3
+          "t": 557.1
         }
       ],
       "chatMsgs": 3,
@@ -27,46 +27,46 @@
     {
       "i": 2,
       "intent": "query",
-      "a_firstFeedbackMs": 108,
-      "b_taskCompleteMs": 108,
-      "submit_offset_ms": 0.1,
-      "httpDurationMs": 106.9,
+      "a_firstFeedbackMs": 108.3,
+      "b_taskCompleteMs": 108.4,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 107,
       "marks": [
         {
           "name": "submit",
-          "t": 1532.5
+          "t": 611
         },
         {
           "name": "first_response",
-          "t": 1640.4
+          "t": 719.3
         },
         {
           "name": "task_complete",
-          "t": 1640.4
+          "t": 719.4
         }
       ],
       "chatMsgs": 5,
-      "tts": 1
+      "tts": 0
     },
     {
       "i": 3,
       "intent": "query",
-      "a_firstFeedbackMs": 103.4,
-      "b_taskCompleteMs": 103.4,
+      "a_firstFeedbackMs": 103.2,
+      "b_taskCompleteMs": 103.2,
       "submit_offset_ms": 0,
-      "httpDurationMs": 102.4,
+      "httpDurationMs": 101.2,
       "marks": [
         {
           "name": "submit",
-          "t": 1703.8
+          "t": 764.7
         },
         {
           "name": "first_response",
-          "t": 1807.2
+          "t": 867.9
         },
         {
           "name": "task_complete",
-          "t": 1807.2
+          "t": 867.9
         }
       ],
       "chatMsgs": 7,
@@ -75,22 +75,22 @@
     {
       "i": 4,
       "intent": "query",
-      "a_firstFeedbackMs": 99.9,
-      "b_taskCompleteMs": 100,
-      "submit_offset_ms": 0.1,
-      "httpDurationMs": 99,
+      "a_firstFeedbackMs": 101.4,
+      "b_taskCompleteMs": 101.5,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 100.5,
       "marks": [
         {
           "name": "submit",
-          "t": 1887.6
+          "t": 950.3
         },
         {
           "name": "first_response",
-          "t": 1987.4
+          "t": 1051.7
         },
         {
           "name": "task_complete",
-          "t": 1987.5
+          "t": 1051.8
         }
       ],
       "chatMsgs": 9,
@@ -99,22 +99,22 @@
     {
       "i": 5,
       "intent": "query",
-      "a_firstFeedbackMs": 101,
-      "b_taskCompleteMs": 101,
-      "submit_offset_ms": 0.1,
-      "httpDurationMs": 99.7,
+      "a_firstFeedbackMs": 102.2,
+      "b_taskCompleteMs": 102.3,
+      "submit_offset_ms": 0,
+      "httpDurationMs": 101.4,
       "marks": [
         {
           "name": "submit",
-          "t": 2060.2
+          "t": 1120.7
         },
         {
           "name": "first_response",
-          "t": 2161.1
+          "t": 1222.9
         },
         {
           "name": "task_complete",
-          "t": 2161.1
+          "t": 1223
         }
       ],
       "chatMsgs": 11,
@@ -123,22 +123,22 @@
     {
       "i": 6,
       "intent": "query",
-      "a_firstFeedbackMs": 100.2,
-      "b_taskCompleteMs": 100.2,
+      "a_firstFeedbackMs": 102.5,
+      "b_taskCompleteMs": 102.5,
       "submit_offset_ms": 0,
-      "httpDurationMs": 99.2,
+      "httpDurationMs": 101.3,
       "marks": [
         {
           "name": "submit",
-          "t": 2241.2
+          "t": 1274.7
         },
         {
           "name": "first_response",
-          "t": 2341.4
+          "t": 1377.2
         },
         {
           "name": "task_complete",
-          "t": 2341.4
+          "t": 1377.2
         }
       ],
       "chatMsgs": 13,
@@ -149,114 +149,114 @@
     {
       "i": 1,
       "intent": "collection",
-      "a_firstFeedbackMs": 10338.8,
-      "b_taskCompleteMs": 10338.8,
-      "httpDurationMs": 10337.6,
-      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_134357_391C5B\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+      "a_firstFeedbackMs": 10336.9,
+      "b_taskCompleteMs": 10336.9,
+      "httpDurationMs": 10335.8,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_141234_F58A05\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
     },
     {
       "i": 2,
       "intent": "collection",
-      "a_firstFeedbackMs": 10457.2,
-      "b_taskCompleteMs": 10457.2,
-      "httpDurationMs": 10456.1,
-      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_134407_86512C\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+      "a_firstFeedbackMs": 10488.8,
+      "b_taskCompleteMs": 10488.9,
+      "httpDurationMs": 10487.6,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_141245_D372B1\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
     },
     {
       "i": 3,
       "intent": "collection",
-      "a_firstFeedbackMs": 10469.7,
-      "b_taskCompleteMs": 10469.7,
-      "httpDurationMs": 10468.8,
-      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_134418_3C40D0\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+      "a_firstFeedbackMs": 10447.6,
+      "b_taskCompleteMs": 10447.6,
+      "httpDurationMs": 10446.3,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261210_141255_61CEB0\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
     }
   ],
   "stats": {
     "sA": {
       "n": 6,
-      "min": 99.9,
-      "max": 311,
-      "median": 102.2,
-      "mean": 137.3,
+      "min": 101.4,
+      "max": 284.1,
+      "median": 102.9,
+      "mean": 133.6,
       "samples": [
-        99.9,
-        100.2,
-        101,
-        103.4,
-        108,
-        311
+        101.4,
+        102.2,
+        102.5,
+        103.2,
+        108.3,
+        284.1
       ]
     },
     "sB": {
       "n": 6,
-      "min": 100,
-      "max": 311,
-      "median": 102.2,
-      "mean": 137.3,
+      "min": 101.5,
+      "max": 284.1,
+      "median": 102.9,
+      "mean": 133.7,
       "samples": [
-        100,
-        100.2,
-        101,
-        103.4,
-        108,
-        311
+        101.5,
+        102.3,
+        102.5,
+        103.2,
+        108.4,
+        284.1
       ]
     },
     "sC": {
       "n": 3,
-      "min": 10338.8,
-      "max": 10469.7,
-      "median": 10457.2,
-      "mean": 10421.9,
+      "min": 10336.9,
+      "max": 10488.8,
+      "median": 10447.6,
+      "mean": 10424.4,
       "samples": [
-        10338.8,
-        10457.2,
-        10469.7
+        10336.9,
+        10447.6,
+        10488.8
       ]
     },
     "sD": {
       "n": 3,
-      "min": 10338.8,
-      "max": 10469.7,
-      "median": 10457.2,
-      "mean": 10421.9,
+      "min": 10336.9,
+      "max": 10488.9,
+      "median": 10447.6,
+      "mean": 10424.5,
       "samples": [
-        10338.8,
-        10457.2,
-        10469.7
+        10336.9,
+        10447.6,
+        10488.9
       ]
     },
     "sHttp": {
       "n": 6,
-      "min": 99,
-      "max": 305.1,
-      "median": 101.1,
-      "mean": 135.4,
+      "min": 100.5,
+      "max": 281.7,
+      "median": 101.4,
+      "mean": 132.2,
       "samples": [
-        99,
-        99.2,
-        99.7,
-        102.4,
-        106.9,
-        305.1
+        100.5,
+        101.2,
+        101.3,
+        101.4,
+        107,
+        281.7
       ]
     },
     "httpStat": {
       "n": 3,
-      "min": 108.3,
-      "max": 117.1,
-      "median": 111.8,
-      "mean": 112.4,
+      "min": 112.2,
+      "max": 116.1,
+      "median": 113.4,
+      "mean": 113.9,
       "samples": [
-        108.3,
-        111.8,
-        117.1
+        112.2,
+        113.4,
+        116.1
       ]
     }
   },
   "voice": {
-    "a_firstFeedbackMs": 238.3,
-    "b_taskCompleteMs": 238.3,
+    "a_firstFeedbackMs": 230.8,
+    "b_taskCompleteMs": 230.9,
     "marks": [
       "submit",
       "first_response",
@@ -265,35 +265,35 @@
     "chatText": [
       "chat-msg bot | 👋 你好！可以试试：\n• \"查看最新数据\"\n• \"重新采集一次\"",
       "chat-msg user | 🙋 查看最新数据",
-      "chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35"
+      "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。"
     ]
   },
   "httpRoundTrip": [
     {
       "i": 0,
-      "elapsed_ms": 111.79,
+      "elapsed_ms": 116.11,
       "status": 200,
       "task_state": "completed",
       "tool_used": "tool_query_latest",
-      "reply_head": "📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 ",
+      "reply_head": "📭 设备 group01_esp32s3eye 暂无数据。",
       "success": true
     },
     {
       "i": 1,
-      "elapsed_ms": 117.05,
+      "elapsed_ms": 112.19,
       "status": 200,
       "task_state": "completed",
       "tool_used": "tool_query_latest",
-      "reply_head": "📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 ",
+      "reply_head": "📭 设备 group01_esp32s3eye 暂无数据。",
       "success": true
     },
     {
       "i": 2,
-      "elapsed_ms": 108.25,
+      "elapsed_ms": 113.41,
       "status": 200,
       "task_state": "completed",
       "tool_used": "tool_query_latest",
-      "reply_head": "📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 ",
+      "reply_head": "📭 设备 group01_esp32s3eye 暂无数据。",
       "success": true
     }
   ]

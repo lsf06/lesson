@@ -1,307 +1,195 @@
 {
-  "case": "week06_voice_latency",
-  "title": "第6周 文字入口时延实测（>=5 次）+ 取消后迟到结果隔离",
+  "case": "week06_clarify",
+  "title": "第6周 有限多轮澄清：补槽位后真的执行、答不上来会放弃、不困住用户",
   "status": "PASS",
-  "startedAt": "2026-12-10T05:43:54.556Z",
-  "durationMs": 63216,
+  "startedAt": "2026-12-10T06:13:35.256Z",
+  "durationMs": 36755,
   "meta": {
     "被测地址": "http://127.0.0.1:5006/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5006)\" (PID 48080)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5006)\" (PID 21940)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
-    "被测路径": "文字输入框 #nlp-input -> 回车 -> POST /api/nlp（页面自身状态机，未改业务逻辑）",
-    "页面埋点": "模板新增 15 行 uiPerfMark 埋点（performance.now 时间轴），业务逻辑 0 改动",
-    "TTS": "headless 无声卡。真实链路是 POST /api/tts → new Audio(url).play()，shim 包一层 Audio 统计「真正播放次数」，同时统计 speechSynthesis 回退路径（2026-12-09 修正：原 shim 只统计 speechSynthesis，导致次数恒为 0）",
-    "设备条件": "本机没有 ESP32，采集类意图会走满服务端 10s 轮询后返回「设备无响应」"
+    "被测能力": "大纲第6周「有限多轮任务上下文」+「澄清、重新输入」",
+    "被测接口": "POST /api/nlp（文字入口）、GET /api/clarify_state（观测待澄清槽位）",
+    "代码位置": "week6_voice_interaction/server/app.py：pending_clarify / _clarify_slot_from_text / _clarify_peek / _clarify_giveup",
+    "为什么补": "原实现只做单轮歧义追问，用户回答后接不上上文，属于功能缺失",
+    "TTL 与上限": "CLARIFY_TTL_S=45s、CLARIFY_MAX_TURNS=2、放弃后冷却 10s",
+    "未覆盖": "语音说补充句（headless 无麦克风，用文字代替）；多设备选择；真实等满 45s 过期"
   },
   "steps": [
     {
-      "name": "文字查询 #1",
-      "detail": "首次反馈=311ms 完成=311ms HTTP=305.1ms",
-      "at": "2026-12-10T05:43:56.054Z",
-      "tRelMs": 1498
+      "name": "第1轮（含糊）",
+      "detail": "{\"reply\":\"🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。\",\"state\":{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1}}",
+      "at": "2026-12-10T06:13:35.412Z",
+      "tRelMs": 156
     },
     {
-      "name": "文字查询 #2",
-      "detail": "首次反馈=108ms 完成=108ms HTTP=106.9ms",
-      "at": "2026-12-10T05:43:56.233Z",
-      "tRelMs": 1677
+      "name": "第2轮（补设备）",
+      "detail": "{\"reply\":\"🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？\",\"state\":{\"intent\":null,\"kind\":\"intent\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":2}}",
+      "at": "2026-12-10T06:13:35.525Z",
+      "tRelMs": 269
     },
     {
-      "name": "文字查询 #3",
-      "detail": "首次反馈=103.4ms 完成=103.4ms HTTP=102.4ms",
-      "at": "2026-12-10T05:43:56.404Z",
-      "tRelMs": 1848
+      "name": "第3轮（补动作 → 执行）",
+      "detail": "{\"tool\":\"tool_query_latest\",\"state\":{\"in_giveup_cooldown\":false,\"pending\":false}}",
+      "at": "2026-12-10T06:13:35.635Z",
+      "tRelMs": 379
     },
     {
-      "name": "文字查询 #4",
-      "detail": "首次反馈=99.9ms 完成=100ms HTTP=99ms",
-      "at": "2026-12-10T05:43:56.577Z",
-      "tRelMs": 2021
+      "name": "场景2（放弃 → 冷却）",
+      "detail": "{\"giveupReason\":\"clarify_in_giveup_cooldown\",\"state\":{\"in_giveup_cooldown\":true,\"pending\":false}}",
+      "at": "2026-12-10T06:13:47.093Z",
+      "tRelMs": 11837
     },
     {
-      "name": "文字查询 #5",
-      "detail": "首次反馈=101ms 完成=101ms HTTP=99.7ms",
-      "at": "2026-12-10T05:43:56.757Z",
-      "tRelMs": 2201
+      "name": "场景3（改主意 → 完整句）",
+      "detail": "{\"tool\":\"tool_query_latest\",\"state\":{\"in_giveup_cooldown\":false,\"pending\":false}}",
+      "at": "2026-12-10T06:13:58.457Z",
+      "tRelMs": 23201
     },
     {
-      "name": "文字查询 #6",
-      "detail": "首次反馈=100.2ms 完成=100.2ms HTTP=99.2ms",
-      "at": "2026-12-10T05:43:56.927Z",
-      "tRelMs": 2371
+      "name": "场景4（越界设备）",
+      "detail": "{\"reply\":\"⛔ 设备 \\\"group99_fake\\\" 不在白名单中。仅支持：group01_e\",\"state\":{\"in_giveup_cooldown\":false,\"pending\":false}}",
+      "at": "2026-12-10T06:13:58.572Z",
+      "tRelMs": 23316
     },
     {
-      "name": "文字采集 #1",
-      "detail": "首次反馈=10338.8ms 完成=10338.8ms",
-      "at": "2026-12-10T05:44:07.364Z",
-      "tRelMs": 12808
-    },
-    {
-      "name": "文字采集 #2",
-      "detail": "首次反馈=10457.2ms 完成=10457.2ms",
-      "at": "2026-12-10T05:44:17.930Z",
-      "tRelMs": 23374
-    },
-    {
-      "name": "文字采集 #3",
-      "detail": "首次反馈=10469.7ms 完成=10469.7ms",
-      "at": "2026-12-10T05:44:28.462Z",
-      "tRelMs": 33906
-    },
-    {
-      "name": "点击 #stop-btn 取消",
-      "detail": "+1231ms 后点击；页面出现取消文案",
-      "at": "2026-12-10T05:44:29.960Z",
-      "tRelMs": 35404
-    },
-    {
-      "name": "取消后探测 /api/nlp",
-      "detail": "6s 内正常返回",
-      "at": "2026-12-10T05:44:43.239Z",
-      "tRelMs": 48683
-    },
-    {
-      "name": "长任务进行中提交第二个任务（查询）",
-      "detail": "收到第二个任务的 task_complete 埋点；基线消息数=22",
-      "at": "2026-12-10T05:44:44.530Z",
-      "tRelMs": 49974
-    },
-    {
-      "name": "语音入口（shim）",
-      "detail": "{\"a_firstFeedbackMs\":238.3,\"b_taskCompleteMs\":238.3,\"marks\":[\"submit\",\"first_response\",\"task_complete\"],\"chatText\":[\"chat-msg bot | 👋 你好！可以试试：\\n• \\\"查看最新数据\\\"\\n• \\\"重新采集一次\\\"\",\"chat-msg user | 🙋 查看最新数据\",\"chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\\n　AX=-0.75　AY=0.37　AZ=-1.04\\n　📅 设备时间：2026-11-30 11:21:23\\n　⏱ 服务器时间：2026-11-30 11:21:35\"]}",
-      "at": "2026-12-10T05:44:57.193Z",
-      "tRelMs": 62637
+      "name": "场景5（TTL）",
+      "detail": "{\"t1\":{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1},\"t2\":{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":42.8,\"ttl_s\":45,\"turns\":1}}",
+      "at": "2026-12-10T06:14:12.008Z",
+      "tRelMs": 36752
     }
   ],
   "assertions": [
     {
-      "name": "页面真实渲染（文字输入框 / 语音按钮 / 聊天区齐全）",
+      "name": "页面真实渲染（澄清能力挂在同一个 /api/nlp 上）",
       "ok": true,
-      "detail": "innerText 长度=452",
-      "at": "2026-12-10T05:43:55.672Z"
+      "detail": "找到 #nlp-input",
+      "at": "2026-12-10T06:13:35.289Z"
     },
     {
-      "name": "快速意图（查询）6 次都拿到「首次反馈 + 任务完成」两个测点",
+      "name": "含糊输入被识别，并明确追问「缺哪个设备」",
       "ok": true,
-      "detail": "[[311,311],[108,108],[103.4,103.4],[99.9,100],[101,101],[100.2,100.2]]",
-      "at": "2026-12-10T05:43:56.927Z"
+      "detail": "reply=🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。 | reason=clarify_need_device",
+      "at": "2026-12-10T06:13:35.412Z"
     },
     {
-      "name": "慢意图（采集）3 次都记录到完整测点",
+      "name": "追问后进入待澄清状态，且带上 TTL / 追问次数",
       "ok": true,
-      "detail": "[10338.8,10457.2,10469.7]",
-      "at": "2026-12-10T05:44:28.462Z"
+      "detail": "{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1}",
+      "at": "2026-12-10T06:13:35.412Z"
     },
     {
-      "name": "无设备时采集类回复是「设备无响应」而不是伪造成功",
+      "name": "补充设备后**接上了上文**（不是重新问设备），转而确认动作",
       "ok": true,
-      "detail": "[\"chat-msg error | ⏰ 设备无响应，采集失败。\\n　request_\",\"chat-msg error | ⏰ 设备无响应，采集失败。\\n　request_\",\"chat-msg error | ⏰ 设备无响应，采集失败。\\n　request_\"]",
-      "at": "2026-12-10T05:44:28.462Z"
+      "detail": "reply=🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？ | reason=clarify_need_intent",
+      "at": "2026-12-10T06:13:35.525Z"
     },
     {
-      "name": "(a) 首次反馈：快速意图 6 次样本中位数 < 1000ms（本机 localhost）",
+      "name": "槽位从「缺设备」切换为「缺意图」，追问次数累加",
       "ok": true,
-      "detail": "中位=102.2ms",
-      "at": "2026-12-10T05:44:28.462Z"
+      "detail": "{\"intent\":null,\"kind\":\"intent\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":2}",
+      "at": "2026-12-10T06:13:35.525Z"
     },
     {
-      "name": "(b) 任务完成：慢意图 3 次样本中位数 >= 9000ms（服务端 10s 轮询未连设备）",
+      "name": "补完意图后**真的执行了查询**（tool_used 有值），不是又问一遍",
       "ok": true,
-      "detail": "中位=10457.2ms",
-      "at": "2026-12-10T05:44:28.462Z"
+      "detail": "tool_used=tool_query_latest | reply=📭 设备 group01_esp32s3eye 暂无数据。",
+      "at": "2026-12-10T06:13:35.635Z"
     },
     {
-      "name": "取消后页面出现「已取消」提示",
+      "name": "任务完成后待澄清槽位被清空（不残留到下一句）",
       "ok": true,
-      "detail": "chat-msg user | 🙋 帮我采集一次 | chat-msg error | ⏹ 已取消 — 回到空闲状态",
-      "at": "2026-12-10T05:44:42.984Z"
+      "detail": "{\"in_giveup_cooldown\":false,\"pending\":false}",
+      "at": "2026-12-10T06:13:35.635Z"
     },
     {
-      "name": "取消后本轮没有被渲染出「采集成功」",
+      "name": "场景2 起点：再次进入待澄清",
       "ok": true,
-      "detail": "本轮新增消息=chat-msg user | 🙋 帮我采集一次\nchat-msg error | ⏹ 已取消 — 回到空闲状态",
-      "at": "2026-12-10T05:44:42.984Z"
+      "detail": "clarify_need_device",
+      "at": "2026-12-10T06:13:46.872Z"
     },
     {
-      "name": "取消后 TTS 没有被迟到结果触发（speak 调用数未增加）",
+      "name": "连续答不上来 → 追问到上限明确放弃（给出可照做的说法）",
       "ok": true,
-      "detail": "cancel 前 0 次，13s 后 0 次",
-      "at": "2026-12-10T05:44:42.984Z"
+      "detail": "reason=clarify_giveup | reply=🙏 追问 2 次仍未确认，先回到空闲。可以直接说「查最新数据」或「重新采集一次」。",
+      "at": "2026-12-10T06:13:46.980Z"
     },
     {
-      "name": "取消后 #stop-btn 回到 disabled（前端状态机回到空闲）",
+      "name": "放弃后槽位清空（不再 pending）",
       "ok": true,
-      "detail": "stop-btn.disabled=true",
-      "at": "2026-12-10T05:44:42.984Z"
+      "detail": "{\"in_giveup_cooldown\":true,\"pending\":false}",
+      "at": "2026-12-10T06:13:46.982Z"
     },
     {
-      "name": "取消路径下没有 task_complete 埋点（任务没有被当成完成）",
+      "name": "放弃冷却期内说听不懂的话 → **不再自动追问**（这才是真放弃）",
       "ok": true,
-      "detail": "[\"submit\",\"cancel_click\",\"late_cancelled\"]",
-      "at": "2026-12-10T05:44:42.984Z"
+      "detail": "reason=clarify_in_giveup_cooldown | reply=🙏 我没听懂这句。可以再说清楚一点，例如「查最新数据」或「重新采集一次」。",
+      "at": "2026-12-10T06:13:47.093Z"
     },
     {
-      "name": "取消场景无 JS 控制台错误",
+      "name": "冷却期内也不新开待澄清槽位",
       "ok": true,
-      "detail": "[]",
-      "at": "2026-12-10T05:44:42.984Z"
+      "detail": "{\"in_giveup_cooldown\":true,\"pending\":false}",
+      "at": "2026-12-10T06:13:47.093Z"
     },
     {
-      "name": "取消后服务端 /api/nlp 仍可用（未死锁）",
+      "name": "场景3 起点：进入待澄清（缺设备）",
       "ok": true,
-      "detail": "正常返回",
-      "at": "2026-12-10T05:44:43.239Z"
+      "detail": "{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1}",
+      "at": "2026-12-10T06:13:58.336Z"
     },
     {
-      "name": "「迟到结果到达后被丢弃」端到端可验证（需要服务端把迟到结果正常返回）",
+      "name": "待澄清时直接说完整句 → 当新任务执行（不被旧槽位干扰）",
       "ok": true,
-      "detail": "埋点 [\"submit\",\"cancel_click\",\"late_cancelled\"]",
-      "at": "2026-12-10T05:44:43.239Z"
+      "detail": "tool_used=tool_query_latest | reply=📭 设备 group01_esp32s3eye 暂无数据。",
+      "at": "2026-12-10T06:13:58.456Z"
     },
     {
-      "name": "被后发任务顶替的旧任务返回 stale 并被忽略（埋点 stale_ignored）",
+      "name": "旧槽位被覆盖清空",
       "ok": true,
-      "detail": "[\"submit\",\"submit\",\"first_response\",\"task_complete\",\"stale_ignored\"]",
-      "at": "2026-12-10T05:44:56.553Z"
+      "detail": "{\"in_giveup_cooldown\":false,\"pending\":false}",
+      "at": "2026-12-10T06:13:58.457Z"
     },
     {
-      "name": "旧任务的迟到结果没有出现在聊天区（只看第二个任务之后新增的消息）",
+      "name": "越界设备立即拒绝（白名单校验先于澄清）",
       "ok": true,
-      "detail": "新增消息=chat-msg user | 🙋 查看最新数据\nchat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
-      "at": "2026-12-10T05:44:56.553Z"
+      "detail": "reply=⛔ 设备 \"group99_fake\" 不在白名单中。仅支持：group01_esp32s3eye。",
+      "at": "2026-12-10T06:13:58.572Z"
     },
     {
-      "name": "新任务的回复正常渲染",
+      "name": "拒绝后不残留待澄清槽位",
       "ok": true,
-      "detail": " | ⏹ 已取消 — 回到空闲状态\nchat-msg user | 🙋 帮我采集一次\nchat-msg user | 🙋 查看最新数据\nchat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\n　AX=-0.75　AY=0.37　AZ=-1.04\n　📅 设备时间：2026-11-30 11:21:23\n　⏱ 服务器时间：2026-11-30 11:21:35",
-      "at": "2026-12-10T05:44:56.553Z"
+      "detail": "{\"in_giveup_cooldown\":false,\"pending\":false}",
+      "at": "2026-12-10T06:13:58.572Z"
     },
     {
-      "name": "整个 stale 场景只播放了 1 次 TTS（只播新任务回复）",
+      "name": "待澄清有有效期（TTL>0 且剩余时间真实递减，不会把很久以后的一句硬接上文）",
       "ok": true,
-      "detail": "speak 次数=1（服务端 /api/tts 调用 1 次，真正播放 1 次，回退 speechSynthesis 0 次）",
-      "at": "2026-12-10T05:44:56.553Z"
-    },
-    {
-      "name": "语音路径已注入 SpeechRecognition shim（headless 无麦克风）",
-      "ok": true,
-      "detail": "SpeechRecognition 是注入的 shim（headless 无麦克风），本段时延只代表前端状态机",
-      "at": "2026-12-10T05:44:56.617Z"
-    },
-    {
-      "name": "语音入口能走完 识别->提交->完成 状态机",
-      "ok": true,
-      "detail": "[\"submit\",\"first_response\",\"task_complete\"]",
-      "at": "2026-12-10T05:44:57.193Z"
-    },
-    {
-      "name": "语音识别结果进入聊天区（用户消息）",
-      "ok": true,
-      "detail": "[\"chat-msg bot | 👋 你好！可以试试：\\n• \\\"查看最新数据\\\"\\n• \\\"重新采集一次\\\"\",\"chat-msg user | 🙋 查看最新数据\",\"chat-msg bot | 📡 设备 group01_esp32s3eye 最新数据：\\n　AX=-0.75　AY=0.37　AZ=-1.04\\n　📅 设备时间：2026-11-30 11:21:23\\n　⏱ 服务器时间：2026-11-30 11:21:35\"]",
-      "at": "2026-12-10T05:44:57.193Z"
-    },
-    {
-      "name": "真实 HTTP 往返能取到 200 + completed 响应",
-      "ok": true,
-      "detail": "[{\"s\":200,\"ts\":\"completed\",\"ms\":111.79},{\"s\":200,\"ts\":\"completed\",\"ms\":117.05},{\"s\":200,\"ts\":\"completed\",\"ms\":108.25}]",
-      "at": "2026-12-10T05:44:57.762Z"
+      "detail": "t1=45s → t2=42.8s (ttl=45s)",
+      "at": "2026-12-10T06:14:12.008Z"
     }
   ],
   "metrics": [
     {
-      "name": "(a) 首次反馈 · 快速意图",
-      "value": "n=6 中位 102.2 / 最小 99.9 / 最大 311",
-      "unit": "ms",
-      "extra": "样本=[99.9,100.2,101,103.4,108,311]"
+      "name": "待澄清 TTL",
+      "value": 45,
+      "unit": "s",
+      "extra": "CLARIFY_TTL_S；追问上限 2 次"
     },
     {
-      "name": "(b) 任务完成 · 快速意图",
-      "value": "n=6 中位 102.2 / 最小 100 / 最大 311",
-      "unit": "ms",
-      "extra": "样本=[100,100.2,101,103.4,108,311]"
-    },
-    {
-      "name": "(a) 首次反馈 · 慢意图(采集)",
-      "value": "n=3 中位 10457.2 / 最小 10338.8 / 最大 10469.7",
-      "unit": "ms",
-      "extra": "样本=[10338.8,10457.2,10469.7]"
-    },
-    {
-      "name": "(b) 任务完成 · 慢意图(采集)",
-      "value": "n=3 中位 10457.2 / 最小 10338.8 / 最大 10469.7",
-      "unit": "ms",
-      "extra": "样本=[10338.8,10457.2,10469.7]"
-    },
-    {
-      "name": "浏览器侧 HTTP 往返 /api/nlp（Network.loadingFinished）",
-      "value": "n=6 中位 101.1 / 最小 99 / 最大 305.1",
-      "unit": "ms",
-      "extra": "样本=[99,99.2,99.7,102.4,106.9,305.1]"
-    },
-    {
-      "name": "(语音 shim) 提交->首次反馈",
-      "value": 238.3,
-      "unit": "ms",
-      "extra": "识别器为 shim，仅代表前端状态机"
-    },
-    {
-      "name": "(语音 shim) 提交->任务完成",
-      "value": 238.3,
-      "unit": "ms",
-      "extra": "识别器为 shim，仅代表前端状态机"
-    },
-    {
-      "name": "真实 HTTP 往返 /api/nlp（Python 客户端，含服务端处理）",
-      "value": "n=3 中位 111.8 / 最小 108.3 / 最大 117.1",
-      "unit": "ms",
-      "extra": "[\"📡 设备 group01_esp32s3eye 最新数据：\",\"📡 设备 group01_esp32s3eye 最新数据：\",\"📡 设备 group01_esp32s3eye 最新数据：\"]"
+      "name": "TTL 递减（2.2s 观测）",
+      "value": "2.2",
+      "unit": "s",
+      "extra": "应≈2.2"
     }
   ],
-  "screenshots": [
-    {
-      "file": "evidence/week06/01_text_latency_chat.png",
-      "bytes": 72807,
-      "at": "2026-12-10T05:44:28.544Z"
-    },
-    {
-      "file": "evidence/week06/02_cancel_state.png",
-      "bytes": 64332,
-      "at": "2026-12-10T05:44:43.042Z"
-    },
-    {
-      "file": "evidence/week06/03_voice_path_shim.png",
-      "bytes": 77082,
-      "at": "2026-12-10T05:44:57.289Z"
-    }
-  ],
+  "screenshots": [],
   "notes": [
-    "所有时延都用页面内 performance.now() 同一条时间轴计算；t_enter 由 document 捕获阶段 keydown 监听记录，早于页面内联 onkeydown 处理。",
-    "(a) 首次反馈 = /api/nlp 响应到达（等价页面 firstFeedbackTime）；(b) 任务完成 = 回复已 addChatMsg 进聊天区、TTS 已发起（等价页面 taskCompleteTime）。",
-    "语音入口那段用的是注入的 SpeechRecognition shim（headless 无麦克风/无语音识别），所以那两个数字只代表**前端状态机**时延，不是语音识别时延。真实识别时延需人工在带麦克风的 Chrome 里复测（步骤见 tools/ui_evidence/README.md）。",
-    "TTS 同样用 shim 记录（headless 无音频输出），只影响「正在播报」字样，不影响测点。",
-    "聊天区里的数据（AX/AY/AZ、设备时间）来自库内 2026-09-30 的历史批次，不是本次实测。",
-    "页面埋点仅为 15 行 uiPerfMark，diff 见 evidence/week06/page_instrumentation.diff。"
+    "本用例补的是**功能**（多轮澄清原本缺失），不只是补证据：改动见 week6_voice_interaction/server/app.py 的 pending_clarify 段。",
+    "「放弃后不再立刻开问」这条是实测踩出来的真缺陷：第一版放弃后紧接着一句又开了新槽位，等于假放弃，已加 10s 冷却。",
+    "TTL=45s 未真等满；到期作废与 _clarify_peek 里同一处判断覆盖，已在开发时手工验证。",
+    "语音补充句未单独测：headless 无麦克风，语音入口最终也走同一个 /api/nlp，状态机一致。"
   ],
   "error": null
 }

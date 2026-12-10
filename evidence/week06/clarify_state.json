@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-10T06:14:12.008Z",
+  "lastState": {
+    "intent": null,
+    "kind": "device",
+    "max_turns": 2,
+    "pending": true,
+    "remaining_s": 42.8,
+    "ttl_s": 45,
+    "turns": 1
+  },
+  "note": "所有断言都基于真实 HTTP 打到 5016 端口的 /api/nlp 与 /api/clarify_state；未伪造状态。"
+}

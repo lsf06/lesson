@@ -54,6 +54,12 @@
 
 见 `evidence/week02/…`、`evidence/week06/…`、`evidence/week10/…`、`evidence/week12/…` 等（`tools/ui_evidence/` 可复跑，Chrome CDP，无 playwright 依赖）。第6周时延数字见 `evidence/week06/` 报告（识别器为 shim 时已标注，未冒充真实语音）。
 
+**2026-12-10 新增两个用例**（全量由 10 用例 160 断言 → **12 用例 196 断言全绿**）：
+- `week06_clarify.mjs` 18/18：多轮澄清跨轮补槽位 / 45 s TTL / 最多 2 次追问 / 超限真放弃 + 冷却，
+  并修掉**「假放弃」真缺陷**（放弃后下一句立刻又开新槽位）。
+- `week08_correction.mjs` 18/18：人工纠正浏览器级走通，核心断言是
+  **模型原判未被覆盖**（`model_label/score` 前后一致 → 误判可追溯）+ 输入/结果/反馈三方对应。
+
 ---
 
 ## 2. 还需要**你**提供或操作的（按性价比排序）

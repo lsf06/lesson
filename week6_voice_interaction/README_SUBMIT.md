@@ -1,7 +1,7 @@
 # 第6周 提交说明：语音任务可澄清、可停止
 
-> 目录：`week6_voice_interaction/` ｜ 版本：`v1.1` ｜ 文档更新：2026-11-30
-> 证据等级：**B+（真实页面埋点采集时延 6+3 次、22/22 断言 PASS；语音识别一路仍是 shim，非真实麦克风）**
+> 目录：`week6_voice_interaction/` ｜ 版本：`v1.2` ｜ 文档更新：2026-12-10
+> 证据等级：**B（真实页面埋点采集时延 6+3 次、**40/40** 断言 PASS——时延 22 条 + 多轮澄清 18 条；语音识别一路仍是 shim，非真实麦克风）**
 
 ## 1. 本周解决什么问题
 
@@ -84,6 +84,7 @@ python app.py             # 0.0.0.0:5000
 | 埋点实现（15 行 `uiPerfMark` + generation token） | `evidence/week06/page_instrumentation.diff` |
 | 真实语音一次完整往返（ASR 0.929 s / TTS 0.291 s / 页面总耗时 0.3 s，文本"查看最新数据"正确） | `week6_voice_interaction/server/static/audio/case_query.json` + `case_query.png` |
 | 取消用例（语音发起采集 → 中途停止） | `server/static/audio/case_collect_cancel.json` + `case_collect_cancel.png` |
+| **多轮澄清 18/18 断言**（2026-12-10 新增） | `tools/ui_evidence/cases/week06_clarify.mjs`，运行结果 `evidence/week06/assertions.json`（`node tools/ui_evidence/run.mjs week6`） |
 
 ## 6. 本轮修掉的 3 个真缺陷（浏览器实测暴露，不是推断）
 
@@ -92,6 +93,35 @@ python app.py             # 0.0.0.0:5000
 | 1 | 服务端死锁：`_cancel_collection()` 在 `with task_lock` 内被调用、内部再次加锁 | `threading.Lock` 不可重入 → **取消后 `/api/nlp` 永久挂起** | week6/week13 改 `RLock`；复验断言由 BLOCKED 变 PASS |
 | 2 | 前端迟到结果泄漏：取消后 10 s 的"设备无响应"仍被渲染 | 用户看到已取消任务的结果 | 加 generation token 丢弃迟到响应；复验断言全 PASS |
 | 3 | dev server 单线程：10 s 任务阻塞页面 200 ms 轮询 → **假 OFFLINE** | 页面误报设备离线 | 改 `threaded=True`；取消场景 JS 控制台错误由 FAIL 变 0 条 |
+
+## 6b. 澄清能力：从「单轮」补到「有限多轮」（2026-12-10）
+
+**发现的问题（功能缺失，不是新功能美化）**：原实现只做**单轮**歧义追问。
+用户说「那个东西怎么样」→ 系统追问设备 → 用户答「加速度」→
+系统**又回到**「请问要查什么」，上一轮的答复被丢掉，等于问了白问。
+
+**现在的行为**：把追问变成**槽位**，能跨轮把缺的信息补齐。
+
+| 项 | 值 | 说明 |
+| :--- | :--- | :--- |
+| 槽位 | `device` / `intent` 两个 | 补了设备后若有意图就直接执行；只有设备还不够就再追一次意图 |
+| 时效 TTL | 45 s | 超时自动作废，不会隔很久的一句「加速度」被接到上文 |
+| 最多追问 | 2 次 | 超过就**真的放弃**，并给可操作指引（「查最新数据」/「重新采集一次」） |
+| 放弃冷却 | 10 s | 冷却期内只给指引、不再开新槽位 |
+
+**顺手修掉一个真缺陷「假放弃」**：第一版实测连续三句含糊时，第 2 句已经 `clarify_giveup`，
+但第 3 句**立刻又开了新槽位**（`turns=1`）——嘴上说放弃，用户实际仍被困在循环里。
+加 `clarify_giveup_until` 冷却后复测：第 3、4 句都返回 `clarify_in_giveup_cooldown`，不再追问。
+
+| 场景 | 输入 | 实际响应（`reason`） |
+| :--: | :--- | :--- |
+| A | 那个东西怎么样 → 加速度 → 查最新数据 | `clarify_need_device` → `clarify_need_intent` → **`tool_query_latest` 真执行**，`pending=False` |
+| B | 那个东西 → 嗯…… → 不知道 → 随便吧 | `clarify_need_device` → `clarify_giveup` → `clarify_in_giveup_cooldown` ×2 |
+| C | 那个东西 → 查加速度最新数据 | 第一步 `pending`，第二步**直接执行**并清槽位（中途改主意能被接住） |
+| D | 查 group99_fake 的数据 | 白名单拒绝，`pending=False`（越界设备不进入追问） |
+| E | 追问后等 2 s | `remaining_s` 45.0 → 43.0（TTL 真在递减，不是写死的） |
+
+> 新增只读接口 `GET /api/clarify_state`，返回 `pending/kind/intent/turns/remaining_s`，供前端与取证程序查询。
 
 ## 7. 与大纲的差距（不隐瞒）
 
@@ -105,6 +135,9 @@ python app.py             # 0.0.0.0:5000
   **没有改产品代码去迎合断言**，只记为测试工具改进项（应改为比较取消前后的消息增量）。
 - **真机端到端"取消后立刻重新采集"未联调**：本轮板子在跑第13/15周固件，未把第6周页面与真机对接。
 - 慢意图的 10.15 s 是**服务端等设备超时**的固有耗时，不代表交互抖动的改善空间。
+- **多轮澄清的边界（说清楚，不夸大）**：只支持 `device` / `intent` 两槽，**不是通用对话记忆**；
+  追问措辞是模板拼接，不是模型生成；澄清判定靠关键词表，遇到没收录的设备名一律走「不认识」分支。
+  这些足够覆盖大纲的「含糊输入要追问」，但不能当"多轮对话系统"来讲。
 
 ---
 **复现所需**：Python 环境即可复现状态机与时延（文字入口）；真实语音复现需 Chrome/Edge + 麦克风 + Vosk 模型。

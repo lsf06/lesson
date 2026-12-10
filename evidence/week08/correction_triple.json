@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-10T06:16:44.827Z",
+  "result_id": 28,
+  "input": {
+    "image_path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week8_vision_feedback\\server\\static\\captured\\latest.jpg",
+    "exists": true,
+    "created_at": "2026-12-10T14:16:44.222654"
+  },
+  "model_result": {
+    "label": "设备异常",
+    "score": 0.7,
+    "version": "qwen3.8-max",
+    "status": "success"
+  },
+  "human_feedback": {
+    "label": "画面模糊",
+    "corrected_at": "2026-12-10T14:16:44.503970"
+  },
+  "dialog": {
+    "type": "prompt",
+    "accepted": true,
+    "promptText": "画面模糊"
+  },
+  "page_compare": {
+    "shown": true,
+    "model": "设备异常",
+    "score": "70.0%",
+    "human": "画面模糊",
+    "btnText": "✏️ 已纠正 ✓"
+  },
+  "note": "三者（输入/模型结果/人工反馈）同属 vision_results 同一条记录；模型原判字段未被覆盖，所以误判可追溯。"
+}

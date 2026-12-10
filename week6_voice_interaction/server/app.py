@@ -60,6 +60,34 @@ active_task = {"request_id": None, "task_state": "idle", "start_time": None}
 # 改用 RLock：同线程可重入，行为与原来一致。
 task_lock = threading.RLock()
 
+# ─── 有限多轮澄清上下文（2026-12-10 补，大纲第6周「有限多轮任务上下文」）──
+# 背景：原来 ambiguous 只问一句「请问您要查的是什么设备的数据？」，
+# 用户下一句答「查加速度」时，系统把它当成一个全新的空槽请求，
+# 又因为没有设备名而再次 ambiguous —— 死循环，永远接不上上文。
+# 这里加一个「待澄清槽位」：
+#   · 判定为 ambiguous 时记下 pending_clarify（缺什么、原始意图、追问次数、过期时间）
+#   · 下一次请求进来先看 pending_clarify 是否还在有效期内
+#     - 若这句能补齐缺的槽位 → 直接用它跑，并清掉待澄清
+#     - 若这句本身又是一个完整请求 → 当成新任务，覆盖旧槽位（用户改主意了）
+#     - 若仍缺 → 追问次数 +1，到上限就放弃并给明确提示（不让用户困在循环里）
+# 只保留一个槽位 = 「有限」多轮，符合大纲要求，不做无限对话记忆。
+CLARIFY_TTL_S = 45.0        # 追问后多少秒内答复算接上文
+CLARIFY_MAX_TURNS = 2       # 最多追问 2 次（含第一次），超过就重置
+CLARIFY_GIVEUP_COOLDOWN_S = 10.0  # 放弃后这段时间内不再自动追问
+pending_clarify = {'kind': None, 'intent': None, 'text': '', 'turns': 0, 'deadline': 0.0}
+clarify_lock = threading.RLock()
+# 放弃冷却：吐到上限说「先回到空闲」之后，如果用户紧接着又说了听不懂的话，
+# 不能再立刻开始新一轮追问——否则「放弃」只是嘴上说说，用户仍被困在循环里。
+# 2026-12-10 实测踩到：连续三句含糊 → 第2句放弃，第3句马上又开了新槽位（turns=1）。
+clarify_giveup_until = 0.0
+
+# 补槽位时识别设备/意图的关键词（与 _local_nlp_parse 保持同一套口径）
+_CLARIFY_DEV_WORDS = {
+    'group01_esp32s3eye': ['加速度', '传感', '板子', '设备', '开发板', 'imu', 'qma', 'esp32', 'eye', '本机'],
+}
+_CLARIFY_QUERY_WORDS = ['查', '查看', '看', '上次', '最近', '最新', '数据', '多少', '查询', '记录', '状态', '显示', '读取']
+_CLARIFY_COLLECT_WORDS = ['采集', '重新采集', '测', '测试', '收集', '抓取', '上报', '发送', '取样', '捕获', 'capture']
+
 # ─── Database ──────────────────────────────────────────────
 def get_db():
     """Thread-safe DB connection."""
@@ -560,9 +588,93 @@ def cancel_nlp():
     return jsonify({'success': True, 'reply': '⏹ 已取消，回到空闲状态'})
 
 
+# ─── 有限多轮澄清：槽位补全 ───────────────────────────────────
+def _clarify_slot_from_text(text):
+    """从一句补充语里抽「设备」和「意图」。
+
+    返回 (device_id, intent)。device_id/intent 为 None 表示这句没提供该项。
+    只做**有把握**的抽取：宁可继续问，也不瞎猜（大纲要求「不能编造」）。
+    """
+    t = (text or '').strip().lower()
+    if not t:
+        return None, None
+
+    dev = None
+    for did, words in _CLARIFY_DEV_WORDS.items():
+        if did not in VALID_DEVICES:
+            continue
+        if any(w in t for w in words):
+            dev = did
+            break
+
+    is_q = any(w in t for w in _CLARIFY_QUERY_WORDS)
+    is_c = any(w in t for w in _CLARIFY_COLLECT_WORDS)
+    intent = None
+    if is_c and not is_q:
+        intent = 'tool_request_collection'
+    elif is_q:
+        intent = 'tool_query_latest'
+    elif is_c:
+        intent = 'tool_request_collection'
+    # 只说了设备、没说动作 → intent 保持 None，继续问动作
+    return dev, intent
+
+
+def _clarify_peek(now):
+    """读取当前待澄清槽位；过期就清掉。返回副本或 None。"""
+    with clarify_lock:
+        if pending_clarify['kind'] and now > pending_clarify['deadline']:
+            log.info('clarify expired: kind=%s turns=%s', pending_clarify['kind'], pending_clarify['turns'])
+            pending_clarify.update({'kind': None, 'intent': None, 'text': '',
+                                    'turns': 0, 'deadline': 0.0})
+        if not pending_clarify['kind']:
+            return None
+        return dict(pending_clarify)
+
+
+def _clarify_set(kind, intent, text, turns, now):
+    with clarify_lock:
+        pending_clarify.update({'kind': kind, 'intent': intent, 'text': text[:80],
+                                'turns': turns, 'deadline': now + CLARIFY_TTL_S})
+
+
+def _clarify_clear():
+    with clarify_lock:
+        pending_clarify.update({'kind': None, 'intent': None, 'text': '',
+                                'turns': 0, 'deadline': 0.0})
+
+
+def _clarify_giveup(now):
+    """放弃追问：清槽位 + 开冷却窗口，避免下一句立刻又开新槽位。"""
+    global clarify_giveup_until
+    _clarify_clear()
+    with clarify_lock:
+        clarify_giveup_until = now + CLARIFY_GIVEUP_COOLDOWN_S
+
+
+def _clarify_in_giveup_cooldown(now):
+    with clarify_lock:
+        return now < clarify_giveup_until
+
+
+@app.route('/api/clarify_state', methods=['GET'])
+def clarify_state():
+    """给测试和页面看的待澄清状态（不含内部指针）。"""
+    _now = time.time()
+    st = _clarify_peek(_now)
+    if not st:
+        return jsonify({'pending': False,
+                        'in_giveup_cooldown': _clarify_in_giveup_cooldown(_now)})
+    return jsonify({
+        'pending': True, 'kind': st['kind'], 'intent': st['intent'],
+        'turns': st['turns'], 'remaining_s': max(0.0, round(st['deadline'] - time.time(), 1)),
+        'ttl_s': CLARIFY_TTL_S, 'max_turns': CLARIFY_MAX_TURNS,
+    })
+
+
 @app.route('/api/nlp', methods=['POST'])
 def nlp_query():
-    """自然语言查询入口（支持取消与结果隔离）。"""
+    """自然语言查询入口（支持取消、结果隔离、有限多轮澄清）。"""
     global active_task
     try:
         data = request.get_json()
@@ -611,12 +723,73 @@ def nlp_query():
 
     log.info('NLP parse: "%s" -> %s', text[:60], result)
 
+    # ── 有限多轮澄清：先看上一轮是否在等用户补槽位 ──
+    # 这段必须在「歧义」分支之前：否则用户答「查加速度」会被当成新一轮重新问，
+    # 形成永远接不上上文的死循环（原实现的真实缺陷）。
+    _now = time.time()
+    _pend = _clarify_peek(_now)
+    if _pend is not None:
+        _dev, _intent = _clarify_slot_from_text(text)
+        _merged_intent = _intent or _pend.get('intent')
+        _filled = (_dev is not None) if _pend['kind'] == 'device' else (_merged_intent is not None)
+
+        if _pend['kind'] == 'intent' and _merged_intent:
+            result = {'intent': _merged_intent, 'device_id': VALID_DEVICES[0],
+                      'ambiguous': False, 'rejected': False}
+            _clarify_clear()
+            log.info('clarify resolved by intent: %s', _merged_intent)
+        elif _pend['kind'] == 'device' and _dev:
+            if _merged_intent:
+                result = {'intent': _merged_intent, 'device_id': _dev,
+                          'ambiguous': False, 'rejected': False}
+                _clarify_clear()
+                log.info('clarify resolved by device+intent: %s/%s', _dev, _merged_intent)
+            else:
+                # 设备有了但动作没说清 → 把槽位换成「缺意图」，接着问动作
+                _clarify_set('intent', None, text, _pend['turns'] + 1, _now)
+                return _build_resp(
+                    '🤔 收到，是「' + _dev + '」。请问要「查看最新数据」还是「重新采集」？',
+                    True, None, data={'clarify': 'intent', 'device_id': _dev},
+                    reason='clarify_need_intent')
+        elif _pend['turns'] + 1 >= CLARIFY_MAX_TURNS:
+            # 追问到上限：不再循环，清槽位 + 进冷却，明确告知（不让用户困住）
+            _clarify_giveup(_now)
+            return _build_resp(
+                '🙏 追问 ' + str(CLARIFY_MAX_TURNS) + ' 次仍未确认，先回到空闲。'
+                '可以直接说「查最新数据」或「重新采集一次」。',
+                False, None, reason='clarify_giveup')
+        else:
+            # 这句没提供所要的槽位（也没给新意图）→ 继续问，次数 +1
+            _clarify_set(_pend['kind'], _pend.get('intent'), text, _pend['turns'] + 1, _now)
+            if _pend['kind'] == 'device':
+                return _build_resp(
+                    '🤔 还是没听出是哪个设备。目前支持：' + ', '.join(VALID_DEVICES) +
+                    '（可以说「加速度」）。',
+                    True, None, reason='clarify_need_device')
+            return _build_resp(
+                '🤔 请问要「查看最新数据」还是「重新采集」？',
+                True, None, reason='clarify_need_intent')
+
     # 歧义
     if result.get('ambiguous'):
-        return _build_resp('🤔 ' + result.get('message', '请问您要查的是什么设备的数据？'), True, None)
+        msg = result.get('message', '请问您要查的是什么设备的数据？')
+        # 刚放弃过（冷却期内）→ 不再自动追问，只给一次明确指引，让用户主动权
+        if _clarify_in_giveup_cooldown(_now):
+            return _build_resp(
+                '🙏 我没听懂这句。可以再说清楚一点，例如「查最新数据」或「重新采集一次」。',
+                False, None, reason='clarify_in_giveup_cooldown')
+        # 判断缺的是「设备」还是「意图」，记进待澄清槽位，下一句就能接上
+        kind = 'intent' if ('意图' in msg or '查看最新数据' in msg) else 'device'
+        _clarify_set(kind, None, text, 1, _now)
+        return _build_resp('🤔 ' + msg, True, None, data={'clarify': kind},
+                           reason='clarify_need_' + kind)
     # 拒绝
     if result.get('rejected'):
+        _clarify_clear()
         return _build_resp(result.get('reject_msg', '请求被拒绝。'), False, None)
+
+    # 走到这里说明这句本身就是完整请求 → 清掉可能残留的待澄清槽位
+    _clarify_clear()
 
     intent = result['intent']
     device_id = result['device_id']

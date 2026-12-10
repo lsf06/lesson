@@ -2,9 +2,9 @@
 
 - 用例 ID：`week09_proactive_modal`
 - 结论：**PASS**（断言 17 条，失败 0 条）
-- 运行开始：2026-12-10T05:46:39.108Z（耗时 3.5 s）
+- 运行开始：2026-12-10T06:16:46.325Z（耗时 2.5 s）
 - 被测地址：http://127.0.0.1:5009/
-- 服务进程：python -u -c "import app; app.app.run(...port=5009)" (PID 18664)
+- 服务进程：python -u -c "import app; app.app.run(...port=5009)" (PID 43332)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 弹窗来源：调用页面自身 renderProactiveInquiry(resultId) 渲染（三按钮真实点击）；未跑真实低置信度推理触发
@@ -22,11 +22,11 @@
 | 5 | 三个按钮齐全：重拍 / 纠正 / 忽略 | PASS | retake=true correct=true ignore=true |
 | 6 | 点击「忽略」后弹窗关闭 | PASS | overlay 已移除 |
 | 7 | 页面显示冷却倒计时提示 | PASS | 已忽略本次询问，冷却中（剩余 60 秒） |
-| 8 | 服务端判定进入冷却（cooling=true 且 remaining_s>0） | PASS | cooling=true remaining_s=59 |
+| 8 | 服务端判定进入冷却（cooling=true 且 remaining_s>0） | PASS | cooling=true remaining_s=58 |
 | 9 | 冷却期内同一事件不再弹窗（不反复打扰） | PASS | ✅ 未弹窗 |
-| 10 | 库内该记录的 user_action 落库为 ignore | PASS | user_action=ignore action_at=2026-12-10T13:46:40.547943 |
+| 10 | 库内该记录的 user_action 落库为 ignore | PASS | user_action=ignore action_at=2026-12-10T14:16:46.845487 |
 | 11 | /api/correct_label 返回成功 | PASS | status=200 {"message":"label corrected","result_id":43,"success":true} |
-| 12 | 库内同时保留「模型原始判定」与「人工纠正」三方对应 | PASS | {"model_label":"画面不可用","model_score":0.99,"human":"画面可用（人工纠正）","at":"2026-12-10T13:46:42.175033"} |
+| 12 | 库内同时保留「模型原始判定」与「人工纠正」三方对应 | PASS | {"model_label":"画面不可用","model_score":0.99,"human":"画面可用（人工纠正）","at":"2026-12-10T14:16:48.453693"} |
 | 13 | 人工纠正是独立字段，没有覆盖模型原判（model_label 未被改写） | PASS | model_label=画面不可用 vs human=画面可用（人工纠正） |
 | 14 | 点「✏️ 纠正」并输入标签后，页面显式呈现「模型说 vs 人工纠正为」对比 | PASS | {"shown":true,"model":"--","human":"画面可用（人工纠正）","btnText":"✏️ 已纠正 ✓"} |
 | 15 | 页面人工结论与库内模型原判并存且不同（误判可纠正且可追溯） | PASS | 页面人工=画面可用（人工纠正） \| 库内模型原判=画面不可用 \| 页面模型列=-- |
@@ -35,20 +35,20 @@
 
 ## 截图
 
-- `evidence/week09/01_proactive_modal.png`（57813 B）
-- `evidence/week09/02_cooldown_hint.png`（69942 B）
-- `evidence/week09/03_correction_entry.png`（70781 B）
+- `evidence/week09/01_proactive_modal.png`（57275 B）
+- `evidence/week09/02_cooldown_hint.png`（70374 B）
+- `evidence/week09/03_correction_entry.png`（70765 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +4 ms | 2026-12-10T05:46:39.112Z | /api/proactive_state（初始） | {"cooldown_s":60,"cooling":false,"remaining_s":0,"success":true} |
-| +1273 ms | 2026-12-10T05:46:40.381Z | 打开主动询问弹窗 | result_id=43 文案=⚠️ 画面不可用/无法确定 置信度过低，模型无法确定画面内容。 是否重新拍照？ 🔄 重拍 ✏️ 纠正 ❌ 忽略 |
-| +1439 ms | 2026-12-10T05:46:40.547Z | 忽略后的冷却提示 | 已忽略本次询问，冷却中（剩余 60 秒） |
-| +1600 ms | 2026-12-10T05:46:40.708Z | /api/proactive_state（忽略后） | {"cooldown_s":60,"cooling":true,"remaining_s":59,"success":true} |
-| +3072 ms | 2026-12-10T05:46:42.180Z | 调用 /api/correct_label 做人工纠正 | status=200 body={"message":"label corrected","result_id":43,"success":true} |
-| +3295 ms | 2026-12-10T05:46:42.403Z | 原生 prompt 应答记录 | [{"type":"prompt","message":"✏️ 输入纠正后的标签：\n（可选：环境正常、人员走动、物体移动、光照变化、异常闯入、设备异常、画面模糊）","defaultPrompt":"","t":1796881602277,"accepted":true,"promptText":"画面可用（人工纠正）"}] |
+| +4 ms | 2026-12-10T06:16:46.329Z | /api/proactive_state（初始） | {"cooldown_s":60,"cooling":false,"remaining_s":0,"success":true} |
+| +377 ms | 2026-12-10T06:16:46.702Z | 打开主动询问弹窗 | result_id=43 文案=⚠️ 画面不可用/无法确定 置信度过低，模型无法确定画面内容。 是否重新拍照？ 🔄 重拍 ✏️ 纠正 ❌ 忽略 |
+| +529 ms | 2026-12-10T06:16:46.854Z | 忽略后的冷却提示 | 已忽略本次询问，冷却中（剩余 60 秒） |
+| +691 ms | 2026-12-10T06:16:47.016Z | /api/proactive_state（忽略后） | {"cooldown_s":60,"cooling":true,"remaining_s":58,"success":true} |
+| +2133 ms | 2026-12-10T06:16:48.458Z | 调用 /api/correct_label 做人工纠正 | status=200 body={"message":"label corrected","result_id":43,"success":true} |
+| +2341 ms | 2026-12-10T06:16:48.666Z | 原生 prompt 应答记录 | [{"type":"prompt","message":"✏️ 输入纠正后的标签：\n（可选：环境正常、人员走动、物体移动、光照变化、异常闯入、设备异常、画面模糊）","defaultPrompt":"","t":1796883408558,"accepted":true,"promptText":"画面可用（人工纠正）"}] |
 
 ## 说明 / 数据来源标注
 

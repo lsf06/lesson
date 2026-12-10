@@ -1,35 +1,35 @@
-[2026-12-10 13:46:43] INFO DEEPSEEK_API_KEY is empty, using local rule engine
-[2026-12-10 13:46:43] INFO VISION: MOCK 模式 | VLM_MODEL='' openai_ready=False
-[2026-12-10 13:46:43] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week10_multi_source_state\server\sensor_data.db
-[2026-12-10 13:46:43] INFO Vision database initialized
-[2026-12-10 13:46:43] INFO Source states seeded
+[2026-12-10 14:16:50] INFO DEEPSEEK_API_KEY is empty, using local rule engine
+[2026-12-10 14:16:50] INFO VISION: MOCK 模式 | VLM_MODEL='' openai_ready=False
+[2026-12-10 14:16:50] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week10_multi_source_state\server\sensor_data.db
+[2026-12-10 14:16:50] INFO Vision database initialized
+[2026-12-10 14:16:50] INFO Source states seeded
  * Serving Flask app 'app'
  * Debug mode: off
-[2026-12-10 13:46:43] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+[2026-12-10 14:16:50] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on http://127.0.0.1:5010
-[2026-12-10 13:46:43] INFO [33mPress CTRL+C to quit[0m
-[2026-12-10 13:46:44] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-10 13:46:44] INFO 127.0.0.1 - - [10/Dec/2026 13:46:44] "GET / HTTP/1.1" 200 -
-[2026-12-10 13:46:44] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-10 13:46:44] INFO 127.0.0.1 - - [10/Dec/2026 13:46:44] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-10 13:46:44] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-10 13:46:44] INFO 127.0.0.1 - - [10/Dec/2026 13:46:44] "GET / HTTP/1.1" 200 -
-[2026-12-10 13:46:44] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /static/echarts.min.js HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-10 13:46:45] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO History: returned 56 records
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/count HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO >>> GET /favicon.ico ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
-[2026-12-10 13:46:45] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-10 13:46:45] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-10 13:46:45] INFO 127.0.0.1 - - [10/Dec/2026 13:46:45] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO [33mPress CTRL+C to quit[0m
+[2026-12-10 14:16:50] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET / HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET / HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /static/echarts.min.js HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 14:16:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO History: returned 56 records
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /favicon.ico ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 14:16:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 14:16:50] INFO 127.0.0.1 - - [10/Dec/2026 14:16:50] "GET /api/count HTTP/1.1" 200 -
