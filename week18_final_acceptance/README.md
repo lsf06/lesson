@@ -17,7 +17,7 @@
 > | 「视觉为模拟，`ENABLE_MOCK_VISION=True`」 | **已走真实云端 VLM**。`ENABLE_MOCK_VISION` 改成「有没有配 `VLM_MODEL`」的条件量，配了就调真模型；真跑 `qwen3.8-max` 第8周 6/6、第9周真机帧、第13周 4/4 | `evidence/week08/vlm_cloud_cases_20261130.txt`、`week08_correction.mjs` 18/18 |
 > | 「无真实云端，`DEEPSEEK_API_KEY is empty`」 | **11-27 起已接阿里云 token-plan 兼容网关**（语言 `qwen3.6-flash`、视觉 `qwen3.8-max`）。注意：**不是教师授权端点**，且 11-30 后额度耗尽（429） | `evidence/week04/llm_cloud_cases_20261127.txt`、`evidence/week13/cloud_infer_cases_20261127.txt` |
 > | 「端侧非模型，`main.c:406 device_infer_accel()`」 | **板端已跑真 ESP-DL 量化模型** `catdog_mobilenet_v2.espdl`（2,372,240 B，`EMBED_FILES` 嵌入），真机 8 次成功（`label=cat`，3299–3346 ms）。**但标签是 cat/dog，不是课程场景标签** | `evidence/week13/device_infer_20261130.txt`、`esp32_firmware/main/inference.cpp` |
-> | 「Web 控制台未上公网」 | **第1周已真上线**：`http://123.58.43.162/groups/linsufan/` HTTP 200、`state: running`、12 次上传入 200、ECharts 32 点、无头 Chrome 12/12 PASS。**其余周的 Flask 版仍不能直接上**（平台无 flask、不执行 `pip install`） | `evidence/week01/VPS_LIVE_20261210.md` |
+> | 「Web 控制台未上公网」 | **已上公网，且线上是第13–15周的完整控制台**：`http://123.58.43.162/groups/linsufan/` 的 `/` 返回 **108,744 B**、34 路由、8 面板，`/api/count → 670`，库里 **759 行真实采集**，无头 Chrome **15/15 PASS**。<br>⚠️ **当天上午那版是错的**（只上了第1周 16 KB 简易页 + 12 条脚本灌的测试数据），已被推翻。<br>**但云端模型在线上仍不可用**——平台「不许出网」，语言走规则引擎、视觉走 mock，页面横幅自述。其余周的 Flask 版仍不能直接上（无 flask、不装依赖） | `evidence/week01/VPS_CONSOLE_20261210.md`（现行全文）、`VPS_LIVE_20261210.md`（第1周简易版，已被取代） |
 > | 「第6周首次反馈中位 **8 ms**」 | **8 ms 是规则引擎路径**；配上云端 LLM 后**中位 105 ms**（历次 105–110，n=6）。两套口径在所有文档里都分开列 | `evidence/week06/RERUN_AFTER_FIX_20261130.md` |
 > | 「第6周澄清只有单轮，未单独用例」 | **已补有限多轮澄清并修掉「假放弃」缺陷**，18/18 断言 PASS | `tools/ui_evidence/cases/week06_clarify.mjs` |
 > | 「人工纠正只有接口，无 UI 验证」 | **已做浏览器级验证 18/18**：真实点击推理→纠正→原生 `prompt` 应答→落库→读回；核心断言「模型原判未被覆盖」 | `tools/ui_evidence/cases/week08_correction.mjs` |
@@ -102,7 +102,7 @@
 | 8 | **人工纠正 UI** | ✅ **已补（2026-12-10）**：浏览器级 18/18 断言 PASS。真实点击推理 → 真实云端 `qwen3.8-max`（断言 MOCK 横幅不存在）→ 真实点击纠正 → 原生 `prompt` 自动应答 → 落库 → `/api/vision_history` 读回。核心断言「**模型原判未被覆盖**」（`model_label/score` 前后逐字段一致 → 误判可追溯）+ 输入/结果/反馈三方对应同一张图。**边界**：本机未接板子，拍照前置响应为 CDP 注入，页面须自报「预存图片（回放）」；纠正标签由用例指定，不代表模型判错 | `tools/ui_evidence/cases/week08_correction.mjs`；`evidence/week08/assertions.json`、`correction_triple.json`；`week8_vision_feedback/README.md` §4b |
 | 6 | **澄清（多轮）** | ✅ **已补（2026-12-10）**：原实现只有单轮追问（用户答完就丢上文）。现改槽位化跨轮澄清（`device`/`intent`），45 s TTL、最多追问 2 次、超限真放弃 + 10 s 冷却。**过程中修掉真缺陷「假放弃」**：放弃后下一句立刻又开新槽位，用户实际仍被困。18/18 PASS | `tools/ui_evidence/cases/week06_clarify.mjs`；`week6_voice_interaction/README_SUBMIT.md` §6b |
 | 1 | 提交"部署入口"（VPS） | ✅ **已补（2026-12-10，本条推翻旧结论）**：第1周网页**已在课程平台真上线**——`http://123.58.43.162/groups/linsufan/` HTTP 200、`state: running`、12 次 `POST api/upload` 全 200 入库、ECharts 读到 AX/AY/AZ 各 32 点、无头 Chrome 12/12 PASS。平台实测**没有 flask 且不执行 `pip install`**，故另写零依赖版 `server_vps/server.py`（纯 `http.server`+`sqlite3`），原 Flask 版保留未改。**残留**：容器时区 UTC（未擅自改）；平台 nginx 强制 Basic 认证，固件已加 `Authorization` 头但本机缺 IDF 工具链未能重刷，真机→公网未实机复测 | `evidence/week01/VPS_LIVE_20261210.md`；`week1_periodic_upload/server_vps/` |
-| ~~1~~ | ~~"Web 控制台未上公网"（旧结论）~~ | **已被上一行取代**。仅对**其它周**的 Flask 版仍成立：平台无 flask 且不装依赖，需先做零依赖改造＋相对路径＋数据目录改 `/data` 才能上线 | — |
+| ~~1~~ | ~~"Web 控制台未上公网"（旧结论）~~ | **已被上一行取代**。第13–15周**完整控制台已上线**（108,744 B、34 路由、759 行真实数据、15/15 断言）；仅对**其它周**的 Flask 版仍成立：平台无 flask 且不装依赖，需先做零依赖改造＋相对路径＋数据目录改 `/data` 才能上线 | — |
 | 10 | 真实定位源 | 无 GNSS 硬件，只有回放数据（已在系统内如实标注） | `source_states` 第 4 行 |
 | 16 | 两轮可比较的原始记录 | ⏳ **未做（需本人组织）**：工具已就绪（`session_tool.py` 支持记录 + 指标 + 两轮对照），但仍只有 2 人同伴测试，无录屏、无埋点；大纲要求 **≥8 人**，未补足，不编数据 | `week16_usability_test/session_tool.py`、`README.md` |
 | 18 | 源码与版本说明 | ✅ **已补（2026-10-29 起，持续更新到 12-10）**：`VERSION` 文件现为 **v1.9.4**，每次都写明「相对上一版改了什么 / 还差什么」；git tag 已推到远端 **v1.9.0–v1.9.4**（v1.9.3 是「第1周网页真上线」、v1.9.4 是「第6周多轮澄清 + 第8周人工纠正」） | 根目录 `VERSION`；`git tag -l` / `git ls-remote --tags origin` |
@@ -202,7 +202,7 @@
 | **视觉为真实云端模型**（2026-12-10 更正，原写「为模拟」） | `evidence/week08/vlm_cloud_cases_20261130.txt`（6/6）、`evidence/week08/assertions.json`（人工纠正 18/18）；`vision_results.model_version` 现为 `qwen3.8-max`，不再是 `MOCK-V1` |
 | **真实云端已接入**（2026-12-10 更正，原写「无真实云端」） | `evidence/week04/llm_cloud_cases_20261127.txt`、`evidence/week13/cloud_infer_cases_20261127.txt`；`.env` 里 `DEEPSEEK_BASE_URL` = 阿里云 token-plan 网关 |
 | **端侧为真模型**（2026-12-10 更正，原写「端侧非模型」） | `evidence/week13/device_infer_20261130.txt`（8 次，`label=cat`，3299–3346 ms）；`main/inference.cpp`。注意标签是 cat/dog，**不是课程场景标签** |
-| **第1周网页已上公网**（2026-12-10 更正，原写「Web 控制台未上公网」） | `evidence/week01/VPS_LIVE_20261210.md`；`http://123.58.43.162/groups/linsufan/` |
+| **第13–15周完整控制台已上公网**（2026-12-10 二次更正，早先一版只上了第1周简易页 + 测试数据，已推翻） | `evidence/week01/VPS_CONSOLE_20261210.md`；`http://123.58.43.162/groups/linsufan/` |
 | **全量浏览器取证可复跑**（2026-12-10 新增） | `node tools/ui_evidence/run.mjs all` → 12 用例 / 196 断言；结果落 `evidence/ui_evidence/summary.md` |
 | 第17周改进 | `templates/index.html:578-611` |
 

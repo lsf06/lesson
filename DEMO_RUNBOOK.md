@@ -67,14 +67,19 @@
    | 模型运行位置 | 第8/9/13页面的 `model_version`（`qwen3.8-max`=云端；`qwen2.5vl:3b`=本机） |
    | 数据来源 | `device_id=group01_esp32s3eye` + 板端 IP `10.1.41.175` |
    | 设备/服务进程 | 串口有 `Poll/REQUEST/STATS`；Flask 日志有对应 request_id |
-   | 版本 | `VERSION` 文件 + `git tag -l`（当前 `v1.9.5`） |
-   | **第1周公网页面** | 浏览器开 `http://123.58.43.162/groups/linsufan/`（Basic 认证：`linsufan` / 课程给的密码），能看到曲线与记录数 |
-   | **浏览器取证一把过** | `node tools\ui_evidence\run.mjs all` → 12 用例 / 196 断言全 PASS（本机需装 Chrome） |
+   | 版本 | `VERSION` 文件 + `git tag -l`（当前 `v2.0.0`） |
+   | **公网控制台** | 浏览器开 `http://123.58.43.162/groups/linsufan/`（Basic 认证：`linsufan` / 课程给的密码）—— 线上是**第13–15周完整控制台**（8 个面板、34 路由、`/api/count → 670`、759 行真实数据）。自检：`curl -u linsufan:*** .../api/_env` 会如实回 `web_framework: miniweb`、`shimmed:[requests,dotenv]`、`egress: blocked-by-platform` |
+   | **浏览器取证一把过** | `node tools\ui_evidence\run.mjs all` → 12 用例 / 196 断言全 PASS（本机需装 Chrome）；<br>公网控制台另有一把：`node tools\vps_deploy\check_console.mjs` → 15 断言全 PASS |
    | 未完成能力 | 主动说出：**教师授权模型端点未接**（现用商用网关）、端侧模型标签是 cat/dog 不是场景标签、无 GNSS/心率器件、n<8、物理拔网未做、模型对错未校验 |
 
 > **不要再说「VPS 只有数据面 / 网页未上公网」**——那是 2026-12-10 之前的结论，已被推翻。
-> 准确说法：**第1周网页已真上公网**（HTTP 200、12/12 断言），**其它周**的 Flask 版上不去，
-> 因为平台没有 flask 且不执行 `pip install`、应用不能出网（云端模型路径被卡）。
+> **准确说法（2026-12-10 当天更正过两次，以这一版为准）**：
+> · 线上跑的是**第13–15周的完整控制台 + 759 行真实采集数据**，浏览器 15/15 PASS
+>   （当天上午先上的是第1周 16 KB 简易页 + 12 条脚本灌的测试数据，**那版是错的，已推翻**）；
+> · **但云端大模型在线上仍不可用**——平台明确「应用不能主动访问外网」，
+>   语言走项目自带规则引擎、视觉走 mock，页面橙色横幅自述。**不要说"云端跑通了"**；
+> · 平台实测是 **16 GB / 50 核**（此前文档写「384 MiB / 0.25 核」是错的），
+>   真正卡住的是**没有 flask 且不执行 pip install**，已用 miniweb + stdcompanion 两个纯标准库兼容层解决。
 
 ## 4. 第17周"个人项目迁移"模板（照这个做即可）
 

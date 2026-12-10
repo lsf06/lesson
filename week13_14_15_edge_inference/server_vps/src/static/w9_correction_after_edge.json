@@ -1,0 +1,22 @@
+{
+  "afterInfer": {
+    "label": "画面不可用",
+    "status": "⚠️ 不确定 (uncertain)",
+    "shown": "",
+    "correctDisabled": false
+  },
+  "afterCorrect": {
+    "compareVisible": "",
+    "modelSaid": "画面不可用",
+    "humanSaid": "环境正常",
+    "btn": "✏️ 已纠正 ✓"
+  },
+  "log": [
+    "after_infer: {\"label\":\"画面不可用\",\"status\":\"⚠️ 不确定 (uncertain)\",\"shown\":\"\",\"correctDisabled\":false}",
+    "DIALOG: ✏️ 输入纠正后的标签：\n（可选：环境正常、人员走动、物体移动、光照变化、异常闯",
+    "after_correct: {\"compareVisible\":\"\",\"modelSaid\":\"画面不可用\",\"humanSaid\":\"环境正常\",\"btn\":\"✏️ 已纠正 ✓\"}"
+  ],
+  "errs": [
+    "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+  ]
+}

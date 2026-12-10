@@ -8,9 +8,71 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.9.5
-previous: v1.9.4
+version: v2.0.0
+previous: v1.9.5
 released: 2026-12-10
+changes_since_v1_9_5:
+  - **平台改部署「完整控制台 + 真实数据」，推翻此前「只上线一个简易页 + 12 条测试数据」的做法**
+    （这是用户直接指出的问题：「部署的为什么不是整个的网页的，只是假的数据啊」——属实，已修）
+    · 之前线上 `app/index.html` 只有 16,324 B，是第1周那个只画一条曲线的简易页；
+      第13–15 周那个 108 KB 的完整控制台（示波器/3D 姿态/能力表/图片历史/NLP/偏好/上下文 8 个面板）**从未上线**
+    · 之前库里 12 条 `accelerometer` 是我用 `curl/urllib` 灌的测试数据（`device_time` 是手写的），
+      现在换成**本机真实采集的 759 行**：accelerometer 670 / captured_images 13 /
+      collection_requests 55 / source_states 7 / trigger_events 1 / user_preferences 2 / vision_results 11
+    · 线上对账全绿（`/api/_counts` 逐表相等），浏览器 15/15 断言 PASS，页面发出 **98 条 api 请求全部 200**
+  - 新增 `week13_14_15_edge_inference/server_vps/` 平台部署版（**原 `server/app.py` 一字未改**）：
+    · `miniweb.py`（22 KB）：纯标准库复刻 Flask —— `Flask`/`request`(MultiDict 语义)/
+      `jsonify`/`render_template`/`send_from_directory`/路由 converter(int/float/path/string)/
+      `before_request`/`after_request`/`context_processor`/`errorhandler`
+      → 原 2431 行 `app.py` 一行不改跑在无 flask 平台，34 个路由全部注册成功
+    · `stdcompanion.py`（平台还缺 `requests`/`dotenv`，这两行 import 会直接打死进程）：
+      `requests` 用 urllib 实现 get/post/put/delete/json=/params=/timeout；
+      `dotenv.load_dotenv()` 在平台上**如实返回 False**（没有 .env 就别假装读到）
+      —— `PIL/openai/numpy/vosk` **不做替身**：PIL 与 openai 在 app.py 里本就有 try/except 降级，
+      硬造替身会把"没有"伪装成"有"
+    · `server.py`：平台入口（把 `sys.modules['flask']` 指向 miniweb、DB 指向 `/data`、
+      关掉出网型客户端、只读目录写路径重定向），另加 3 个运维接口
+      `GET /api/_env`（如实暴露运行环境）/ `POST /api/_import`（一次性真实数据导入，需口令）/
+      `GET /api/_counts`（对账）
+    · `push_real_data.py`：从本机真实库按表导 JSON → HTTP 推上平台 → 自动对账
+    · `selftest_miniweb.py`（21 项）+ `selftest_shims.py`（13 项，在**人为屏蔽依赖**的环境里跑，
+      否则本机装了 flask/requests 永远测不到替身分支）全过
+  - 新写 `tools/vps_deploy/publish_console.py`：整目录发布（93 文件 / 2.17 MB），
+    支持 `plan/upload/verify/release`，逐文件 SHA256 回读校验；
+    平台处于 `running` 时**拒绝覆盖**（强制走 release：stop → 传 → 校验 → 等 60s → start）
+  - 新写 `tools/vps_deploy/check_console.mjs`：针对完整控制台的浏览器取证（15 断言），
+    真实 Chrome + CDP、自动应答平台 Basic 认证，断言含「记录数=670」「|az| 落在重力范围」
+    「顶部横幅如实说明云端不可用」「页面内 api 请求全部 <400」
+  - 这一轮踩到并修掉的 5 个真问题（都是跑起来才暴露，不是推测）：
+    ① `src/app.py:14 import requests` 在平台上 `ModuleNotFoundError` → 补 `stdcompanion`
+    ② `src/app.py:22-24` 在**模块级**就 `logging.FileHandler('flask.log')`，平台只读目录报
+       `OSError: [Errno 30] Read-only file system: '/app/src/flask.log'` → 在 import 前
+       精确拦截 `open()` 对该文件的写，重定向到 `/data/runtime/flask.log`（不做全局 os.path 改写）
+    ③ `/api/history` 500：`request.args` 原来是普通 dict，`args.get(k, default, type=int)` 抛
+       `dict.get() takes no keyword arguments` → 补 `MultiDict`（含 type 转换失败回落 default）
+    ④ 页面 25 处 `fetch('/api/...')` 是**绝对路径**，在 `/groups/linsufan/` 子路径下打到平台根
+       → 401/404，图表全空 → `render_template` 里把 `'/api/` 重写为 `api/`（模板源文件不动）
+    ⑤ 顶部橙色横幅里「设备缓存已满」重复出现两遍：后端 `banner_text` 已含该警告，前端又拼一次
+       → 前端改为「banner_text 优先，为空才用本地兜底」（`server/` 与 `server_vps/src/` 两份同步改）
+    ⑥ 导入分批时每批都 DELETE，670 行分两批推完只剩 270 → 加 `append` 标记，首批清表、后续追加
+  - **平台实测数据更正**：此前所有文档写「384 MiB / 0.25 核」，实测 `MemTotal 16113700 kB`＝**16 GB**、
+    `nproc=50`。所以「章节算力不够跑大模型」的前提是错的，真正的阻塞是**缺 flask 且不执行 pip install**
+  - 线上实测（2026-12-10）：
+    · `http://123.58.43.162/groups/linsufan/` → 200，**108,744 B**（完整控制台，非 16 KB 简易页）
+    · `/api/_env` 如实回：`web_framework: miniweb`、`shimmed: ["requests","dotenv"]`、
+      `egress: blocked-by-platform`、`vlm: mock`、`thirdparty.PIL/openai/numpy/vosk: missing`
+    · `/api/count` → 670；`/api/sensor_history` 返回 `data_origin` 等原始字段
+    · 证据：`evidence/week01/VPS_CONSOLE_20261210.md`、`vps_console_full_20261210.png`、
+      `vps_console_check_20261210.json`
+  - 如实保留的限制（不粉饰）：
+    · 平台**不许出网** → 云端 LLM/VLM 仍不可用，语言走项目自带规则引擎、视觉走 mock，
+      页面顶部橙色横幅会自己说明；这不是"跑通了云端"
+    · 库里有 83 行 `data_origin='simulated'`，是第14周 `tools/backfill_fixture.py`（状态注入验证工具）
+      写的，脚本自己写明了「只证明接口契约，不证明真实断网补传」——**保留未动**，因为它本来就有标注
+    · `vision_results.image_path` 仍是 Windows 本机绝对路径（`D:\lesson\...\latest.jpg`），
+      是历史真实记录原样导入的痕迹；图片历史走 base64 内嵌显示，所以页面不受影响
+    · 导入口令放在 `server_vps/import_token.txt`（已 `.gitignore`），发布时临时上传到平台，
+      避免把口令写进公开仓库
 changes_since_v1_9_4:
   - **第18周归档文档纠错（重要：原文与仓库事实自相矛盾，最容易被批改误判）**：
     · `week18_final_acceptance/README.md` 主体写于 2026-10-23，里面仍写着
@@ -316,14 +378,20 @@ known_limits:
     SFTP-only（无 Shell、无 docker 权限），部署机制=上传 app/server.py + control/deploy.json，
     程序监听 0.0.0.0:8000，平台约每 20 s 检查一次。12-09 报的 "docker start failed (125) /
     compression cannot be enabled when max file count is 1" 已由平台侧修复，今日不再出现。
-    **但平台硬约束决定了「传上去就能跑」是错的**：没有 flask/requests/PIL/numpy，且**不执行 pip install**；
-    前端在 /groups/<账号>/ 子路径、资源与 API 必须用相对路径；程序内数据目录是 /data；应用**不能主动访问外网**。
-    因此第1周另写了零依赖版 server_vps/server.py；**第4/8/9/13 周的云端大模型在平台上仍不可用**（不许出网），
-    第13周本地大模型大概率超 384 MiB / 0.25 核。
+    **但平台硬约束决定了「传上去就能跑」是错的**：没有 flask/requests/dotenv/PIL/openai/numpy/vosk，
+    且**不执行 pip install**；前端在 /groups/<账号>/ 子路径、资源与 API 必须用相对路径；
+    程序内数据目录是 /data；应用**不能主动访问外网**。
+    第1周写了零依赖版 `week1_periodic_upload/server_vps/server.py`；
+    **第13–15 周完整控制台已于 2026-12-10 上线**（`week13_14_15_edge_inference/server_vps/`，
+    miniweb + stdcompanion 两个纯标准库兼容层，原 app.py 一字未改），线上是 108 KB 完整控制台 + 759 行真实数据。
+    仍存在的限制：**云端大模型在平台上不可用**（不许出网）→ 语言走规则引擎、视觉走 mock，页面横幅自述。
+    ⚠️ **平台配置实测更正**：此前写的「384 MiB / 0.25 核」是错的，实测 16 GB / 50 核
+    （`MemTotal 16113700 kB`、`nproc=50`），所以「算力不够」的理由不成立，真正阻塞是缺依赖。
     残留：① 容器时区 UTC（server_time 比北京时间慢 8h，未擅自改）；② 固件已加 Basic 认证头，
     但本机 ESP-IDF 只剩 .git 空目录，**无法编译重刷** → 「真机→公网」未实机复测；
     ③ 固件内凭据是明文 base64，课程要求不提交公开仓库，正式使用应换独立设备凭据。
-    详见 evidence/week01/VPS_LIVE_20261210.md（旧结论见 VPS_DEPLOY_20261209.md，已加更正指引）
+    详见 evidence/week01/VPS_CONSOLE_20261210.md（完整控制台版）、VPS_LIVE_20261210.md（第1周简易页版，
+    已被前者取代）、VPS_DEPLOY_20261209.md（旧失败结论，已加更正指引）
   - 用户 2026-11-30 提供的第二个模型 Key 实测 401 invalid_api_key（长度 115 vs 旧 Key 116），
     云端语言/视觉模型仍不可用；本地 Ollama qwen2.5vl:3b 可跑但非教师基线
   - 语言/视觉模型跑在本机 Ollama（qwen3.8 / qwen2.5vl:3b）与外部 OpenAI 兼容网关，不是教师授权运行时服务，
@@ -340,9 +408,11 @@ known_limits:
   - 第14周无 4G 双链路设备，未宣称 4G 切换通过；第15周乱序为 HTTP 注入，非抓包重放
   - 无 GNSS 硬件，位置源为回放（已在数据里标注“回放数据-仅供演示”）
   - Web 控制台未上公网；deploy/ 产物已本地验证，缺域名/证书/备案与 VPS SSH 授权
-    ↑ **2026-12-10 更正**：第1周控制台已通过课程平台在 http://123.58.43.162/groups/linsufan/ 真上线
-    （见 known_limits 第 1 条与 evidence/week01/VPS_LIVE_20261210.md）。此条仅对其它周的
-    Flask 版控制台仍成立（平台无 flask、不执行 pip install，需先做零依赖改造）
+    ↑ **2026-12-10 更正两次**：① 第1周控制台已通过课程平台真上线
+    （`http://123.58.43.162/groups/linsufan/`，见 VPS_LIVE_20261210.md）；
+    ② **第13–15 周的完整控制台也已上线**（108 KB、8 个面板、759 行真实数据，
+    见 VPS_CONSOLE_20261210.md）——本条「未上公网」对上述两周已不成立。
+    其余周的 Flask 版控制台要上线，仍需先做零依赖改造（平台无 flask、不执行 pip install）
   - 第8周人工纠正已做浏览器级验证（18 断言 PASS），但**模型判断本身的对错未校验**——
     判对错需人工标注基准，本仓库没有；纠正标签由用例指定，只代表"人改成了什么"
   - 第8/13周视觉推理的图片来自仓库内既有真实抓拍（latest.jpg，2026-11-30 板子拍的），

@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-11-30T14:15:58.607543",
+  "all_pass": true,
+  "cases": [
+    {
+      "case": "重复到达（同一 request_id 同 payload 两次）",
+      "expected": "请求只完成一次、不重复完成/不重复提醒",
+      "actual": {
+        "first": "ok",
+        "second": "ok",
+        "request_status": "COMPLETED",
+        "raw_rows_for_payload": 1
+      },
+      "fault_layer": "server: upload 幂等 + 请求状态机",
+      "pass": true
+    },
+    {
+      "case": "乱序到达（新→旧）",
+      "expected": "按 original_ts 保存、旧数据标 recovered、不覆盖新值",
+      "actual": [
+        {
+          "ax": 0.22,
+          "original_ts": 1796019306,
+          "retransmit_ts": 1796019351,
+          "delivery_status": "recovered"
+        },
+        {
+          "ax": 0.21,
+          "original_ts": 1796019346,
+          "retransmit_ts": 1796019347,
+          "delivery_status": "live"
+        }
+      ],
+      "fault_layer": "data: original_ts / delivery_status",
+      "pass": true
+    },
+    {
+      "case": "过期控制命令迟到回传",
+      "expected": "命令不执行/不复活，原始观测作为历史保留",
+      "actual": {
+        "http": 200,
+        "request_status": "EXPIRED",
+        "request_ax": null,
+        "raw_kept": true
+      },
+      "fault_layer": "server: expire_at 校验 + raw only",
+      "pass": true
+    },
+    {
+      "case": "设备不可达超时",
+      "expected": "标 TIMEOUT，不判硬件故障",
+      "actual": {
+        "status": "TIMEOUT"
+      },
+      "fault_layer": "server: _check_timeouts",
+      "pass": true
+    }
+  ]
+}

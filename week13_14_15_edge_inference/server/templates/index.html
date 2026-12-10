@@ -1840,7 +1840,12 @@ function checkOfflineStatus() {
         }
         if (d.offline_mode || cacheWarn) {
             b.classList.add('visible');
-            b.innerHTML = htmlEsc(cacheWarn || '') + (d.offline_mode ? (cacheWarn ? ' | ' : '') + '⚠️ ' + htmlEsc(d.banner_text || '网络离线：云端大模型不可用，已切换至本地安全推理') : '');
+            // 2026-12-10 修：后端 /api/offline_status 已经把「缓存已丢弃 N 条」拼进 banner_text 了，
+            // 这里如果再把 cacheWarn 前置一次，横幅会出现两遍同样的缓存警告（实测截图可见）。
+            // 正确做法：banner_text 有内容时以它为准，只在它为空时才用本地拼的 cacheWarn 兜底。
+            var txt = (d.banner_text && d.banner_text.trim()) ? d.banner_text : cacheWarn;
+            if (!txt) txt = '网络离线：云端大模型不可用，已切换至本地安全推理';
+            b.innerHTML = htmlEsc(txt);
         }
         else { b.classList.remove('visible'); }
         // 第14周：更新"本地已保存 / 远端待接收"状态条

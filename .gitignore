@@ -96,3 +96,11 @@ week6_voice_interaction/server/static/tts/
 week16_usability_test/data/
 # 运行时日志
 week13_14_15_edge_inference/server/_*.log
+
+# 2026-12-10: 平台真实数据导入的一次性口令，只在发布时上传到平台，绝不入库
+week13_14_15_edge_inference/server_vps/import_token.txt
+# 平台发布时生成的临时 deploy.json 副本
+tools/vps_deploy/.deploy_tmp.json
+tools/vps_deploy/deploy.json
+# server_vps 本地自测产生的可写数据与运行目录（平台上是 /data，不进仓库）
+week13_14_15_edge_inference/server_vps/data/

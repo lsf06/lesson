@@ -1,0 +1,81 @@
+{
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "at": "2026-12-10T07:04:57.989Z",
+  "results": [
+    {
+      "name": "收到并应答 Basic 认证挑战",
+      "cond": true,
+      "detail": "authRequired=1"
+    },
+    {
+      "name": "页面标题是控制台（非简易页）",
+      "cond": true,
+      "detail": "group01_esp32s3eye | QMA6100P EgoLink DevBench"
+    },
+    {
+      "name": "完整控制台的面板都在（8 个）",
+      "cond": true,
+      "detail": "all present"
+    },
+    {
+      "name": "echarts 从相对路径加载成功",
+      "cond": true,
+      "detail": ""
+    },
+    {
+      "name": "主曲线 canvas 已渲染",
+      "cond": true,
+      "detail": "{\"w\":1188,\"h\":798}"
+    },
+    {
+      "name": "ECharts 实例里有数据点",
+      "cond": true,
+      "detail": "{\"ok\":true,\"x\":130,\"series\":[{\"name\":\"AX\",\"n\":130},{\"name\":\"AY\",\"n\":130},{\"name\":\"AZ\",\"n\":130}]}"
+    },
+    {
+      "name": "设备标识是真实设备（非 waiting）",
+      "cond": true,
+      "detail": "\"group01_esp32s3eye\""
+    },
+    {
+      "name": "加速度读数在物理合理范围（|az| 接近 9.8 重力）",
+      "cond": true,
+      "detail": "{\"ax\":0.05,\"ay\":-0.02,\"az\":9.79}"
+    },
+    {
+      "name": "顶部横幅如实提示\"云端不可用/降级为本地推理\"",
+      "cond": true,
+      "detail": "{\"display\":\"block\",\"visible\":true,\"text\":\"云端大模型不可用：已切换至本地安全推理 | ⚠️ 设备缓存已满：已丢弃 18 条最旧观测（本地缓存 0/90）\"}"
+    },
+    {
+      "name": "子路径下相对 fetch 可用（api/count）",
+      "cond": true,
+      "detail": "{\"total\":670}"
+    },
+    {
+      "name": "线上记录数 = 导入的真实行数 670",
+      "cond": true,
+      "detail": "total=670"
+    },
+    {
+      "name": "/api/_env 如实报告平台限制",
+      "cond": true,
+      "detail": "{\"egress\":\"blocked-by-platform\",\"vlm\":\"mock (VLM_MODEL cleared on purpose)\",\"shimmed\":[\"requests\",\"dotenv\"]}"
+    },
+    {
+      "name": "截图已保存",
+      "cond": true,
+      "detail": "evidence\\week01\\vps_console_full_20261210.png"
+    },
+    {
+      "name": "页面无 JS 运行时异常",
+      "cond": true,
+      "detail": "none"
+    },
+    {
+      "name": "页面发出的 api 请求全部 <400",
+      "cond": true,
+      "detail": "98 条全 200"
+    }
+  ]
+}
