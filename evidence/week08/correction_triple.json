@@ -1,20 +1,20 @@
 {
-  "at": "2026-12-10T06:16:44.827Z",
-  "result_id": 28,
+  "at": "2026-12-10T06:26:57.206Z",
+  "result_id": 29,
   "input": {
     "image_path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week8_vision_feedback\\server\\static\\captured\\latest.jpg",
     "exists": true,
-    "created_at": "2026-12-10T14:16:44.222654"
+    "created_at": "2026-12-10T14:26:56.601766"
   },
   "model_result": {
-    "label": "设备异常",
-    "score": 0.7,
+    "label": "画面不可用",
+    "score": 0.82,
     "version": "qwen3.8-max",
     "status": "success"
   },
   "human_feedback": {
     "label": "画面模糊",
-    "corrected_at": "2026-12-10T14:16:44.503970"
+    "corrected_at": "2026-12-10T14:26:56.908344"
   },
   "dialog": {
     "type": "prompt",
@@ -23,8 +23,8 @@
   },
   "page_compare": {
     "shown": true,
-    "model": "设备异常",
-    "score": "70.0%",
+    "model": "画面不可用",
+    "score": "82.0%",
     "human": "画面模糊",
     "btnText": "✏️ 已纠正 ✓"
   },

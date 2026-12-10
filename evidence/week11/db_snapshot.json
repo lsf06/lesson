@@ -2,7 +2,7 @@
   "db": "week11",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week11_context_engine\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-10T14:16:52",
+  "at": "2026-12-10T14:27:05",
   "sql": "SELECT source_name, status, latest_value, last_observation_time FROM source_states ORDER BY source_name",
   "rows": [
     {

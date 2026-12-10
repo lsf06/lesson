@@ -8,9 +8,31 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.9.4
-previous: v1.9.3
+version: v1.9.5
+previous: v1.9.4
 released: 2026-12-10
+changes_since_v1_9_4:
+  - **第18周归档文档纠错（重要：原文与仓库事实自相矛盾，最容易被批改误判）**：
+    · `week18_final_acceptance/README.md` 主体写于 2026-10-23，里面仍写着
+      「视觉为模拟（`ENABLE_MOCK_VISION=True`）」「无真实云端（`DEEPSEEK_API_KEY is empty`）」
+      「端侧非模型（`main.c:406 device_infer_accel()`）」「Web 控制台未上公网」「仍无 VERSION 文件」——
+      这些**全部已被 11-27 / 11-30 / 12-10 的工作推翻**，如果不改，同一仓库里两份文档会互相打脸
+    · 处理方式：**不删历史结论**（保留「什么时候从没有变成有」的对照），
+      在文档顶部加 §0 更正声明表 + 正文逐处就地加「2026-12-10 更正」标注 + 新增 §5.4 本轮补记
+    · 顺带把证据索引里 `D:\esp\lesson-main\...` 这种**本机绝对路径**改成仓库内相对路径（别人打开才找得到）
+  - **清理 16 个「不是交付内容」的一次性脚本**：`week7/8/9/10` 各 4 个
+    `fix_html.py` / `fix_html_structure.py` / `fix_prep.py` / `verify_fix.py`。
+    判定依据：① 第8周 README 自己就写着「历史一次性修补脚本，**非交付物**，可清理」；
+    ② 全部硬编码本机绝对路径 `d:\lesson\...`（`week8/fix_prep.py` 里甚至指向 `week7_image_capture`，说明是复制粘贴产物）；
+    ③ 全仓库无任何代码/文档 import 或调用它们（已 grep 确认）。
+    **只删这 16 个**；`week1_vps_upload` 与 `week1_periodic_upload`、`week17_migration` 与
+    `week17_migration_and_fix`、`week18_acceptance` 与 `week18_final_acceptance`
+    这几组「同周两个目录」**都保留**——各自 README 明确写了「两者合起来才是本周完整交付，内容不重复」，
+    删任何一个都会丢证据
+  - 仓库卫生核对（结论：干净，无需处理）：`__pycache__`、`*.db`、`.env`、`esp32_firmware/build/`
+    **均未被 git 跟踪**；顶层 `evidence_batch1.zip` 的 7 个文件在 `evidence/batch1/` 下都有解压副本且已跟踪，
+    但它是课程证据，按「只删确定不是课程内容的」原则**未删**
+  - 回归：删除后全量 12 用例 196 断言仍全绿（无代码依赖这些脚本）
 changes_since_v1_9_3:
   - **第6周补「有限多轮澄清」——修掉一个真缺陷（不是新功能美化）**：
     · 缺陷：原实现只做**单轮**歧义追问，用户回答「加速度」后接不上上文，

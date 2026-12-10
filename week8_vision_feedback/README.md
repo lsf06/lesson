@@ -209,7 +209,9 @@ AFTER  age=231s sha=6d183d4ff36c590f n_files=26 n_captured=15 n_requests=62
 ## 五、目录说明
 
 - `server/`、`esp32_firmware/`、`precaptured_images/`、`tools/` —— 主交付物与素材
-- `fix_html.py` / `fix_html_structure.py` / `fix_prep.py` / `verify_fix.py` —— 历史一次性修补脚本，**非交付物**，可清理
+- ~~`fix_html.py` / `fix_html_structure.py` / `fix_prep.py` / `verify_fix.py`~~ —— 已于 2026-12-10 删除。
+  它们是历史一次性修补脚本（硬编码本机绝对路径 `d:\lesson\...`，其中 `fix_prep.py` 里的路径甚至指向
+  `week7_image_capture`），**不是交付内容**，留着只会让批改误判。第7/9/10周的同名脚本一并删除。
 
 ---
 
