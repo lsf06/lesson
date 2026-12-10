@@ -277,6 +277,13 @@
             <span>SERVER: <span class="val" id="srv-time">--:--:--</span></span>
             <span>DEVICE: <span class="val" id="dev-time">--:--:--</span></span>
             <span>&#9889; <span class="val" id="data-rate">等待指令</span></span>
+            <!-- 2026-12-10: 公网同步状态。板子只连本机，公网那份靠本机转发，
+                 这里如实显示转了多少条 / 有没有失败，不让人猜。
+                 注意：这个指示器只在**本机**那份有意义。公网自己那份 app.py 没有
+                 /api/vps_forward_status 接口（它不需要转发给自己），所以下面
+                 refreshVpsSync() 在拿不到接口时会把这个整块隐藏掉，
+                 而不是永远挂一个看不懂的「☁ --」。 -->
+            <span id="vps-sync-wrap" title="本机收到真实数据后转发到公网平台；板子固件写死本机地址，无法直连公网" style="display:none">&#9729; <span class="val" id="vps-sync">--</span></span>
             <button class="req-btn" id="req-btn" onclick="requestCollection()">&#128300; 采集一次最新数据</button>
             <span class="req-status idle" id="req-status">未发起</span>
             <!-- Week 3: Trigger Event Status -->
@@ -333,17 +340,17 @@
                         <div class="val-card" id="card-ax">
                             <span class="axis-label ax">AX</span>
                             <span class="axis-val" id="ax" style="color:var(--col-ax);">0.00</span>
-                            <span class="axis-unit">m/s&#178;</span>
+                            <span class="axis-unit">g</span>
                         </div>
                         <div class="val-card" id="card-ay">
                             <span class="axis-label ay">AY</span>
                             <span class="axis-val" id="ay" style="color:var(--col-ay);">0.00</span>
-                            <span class="axis-unit">m/s&#178;</span>
+                            <span class="axis-unit">g</span>
                         </div>
                         <div class="val-card" id="card-az">
                             <span class="axis-label az">AZ</span>
                             <span class="axis-val" id="az" style="color:var(--col-az);">0.00</span>
-                            <span class="axis-unit">m/s&#178;</span>
+                            <span class="axis-unit">g</span>
                         </div>
                     </div>
                 </div>
@@ -572,7 +579,7 @@ chart.setOption({
     grid:{left:52,right:16,top:16,bottom:32},
     legend:{data:['AX','AY','AZ'],right:10,top:4,textStyle:{color:'#8b949e',fontSize:11},itemWidth:20,itemHeight:3,icon:'roundRect'},
     xAxis:{type:'category',boundaryGap:false,data:timeline,axisLine:{lineStyle:{color:'#21262d'}},axisTick:{show:false},axisLabel:{color:'#484f58',fontSize:9,interval:29},splitLine:{show:false}},
-    yAxis:{type:'value',min:-3,max:3,splitNumber:6,axisLine:{lineStyle:{color:'#21262d'}},axisLabel:{color:'#8b949e',fontSize:10,formatter:function(v){return v.toFixed(1)}},splitLine:{lineStyle:{color:'#161b22',type:'dashed'}},name:'m/s\u00b2',nameTextStyle:{color:'#484f58',fontSize:10}},
+    yAxis:{type:'value',min:-3,max:3,splitNumber:6,axisLine:{lineStyle:{color:'#21262d'}},axisLabel:{color:'#8b949e',fontSize:10,formatter:function(v){return v.toFixed(1)}},splitLine:{lineStyle:{color:'#161b22',type:'dashed'}},name:'g',nameTextStyle:{color:'#484f58',fontSize:10}},
     series:[
         {name:'AX',type:'line',data:dataX,smooth:true,symbol:'none',lineStyle:{color:'#f85149',width:1.8},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(248,81,73,0.18)'},{offset:1,color:'rgba(248,81,73,0.01)'}])}},
         {name:'AY',type:'line',data:dataY,smooth:true,symbol:'none',lineStyle:{color:'#3fb950',width:1.8},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(63,185,80,0.18)'},{offset:1,color:'rgba(63,185,80,0.01)'}])}},
@@ -1934,6 +1941,68 @@ function checkOfflineStatus() {
 loadCapabilities();
 checkOfflineStatus();
 setInterval(checkOfflineStatus, 15000);
+
+/* ─── 2026-12-10: 公网同步状态 ───
+ * 用户问「我要连接真实的」，而板子固件写死 10.1.41.43:5000、只连本机，
+ * 公网那台永远收不到实时数据。所以由本机 Flask 收到后转发一份过去。
+ * 这里把「转没转、转了几条、有没有失败」直接摆出来 —— 不靠嘴解释。 */
+function refreshVpsSync(){
+    var el = document.getElementById('vps-sync');
+    if(!el) return;
+    var wrap = document.getElementById('vps-sync-wrap');
+    fetch('api/vps_forward_status').then(function(r){
+        /* 公网自己那份 app.py 没有这个接口（它不需要转发给自己），会返 404。
+         * 之前这里不看状态码，404 的 HTML 被当成 JSON 解析失败 → 永远显示「--」，
+         * 挂一块看不懂的指示器比不显示更糟。所以接口不存在就整体隐藏。 */
+        if(!r.ok) return null;
+        return r.json();
+    }).then(function(d){
+        if(d === null){
+            if(wrap) wrap.style.display = 'none';
+            return;
+        }
+        if(wrap) wrap.style.display = '';
+        if(!d || d.available === false){
+            el.textContent = '未启用';
+            el.style.color = 'var(--dim)';
+            el.parentNode.title = (d && d.reason) || '公网转发模块未加载';
+            return;
+        }
+        if(!d.configured){
+            el.textContent = '未配置';
+            el.style.color = 'var(--orange)';
+            el.parentNode.title = d.not_configured_reason || '缺少 VPS_* 配置';
+            return;
+        }
+        if(d.failed > 0 && d.sent === 0){
+            el.textContent = '失败 ' + d.failed;
+            el.style.color = 'var(--red)';
+            el.parentNode.title = '最近错误：' + (d.last_error || '未知');
+            return;
+        }
+        el.textContent = '已同步 ' + d.sent;
+        el.style.color = 'var(--green)';
+        var b = d.bridge || {};
+        var extra = '';
+        /* 反向代领：公网页面点「采集」时，任务写在公网的库里，而板子问的是本机。
+         * 没有这个线程，公网点采集是点了没反应的（任务永远停在 PENDING）。
+         * 这里把「代领了几条、有没有在跑」一起显示，避免用户误以为按钮坏了。 */
+        if(b.running){
+            extra = '；公网采集任务已代领 ' + (b.claimed || 0) + ' 条';
+        }else if(b.configured === false){
+            extra = '；公网任务代领未启用（公网点采集不会驱动板子）';
+        }else{
+            extra = '；公网任务代领未运行';
+        }
+        el.parentNode.title = '已把 ' + d.sent + ' 条真实数据转发到公网 ' + d.base_url
+            + '；失败 ' + d.failed + ' 条；最近成功 ' + (d.last_ok_at || '--') + extra;
+    }).catch(function(){
+        /* 网络不通也隐藏，不留一个假的状态位 */
+        if(wrap) wrap.style.display = 'none';
+    });
+}
+refreshVpsSync();
+setInterval(refreshVpsSync, 10000);
 setInterval(loadCapabilities, 30000);
 
 </script>

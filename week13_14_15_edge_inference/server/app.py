@@ -31,6 +31,34 @@ log = logging.getLogger(__name__)
 from dotenv import load_dotenv
 load_dotenv()
 
+# ─── 第1周式「数据上云」：本机真实数据转发到公网平台 ──────────────
+# 必须在 load_dotenv() **之后** import —— vps_forward 在模块顶层就读
+# VPS_FORWARD/VPS_BASE_URL/VPS_USER/VPS_PASSWORD。若提前 import，环境变量还是空的，
+# 会永远读不到配置（2026-12-10 踩过一次：import 写在了文件最上面）。
+# 同时 import 必须容错：这个模块缺失/出错不能连累整个 app 起不来。
+# 2026-12-10 踩过：直接 `import vps_forward` 报 No module named 'vps_forward'。
+# 原因是本项目路径含空格 `lesson-main (1)`，且用 `python -c`/不同 cwd 启动时
+# sys.path[0] 未必是脚本所在目录。改为按 `__file__` 定位目录后显式加入搜索路径。
+import sys as _sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in _sys.path:
+    _sys.path.insert(0, _HERE)
+try:
+    import vps_forward
+except Exception as _e:      # pragma: no cover
+    vps_forward = None
+    log.warning('[VPS] vps_forward 未加载，公网转发不可用: %s', _e)
+
+# ── 反向：把公网页面点出来的采集任务领回本机，投递给板子 ──────────
+# vps_forward 只解决「本机 → 公网」；但用户真正在用的是公网那个页面。
+# 他在公网点「采集」时，任务写进的是公网的库，而板子问的是本机的库，两边不通。
+# 这个模块每 0.5s 去公网代领一次，用原 request_id 写进本机队列，把环闭上。
+try:
+    import vps_bridge
+except Exception as _e:      # pragma: no cover
+    vps_bridge = None
+    log.warning('[VPS] vps_bridge 未加载，公网点采集无法驱动板子: %s', _e)
+
 # LLM 模型名：可由环境变量覆盖。阿里百炼/DashScope 兼容模式没有 deepseek-chat，
 # 需填其自有模型名（如 qwen-plus），并同时把 DEEPSEEK_BASE_URL 指向
 # https://dashscope.aliyuncs.com/compatible-mode/v1
@@ -515,6 +543,26 @@ def upload():
     update_source_state('network', 'success', 'WiFi connected', receive_time=server_time,
                        transmission_status=delivery_status)
 
+    # ── 公网转发：把刚落库的**真实**数据顺手发一份到课程平台 ──
+    # 为什么需要：板子固件写死 10.1.41.43:5000，只会连本机，公网那台永远收不到实时数据。
+    # 本机实测没有 idf.py / esp-idf export.ps1，改固件重烧不可行；且公网 /api/upload
+    # 要 Basic 认证（实测无认证返回 401），固件也没有认证头代码。
+    # 所以退一步：本机收到真实数据后转发 —— 这是第1周「数据上云」的同一思路，
+    # 只是接口换成本平台的 /groups/<账号>/api/upload。
+    # 约束：必须异步（板子 HTTP 超时仅 3s），失败绝不影响本地落库（本地已经 commit 过了）。
+    try:
+        if vps_forward is not None and vps_forward.configured() and not late_response:
+            vps_forward.forward_async({
+                'device_id': device_id,
+                'ax': ax, 'ay': ay, 'az': az,
+                'device_time': device_time,
+                'original_ts': original_ts,
+                'retransmit_ts': retransmit_ts,
+                'request_id': request_id or '',
+            }, logger=log)
+    except Exception as _e:
+        log.warning('[VPS] 转发调度异常（本地不受影响）：%s', _e)
+
     # 第13周：设备端加速度规则推理（CANCELLED/EXPIRED 的迟到数据只写原始数据，不更新推理状态）
     device_inference = data.get('device_inference', None)
     if device_inference and not late_response:
@@ -592,6 +640,27 @@ def count():
     total = conn.execute('SELECT COUNT(*) as c FROM accelerometer').fetchone()['c']
     conn.close()
     return jsonify({'total': total})
+
+# ─── 公网转发状态（如实报告，不粉饰）──────────────────────
+@app.route('/api/vps_forward_status')
+def vps_forward_status():
+    """公网转发到底有没有在工作 —— 页面和人都能直接查。
+
+    这个接口存在的理由：用户问"我要连接真实的"，而板子连不到公网。
+    与其嘴上解释，不如把「开没开、配没配、发了多少、错在哪」摆出来。
+    """
+    if vps_forward is None:
+        return jsonify({'available': False,
+                        'reason': 'vps_forward 模块未加载（server/vps_forward.py 缺失或导入失败）'})
+    st = vps_forward.status()
+    st['available'] = True
+    # 反向代领的状态一起给出来 —— 公网点采集有没有真的到板子，看这个字段就够了
+    if vps_bridge is not None:
+        st['bridge'] = vps_bridge.status()
+    else:
+        st['bridge'] = {'running': False, 'configured': False,
+                        'not_configured_reason': 'vps_bridge 模块未加载（server/vps_bridge.py 缺失或导入失败）'}
+    return jsonify(st)
 
 # ─── Week 2: Collection Request Endpoints ──────────────────
 @app.route('/api/request_collection', methods=['POST'])
@@ -2439,6 +2508,13 @@ if __name__ == '__main__':
     init_vision_db()
     init_source_states_db()
     init_user_preferences_db()
+    # 启动「公网任务代领」线程：公网页面点采集 → 本机代领 → 板子执行 → 数据回传公网。
+    # 必须在 init_db() 之后 —— 线程里要往 collection_requests 表写，表不存在会一直报错。
+    if vps_bridge is not None:
+        try:
+            vps_bridge.start(DB_PATH, logger=log)
+        except Exception as _e:
+            log.warning('[VPS-BRIDGE] 启动失败（本地采集不受影响）：%s', _e)
     # 2026-10-29 批1改动0：端口参数化，默认 5000，避免与已占用端口冲突时无法另起实例
     _port = int(os.environ.get('PORT', '5000'))
     log.info('Starting sensor dashboard on http://0.0.0.0:%d', _port)

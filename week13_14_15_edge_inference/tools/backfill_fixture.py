@@ -68,7 +68,17 @@ def main():
 
     hist = get_json(args.url + '/api/history?count=100')
     rows = hist.get('records', [])
-    mine = [r for r in rows if r.get('original_ts') in sent]
+    # 2026-12-10 修：原来只按 original_ts 匹配，会**误吞真实设备数据**。
+    # 实测踩到：我触发一次真实采集，设备那条的 original_ts 恰好等于注入的第 1 条
+    # （1796889597，因为注入取的是 now-delay，真实数据也是那个时刻附近），
+    # 于是 mine 里混进一条 data_origin=device / delivery_status=live 的行，
+    # 校验报「期望回吐 2 行，实际 3 行」——工具在冤枉真实数据，而不是注入失败。
+    # 现在同时用 original_ts + data_origin=simulated + retransmit_ts>0 三重匹配，
+    # 只认本次注入的行，绝不把真实采集算进来。
+    mine = [r for r in rows
+            if r.get('original_ts') in sent
+            and r.get('data_origin') == 'simulated'
+            and r.get('retransmit_ts')]
 
     print()
     print('=== /api/history 回吐（仅本次注入行）===')
