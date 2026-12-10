@@ -2,11 +2,11 @@
   "case": "week08_correction",
   "title": "第8周 人工纠正入口（浏览器真实点击 + 原生 prompt 应答 + 库内三方对应）",
   "status": "PASS",
-  "startedAt": "2026-12-10T07:09:44.987Z",
-  "durationMs": 27651,
+  "startedAt": "2026-12-10T07:47:04.394Z",
+  "durationMs": 27327,
   "meta": {
     "被测地址": "http://127.0.0.1:5008/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5008)\" (PID 34640)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5008)\" (PID 46652)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "被测能力": "大纲第8周「人工纠正」+「保留输入、结果和反馈三者对应」",
@@ -21,14 +21,14 @@
     {
       "name": "拍照前置（[注入] 成功响应）",
       "detail": "{\"badge\":\"📁 预存图片（回放）\",\"status\":\"⚠️ 摄像头不可用，使用预存图片\",\"hasImg\":true} injected=true",
-      "at": "2026-12-10T07:09:46.546Z",
-      "tRelMs": 1559
+      "at": "2026-12-10T07:47:04.942Z",
+      "tRelMs": 548
     },
     {
       "name": "推理（真实云端 VLM）",
-      "detail": "{\"label\":\"画面不可用\",\"score\":\"80.0%\",\"version\":\"qwen3.8-max\",\"status\":\"✅ 成功 (success)\",\"result_id\":31}",
-      "at": "2026-12-10T07:10:12.255Z",
-      "tRelMs": 27268
+      "detail": "{\"label\":\"画面不可用\",\"score\":\"88.0%\",\"version\":\"qwen3.8-max\",\"status\":\"✅ 成功 (success)\",\"result_id\":32}",
+      "at": "2026-12-10T07:47:31.352Z",
+      "tRelMs": 26958
     }
   ],
   "assertions": [
@@ -36,117 +36,117 @@
       "name": "[注入] 拍照成功分支把推理按钮放出来了（否则无法进入纠正流程）",
       "ok": true,
       "detail": "injected=true",
-      "at": "2026-12-10T07:09:46.547Z"
+      "at": "2026-12-10T07:47:04.943Z"
     },
     {
       "name": "页面把注入的回放图明确标为「预存图片（回放）」而不是实时拍摄（不拿回放冒充实时）",
       "ok": true,
       "detail": "{\"badge\":\"📁 预存图片（回放）\",\"status\":\"⚠️ 摄像头不可用，使用预存图片\",\"hasImg\":true}",
-      "at": "2026-12-10T07:09:46.547Z"
+      "at": "2026-12-10T07:47:04.943Z"
     },
     {
       "name": "推理结果区渲染出来了（标签/分数/版本/状态都有值）",
       "ok": true,
-      "detail": "{\"visible\":true,\"label\":\"画面不可用\",\"score\":\"80.0%\",\"version\":\"qwen3.8-max\",\"status\":\"✅ 成功 (success)\",\"mockBanner\":\"none\",\"compareShown\":false}",
-      "at": "2026-12-10T07:10:12.147Z"
+      "detail": "{\"visible\":true,\"label\":\"画面不可用\",\"score\":\"88.0%\",\"version\":\"qwen3.8-max\",\"status\":\"✅ 成功 (success)\",\"mockBanner\":\"none\",\"compareShown\":false}",
+      "at": "2026-12-10T07:47:31.240Z"
     },
     {
       "name": "走的是**真实模型**而不是 mock（MOCK 横幅必须不出现）",
       "ok": true,
       "detail": "banner=none | version=qwen3.8-max",
-      "at": "2026-12-10T07:10:12.147Z"
+      "at": "2026-12-10T07:47:31.240Z"
     },
     {
       "name": "纠正前不显示「模型 vs 人工」对比区（还没有人工结论）",
       "ok": true,
       "detail": "compareShown=false",
-      "at": "2026-12-10T07:10:12.147Z"
+      "at": "2026-12-10T07:47:31.240Z"
     },
     {
       "name": "库内新增一条真实推理记录（推理确实落库，不是只改页面）",
       "ok": true,
-      "detail": "30 -> 31",
-      "at": "2026-12-10T07:10:12.200Z"
+      "detail": "31 -> 32",
+      "at": "2026-12-10T07:47:31.295Z"
     },
     {
       "name": "库内记录含模型原判（标签+分数+版本+状态）",
       "ok": true,
-      "detail": "{\"label\":\"画面不可用\",\"score\":0.8,\"ver\":\"qwen3.8-max\",\"status\":\"success\"}",
-      "at": "2026-12-10T07:10:12.255Z"
+      "detail": "{\"label\":\"画面不可用\",\"score\":0.88,\"ver\":\"qwen3.8-max\",\"status\":\"success\"}",
+      "at": "2026-12-10T07:47:31.352Z"
     },
     {
       "name": "推理用的图片路径真实存在（输入可追溯）",
       "ok": true,
       "detail": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week8_vision_feedback\\server\\static\\captured\\latest.jpg",
-      "at": "2026-12-10T07:10:12.255Z"
+      "at": "2026-12-10T07:47:31.352Z"
     },
     {
       "name": "纠正用了原生 prompt，且被工具正确应答（页面没被弹窗阻塞）",
       "ok": true,
       "detail": "[{\"type\":\"prompt\",\"accepted\":true,\"text\":\"画面模糊\"}]",
-      "at": "2026-12-10T07:10:12.474Z"
+      "at": "2026-12-10T07:47:31.567Z"
     },
     {
       "name": "应答内容就是纠正标签（不是空串被当成取消）",
       "ok": true,
       "detail": "promptText=\"画面模糊\"",
-      "at": "2026-12-10T07:10:12.474Z"
+      "at": "2026-12-10T07:47:31.567Z"
     },
     {
       "name": "反馈落库：human_corrected_label 与输入一致",
       "ok": true,
       "detail": "db=\"画面模糊\"",
-      "at": "2026-12-10T07:10:12.528Z"
+      "at": "2026-12-10T07:47:31.623Z"
     },
     {
       "name": "反馈带时间戳 corrected_at（可追溯何时改的）",
       "ok": true,
-      "detail": "corrected_at=2026-12-10T15:10:12.310546",
-      "at": "2026-12-10T07:10:12.528Z"
+      "detail": "corrected_at=2026-12-10T15:47:31.404243",
+      "at": "2026-12-10T07:47:31.623Z"
     },
     {
       "name": "**模型原判未被覆盖**（model_label/model_score 与纠正前一致，误判才能被追溯）",
       "ok": true,
-      "detail": "before=画面不可用/0.8 after=画面不可用/0.8",
-      "at": "2026-12-10T07:10:12.528Z"
+      "detail": "before=画面不可用/0.88 after=画面不可用/0.88",
+      "at": "2026-12-10T07:47:31.623Z"
     },
     {
       "name": "输入（图片路径）在同一条记录里没变——三方仍对应同一张图",
       "ok": true,
       "detail": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week8_vision_feedback\\server\\static\\captured\\latest.jpg",
-      "at": "2026-12-10T07:10:12.528Z"
+      "at": "2026-12-10T07:47:31.623Z"
     },
     {
       "name": "页面把「模型说」和「人工纠正为」并列展示（用户能看出这是纠正过的）",
       "ok": true,
-      "detail": "{\"shown\":true,\"model\":\"画面不可用\",\"score\":\"80.0%\",\"human\":\"画面模糊\",\"btnText\":\"✏️ 已纠正 ✓\"}",
-      "at": "2026-12-10T07:10:12.529Z"
+      "detail": "{\"shown\":true,\"model\":\"画面不可用\",\"score\":\"88.0%\",\"human\":\"画面模糊\",\"btnText\":\"✏️ 已纠正 ✓\"}",
+      "at": "2026-12-10T07:47:31.624Z"
     },
     {
       "name": "页面上的人工结论与库内模型原判不同（确实是纠正，不是原样复制）",
       "ok": true,
       "detail": "model=画面不可用 human=画面模糊",
-      "at": "2026-12-10T07:10:12.529Z"
+      "at": "2026-12-10T07:47:31.624Z"
     },
     {
       "name": "纠正后按钮置为「已纠正 ✓」且禁用（防重复提交）",
       "ok": true,
       "detail": "btn=✏️ 已纠正 ✓",
-      "at": "2026-12-10T07:10:12.530Z"
+      "at": "2026-12-10T07:47:31.624Z"
     },
     {
       "name": "/api/vision_history 能读回这条纠正（纠正不是只停留在前端）",
       "ok": true,
-      "detail": "{\"id\":31,\"model\":\"画面不可用\",\"human\":\"画面模糊\"}",
-      "at": "2026-12-10T07:10:12.533Z"
+      "detail": "{\"id\":32,\"model\":\"画面不可用\",\"human\":\"画面模糊\"}",
+      "at": "2026-12-10T07:47:31.630Z"
     }
   ],
   "metrics": [],
   "screenshots": [
     {
       "file": "evidence/week08/05_correction_compare.png",
-      "bytes": 138673,
-      "at": "2026-12-10T07:10:12.628Z"
+      "bytes": 138766,
+      "at": "2026-12-10T07:47:31.719Z"
     }
   ],
   "notes": [

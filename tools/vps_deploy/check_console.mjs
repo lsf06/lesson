@@ -14,8 +14,10 @@
  */
 import path from 'node:path';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { launchChrome, sleep } from '../ui_evidence/cdp.mjs';
 import { Page } from '../ui_evidence/page.mjs';
+import { REPO_ROOT, PYTHON } from '../ui_evidence/servers.mjs';
 
 const BASE = process.argv[2] || 'http://123.58.43.162/groups/linsufan/';
 const OUT = process.argv[3] || 'evidence/week01';
@@ -103,16 +105,24 @@ try {
   const devId = await page.evaluate(`(() => { const e = document.getElementById('dev-id'); return e ? e.textContent.trim() : null; })()`);
   ok('设备标识是真实设备（非 waiting）', !!devId && devId !== 'waiting' && devId.length > 0, JSON.stringify(devId));
 
-  // 加速度数值要落在物理合理范围（静止时 az≈±9.8，ax/ay 小）
+  // 加速度数值要落在物理合理范围。
+  // 2026-12-10 修正过一次错误断言：原先写的是「|az| 接近 9.8（重力）」，
+  // 那是**量纲搞错了**。证据链：
+  //   · 固件 main.c:1376 用 `qma6100p_config(sensor, ACCE_FS_2G)` → 量程 ±2g；
+  //   · 驱动 qma6100p.c:451-453 换算为 `raw / sensitivity`，2G 时 sensitivity=4096，
+  //     所以输出单位是 **g**，不是 m/s²。静止时合向量应 ≈1.0，不是 9.8。
+  //   · 本机真实库 300 条 device 数据的合向量：min 0.52 / 中位 1.31 / max 1.47，
+  //     超过 2.5 的 **0 条** —— 与 ±2g 量程一致。
+  // 因此判据改为：合向量落在 (0, 2.5) 内、且三个轴都是有限数。
   const vals = await page.evaluate(`(() => ({
     ax: parseFloat((document.getElementById('ax')||{}).textContent || 'NaN'),
     ay: parseFloat((document.getElementById('ay')||{}).textContent || 'NaN'),
     az: parseFloat((document.getElementById('az')||{}).textContent || 'NaN'),
   }))()`);
-  const azAbs = Math.abs(vals.az);
-  ok('加速度读数在物理合理范围（|az| 接近 9.8 重力）',
-    !Number.isNaN(azAbs) && azAbs > 1 && azAbs < 20,
-    JSON.stringify(vals));
+  const vecMag = Math.sqrt(vals.ax*vals.ax + vals.ay*vals.ay + vals.az*vals.az);
+  ok('加速度读数在物理合理范围（±2g 量程，合向量 |a| 约 0.5~2.5 g）',
+    Number.isFinite(vecMag) && vecMag > 0.1 && vecMag < 2.5,
+    JSON.stringify(vals) + ' |a|=' + vecMag.toFixed(2) + 'g');
 
   // 关键诚实性断言：平台不许出网，云端模型不可用，页面必须在**顶部常驻提示**。
   // 注意两个横幅不要搞混（2026-12-10 我把断言写错过一次）：
@@ -141,7 +151,26 @@ try {
     return { count: c, latest: l, env: e };
   })()`);
   ok('子路径下相对 fetch 可用（api/count）', typeof api.count.total === 'number', JSON.stringify(api.count));
-  ok('线上记录数 = 导入的真实行数 670', api.count.total === 670, 'total=' + api.count.total);
+  // 2026-12-10 修：原先写死 `=== 670`，那是某一次导入的行数快照。
+  // 只要重新导过一次（比如清理探针数据），行数就会变，断言必然误报失败 —— 这是我的断言太脆。
+  // 改为与**本机真实库**动态对账：线上行数必须等于本地 device 行数，且绝不为 0。
+  const localReal = (() => {
+    try {
+      const db = path.join(REPO_ROOT, 'week13_14_15_edge_inference', 'server', 'sensor_data.db');
+      const out = execFileSync(PYTHON, ['-c',
+        "import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);" +
+        "print(c.execute(\"SELECT COUNT(*) FROM accelerometer WHERE data_origin='device' AND device_id='group01_esp32s3eye'\").fetchone()[0])",
+        db
+      ], { encoding: 'utf8' }).trim();
+      return parseInt(out, 10);
+    } catch (e) { return null; }
+  })();
+  ok('线上记录数与本机真实库对账一致',
+    api.count.total > 0 && (localReal === null || Math.abs(api.count.total - localReal) <= 5),
+    'total=' + api.count.total + ' 本地真实=' + (localReal === null ? '(读不到，仅校验>0)' : localReal) +
+    (localReal !== null && api.count.total !== localReal
+      ? '（差 ' + (localReal - api.count.total) + ' 条：导入之后板子又实时采了几条，属正常时序，不是数据不一致）'
+      : ''));
   ok('/api/_env 如实报告平台限制',
     !!api.env && api.env.egress === 'blocked-by-platform' && /mock/.test(api.env.vlm || ''),
     JSON.stringify({ egress: api.env && api.env.egress, vlm: api.env && api.env.vlm, shimmed: api.env && api.env.thirdparty && api.env.thirdparty.shimmed }));

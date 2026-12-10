@@ -319,7 +319,10 @@ def update_source_state(source_name, status, latest_value, observation_time=None
         log.error('update_source_state(%s): %s', source_name, e)
 
 # ─── Helpers ────────────────────────────────────────────────
-REQUEST_TIMEOUT_S = 5     # 投递窗口：PENDING/RECEIVED 超过 5s 不再投递
+# 2026-12-10 同步 server/app.py：原 5s 前提是「1s 一轮询」，实测不成立
+# （板端轮询间隔 1~10s 抖动，端到端最坏 ~11s），真实采集会被误判 TIMEOUT。
+# 放宽到 20s。详见 server/app.py 同一位置的详细注释。
+REQUEST_TIMEOUT_S = 20    # 投递窗口：PENDING/RECEIVED 超过 20s 不再投递
 REQUEST_EXPIRE_S = 60     # Week15: 任务执行有效期（写入 expire_at）
 
 def _check_timeouts():

@@ -2,11 +2,11 @@
   "case": "week06_clarify",
   "title": "第6周 有限多轮澄清：补槽位后真的执行、答不上来会放弃、不困住用户",
   "status": "PASS",
-  "startedAt": "2026-12-10T07:07:27.051Z",
-  "durationMs": 36655,
+  "startedAt": "2026-12-10T07:44:22.453Z",
+  "durationMs": 36691,
   "meta": {
     "被测地址": "http://127.0.0.1:5006/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5006)\" (PID 17948)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5006)\" (PID 35048)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "被测能力": "大纲第6周「有限多轮任务上下文」+「澄清、重新输入」",
@@ -20,44 +20,44 @@
     {
       "name": "第1轮（含糊）",
       "detail": "{\"reply\":\"🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。\",\"state\":{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1}}",
-      "at": "2026-12-10T07:07:27.200Z",
-      "tRelMs": 149
+      "at": "2026-12-10T07:44:22.599Z",
+      "tRelMs": 146
     },
     {
       "name": "第2轮（补设备）",
       "detail": "{\"reply\":\"🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？\",\"state\":{\"intent\":null,\"kind\":\"intent\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":2}}",
-      "at": "2026-12-10T07:07:27.304Z",
-      "tRelMs": 253
+      "at": "2026-12-10T07:44:22.713Z",
+      "tRelMs": 260
     },
     {
       "name": "第3轮（补动作 → 执行）",
       "detail": "{\"tool\":\"tool_query_latest\",\"state\":{\"in_giveup_cooldown\":false,\"pending\":false}}",
-      "at": "2026-12-10T07:07:27.414Z",
-      "tRelMs": 363
+      "at": "2026-12-10T07:44:22.827Z",
+      "tRelMs": 374
     },
     {
       "name": "场景2（放弃 → 冷却）",
       "detail": "{\"giveupReason\":\"clarify_in_giveup_cooldown\",\"state\":{\"in_giveup_cooldown\":true,\"pending\":false}}",
-      "at": "2026-12-10T07:07:38.867Z",
-      "tRelMs": 11816
+      "at": "2026-12-10T07:44:34.267Z",
+      "tRelMs": 11814
     },
     {
       "name": "场景3（改主意 → 完整句）",
       "detail": "{\"tool\":\"tool_query_latest\",\"state\":{\"in_giveup_cooldown\":false,\"pending\":false}}",
-      "at": "2026-12-10T07:07:50.186Z",
-      "tRelMs": 23135
+      "at": "2026-12-10T07:44:45.592Z",
+      "tRelMs": 23139
     },
     {
       "name": "场景4（越界设备）",
       "detail": "{\"reply\":\"⛔ 设备 \\\"group99_fake\\\" 不在白名单中。仅支持：group01_e\",\"state\":{\"in_giveup_cooldown\":false,\"pending\":false}}",
-      "at": "2026-12-10T07:07:50.293Z",
-      "tRelMs": 23242
+      "at": "2026-12-10T07:44:45.698Z",
+      "tRelMs": 23245
     },
     {
       "name": "场景5（TTL）",
       "detail": "{\"t1\":{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1},\"t2\":{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":42.8,\"ttl_s\":45,\"turns\":1}}",
-      "at": "2026-12-10T07:08:03.694Z",
-      "tRelMs": 36643
+      "at": "2026-12-10T07:44:59.140Z",
+      "tRelMs": 36687
     }
   ],
   "assertions": [
@@ -65,109 +65,109 @@
       "name": "页面真实渲染（澄清能力挂在同一个 /api/nlp 上）",
       "ok": true,
       "detail": "找到 #nlp-input",
-      "at": "2026-12-10T07:07:27.083Z"
+      "at": "2026-12-10T07:44:22.486Z"
     },
     {
       "name": "含糊输入被识别，并明确追问「缺哪个设备」",
       "ok": true,
       "detail": "reply=🤔 请问您要查的是什么设备的数据？目前支持：group01_esp32s3eye。 | reason=clarify_need_device",
-      "at": "2026-12-10T07:07:27.200Z"
+      "at": "2026-12-10T07:44:22.599Z"
     },
     {
       "name": "追问后进入待澄清状态，且带上 TTL / 追问次数",
       "ok": true,
       "detail": "{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1}",
-      "at": "2026-12-10T07:07:27.200Z"
+      "at": "2026-12-10T07:44:22.599Z"
     },
     {
       "name": "补充设备后**接上了上文**（不是重新问设备），转而确认动作",
       "ok": true,
       "detail": "reply=🤔 收到，是「group01_esp32s3eye」。请问要「查看最新数据」还是「重新采集」？ | reason=clarify_need_intent",
-      "at": "2026-12-10T07:07:27.304Z"
+      "at": "2026-12-10T07:44:22.713Z"
     },
     {
       "name": "槽位从「缺设备」切换为「缺意图」，追问次数累加",
       "ok": true,
       "detail": "{\"intent\":null,\"kind\":\"intent\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":2}",
-      "at": "2026-12-10T07:07:27.304Z"
+      "at": "2026-12-10T07:44:22.713Z"
     },
     {
       "name": "补完意图后**真的执行了查询**（tool_used 有值），不是又问一遍",
       "ok": true,
       "detail": "tool_used=tool_query_latest | reply=📭 设备 group01_esp32s3eye 暂无数据。",
-      "at": "2026-12-10T07:07:27.414Z"
+      "at": "2026-12-10T07:44:22.827Z"
     },
     {
       "name": "任务完成后待澄清槽位被清空（不残留到下一句）",
       "ok": true,
       "detail": "{\"in_giveup_cooldown\":false,\"pending\":false}",
-      "at": "2026-12-10T07:07:27.414Z"
+      "at": "2026-12-10T07:44:22.827Z"
     },
     {
       "name": "场景2 起点：再次进入待澄清",
       "ok": true,
       "detail": "clarify_need_device",
-      "at": "2026-12-10T07:07:38.646Z"
+      "at": "2026-12-10T07:44:34.044Z"
     },
     {
       "name": "连续答不上来 → 追问到上限明确放弃（给出可照做的说法）",
       "ok": true,
       "detail": "reason=clarify_giveup | reply=🙏 追问 2 次仍未确认，先回到空闲。可以直接说「查最新数据」或「重新采集一次」。",
-      "at": "2026-12-10T07:07:38.761Z"
+      "at": "2026-12-10T07:44:34.149Z"
     },
     {
       "name": "放弃后槽位清空（不再 pending）",
       "ok": true,
       "detail": "{\"in_giveup_cooldown\":true,\"pending\":false}",
-      "at": "2026-12-10T07:07:38.764Z"
+      "at": "2026-12-10T07:44:34.152Z"
     },
     {
       "name": "放弃冷却期内说听不懂的话 → **不再自动追问**（这才是真放弃）",
       "ok": true,
       "detail": "reason=clarify_in_giveup_cooldown | reply=🙏 我没听懂这句。可以再说清楚一点，例如「查最新数据」或「重新采集一次」。",
-      "at": "2026-12-10T07:07:38.867Z"
+      "at": "2026-12-10T07:44:34.266Z"
     },
     {
       "name": "冷却期内也不新开待澄清槽位",
       "ok": true,
       "detail": "{\"in_giveup_cooldown\":true,\"pending\":false}",
-      "at": "2026-12-10T07:07:38.867Z"
+      "at": "2026-12-10T07:44:34.266Z"
     },
     {
       "name": "场景3 起点：进入待澄清（缺设备）",
       "ok": true,
       "detail": "{\"intent\":null,\"kind\":\"device\",\"max_turns\":2,\"pending\":true,\"remaining_s\":45,\"ttl_s\":45,\"turns\":1}",
-      "at": "2026-12-10T07:07:50.081Z"
+      "at": "2026-12-10T07:44:45.487Z"
     },
     {
       "name": "待澄清时直接说完整句 → 当新任务执行（不被旧槽位干扰）",
       "ok": true,
       "detail": "tool_used=tool_query_latest | reply=📭 设备 group01_esp32s3eye 暂无数据。",
-      "at": "2026-12-10T07:07:50.186Z"
+      "at": "2026-12-10T07:44:45.592Z"
     },
     {
       "name": "旧槽位被覆盖清空",
       "ok": true,
       "detail": "{\"in_giveup_cooldown\":false,\"pending\":false}",
-      "at": "2026-12-10T07:07:50.186Z"
+      "at": "2026-12-10T07:44:45.592Z"
     },
     {
       "name": "越界设备立即拒绝（白名单校验先于澄清）",
       "ok": true,
       "detail": "reply=⛔ 设备 \"group99_fake\" 不在白名单中。仅支持：group01_esp32s3eye。",
-      "at": "2026-12-10T07:07:50.293Z"
+      "at": "2026-12-10T07:44:45.698Z"
     },
     {
       "name": "拒绝后不残留待澄清槽位",
       "ok": true,
       "detail": "{\"in_giveup_cooldown\":false,\"pending\":false}",
-      "at": "2026-12-10T07:07:50.293Z"
+      "at": "2026-12-10T07:44:45.698Z"
     },
     {
       "name": "待澄清有有效期（TTL>0 且剩余时间真实递减，不会把很久以后的一句硬接上文）",
       "ok": true,
       "detail": "t1=45s → t2=42.8s (ttl=45s)",
-      "at": "2026-12-10T07:08:03.694Z"
+      "at": "2026-12-10T07:44:59.140Z"
     }
   ],
   "metrics": [

@@ -319,7 +319,21 @@ def update_source_state(source_name, status, latest_value, observation_time=None
         log.error('update_source_state(%s): %s', source_name, e)
 
 # ─── Helpers ────────────────────────────────────────────────
-REQUEST_TIMEOUT_S = 5     # 投递窗口：PENDING/RECEIVED 超过 5s 不再投递
+# 2026-12-10 修：原值是 5s，前提假设「板子 1s 一轮询，5s 足够投递+回传」。
+# 实测这个假设不成立，导致真实采集被误判成 TIMEOUT：
+#   accelerometer 里 15:30:16 那条，original_ts=15:30:16（设备采样时刻），
+#   但服务端在 15:30:27 才收到 —— 端到端 11s。而请求在 created_at+5s 就被
+#   _check_timeouts() 标成 TIMEOUT，于是页面上：数据明明进来了，状态却显示「⏰ 超时」。
+#   量出来的板端轮询间隔分布（43 个样本，2026-12-10 15:30 前后）：
+#     1s×22、2s×11、3s×2、4s×2、5s×1、6s×1、7s×1、9s×1、10s×1
+#   —— 平均 2s 多，最长 10s。原因：poll_service 是单任务串行，一次循环里
+#     要独占「1 次 poll + 1 次 upload」两个 HTTP 往返，本机 Flask 侧还有 SQLite
+#      写锁排队（threaded=True，上传与轮询并发抢锁），所以间隔必然抖动。
+# 因此把投递窗口放宽到 20s：既覆盖实测最坏值（10s 轮询 + 上传），
+# 又不至于把「真掉线」拖太久才报 TIMEOUT（真掉线时 20s 也能看出来）。
+# 注意：这只影响「多久判超时」的展示与投递窗口，不改变 REQUEST_EXPIRE_S=60
+# 的任务有效期语义——过期判定仍以 expire_at 为准，两者独立。
+REQUEST_TIMEOUT_S = 20    # 投递窗口：PENDING/RECEIVED 超过 20s 不再投递（实测端到端最坏 ~11s）
 REQUEST_EXPIRE_S = 60     # Week15: 任务执行有效期（写入 expire_at）
 
 def _check_timeouts():

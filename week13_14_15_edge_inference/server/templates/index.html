@@ -580,6 +580,11 @@ chart.setOption({
     ]
 });
 var staleCount=0,hasData=false,updateCount=0,rateStart=Date.now();
+/* 2026-12-10 加：devicePollAlive 反映「板子还在不在轮询」，取服务端 source_states.network 的年龄。 */
+var devicePollAlive=false;
+/* 2026-12-10 加：真实采集速率的基准 —— 必须用 /api/count 的真实增量算，
+ * 不能用前端刷新次数（那是假的，见 updateDisplay 里的说明）。 */
+var rateBaseCount=null,rateBaseTime=0,countNow=0;
 
 function updateCube(pitchDeg,rollDeg){document.getElementById('cube').style.transform='rotateX('+(-pitchDeg)+'deg) rotateY('+rollDeg+'deg)'}
 function flashCard(id){var el=document.getElementById(id);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
@@ -645,10 +650,14 @@ function requestCollection(){
 }
 function pollRequestStatus(){
     if(!currentRequestId)return;
-    // Client-side 5-second timeout
-    if(reqStartTime && (Date.now()-reqStartTime)>5000){
+    /* 2026-12-10 修：原来客户端 5s 就自己判超时，比服务端 REQUEST_TIMEOUT_S 还严，
+     * 而实测端到端最坏要 11s（板端轮询间隔最长 10s + 上传往返），
+     * 结果「数据其实采到了，页面却先报 ⏰ 超时」。
+     * 现放宽到 25s，略大于服务端 20s 的投递窗口，让服务端的判定为准，
+     * 客户端只在网络彻底不通（fetch 一直失败）时兜底。 */
+    if(reqStartTime && (Date.now()-reqStartTime)>25000){
         var statusEl=document.getElementById('req-status');
-        statusEl.textContent='⏰ 超时 (5s)';
+        statusEl.textContent='⏰ 超时 (25s 未收到板子回执)';
         statusEl.className='req-status timeout';
         resetReqBtn();
         currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;
@@ -676,7 +685,7 @@ function pollRequestStatus(){
     }).catch(function(e){
         console.error('Poll status error:',e);
         // If poll fails for 5+ seconds, force timeout
-        if(reqStartTime && (Date.now()-reqStartTime)>5000){
+        if(reqStartTime && (Date.now()-reqStartTime)>25000){
             var statusEl=document.getElementById('req-status');
             statusEl.textContent='⏰ 超时 (网络异常)';
             statusEl.className='req-status timeout';
@@ -722,10 +731,25 @@ function updateDisplay(d){
     if(lastAy!==null&&ay!==lastAy)flashCard('card-ay');
     if(lastAz!==null&&az!==lastAz)flashCard('card-az');
     if(ax===lastAx&&ay===lastAy&&az===lastAz)staleCount++;else staleCount=0;
-    if(staleCount>=15){
+    /* 2026-12-10 修：原来这里直接判 STALE，等于是拿「数值有没有变」当「设备在不在线」。
+     * 但本周固件（main.c:1137-1141）是**按需采集**：服务器可达且没有待办请求时，
+     * should_collect=false，`continue` 掉整轮，根本不去读传感器。
+     * 所以「数值不变」在这套设计下是**正常工作状态**，不是链路故障。
+     * 之前的表现：板子明明连着、日志里 pending_request 每秒都有 200，
+     * 页面却挂着橙色 ● STALE，用户自然认为"采集不了数据"——这是**误报**。
+     * 现改为两态：
+     *   STALE —— 只有轮询都断了（说明数据流真的停了）才亮；
+     *   READY —— 在线、但处于按需采集的待命状态，不采集是正常的。
+     * 真正的数据陈旧由顶部的 DEVICE 时间和数据历史判断，不再用这个小圆点冒充。 */
+    if(!devicePollAlive){
         document.getElementById('status-dot').className='status-dot off';
         document.getElementById('connection-state').textContent='\u25cf STALE';
         document.getElementById('connection-state').style.color='var(--orange)';
+    }else if(staleCount>=15){
+        document.getElementById('status-dot').className='status-dot on';
+        document.getElementById('connection-state').textContent='\u25cf READY';
+        document.getElementById('connection-state').style.color='var(--green)';
+        document.getElementById('connection-state').title='设备在线；本周固件为按需采集，无待办请求时不读取传感器，因此数值保持不变属正常。点「采集一次最新数据」即可让板子立即采一条。';
     }else{
         document.getElementById('status-dot').className='status-dot on';
         document.getElementById('connection-state').textContent='\u25cf ONLINE';
@@ -733,9 +757,36 @@ function updateDisplay(d){
     }
     lastAx=ax;lastAy=ay;lastAz=az;
     updateCount++;var elapsed=(Date.now()-rateStart)/1000;
-    if(elapsed>=2){document.getElementById('data-rate').textContent=Math.round(updateCount/elapsed);updateCount=0;rateStart=Date.now();}
+    if(elapsed>=2){
+        /* 2026-12-10 修：这里原来显示的是 `updateCount/elapsed`，而 updateCount 是
+         * **前端 refresh() 的调用次数**（index.html 里 setInterval(refresh,200) = 5 次/秒）。
+         * 所以不管板子在不在采、采多快，这个位置永远显示 5 —— 它反映的是"浏览器刷了几次"，
+         * 不是"设备采了几条"。用户看到「⚡ 5」会以为设备在 5 Hz 采集，属于**编造速率**。
+         * 现改为用 /api/count 的真实增长量 / 真实经过时间算。 */
+        if(rateBaseCount!==null&&rateBaseTime){
+            var dCnt=countNow-rateBaseCount;
+            var dSec=(Date.now()-rateBaseTime)/1000;
+            var hz=dSec>0?dCnt/dSec:0;
+            var el=document.getElementById('data-rate');
+            if(dCnt===0){
+                el.textContent='按需';
+                el.title='本周固件为按需采集：服务器无可办请求时不读传感器。近期 0 条新增，不代表链路故障。';
+            }else{
+                el.textContent=hz.toFixed(1)+' 条/s';
+                el.title='真实采集速率：'+(dSec/60).toFixed(1)+' 分钟内新增 '+dCnt+' 条';
+            }
+        }
+        updateCount=0;rateStart=Date.now();
+    }
 }
-function refresh(){fetch('/api/latest').then(function(r){return r.json();}).then(function(d){if(d.device_id==='waiting'&&!hasData){loadHistory();return;}if(!hasData){hasData=true;document.getElementById('no-data-overlay').style.display='none';}updateDisplay(d);timeline.push(d.server_time?d.server_time.slice(-8):'');dataX.push(d.ax);dataY.push(d.ay);dataZ.push(d.az);while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';var pitch=Math.atan2(d.ay,Math.sqrt(d.ax*d.ax+d.az*d.az))*180/Math.PI;var roll=Math.atan2(-d.ax,d.az)*180/Math.PI;document.getElementById('pitch').textContent=pitch.toFixed(1)+'\u00b0';document.getElementById('roll').textContent=roll.toFixed(1)+'\u00b0';updateCube(pitch,roll);fetch('/api/count').then(function(r){return r.json();}).then(function(cd){document.getElementById('total-records').textContent=cd.total;}).catch(function(){});}).catch(function(e){console.error('Fetch error:',e);document.getElementById('status-dot').className='status-dot off';document.getElementById('connection-state').textContent='\u25cf OFFLINE';document.getElementById('connection-state').style.color='var(--red)';});}
+function refresh(){fetch('/api/latest').then(function(r){return r.json();}).then(function(d){if(d.device_id==='waiting'&&!hasData){loadHistory();return;}if(!hasData){hasData=true;document.getElementById('no-data-overlay').style.display='none';}updateDisplay(d);timeline.push(d.server_time?d.server_time.slice(-8):'');dataX.push(d.ax);dataY.push(d.ay);dataZ.push(d.az);while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';var pitch=Math.atan2(d.ay,Math.sqrt(d.ax*d.ax+d.az*d.az))*180/Math.PI;var roll=Math.atan2(-d.ax,d.az)*180/Math.PI;document.getElementById('pitch').textContent=pitch.toFixed(1)+'\u00b0';document.getElementById('roll').textContent=roll.toFixed(1)+'\u00b0';updateCube(pitch,roll);fetch('/api/count').then(function(r){return r.json();}).then(function(cd){document.getElementById('total-records').textContent=cd.total;
+    /* 2026-12-10 加：维护真实采集速率的基准。每 10s 滚动一次窗口，
+     * 用「窗口内 /api/count 的增量 / 窗口真实秒数」算，而不是前端刷新次数。 */
+    var t=cd.total||0;
+    if(rateBaseCount===null){rateBaseCount=t;rateBaseTime=Date.now();}
+    countNow=t;
+    if(Date.now()-rateBaseTime>=10000){rateBaseCount=t;rateBaseTime=Date.now();}
+}).catch(function(){});}).catch(function(e){console.error('Fetch error:',e);document.getElementById('status-dot').className='status-dot off';document.getElementById('connection-state').textContent='\u25cf OFFLINE';document.getElementById('connection-state').style.color='var(--red)';});}
 
 loadHistory();refresh();setInterval(refresh,200);
 window.addEventListener('resize',function(){chart.resize();});
@@ -1571,6 +1622,18 @@ function refreshSourceStates() {
         .then(function(r) { return r.json(); })
         .then(function(data) {
             if (!data.success || !data.sources) return;
+            /* 2026-12-10 加：用 network 源的年龄判断板子是否还在轮询。
+             * /api/pending_request 每 1s 被板子调用一次（app.py 里会 update_source_state('network',...)），
+             * 所以 age_seconds 一旦超过 15s 就说明轮询真的断了（≠ 按需采集的"没采数据"）。
+             * 这是区分「在线待命」和「真的掉线」的唯一可靠信号。 */
+            (function(){
+                var net = null;
+                for (var i = 0; i < data.sources.length; i++) {
+                    if (data.sources[i].source_name === 'network') { net = data.sources[i]; break; }
+                }
+                var age = net && typeof net.age_seconds === 'number' ? net.age_seconds : null;
+                devicePollAlive = (age !== null && age < 15);
+            })();
             var grid = document.getElementById('sources-grid');
             if (!grid) return;
             grid.innerHTML = '';
