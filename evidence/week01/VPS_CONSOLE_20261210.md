@@ -90,7 +90,14 @@ POST 到平台 `/api/_import`（需口令），逐表 `DELETE` 后 `INSERT`，�
   vision_results           平台=11     本机=11
 ```
 
-7 张表 / 759 行**全部一致，无一处差异**。
+7 张表 / 759 行**全部一致，无一处差异**（这是**导入那一刻**的对账结果）。
+
+> **导入之后行数会变，这是正常的，不是数据被污染**：
+> 每跑一次 `check_console.mjs` 都会在页面上真实点一次「采集一次最新数据」，
+> 于是 `collection_requests` 会 +1（`accelerometer` 不会变，因为没接真板子、设备不会上报）。
+> 交付时线上是 **761 行**（`collection_requests` 57），比导入时多 2 行，
+> 就是两次浏览器取证各点了一次。这一行 `device_id=group01_esp32s3eye`、`status` 停在
+> `PENDING`（设备不在线所以不会完成），是**真实行为的真实记录**，不是脏数据。
 
 数据来源如实说明：
 - `accelerometer` 670 行里，`data_origin='device'` 的有 587 行（真机 5 Hz 上传），
@@ -207,4 +214,4 @@ python push_real_data.py --src ../server/sensor_data.db \
 | `vision_results.image_path` | 🟡 本机绝对路径 | 历史真实记录原样导入的痕迹（`D:\lesson\...\latest.jpg`）。图片历史走 base64 内嵌，页面不受影响；新推理会写平台路径 |
 | 容器时区 | 🟡 UTC | `server_time` 比北京时间慢 8h。未擅自改（`device_time` 本就是北京时间，两者并存能看出链路两端） |
 | 第4/8/9/12 周控制台 | ❌ 未上线 | 要上线同样需先做零依赖改造（各周 app.py 依赖不同，需逐个写兼容层） |
-| `collection_requests` 多 1 行 | 正常 | 验证时点过「采集一次最新数据」，产生 1 条**真实**请求记录（55 → 56），不是脏数据 |
+| `collection_requests` 比导入时多 2 行 | 正常 | 每跑一次浏览器取证就真实点一次「采集一次最新数据」，各 +1（55 → 57）。`accelerometer` 不变（没接板子，设备不会上报）。是真实行为的真实记录 |
