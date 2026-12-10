@@ -91,28 +91,38 @@
 > 账号无 Shell 无法修。完整实测见 **`evidence/week01/VPS_DEPLOY_20261209.md`**。
 > 原结论保留在下方仅作过程留痕，**请以更正为准**。
 
-### 2.2 【部署】VPS 平台：数据面已真机跑通，网页托管需要另找宿主（第1、18周）
+### 2.2 【部署】~~VPS 网页托管~~ → **已解决（2026-12-10 真上线）**（第1、18周）
 
-- **已完成（2026-11-30 真机）**：板端 ≈2.3 Hz → 本地 Flask → 平台 `POST /api/data` **201**（id=2464…），
-  平台 `/api/me` = `rows:290, oldest_id:2464`，平台最新行 payload 与本地 DB 最新行 **完全一致**；
-  页面「☁️ VPS 云端记录」拉到 50 条平台记录；停采后 DEVICE 时间停住、状态 **STALE**。
-  证据：`evidence/week01/VPS_REAL_20261130.md` + 三张截图。
-- **2026-12-09 新增实测（推翻旧结论）**：SSH `linsufan` 认证**成功**（旧记录写的 `linsufan/123456` 认证失败，
-  是因为密码不对，不是账号性质问题）。账号为 **SFTP-only**，`exec_command` 一律返回
-  `This service allows sftp connections only.`；`/workspace/{app,control,data}` 与 `/status` 可读写。
-  平台主页 503 页正文明确写了部署方式：上传 `app/server.py` + `control/deploy.json`，
-  程序监听 `0.0.0.0:8000`，平台约每 20 s 检查一次。
-- **仍然阻塞（平台侧，非代码侧）**：按规则上传后平台报
-  `{"state":"error","message":"docker start failed (125)"}`，
-  `runtime.log`：`failed to initialize logging driver: compression cannot be enabled when max file count is 1`。
-  这是宿主机 Docker daemon 的 `max-file=1` 与 `compress=true` 互斥，**容器未创建**，与 `server.py` 内容无关；
-  重传 `deploy.json` 重试仍同样报错。账号无 Shell / 无 docker 权限 → **我修不了**。
-  已完整还原现场（`server.py` 复位、删除我加的 `deploy.json`、`data/` 仍空）。
-- **需要你选一条路**：
-  1. **把这条报错转给教师/平台管理员**：让管理员改宿主机 Docker daemon 配置
-     （`log-opts.max-file` 与 `compress` 二选一），改完我这边程序侧**不需要任何改动**就能上线；
-  2. **用另一台可公网访问的机器**（例如你自己的云主机/学校服务器），或本机 + 内网穿透（frp/ngrok），我把 `deploy/` 落上去；
-  3. **接受"数据面部署"作为第1周部署入口**（课程原文允许"VPS故障可在本地服务定位，明确部署待补"），Web 控制台继续跑局域网并在报告里写明。
+- **结论**：`http://123.58.43.162/groups/linsufan/` **已在公网可访问、能入库、能出图**。
+  平台侧 Docker 日志驱动配置已由管理员修好，12-09 那条 `docker start failed (125)` 今天不再出现。
+  现场：`state: running`，`app/` 下 3 个正式文件（`server.py` 12,007 B、`index.html` 16,324 B、
+  `static/echarts.min.js` 1,029,248 B），无测试残留。
+- **怎么证的（不是「应该可以」）**：
+  - 公网接口：`GET api/health` → `{"data_dir":"/data"}`；`POST api/upload` **12/12 全 200**；
+    `GET api/count` → `{"total":12}`；`GET api/latest` → 真实 `device_id`
+  - 浏览器级：无头 Chrome + CDP **12/12 PASS**，ECharts 实例里 `AX/AY/AZ 各 32 点`，canvas 1028×776
+  - 证据：`evidence/week01/VPS_LIVE_20261210.md`、`vps_live_20261210.png`、
+    `vps_live_page_check_20261210.json`、`vps_status_20261210.json`、`vps_runtime_20261210.log`
+- **「传上去就能跑」是错的**——三层改造是必须的，都做了：
+  1. 平台**没有 flask** 且**不执行 `pip install`** → 另写零依赖版 `week1_periodic_upload/server_vps/server.py`
+     （纯 `http.server` + `sqlite3`，接口与 Flask 版一一对应；**原 Flask 版原样保留**便于对照）
+  2. 前端在 `/groups/<账号>/` 子路径 → 4 处改相对路径（`url_for(...)`→`static/echarts.min.js`，
+     3 个 `/api/...` 去前导斜杠）
+  3. 数据目录是 `/data`（不是 `/workspace/data`）→ `_pick_data_dir()` 按 `/data` 优先
+- **还没做完的（如实，别当成已完成）**：
+  - 🟡 **真机 → 公网未实机复测**：平台 nginx 强制 Basic 认证（实测不带认证 `POST api/upload` 直接 401），
+    固件已加 `Authorization: Basic` 头（`UPLOAD_TARGET_VPS` 分支，默认仍走局域网）；
+    但本机 `C://Users//user//esp//esp-idf` **只有 `.git` 空目录、没有 `idf.py`**，编译不了、刷不了。
+    协议一致性已用「与固件逐字段相同的请求」（同 `device_id`、同 `%.2f`、同 JSON 键、同 Content-Type）打通。
+    → **需要你**：装完整 ESP-IDF 后 `idf.py build flash`，或把板子带来我帮你刷。
+  - 🟡 **容器时区 UTC**：`server_time` 比北京时间慢 8 h（同一条记录 `srv 05:39:20` vs `dev 13:39:30`）。
+    我**没有擅自改**（`device_time` 本就是设备时间，两者并存能看出链路两端；改了反而和他组口径不一致）。
+  - ❌ **第4/8/9/13 周云端大模型在平台上仍不可用**：官方明确「应用不能主动访问外网」。
+    要上得向教师申请开放，或做本地规则引擎降级。
+  - ❌ **固件内凭据是明文 base64**：课程要求「固件内凭据不要提交公开仓库」，
+    正式使用应换独立设备凭据 + 构建期注入。现在这个只够试运行。
+- **需要你做的（只剩这一件）**：装 ESP-IDF（或把板子给我），把固件里
+  `UPLOAD_TARGET` 从 `UPLOAD_TARGET_LOCAL` 改成 `UPLOAD_TARGET_VPS` 后重刷，第1周就是完整 A 级闭环。
 
 ### 2.3 【真人】可用性测试 ≥8 人 + 第12周偏好纠错（第16、12周）
 

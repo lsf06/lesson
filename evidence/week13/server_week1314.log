@@ -1,216 +1,230 @@
-[2026-12-09 10:24:57] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
-[2026-12-09 10:24:57] INFO VISION: 真实模型 qwen3.8-max | timeout=120.0s max_edge=768px
-[2026-12-09 10:24:57] INFO Offline mode: ENABLE_CLOUD_INFER=False — using local inference only
-[2026-12-09 10:24:57] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
-[2026-12-09 10:24:57] INFO Vision database initialized
-[2026-12-09 10:24:57] INFO Source states seeded
-[2026-12-09 10:24:57] INFO User preferences table initialized
+[2026-12-10 13:43:41] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
+[2026-12-10 13:43:41] INFO VISION: 真实模型 qwen3.8-max | timeout=120.0s max_edge=768px
+[2026-12-10 13:43:41] INFO Offline mode: ENABLE_CLOUD_INFER=False — using local inference only
+[2026-12-10 13:43:41] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-12-10 13:43:41] INFO Vision database initialized
+[2026-12-10 13:43:41] INFO Source states seeded
+[2026-12-10 13:43:41] INFO User preferences table initialized
  * Serving Flask app 'app'
  * Debug mode: off
-[2026-12-09 10:24:57] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+[2026-12-10 13:43:41] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on http://127.0.0.1:5014
-[2026-12-09 10:24:57] INFO [33mPress CTRL+C to quit[0m
-[2026-12-09 10:24:58] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /static/echarts.min.js HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:58] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO History: returned 100 records
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/context HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO >>> GET /favicon.ico ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
-[2026-12-09 10:24:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:24:58] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:24:58] INFO 127.0.0.1 - - [09/Dec/2026 10:24:58] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
-[2026-12-09 10:24:59] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO History: returned 100 records
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/context HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/context HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO History: returned 100 records
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO History: returned 100 records
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/context HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> POST /api/upload ?   from 127.0.0.1
-[DBG-UPLOAD] device_time='2026-12-09 10:24:14' server_time=2026-12-09 10:24:59 orig_ts=1796783054 retrans_ts=1796783099
-[2026-12-09 10:24:59] INFO Upload: detected RECOVERED delivery (delay=45s)
-[2026-12-09 10:24:59] INFO Upload: device=group01_esp32s3eye ax=0.100 ay=-0.200 az=9.810 delivery=recovered
-[DBG] update_source_state source=sensor obs=2026-12-09 10:24:14 recv=2026-12-09 10:24:59 ts_status=recovered
-[DBG] update_source_state source=network obs=None recv=2026-12-09 10:24:59 ts_status=recovered
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "POST /api/upload HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> POST /api/upload ?   from 127.0.0.1
-[DBG-UPLOAD] device_time='2026-12-09 10:24:13' server_time=2026-12-09 10:24:59 orig_ts=1796783053 retrans_ts=1796783099
-[2026-12-09 10:24:59] INFO Upload: detected RECOVERED delivery (delay=46s)
-[2026-12-09 10:24:59] INFO Upload: device=group01_esp32s3eye ax=0.110 ay=-0.210 az=9.820 delivery=recovered
-[DBG] update_source_state source=sensor obs=2026-12-09 10:24:13 recv=2026-12-09 10:24:59 ts_status=recovered
-[DBG] update_source_state source=network obs=None recv=2026-12-09 10:24:59 ts_status=recovered
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "POST /api/upload HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:59] INFO History: returned 100 records
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:59] INFO History: returned 100 records
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
-[2026-12-09 10:24:59] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/context HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO History: returned 100 records
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:24:59] INFO 127.0.0.1 - - [09/Dec/2026 10:24:59] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> POST /api/upload ?   from 127.0.0.1
-[DBG-UPLOAD] device_time='2026-12-09 10:25:00' server_time=2026-12-09 10:25:00 orig_ts=1796783100 retrans_ts=1796783100
-[2026-12-09 10:25:00] INFO Upload: device=group01_esp32s3eye ax=0.050 ay=-0.020 az=9.790 delivery=live
-[DBG] update_source_state source=sensor obs=2026-12-09 10:25:00 recv=2026-12-09 10:25:00 ts_status=live
-[DBG] update_source_state source=network obs=None recv=2026-12-09 10:25:00 ts_status=live
-[DBG] update_source_state source=device_inference obs=2026-12-09 10:25:00 recv=2026-12-09 10:25:00 ts_status=live
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "POST /api/upload HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:25:00] INFO History: returned 100 records
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
-[2026-12-09 10:25:00] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:25:00] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO History: returned 100 records
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/context HTTP/1.1" 200 -
-[2026-12-09 10:25:00] INFO 127.0.0.1 - - [09/Dec/2026 10:25:00] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:41] INFO [33mPress CTRL+C to quit[0m
+[2026-12-10 13:43:42] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:42] INFO 127.0.0.1 - - [10/Dec/2026 13:43:42] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:42] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:42] INFO 127.0.0.1 - - [10/Dec/2026 13:43:42] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:42] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:42] INFO 127.0.0.1 - - [10/Dec/2026 13:43:42] "GET /static/echarts.min.js HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO History: returned 100 records
+[2026-12-10 13:43:43] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/context HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /favicon.ico ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-12-10 13:43:43] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
+[2026-12-10 13:43:43] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/context HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO History: returned 100 records
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:43] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO 127.0.0.1 - - [10/Dec/2026 13:43:43] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
+[2026-12-10 13:43:43] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-10 13:43:43] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO History: returned 100 records
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/context HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
+[2026-12-10 13:43:44] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO History: returned 100 records
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/context HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> POST /api/upload ?   from 127.0.0.1
+[DBG-UPLOAD] device_time='2026-12-10 13:42:59' server_time=2026-12-10 13:43:44 orig_ts=1796881379 retrans_ts=1796881424
+[2026-12-10 13:43:44] INFO Upload: detected RECOVERED delivery (delay=45s)
+[2026-12-10 13:43:44] INFO Upload: device=group01_esp32s3eye ax=0.100 ay=-0.200 az=9.810 delivery=recovered
+[DBG] update_source_state source=sensor obs=2026-12-10 13:42:59 recv=2026-12-10 13:43:44 ts_status=recovered
+[DBG] update_source_state source=network obs=None recv=2026-12-10 13:43:44 ts_status=recovered
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> POST /api/upload ?   from 127.0.0.1
+[DBG-UPLOAD] device_time='2026-12-10 13:42:58' server_time=2026-12-10 13:43:44 orig_ts=1796881378 retrans_ts=1796881424
+[2026-12-10 13:43:44] INFO Upload: detected RECOVERED delivery (delay=46s)
+[2026-12-10 13:43:44] INFO Upload: device=group01_esp32s3eye ax=0.110 ay=-0.210 az=9.820 delivery=recovered
+[DBG] update_source_state source=sensor obs=2026-12-10 13:42:58 recv=2026-12-10 13:43:44 ts_status=recovered
+[DBG] update_source_state source=network obs=None recv=2026-12-10 13:43:44 ts_status=recovered
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:44] INFO History: returned 100 records
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:44] INFO History: returned 100 records
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
+[2026-12-10 13:43:44] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO History: returned 100 records
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/context HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:44] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:44] INFO 127.0.0.1 - - [10/Dec/2026 13:43:44] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> POST /api/upload ?   from 127.0.0.1
+[DBG-UPLOAD] device_time='2026-12-10 13:43:45' server_time=2026-12-10 13:43:45 orig_ts=1796881425 retrans_ts=1796881425
+[2026-12-10 13:43:45] INFO Upload: device=group01_esp32s3eye ax=0.050 ay=-0.020 az=9.790 delivery=live
+[DBG] update_source_state source=sensor obs=2026-12-10 13:43:45 recv=2026-12-10 13:43:45 ts_status=live
+[DBG] update_source_state source=network obs=None recv=2026-12-10 13:43:45 ts_status=live
+[DBG] update_source_state source=device_inference obs=2026-12-10 13:43:45 recv=2026-12-10 13:43:45 ts_status=live
+[2026-12-10 13:43:45] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:45] INFO History: returned 100 records
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "[36mGET /static/echarts.min.js HTTP/1.1[0m" 304 -
+[2026-12-10 13:43:45] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:45] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO History: returned 100 records
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/context HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:45] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:45] INFO 127.0.0.1 - - [10/Dec/2026 13:43:45] "GET /api/count HTTP/1.1" 200 -

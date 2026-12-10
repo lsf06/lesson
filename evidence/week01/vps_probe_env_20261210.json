@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "group": "group19",
+  "python": "3.12.16 (main, Nov 24 2026, 05:00:45) [GCC 12.2.0]",
+  "executable": "/usr/local/bin/python3",
+  "platform": "Linux-5.14.0-503.33.1.el9_5.x86_64-x86_64-with-glibc2.36",
+  "cwd": "/app",
+  "pid": 1,
+  "env_keys": [
+    "GPG_KEY",
+    "HOME",
+    "HOSTNAME",
+    "LANG",
+    "PATH",
+    "PORT",
+    "PYTHONDONTWRITEBYTECODE",
+    "PYTHON_SHA256",
+    "PYTHON_VERSION"
+  ],
+  "env_PORT": "8000",
+  "env_HOME": "/tmp",
+  "env_PATH": [
+    "/usr/local/bin",
+    "/usr/local/sbin",
+    "/usr/local/bin",
+    "/usr/sbin",
+    "/usr/bin",
+    "/sbin",
+    "/bin"
+  ],
+  "env_PYTHONPATH": "",
+  "env_VIRTUAL_ENV": "",
+  "dirs": {
+    "/workspace": "ERR: [Errno 2] No such file or directory: '/workspace'",
+    "/workspace/app": "ERR: [Errno 2] No such file or directory: '/workspace/app'",
+    "/workspace/control": "ERR: [Errno 2] No such file or directory: '/workspace/control'",
+    "/workspace/data": "ERR: [Errno 2] No such file or directory: '/workspace/data'",
+    "/workspace/status": "ERR: [Errno 2] No such file or directory: '/workspace/status'"
+  },
+  "write_workspace": "FAIL: [Errno 2] No such file or directory: '/workspace/data/__probe.txt'",
+  "modules": {
+    "flask": "MISSING (ModuleNotFoundError)",
+    "requests": "MISSING (ModuleNotFoundError)",
+    "PIL": "MISSING (ModuleNotFoundError)",
+    "sqlite3": "OK",
+    "openai": "MISSING (ModuleNotFoundError)",
+    "vosk": "MISSING (ModuleNotFoundError)",
+    "numpy": "MISSING (ModuleNotFoundError)"
+  },
+  "sqlite": "FAIL: unable to open database file"
+}

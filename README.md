@@ -20,7 +20,8 @@
 | 第 16–18 周：工具与验收脚本 | ✅ 完成并可跑（第18周验收真机 3/3 PASS） |
 | 第 16/17/18 周：真人/本人/现场交付 | ⏳ 待你本人完成（工具已就绪） |
 | 硬件缺口（GNSS/MAX30102/板载麦克风/守护星雷达门磁） | ⏳ 未到货 → 相关项保持"未测"，不编数字 |
-| VPS 公网托管 / 教师授权模型端点 | ⏳ 外部条件未给 |
+| VPS 公网托管 | ✅ **2026-12-10 已上线**（`http://123.58.43.162/groups/linsufan/`，第1周数据面） |
+| 教师授权模型端点 | ⏳ 外部条件未给（现用商用网关，已在文档注明） |
 
 ### 18 周状态与证据
 
@@ -1653,7 +1654,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | 可用性样本 | n=2，无录屏、无埋点，"过期/重复指令"同伴项 NA | ≥8 人 + 固定脚本 + 录屏 | 16 |
 | 心率实物 | 只有 `heart_rate_simulator.py` | MAX30102 + I2C 驱动 | 17 |
 | 设备端防重放实机留证 | ~~无 `evidence/week15`~~ → **2026-11-30 已实机**：串口 `Duplicate request_id skipped`、`Task expired, skipped`，DB `EXPIRED/completed_at`，`accelerometer` Δ=0（`evidence/week15/REAL_DEVICE_20261130.md`） | 仍缺**真实网络分区下的重放包抓包**（需可控网络环境） | 15 |
-| Web 公网上线 | 8443 数据面 200/401 正常；**2026-11-30 真机联调通过**：板端 5 Hz→本地 Flask→平台 `POST /api/data 201`（`rows:290, oldest_id:2464`），页面「VPS 云端记录」拉到 50 条真实记录，停采后 STALE + 旧时间（`evidence/week01/VPS_REAL_20261130.md`）；部署产物 `deploy/` 已本地验证。**2026-12-09 新增**：SFTP 部署通道打通（认证成功、`/workspace` 可读写、机制=`app/server.py`+`control/deploy.json`，见 `evidence/week01/VPS_DEPLOY_20261209.md`） | **平台侧 Docker 配置 bug 挡住上线**：`docker start failed (125)`／`compression cannot be enabled when max file count is 1`，报错在 docker create 阶段、容器未创建，两次复现；账号 SFTP-only 无 Shell 无法修。**更正**：旧记录「无 SSH、是 API 账号」已推翻 | 1、18 |
+| Web 公网上线 | ✅ **2026-12-10 真上线**：`http://123.58.43.162/groups/linsufan/` HTTP 200、`state: running`；12 次 `POST api/upload` 全 200 入库（`total:12`），页面 ECharts 实例读到 `AX/AY/AZ 各 32 点`，无头 Chrome 12/12 PASS。此前 2026-11-30 的 8443 数据面（`POST /api/data 201`、`rows:290`、页面 50 条、STALE 截图）仍有效：`evidence/week01/VPS_REAL_20261130.md`；本次上线实录：`evidence/week01/VPS_LIVE_20261210.md` | **边界（如实）**：① 上线的是**第1周数据面**（采集→入库→图表）；② 容器时区 UTC，`server_time` 比北京时间慢 8 h，未擅自改；③ 平台 nginx 强制 Basic 认证，固件已加 `Authorization` 头，但本机 ESP-IDF 只剩 `.git` 空目录、**无法编译重刷**，故「真机→公网」未实机复测（协议已用与固件逐字段相同的请求打通）；④ 第4/8/9/13 周云端大模型仍不可用——平台明确「应用不能主动访问外网」 | 1、18 |
 
 ---
 
@@ -1742,8 +1743,18 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 > 报错发生在 `docker create` 阶段、**容器根本没创建**，与上传的代码无关；重试两次均复现。
 > 账号无 Shell、无 docker 权限，需平台管理员改宿主机 daemon 的 `max-file`/`compress` 配置。
 > 完整实测（含目录、权限探针、两次报错原文、现场还原）见 **`evidence/week01/VPS_DEPLOY_20261209.md`**。
+>
+> **2026-12-10 再次更正（这条是最终结论）**：上面「网页仍未上线」已经过时。平台侧 Docker 配置
+> 已由管理员修好，**同账号、同 SFTP、同 `deploy.json` 复测直接 `state: running`**，网页公网可访问。
+> 但「传上去就能跑」是错的——实测平台 **没有 flask**、且**不执行 `pip install`**，
+> 原 Flask 版 `week1_periodic_upload/server/app.py` 在平台上起不来；另需把前端改成相对路径、
+> 数据目录改 `/data`。因此新写了零依赖版 `week1_periodic_upload/server_vps/server.py`
+> （纯 `http.server` + `sqlite3`，接口与 Flask 版一一对应），原 Flask 版原样保留。
+> 全流程实录、12/12 浏览器断言、板端协议逐字段比对、以及**尚未完成的部分**，见
+> **`evidence/week01/VPS_LIVE_20261210.md`**。
 
-详见 `evidence/week01/VPS_REAL_20261130.md`、`evidence/week01/VPS_DEPLOY_20261209.md`。
+详见 `evidence/week01/VPS_REAL_20261130.md`、`evidence/week01/VPS_DEPLOY_20261209.md`、
+`evidence/week01/VPS_LIVE_20261210.md`。
 
 
 ### C.8 第2周「设备离线 → 超时」缺陷修复（2026-11-30 追加，13 个服务端）

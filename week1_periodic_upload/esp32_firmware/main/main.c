@@ -26,7 +26,28 @@
 /* ====== CONFIGURATION ====== */
 #define WIFI_SSID           "431"
 #define WIFI_PASSWORD       "88888888"
+
+/* ---------------- 目标服务地址（两个都保留，改这个宏切换） ----------------
+ * UPLOAD_TARGET_LOCAL：局域网直连本机 Flask（课堂联调用，无需认证）
+ * UPLOAD_TARGET_VPS  ：课程 VPS 平台公网入口（2026-12-10 实测已上线）
+ *
+ * 平台入口的两个硬约束（官方《各组自助发布使用说明》）：
+ *   1) 前端/接口都在 /groups/<拼音账号>/ 子路径下；
+ *   2) nginx 层强制 Basic 认证 —— 实测不带认证头一律 401（含 POST /api/upload），
+ *      所以固件必须自己拼 Authorization 头，见下面的 VPS_AUTH_B64。
+ */
+#define UPLOAD_TARGET_LOCAL 1
+#define UPLOAD_TARGET_VPS   2
+#define UPLOAD_TARGET       UPLOAD_TARGET_LOCAL
+
+#if UPLOAD_TARGET == UPLOAD_TARGET_VPS
+#define SERVER_URL          "http://123.58.43.162/groups/linsufan/api/upload"
+/* base64("linsufan:bGbGECpQIvIhoGsMCMWY7efp") —— 每次改密码/换组必须同步改这里 */
+#define VPS_AUTH_B64        "bGluc3VmYW46YkdiR0VDcFFJdklob0dzTUNNV1k3ZWZw"
+#else
 #define SERVER_URL          "http://10.1.41.43:5000/api/upload"
+#endif
+
 #define DEVICE_ID           "group01_esp32s3eye"
 
 #define UPLOAD_INTERVAL_MS  200     /* 5 Hz = 200 ms between samples */
@@ -167,6 +188,11 @@ static esp_err_t http_upload(float ax, float ay, float az, const char *time_str)
     }
 
     esp_http_client_set_header(client, "Content-Type", "application/json");
+#if UPLOAD_TARGET == UPLOAD_TARGET_VPS
+    /* 平台 nginx 强制 Basic 认证：不带这个头 POST /api/upload 会直接 401，
+     * 数据一条都进不了库（2026-12-10 用 curl/urllib 实测确认）。 */
+    esp_http_client_set_header(client, "Authorization", "Basic " VPS_AUTH_B64);
+#endif
     esp_http_client_set_post_field(client, payload, strlen(payload));
 
     esp_err_t err = esp_http_client_perform(client);

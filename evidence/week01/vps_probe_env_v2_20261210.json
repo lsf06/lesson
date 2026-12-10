@@ -1,0 +1,83 @@
+{
+  "ok": true,
+  "python": "3.12.16 (main, Nov 24 2026, 05:00:45) [GCC 12.2.0]",
+  "executable": "/usr/local/bin/python3",
+  "cwd": "/app",
+  "platform": "Linux-5.14.0-503.33.1.el9_5.x86_64-x86_64-with-glibc2.36",
+  "env_PORT": "8000",
+  "env_HOME": "/tmp",
+  "root_listing": [
+    ".dockerenv",
+    "app",
+    "bin",
+    "boot",
+    "data",
+    "dev",
+    "etc",
+    "home",
+    "lib",
+    "lib64",
+    "media",
+    "mnt",
+    "opt",
+    "proc",
+    "root",
+    "run",
+    "sbin",
+    "srv",
+    "sys",
+    "tmp",
+    "usr",
+    "var"
+  ],
+  "dirs": {
+    "/data": {
+      "exists": true,
+      "writable": true,
+      "entries": []
+    },
+    "/app": {
+      "exists": true,
+      "writable": false,
+      "entries": [
+        "server.py"
+      ]
+    },
+    "/tmp": {
+      "exists": true,
+      "writable": true,
+      "entries": []
+    }
+  },
+  "write_data": "OK (8 B)",
+  "sqlite_in_data": "OK (rows=1)",
+  "stdlib": {
+    "sqlite3": "OK",
+    "http.server": "OK",
+    "json": "OK",
+    "urllib.request": "OK",
+    "base64": "OK",
+    "hashlib": "OK",
+    "threading": "OK",
+    "socketserver": "OK",
+    "wsgiref.simple_server": "OK",
+    "shutil": "OK",
+    "html": "OK",
+    "mimetypes": "OK",
+    "datetime": "OK",
+    "uuid": "OK"
+  },
+  "thirdparty": {
+    "flask": "MISSING (ModuleNotFoundError)",
+    "requests": "MISSING (ModuleNotFoundError)",
+    "PIL": "MISSING (ModuleNotFoundError)",
+    "numpy": "MISSING (ModuleNotFoundError)",
+    "openai": "MISSING (ModuleNotFoundError)",
+    "vosk": "MISSING (ModuleNotFoundError)"
+  },
+  "limits": {
+    "maxrss_mb": "unlimited",
+    "nproc": 50
+  },
+  "memtotal": "MemTotal:       16113700 kB"
+}HTTP 200

@@ -8,9 +8,37 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v1.9.2
-previous: v1.9.1
-released: 2026-12-09
+version: v1.9.3
+previous: v1.9.2
+released: 2026-12-10
+changes_since_v1_9_2:
+  - **第1周网页真上线（推翻 12-09「被平台 bug 阻塞」的结论）**：
+    · 平台侧 Docker 日志驱动配置已由管理员修好，同账号/同 SFTP/同 deploy.json 复测 → state: running
+    · http://123.58.43.162/groups/linsufan/ 返回 HTTP 200；12 次 POST api/upload 全 200，total:12
+    · 无头 Chrome + CDP 12/12 断言 PASS，ECharts 实例读到 AX/AY/AZ 各 32 点，canvas 1028x776
+    · 证据：evidence/week01/VPS_LIVE_20261210.md + vps_live_20261210.png + vps_live_page_check_20261210.json
+  - 新增零依赖部署版 week1_periodic_upload/server_vps/server.py（纯 http.server + sqlite3）：
+    平台实测 **没有 flask，且不执行 pip install**，原 Flask 版在平台上起不来。
+    接口与 Flask 版一一对应（upload/latest/history/count/ + static），另加 /api/health 自检。
+    **原 Flask 版 server/app.py 原样保留、未改动**，两者并存便于对照
+  - 前端 4 处改为相对路径（官方硬约束「不能写 /api/... 指向服务器根」）：
+    {{ url_for('static',...) }} → static/echarts.min.js；/api/history、/api/latest、/api/count → 去掉前导斜杠
+  - 数据目录按 /data 优先（官方：「/workspace/data/ 是数据库目录，**程序内路径是 /data**」），
+    并修掉 Windows 下 '/data' 被解析成 D://data 的本地坑（首次自测真写到了磁盘根，已清理）
+  - 固件 main.c 增加公网目标分支：UPLOAD_TARGET_LOCAL / UPLOAD_TARGET_VPS，
+    并给 VPS 分支加 Authorization: Basic 头（实测不带认证 POST /api/upload 直接 401）。
+    VPS_AUTH_B64 是 base64("linsufan:密码") **算出来并反向 decode 校验过**的，不是估的。
+    默认仍是 UPLOAD_TARGET_LOCAL，**没有**擅自把课堂演示环境切到公网
+  - 发现并记录两个残留（未粉饰）：
+    ① 容器时区 UTC，server_time 比北京时间慢 8 h —— 未擅自改（device_time 本就是北京时间，两者并存能看出两端）
+    ② 平台 nginx 强制 Basic 认证，固件已改但**本机 ESP-IDF 只剩 .git 空目录、无 idf.py**，
+       无法编译重刷 → 「真机→公网」未实机复测，只用与固件逐字段相同的请求（同 device_id、同 %.2f、同 JSON 键）打通
+  - 部署流程按官方规范执行：stop → 等停止 → 传文件（.tmp 再 rename）→ 等 >60s → start；
+    清空测试数据也走同一套流程（临时换成只删 /data/*.db 的程序，跑完立即换回），
+    没有在 running 状态下覆盖文件。最终现场 app/ 只有 3 个正式文件，无测试残留
+  - 踩坑记录：/workspace 是 SFTP 的 chroot 根**且是挂载点**，绝对路径 '/workspace/app/x' 会
+    FileNotFoundError，必须用相对路径 'app/x'；/status/... 则是真绝对路径
+  - 更新 GAP_ANALYSIS（第1周行、待办表第6项改为已解决）、README（顶部速览、第1周「Web 公网上线」行、C.7 段）
 changes_since_v1_9_1:
   - 收到官方《各组自助发布使用说明》（已存档 evidence/week01/vps_platform_original/PLATFORM_GUIDE_official.md），
     按官方流程**重做了一次排除法验证**，结论加强：
@@ -226,14 +254,18 @@ contains:
   - 证据工具：tools/
   - 证据归档：evidence/
 known_limits:
-  - VPS 平台（123.58.43.162）：**2026-12-09 更正**——账号 linsufan/group19 是**部署账号**，SSH 认证成功
-    但被限制为 SFTP-only；/workspace 可读写；部署机制=上传 app/server.py + control/deploy.json，
-    程序监听 0.0.0.0:8000，平台约每 20 s 检查一次。**网页仍未能上线**，原因是平台侧 Docker 配置 bug：
-    "docker start failed (125) / failed to initialize logging driver: compression cannot be enabled
-    when max file count is 1"，报错在 docker create 阶段、容器未创建，与上传代码无关，两次复现。
-    账号无 Shell、无 docker 权限，需平台管理员改 daemon 的 max-file/compress 配置后才能部署，
-    程序侧无需改动。详见 evidence/week01/VPS_DEPLOY_20261209.md
-    （旧记录「无 SSH、是 API 账号」已被推翻，保留此更正以免再按旧结论办事）
+  - VPS 平台（123.58.43.162）：**2026-12-10 起已可部署且已上线**——账号 linsufan/group19，
+    SFTP-only（无 Shell、无 docker 权限），部署机制=上传 app/server.py + control/deploy.json，
+    程序监听 0.0.0.0:8000，平台约每 20 s 检查一次。12-09 报的 "docker start failed (125) /
+    compression cannot be enabled when max file count is 1" 已由平台侧修复，今日不再出现。
+    **但平台硬约束决定了「传上去就能跑」是错的**：没有 flask/requests/PIL/numpy，且**不执行 pip install**；
+    前端在 /groups/<账号>/ 子路径、资源与 API 必须用相对路径；程序内数据目录是 /data；应用**不能主动访问外网**。
+    因此第1周另写了零依赖版 server_vps/server.py；**第4/8/9/13 周的云端大模型在平台上仍不可用**（不许出网），
+    第13周本地大模型大概率超 384 MiB / 0.25 核。
+    残留：① 容器时区 UTC（server_time 比北京时间慢 8h，未擅自改）；② 固件已加 Basic 认证头，
+    但本机 ESP-IDF 只剩 .git 空目录，**无法编译重刷** → 「真机→公网」未实机复测；
+    ③ 固件内凭据是明文 base64，课程要求不提交公开仓库，正式使用应换独立设备凭据。
+    详见 evidence/week01/VPS_LIVE_20261210.md（旧结论见 VPS_DEPLOY_20261209.md，已加更正指引）
   - 用户 2026-11-30 提供的第二个模型 Key 实测 401 invalid_api_key（长度 115 vs 旧 Key 116），
     云端语言/视觉模型仍不可用；本地 Ollama qwen2.5vl:3b 可跑但非教师基线
   - 语言/视觉模型跑在本机 Ollama（qwen3.8 / qwen2.5vl:3b）与外部 OpenAI 兼容网关，不是教师授权运行时服务，

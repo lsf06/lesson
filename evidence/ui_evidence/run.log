@@ -1,59 +1,59 @@
-[2026-12-09T02:24:56.361Z] 用例选择: week13_dashboard, week13_dev_infer_capability, week14_offline, week02_request_collection, week06_voice_latency, week07_image_capture, week09_proactive_modal, week10_multi_source_states, week11_context_layers, week12_preferences
-[2026-12-09T02:24:56.654Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
-[2026-12-09T02:24:56.654Z] Node: v22.23.4
-[2026-12-09T02:24:56.655Z] 启动 week1314 服务: week13_14_15_edge_inference (端口 5014)
-[2026-12-09T02:24:58.247Z] 服务就绪: http://127.0.0.1:5014
-[2026-12-09T02:24:58.275Z] --- 用例开始: week13_dashboard
-[2026-12-09T02:24:58.858Z] --- 用例结束: week13_dashboard => PASS (0.6s, 断言 13)
-[2026-12-09T02:24:58.859Z] --- 用例开始: week13_dev_infer_capability
-[2026-12-09T02:24:59.425Z] --- 用例结束: week13_dev_infer_capability => PASS (0.6s, 断言 14)
-[2026-12-09T02:24:59.426Z] --- 用例开始: week14_offline
-[2026-12-09T02:25:00.484Z] --- 用例结束: week14_offline => PASS (1.1s, 断言 18)
-[2026-12-09T02:25:00.649Z] 已停止 week1314 服务 (端口 5014)
-[2026-12-09T02:25:00.649Z] 启动 week2 服务: week2_request_collection (端口 5002)
-[2026-12-09T02:25:01.184Z] 服务就绪: http://127.0.0.1:5002
-[2026-12-09T02:25:01.206Z] --- 用例开始: week02_request_collection
-[2026-12-09T02:25:07.230Z] --- 用例结束: week02_request_collection => PASS (6.0s, 断言 11)
-[2026-12-09T02:25:07.396Z] 已停止 week2 服务 (端口 5002)
-[2026-12-09T02:25:07.396Z] 启动 week6 服务: week6_voice_interaction (端口 5006)
-[2026-12-09T02:25:08.686Z] 服务就绪: http://127.0.0.1:5006
-[2026-12-09T02:25:08.709Z] --- 用例开始: week06_voice_latency
-[2026-12-09T02:26:11.254Z] --- 用例结束: week06_voice_latency => PASS (62.5s, 断言 22)
-[2026-12-09T02:26:11.423Z] 已停止 week6 服务 (端口 5006)
-[2026-12-09T02:26:11.423Z] 启动 week7 服务: week7_image_capture (端口 5007)
-[2026-12-09T02:26:12.790Z] 服务就绪: http://127.0.0.1:5007
-[2026-12-09T02:26:12.810Z] --- 用例开始: week07_image_capture
-[2026-12-09T02:27:49.765Z] --- 用例结束: week07_image_capture => PASS (97.0s, 断言 16)
-[2026-12-09T02:27:49.931Z] 已停止 week7 服务 (端口 5007)
-[2026-12-09T02:27:49.931Z] 启动 week9 服务: week9_proactive_inquiry (端口 5009)
-[2026-12-09T02:27:51.223Z] 服务就绪: http://127.0.0.1:5009
-[2026-12-09T02:27:51.247Z] --- 用例开始: week09_proactive_modal
-[2026-12-09T02:27:53.714Z] --- 用例结束: week09_proactive_modal => PASS (2.5s, 断言 17)
-[2026-12-09T02:27:53.868Z] 已停止 week9 服务 (端口 5009)
-[2026-12-09T02:27:53.868Z] 启动 week10 服务: week10_multi_source_state (端口 5010)
-[2026-12-09T02:27:55.201Z] 服务就绪: http://127.0.0.1:5010
-[2026-12-09T02:27:55.224Z] --- 用例开始: week10_multi_source_states
-[2026-12-09T02:27:55.728Z] --- 用例结束: week10_multi_source_states => PASS (0.5s, 断言 12)
-[2026-12-09T02:27:55.894Z] 已停止 week10 服务 (端口 5010)
-[2026-12-09T02:27:55.894Z] 启动 week11 服务: week11_context_engine (端口 5011)
-[2026-12-09T02:27:57.232Z] 服务就绪: http://127.0.0.1:5011
-[2026-12-09T02:27:57.256Z] --- 用例开始: week11_context_layers
-[2026-12-09T02:27:57.828Z] --- 用例结束: week11_context_layers => PASS (0.6s, 断言 25)
-[2026-12-09T02:27:57.987Z] 已停止 week11 服务 (端口 5011)
-[2026-12-09T02:27:57.987Z] 启动 week12 服务: week12_feedback_preferences (端口 5012)
-[2026-12-09T02:27:59.308Z] 服务就绪: http://127.0.0.1:5012
-[2026-12-09T02:27:59.332Z] --- 用例开始: week12_preferences
-[2026-12-09T02:28:02.945Z] --- 用例结束: week12_preferences => PASS (3.6s, 断言 12)
-[2026-12-09T02:28:03.106Z] 已停止 week12 服务 (端口 5012)
-[2026-12-09T02:28:03.930Z] 
-[2026-12-09T02:28:03.930Z] ==== 汇总: 10 个用例, PASS 10, FAIL 0, ERROR 0 ====
-[2026-12-09T02:28:03.930Z]   PASS  week13_dashboard  (0/13 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week13_dev_infer_capability  (0/14 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week14_offline  (0/18 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week02_request_collection  (0/11 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week06_voice_latency  (0/22 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week07_image_capture  (0/16 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week09_proactive_modal  (0/17 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week10_multi_source_states  (0/12 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week11_context_layers  (0/25 失败)
-[2026-12-09T02:28:03.930Z]   PASS  week12_preferences  (0/12 失败)
+[2026-12-10T05:43:39.363Z] 用例选择: week13_dashboard, week13_dev_infer_capability, week14_offline, week02_request_collection, week06_voice_latency, week07_image_capture, week09_proactive_modal, week10_multi_source_states, week11_context_layers, week12_preferences
+[2026-12-10T05:43:39.622Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
+[2026-12-10T05:43:39.622Z] Node: v22.23.4
+[2026-12-10T05:43:39.622Z] 启动 week1314 服务: week13_14_15_edge_inference (端口 5014)
+[2026-12-10T05:43:42.041Z] 服务就绪: http://127.0.0.1:5014
+[2026-12-10T05:43:42.071Z] --- 用例开始: week13_dashboard
+[2026-12-10T05:43:43.626Z] --- 用例结束: week13_dashboard => PASS (1.6s, 断言 13)
+[2026-12-10T05:43:43.629Z] --- 用例开始: week13_dev_infer_capability
+[2026-12-10T05:43:44.323Z] --- 用例结束: week13_dev_infer_capability => PASS (0.7s, 断言 14)
+[2026-12-10T05:43:44.324Z] --- 用例开始: week14_offline
+[2026-12-10T05:43:45.643Z] --- 用例结束: week14_offline => PASS (1.3s, 断言 18)
+[2026-12-10T05:43:45.803Z] 已停止 week1314 服务 (端口 5014)
+[2026-12-10T05:43:45.803Z] 启动 week2 服务: week2_request_collection (端口 5002)
+[2026-12-10T05:43:46.368Z] 服务就绪: http://127.0.0.1:5002
+[2026-12-10T05:43:46.393Z] --- 用例开始: week02_request_collection
+[2026-12-10T05:43:53.008Z] --- 用例结束: week02_request_collection => PASS (6.6s, 断言 11)
+[2026-12-10T05:43:53.175Z] 已停止 week2 服务 (端口 5002)
+[2026-12-10T05:43:53.175Z] 启动 week6 服务: week6_voice_interaction (端口 5006)
+[2026-12-10T05:43:54.533Z] 服务就绪: http://127.0.0.1:5006
+[2026-12-10T05:43:54.556Z] --- 用例开始: week06_voice_latency
+[2026-12-10T05:44:57.786Z] --- 用例结束: week06_voice_latency => PASS (63.2s, 断言 22)
+[2026-12-10T05:44:57.951Z] 已停止 week6 服务 (端口 5006)
+[2026-12-10T05:44:57.951Z] 启动 week7 服务: week7_image_capture (端口 5007)
+[2026-12-10T05:44:59.290Z] 服务就绪: http://127.0.0.1:5007
+[2026-12-10T05:44:59.312Z] --- 用例开始: week07_image_capture
+[2026-12-10T05:46:37.571Z] --- 用例结束: week07_image_capture => PASS (98.3s, 断言 16)
+[2026-12-10T05:46:37.724Z] 已停止 week7 服务 (端口 5007)
+[2026-12-10T05:46:37.724Z] 启动 week9 服务: week9_proactive_inquiry (端口 5009)
+[2026-12-10T05:46:39.083Z] 服务就绪: http://127.0.0.1:5009
+[2026-12-10T05:46:39.108Z] --- 用例开始: week09_proactive_modal
+[2026-12-10T05:46:42.611Z] --- 用例结束: week09_proactive_modal => PASS (3.5s, 断言 17)
+[2026-12-10T05:46:42.770Z] 已停止 week9 服务 (端口 5009)
+[2026-12-10T05:46:42.770Z] 启动 week10 服务: week10_multi_source_state (端口 5010)
+[2026-12-10T05:46:44.174Z] 服务就绪: http://127.0.0.1:5010
+[2026-12-10T05:46:44.197Z] --- 用例开始: week10_multi_source_states
+[2026-12-10T05:46:45.679Z] --- 用例结束: week10_multi_source_states => PASS (1.5s, 断言 12)
+[2026-12-10T05:46:45.848Z] 已停止 week10 服务 (端口 5010)
+[2026-12-10T05:46:45.849Z] 启动 week11 服务: week11_context_engine (端口 5011)
+[2026-12-10T05:46:47.215Z] 服务就绪: http://127.0.0.1:5011
+[2026-12-10T05:46:47.239Z] --- 用例开始: week11_context_layers
+[2026-12-10T05:46:48.725Z] --- 用例结束: week11_context_layers => PASS (1.5s, 断言 25)
+[2026-12-10T05:46:48.893Z] 已停止 week11 服务 (端口 5011)
+[2026-12-10T05:46:48.893Z] 启动 week12 服务: week12_feedback_preferences (端口 5012)
+[2026-12-10T05:46:50.522Z] 服务就绪: http://127.0.0.1:5012
+[2026-12-10T05:46:50.546Z] --- 用例开始: week12_preferences
+[2026-12-10T05:46:55.198Z] --- 用例结束: week12_preferences => PASS (4.7s, 断言 12)
+[2026-12-10T05:46:55.355Z] 已停止 week12 服务 (端口 5012)
+[2026-12-10T05:46:56.150Z] 
+[2026-12-10T05:46:56.150Z] ==== 汇总: 10 个用例, PASS 10, FAIL 0, ERROR 0 ====
+[2026-12-10T05:46:56.150Z]   PASS  week13_dashboard  (0/13 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week13_dev_infer_capability  (0/14 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week14_offline  (0/18 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week02_request_collection  (0/11 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week06_voice_latency  (0/22 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week07_image_capture  (0/16 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week09_proactive_modal  (0/17 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week10_multi_source_states  (0/12 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week11_context_layers  (0/25 失败)
+[2026-12-10T05:46:56.150Z]   PASS  week12_preferences  (0/12 失败)

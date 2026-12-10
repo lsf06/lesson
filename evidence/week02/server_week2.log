@@ -1,164 +1,152 @@
-[2026-12-09 10:25:00] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week2_request_collection\server\sensor_data.db
+[2026-12-10 13:43:46] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week2_request_collection\server\sensor_data.db
  * Serving Flask app 'app'
  * Debug mode: off
-[2026-12-09 10:25:00] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+[2026-12-10 13:43:46] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on http://127.0.0.1:5002
-[2026-12-09 10:25:00] INFO [33mPress CTRL+C to quit[0m
-[2026-12-09 10:25:01] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET / HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /static/echarts.min.js HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-09 10:25:01] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO History: returned 30 records
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO Timeout: marked 1 request(s) as TIMEOUT
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /favicon.ico ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
-[2026-12-09 10:25:01] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> POST /api/request_collection ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO Request created: id=20261209_102501_139586 device=group01_esp32s3eye status=PENDING
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "POST /api/request_collection HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:01] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:01] INFO 127.0.0.1 - - [09/Dec/2026 10:25:01] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:02] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:02] INFO 127.0.0.1 - - [09/Dec/2026 10:25:02] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:03] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:03] INFO 127.0.0.1 - - [09/Dec/2026 10:25:03] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:04] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:04] INFO 127.0.0.1 - - [09/Dec/2026 10:25:04] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:05] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:05] INFO 127.0.0.1 - - [09/Dec/2026 10:25:05] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/request_status/20261209_102501_139586 ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/request_status/20261209_102501_139586 HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:06] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:06] INFO 127.0.0.1 - - [09/Dec/2026 10:25:06] "GET /api/count HTTP/1.1" 200 -
-[2026-12-09 10:25:07] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-09 10:25:07] INFO Timeout: marked 1 request(s) as TIMEOUT
-[2026-12-09 10:25:07] INFO 127.0.0.1 - - [09/Dec/2026 10:25:07] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-09 10:25:07] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-09 10:25:07] INFO 127.0.0.1 - - [09/Dec/2026 10:25:07] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:46] INFO [33mPress CTRL+C to quit[0m
+[2026-12-10 13:43:46] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:46] INFO 127.0.0.1 - - [10/Dec/2026 13:43:46] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:46] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-10 13:43:46] INFO 127.0.0.1 - - [10/Dec/2026 13:43:46] "GET / HTTP/1.1" 200 -
+[2026-12-10 13:43:46] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /static/echarts.min.js HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-10 13:43:47] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO History: returned 30 records
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /favicon.ico ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-12-10 13:43:47] INFO >>> POST /api/request_collection ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO Request created: id=20261210_134347_9AB78D device=group01_esp32s3eye status=PENDING
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "POST /api/request_collection HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:47] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:47] INFO 127.0.0.1 - - [10/Dec/2026 13:43:47] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:48] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:48] INFO 127.0.0.1 - - [10/Dec/2026 13:43:48] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:49] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:49] INFO 127.0.0.1 - - [10/Dec/2026 13:43:49] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:50] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:50] INFO 127.0.0.1 - - [10/Dec/2026 13:43:50] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:51] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:51] INFO 127.0.0.1 - - [10/Dec/2026 13:43:51] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/request_status/20261210_134347_9AB78D ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/request_status/20261210_134347_9AB78D HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/count HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-10 13:43:52] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-10 13:43:52] INFO 127.0.0.1 - - [10/Dec/2026 13:43:52] "GET /api/count HTTP/1.1" 200 -

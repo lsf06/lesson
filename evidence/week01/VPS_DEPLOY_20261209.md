@@ -1,5 +1,12 @@
 # 第1/18周 VPS 平台部署：SFTP 可部署能力实测（2026-12-09）
 
+> **⚠️ 本文件 §4/§7 的「网页不能上线」结论已在 2026-12-10 被推翻。**
+> 平台侧 Docker 日志驱动配置已由管理员修好，同账号同流程复测直接 `state: running`，
+> 网页已公网可访问、数据已入库、图表已渲染。
+> **最新结论请看 `evidence/week01/VPS_LIVE_20261210.md`。**
+> 本文件保留不动，因为它记录了 12-09 当时的真实状态，以及那次「排除法」的完整过程——
+> 时间线是清楚的：当时判「平台侧问题」没错，错的是「所以做不到」这个外推。
+
 > **这份文档更正了之前的一个错误结论。**
 > 2026-11-30 曾记录「这套账号是平台 API 账号，不是 SSH 账号，所以把网页部署到 VPS 在这套平台上做不到」。
 > 2026-12-09 用教师给的完整凭据（含密码）重新实测，**结论被推翻**：该账号是**部署账号**，
@@ -164,7 +171,7 @@ failed to initialize logging driver: compression cannot be enabled when max file
 | 板端 → 本地 Flask → 平台 `POST /api/data` | ✅ **A 真机闭环** | 2026-11-30 已验（id=2464…，`/api/me` rows=290） |
 | 平台账号可 SFTP 读写 `/workspace` | ✅ **新证实** | 本次实测，认证成功且可写 |
 | 平台部署机制已摸清 | ✅ **新证实** | `control/deploy.json` + `app/server.py` + 监听 `0.0.0.0:8000` |
-| **网页真正上线可访问** | ❌ **被平台 bug 阻塞** | `docker start failed (125)`，Docker 日志驱动 `max-file=1` 与 `compress` 互斥；**用平台自带原始示例、按官方流程、间隔>60s 仍复现**，账号侧无法修 |
+| **网页真正上线可访问** | ❌ → ✅ **2026-12-10 已上线** | 12-09 被 `docker start failed (125)` 阻塞；12-10 平台侧修复后同一账号同一流程 `state: running`，见 `VPS_LIVE_20261210.md` |
 
 **给教师的一句话**：这套平台的部署入口是通的（SFTP + `control/deploy.json`），
 但宿主机 Docker 的日志驱动配置有误（`compression cannot be enabled when max file count is 1`），

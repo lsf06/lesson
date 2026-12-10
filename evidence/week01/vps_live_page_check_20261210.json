@@ -1,0 +1,66 @@
+{
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "at": "2026-12-10T05:43:32.020Z",
+  "results": [
+    {
+      "name": "收到并应答了 Basic 认证挑战",
+      "cond": true,
+      "detail": "authRequired 次数=1"
+    },
+    {
+      "name": "页面标题正常",
+      "cond": true,
+      "detail": "\"group01_esp32s3eye | QMA6100P EgoLink DevBench\""
+    },
+    {
+      "name": "echarts 已从相对路径 static/echarts.min.js 加载",
+      "cond": true,
+      "detail": ""
+    },
+    {
+      "name": "图表 canvas 已渲染",
+      "cond": true,
+      "detail": "{\"w\":1028,\"h\":776}"
+    },
+    {
+      "name": "ECharts 实例里有公网数据点",
+      "cond": true,
+      "detail": "{\"ok\":true,\"x\":33,\"s\":[{\"name\":\"AX\",\"n\":33},{\"name\":\"AY\",\"n\":33},{\"name\":\"AZ\",\"n\":33}]}"
+    },
+    {
+      "name": "页面内相对路径 fetch(\"api/...\") 在子路径下可用",
+      "cond": true,
+      "detail": "12"
+    },
+    {
+      "name": "页面读到的是真实上报设备（非 waiting 占位）",
+      "cond": true,
+      "detail": "\"group01_esp32s3eye\""
+    },
+    {
+      "name": "页面显示真实总记录数",
+      "cond": true,
+      "detail": "total=12"
+    },
+    {
+      "name": "页面出现 ESP32 设备标识（大小写不敏感）",
+      "cond": true,
+      "detail": ""
+    },
+    {
+      "name": "无数据遮罩已隐藏",
+      "cond": true,
+      "detail": "display=none"
+    },
+    {
+      "name": "截图已保存",
+      "cond": true,
+      "detail": "evidence\\week01\\vps_live_20261210.png"
+    },
+    {
+      "name": "页面无 JS 运行时异常",
+      "cond": true,
+      "detail": "none"
+    }
+  ]
+}

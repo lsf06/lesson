@@ -2,9 +2,9 @@
 
 - 用例 ID：`week07_image_capture`
 - 结论：**PASS**（断言 16 条，失败 0 条）
-- 运行开始：2026-12-09T02:26:12.810Z（耗时 97.0 s）
+- 运行开始：2026-12-10T05:44:59.311Z（耗时 98.3 s）
 - 被测地址：http://127.0.0.1:5007/
-- 服务进程：python -u -c "import app; app.app.run(...port=5007)" (PID 25212)
+- 服务进程：python -u -c "import app; app.app.run(...port=5007)" (PID 35176)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 设备条件：本机没有 ESP32-CAM，真实路径最终必然失败（30s x 3 次轮询后超时）
@@ -41,22 +41,22 @@
 
 ## 截图
 
-- `evidence/week07/01_capturing.png`（75835 B）
+- `evidence/week07/01_capturing.png`（75446 B）
 - `evidence/week07/02_retry.png`（29000 B）
-- `evidence/week07/03_capture_failed.png`（28695 B）
-- `evidence/week07/04_injected_precaptured.png`（297381 B）
+- `evidence/week07/03_capture_failed.png`（28682 B）
+- `evidence/week07/04_injected_precaptured.png`（297361 B）
 - `evidence/week07/05_injected_cache_warning.png`（296944 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +348 ms | 2026-12-09T02:26:13.158Z | 点击「📷 拍照」 | 页面进入 正在采集... |
-| +31050 ms | 2026-12-09T02:26:43.860Z | 前端自动重试 | +31s: ⏳ 等待ESP32拍照重试 (2)... |
-| +96273 ms | 2026-12-09T02:27:49.083Z | 真实失败态 | 96s 后: {"status":"❌ no images","badge":"❌ 采集失败","err":"⚠️ no images","cls":"cam-status error","area":"⚠️ no images"} |
-| +96327 ms | 2026-12-09T02:27:49.137Z | /api/image_history | status=200 条数=24 |
-| +96572 ms | 2026-12-09T02:27:49.381Z | [注入] 预存图片分支 | {"badge":"📁 预存图片（回放）","status":"⚠️ 摄像头不可用，使用预存图片","srcBadge":"📁 预存图片（回放）","imgs":1} |
-| +96822 ms | 2026-12-09T02:27:49.632Z | [注入] 历史缓存分支 | {"badge":"⚠️ 历史缓存","status":"⚠️ 采集超时：当前展示为历史缓存，非本次实时拍摄","warn":"⚠️ 当前展示为历史缓存，非本次实时拍摄（2026-10-09 11:10:22 上传，4321.5s 前）"} |
+| +1247 ms | 2026-12-10T05:45:00.558Z | 点击「📷 拍照」 | 页面进入 正在采集... |
+| +32006 ms | 2026-12-10T05:45:31.317Z | 前端自动重试 | +31s: ⏳ 等待ESP32拍照重试 (2)... |
+| +97434 ms | 2026-12-10T05:46:36.745Z | 真实失败态 | 96s 后: {"status":"❌ no images","badge":"❌ 采集失败","err":"⚠️ no images","cls":"cam-status error","area":"⚠️ no images"} |
+| +97524 ms | 2026-12-10T05:46:36.835Z | /api/image_history | status=200 条数=24 |
+| +97807 ms | 2026-12-10T05:46:37.118Z | [注入] 预存图片分支 | {"badge":"📁 预存图片（回放）","status":"⚠️ 摄像头不可用，使用预存图片","srcBadge":"📁 预存图片（回放）","imgs":1} |
+| +98110 ms | 2026-12-10T05:46:37.421Z | [注入] 历史缓存分支 | {"badge":"⚠️ 历史缓存","status":"⚠️ 采集超时：当前展示为历史缓存，非本次实时拍摄","warn":"⚠️ 当前展示为历史缓存，非本次实时拍摄（2026-10-09 11:10:22 上传，4321.5s 前）"} |
 
 ## 说明 / 数据来源标注
 

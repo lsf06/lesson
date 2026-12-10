@@ -1,0 +1,16 @@
+
+[week1] 2026-12-10 05:38:23 Database initialized: /data/sensor_data.db
+[week1] 2026-12-10 05:38:23 data_dir=/data
+[week1] 2026-12-10 05:38:23 listening on 0.0.0.0:8000
+[week1] 2026-12-10 05:39:18 Upload: device=group01_esp32s3eye ax=0.0 ay=9.83 az=0.0
+[week1] 2026-12-10 05:39:18 Upload: device=group01_esp32s3eye ax=0.1 ay=9.83 az=0.03
+[week1] 2026-12-10 05:39:18 Upload: device=group01_esp32s3eye ax=0.17 ay=9.82 az=0.06
+[week1] 2026-12-10 05:39:19 Upload: device=group01_esp32s3eye ax=0.2 ay=9.8 az=0.08
+[week1] 2026-12-10 05:39:19 Upload: device=group01_esp32s3eye ax=0.18 ay=9.79 az=0.1
+[week1] 2026-12-10 05:39:19 Upload: device=group01_esp32s3eye ax=0.12 ay=9.78 az=0.1
+[week1] 2026-12-10 05:39:19 Upload: device=group01_esp32s3eye ax=0.03 ay=9.77 az=0.09
+[week1] 2026-12-10 05:39:19 Upload: device=group01_esp32s3eye ax=-0.07 ay=9.77 az=0.07
+[week1] 2026-12-10 05:39:20 Upload: device=group01_esp32s3eye ax=-0.15 ay=9.78 az=0.05
+[week1] 2026-12-10 05:39:20 Upload: device=group01_esp32s3eye ax=-0.2 ay=9.79 az=0.01
+[week1] 2026-12-10 05:39:20 Upload: device=group01_esp32s3eye ax=-0.19 ay=9.81 az=-0.02
+[week1] 2026-12-10 05:39:20 Upload: device=group01_esp32s3eye ax=-0.14 ay=9.82 az=-0.05
