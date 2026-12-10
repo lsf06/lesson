@@ -67,7 +67,7 @@
    | 模型运行位置 | 第8/9/13页面的 `model_version`（`qwen3.8-max`=云端；`qwen2.5vl:3b`=本机） |
    | 数据来源 | `device_id=group01_esp32s3eye` + 板端 IP `10.1.41.175` |
    | 设备/服务进程 | 串口有 `Poll/REQUEST/STATS`；Flask 日志有对应 request_id |
-   | 版本 | `VERSION` 文件 + `git tag -l`（当前 `v2.0.0`） |
+   | 版本 | `VERSION` 文件 + `git tag -l`（当前 `v2.0.1`） |
    | **公网控制台** | 浏览器开 `http://123.58.43.162/groups/linsufan/`（Basic 认证：`linsufan` / 课程给的密码）—— 线上是**第13–15周完整控制台**（8 个面板、34 路由、`/api/count → 670`、759 行真实数据）。自检：`curl -u linsufan:*** .../api/_env` 会如实回 `web_framework: miniweb`、`shimmed:[requests,dotenv]`、`egress: blocked-by-platform` |
    | **浏览器取证一把过** | `node tools\ui_evidence\run.mjs all` → 12 用例 / 196 断言全 PASS（本机需装 Chrome）；<br>公网控制台另有一把：`node tools\vps_deploy\check_console.mjs` → 15 断言全 PASS |
    | 未完成能力 | 主动说出：**教师授权模型端点未接**（现用商用网关）、端侧模型标签是 cat/dog 不是场景标签、无 GNSS/心率器件、n<8、物理拔网未做、模型对错未校验 |

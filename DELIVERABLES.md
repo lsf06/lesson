@@ -1,6 +1,6 @@
 # 18 周交付物清单（提交与迁移对照）
 
-> 版本：**v2.0.0**（2026-12-10）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
+> 版本：**v2.0.1**（2026-12-10）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
 > 用途：老师/AI 按周核对「当堂验证点 → 代码 → 证据 → 复跑命令」。**未完成项如实列出，不编造**。
 >
 > **一条命令复跑全部浏览器取证**（12 个用例 / 196 条断言，零 npm 依赖，只需本机 Chrome）：
@@ -79,6 +79,7 @@ python week18_acceptance/acceptance_runner.py
 | `evidence/ui_evidence/` | Chrome CDP 真实 DOM 断言与截图；`summary.md` 是最近一次全量结果（12 用例 / 196 断言） |
 | 各周 `server/static/w*.json/png` | 2026-11-30 新增证据（w7–w15） |
 | `evidence/week01/VPS_LIVE_20261210.md` | 第1周网页真上线的完整现场（含三份文件 SHA256、12/12 断言、两个残留问题） |
+| `evidence/week01/COLLECT_NOT_WORKING_20261210.md` | **用户报「采集不了数据」的完整排查**：板子健康证据、三处页面误报（STALE/伪造速率/5s 超时）、公网探针数据清理、以及我自己写错的两条断言 |
 | `week16_usability_test/data/` | 测试记录（运行时生成，默认不入库） |
 | `week18_acceptance/report.json` | 现场验收报告（3 用例） |
 
@@ -98,6 +99,16 @@ python week18_acceptance/acceptance_runner.py
    
    做成这件事靠两个纯标准库兼容层（**原 `server/app.py` 一字未改**）：
    `miniweb.py` 复刻 Flask（34 路由全注册）、`stdcompanion.py` 顶替缺失的 `requests`/`dotenv`。
+
+   > ⚠️ **2026-12-10 追加（v2.0.1）——公网控制台是「快照展示板」，不承接实时采集**：
+   > 固件 `main.c:47-48` 写死 `SERVER_URL = http://10.1.41.43:5000/api/upload`，板子只会连本机那台。
+   > 在公网页面上点「采集一次」必然 `TIMEOUT`（实测：创建请求 → 6s 后 `status=TIMEOUT, ax=null`，
+   > `/api/count` 一条不涨）。公网那 600 条是 15:34 导入的真实数据快照。
+   > **要让板子直连公网需改固件并处理平台 Basic 认证 —— 本次没做，无烧录条件。**
+   >
+   > 同日还清掉了公网库里的 1 条探针数据（排查时我自己推的 `probe_from_local`，
+   > 它一度成了页面「最新数据」主显示，把真实读数盖住）+ 93 条回归测试注入数据。
+   > 详见 `evidence/week01/COLLECT_NOT_WORKING_20261210.md`。
    **边界（如实）**：① 平台**不许出网** → 云端 LLM/VLM 在线上不可用，语言走项目自带规则引擎、
    视觉走 mock，页面橙色横幅自述，**不能宣称"云端跑通了"**；② 实测内存 **16 GB / 50 核**
    （此前文档写「384 MiB / 0.25 核」是错的，真正阻塞是缺 flask 且不执行 pip install）；

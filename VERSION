@@ -1,4 +1,4 @@
-v1.5
+v2.0.1
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,53 @@ v1.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.0
-previous: v1.9.5
+version: v2.0.1
+previous: v2.0.0
 released: 2026-12-10
+changes_since_v2_0_0:
+  - **用户报「采集不了数据」，查下来板子是好的，是页面在三处说了假话**
+    （原话：「为什么采集不了数据呢，我已经连接板子了」）
+    · **● STALE 误报**：原判定拿「连续 3 秒数值没变」当掉线，但本周固件
+      （`main.c:1137-1141`）是**按需采集** —— 服务器可达且无待办请求时
+      `should_collect=false`，整轮 `continue`，**故意不读传感器**。
+      数值不变是这套设计的正常状态，不是故障。改为用 `source_states.network.age_seconds`
+      判在线：`<15s` 且数值没变 → `● READY`（在线待命）；真的轮询断了才 `● STALE`。
+    · **⚡ 5 是编造的速率**：原来显示 `updateCount/elapsed`，而 `updateCount`
+      是前端 `refresh()` 的调用次数（`setInterval(refresh,200)`＝5 次/秒），
+      跟设备采没采毫无关系。改为用 `/api/count` 真实增量 ÷ 真实秒数，0 条时如实显示「按需」。
+    · **5s 超时线 < 真实端到端耗时**：实测板端轮询间隔 1~10s 抖动
+      （43 样本：1s×22、2s×11、3s×2、4s×2、5s×1、6s×1、7s×1、9s×1、10s×1；
+      原因是 `poll_service` 单任务串行 poll+upload，Flask 侧 SQLite 写锁排队），
+      端到端最坏 11s。而 `REQUEST_TIMEOUT_S=5` 会把**成功的采集判成 TIMEOUT** ——
+      证据：`device_time=15:30:16` 的数据 `server_time=15:30:27` 进库，请求却已标 TIMEOUT。
+      `REQUEST_TIMEOUT_S` 5→20；前端客户端超时 5s→25s（让服务端判定为准）。
+  - **清掉公网库里的探针数据（数据诚实性）**
+    · 排查时我给公网 `/api/upload` 推过 1 条 `probe_from_local` 探针，
+      而 `/api/latest` 是 `ORDER BY id DESC LIMIT 1`，这条探针成了页面「最新数据」主显示，
+      **把真实设备的读数盖住了**。已整表覆盖清理。
+    · 新增 `server_vps/clean_vps_probe.py`（`--dry-run` 可先看范围），
+      只保留 `device_id='group01_esp32s3eye'` 且 `data_origin='device'` 的行。
+    · 顺带剔掉本机库里 93 条回归测试注入数据（89 条 `simulated` +
+      `w15_test_device`/`smoke` 的假值如 `ax=9.9`），它们原本会被标成「📡 真实设备」混进公网。
+      现公网库 accelerometer 600 条 × 全部 `data_origin=device`，非本设备残留 0 条。
+  - **修掉我自己写错的两条取证断言**（`tools/vps_deploy/check_console.mjs`）
+    · 「`|az|` 接近 9.8 重力」——**量纲搞错**。固件 `main.c:1376` 用 `ACCE_FS_2G`，
+      驱动 `qma6100p.c:451` 是 `raw/sensitivity`，输出单位是 **g** 不是 m/s²，
+      静止合向量应 ≈1.0。本机 300 条真实数据合向量 min 0.52 / 中位 1.31 / max 1.47，
+      超 2.5 的 0 条。改为判 `|a| ∈ (0.1, 2.5)`。
+    · 「记录数 = 670」——把某次导入快照写死了，重导必误报。改为与本机真实库动态对账。
+  - **验证**
+    · 点一次采集端到端 **0.53~1.90s，4/4 COMPLETED**，每次 AX/AY/AZ 都不同（真实采样）
+    · UI 回归 **12 用例 / 196 断言 全 PASS**
+    · 公网取证 `check_console.mjs` **15/15 PASS**
+  - **如实保留的限制（未解决）**
+    · **公网控制台不承接实时采集**：固件写死 `10.1.41.43:5000`，板子连不到公网那台，
+      在公网页点采集必然 TIMEOUT。公网是 12-10 导入的真实数据**快照展示板**。
+      要让板子直连公网需改固件 `SERVER_URL` 并处理平台 Basic 认证，本次没做（无烧录条件）。
+    · 板端轮询 1~10s 抖动根因**未改**（需改固件做 poll/upload 分离 + 重新烧录）。
+      本次只把超时阈值调到能容纳抖动。
+  - 证据：`evidence/week01/COLLECT_NOT_WORKING_20261210.md`
+previous_changes: v2.0.0 见下
 changes_since_v1_9_5:
   - **平台改部署「完整控制台 + 真实数据」，推翻此前「只上线一个简易页 + 12 条测试数据」的做法**
     （这是用户直接指出的问题：「部署的为什么不是整个的网页的，只是假的数据啊」——属实，已修）
