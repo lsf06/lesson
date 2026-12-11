@@ -2,14 +2,20 @@
   "db": "week2",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week2_request_collection\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-11T11:44:56",
+  "at": "2026-12-11T12:37:26",
   "sql": "SELECT request_id, status, created_at, completed_at FROM collection_requests ORDER BY created_at DESC, rowid DESC LIMIT 5",
   "rows": [
     {
-      "request_id": "20261211_114451_E9DB31",
+      "request_id": "20261211_123721_1CEF61",
       "status": "PENDING",
-      "created_at": "2026-12-11 11:44:51",
+      "created_at": "2026-12-11 12:37:21",
       "completed_at": null
+    },
+    {
+      "request_id": "20261211_114451_E9DB31",
+      "status": "TIMEOUT",
+      "created_at": "2026-12-11 11:44:51",
+      "completed_at": "2026-12-11 12:37:21"
     },
     {
       "request_id": "20261211_113814_F304EA",
@@ -28,12 +34,6 @@
       "status": "TIMEOUT",
       "created_at": "2026-12-11 11:30:28",
       "completed_at": "2026-12-11 11:37:30"
-    },
-    {
-      "request_id": "20261211_111233_C5164F",
-      "status": "TIMEOUT",
-      "created_at": "2026-12-11 11:12:33",
-      "completed_at": "2026-12-11 11:30:28"
     }
   ],
   "row_count": 5

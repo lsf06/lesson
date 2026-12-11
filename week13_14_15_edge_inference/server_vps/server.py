@@ -34,6 +34,18 @@ import sqlite3
 import sys
 import time
 
+# ── 0. 时区对齐（2026-12-11）──────────────────────────────────────────
+# 平台容器默认 UTC，而设备上报的是北京时间。两者混用导致两个真实可见的错：
+#   · /api/source_states 的「数据年龄」实测算出 **-19375 秒**（负数）；
+#   · /api/latest 里 server_time 比 device_time 慢 8 小时，看的人以为是设备时间错了。
+# 用 POSIX TZ 字符串固定 +8，不依赖容器是否装了 tzdata（'CST-8' 是进程内解析的）。
+# 必须放在 `import app` 之前：app.py 的 datetime.now() 在模块导入阶段就会用到。
+os.environ['TZ'] = 'CST-8'
+try:
+    time.tzset()
+except Exception:
+    pass
+
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(APP_DIR, 'src')       # 原 server/ 内容（app.py + templates + static）
 DATA_DIR = '/data' if os.path.isdir('/data') else os.path.join(APP_DIR, 'data')

@@ -2,13 +2,13 @@
   "db": "week9",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-11T11:49:02",
+  "at": "2026-12-11T12:42:06",
   "sql": "SELECT id, user_action, action_at FROM vision_results WHERE id=43",
   "rows": [
     {
       "id": 43,
       "user_action": "ignore",
-      "action_at": "2026-12-11T11:49:00.806283"
+      "action_at": "2026-12-11T12:42:05.479983"
     }
   ],
   "row_count": 1

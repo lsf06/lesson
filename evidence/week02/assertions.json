@@ -2,11 +2,11 @@
   "case": "week02_request_collection",
   "title": "第2周 采集请求状态链（已提交 / 设备接收 / 完成 或 超时）",
   "status": "PASS",
-  "startedAt": "2026-12-11T03:44:51.243Z",
-  "durationMs": 5527,
+  "startedAt": "2026-12-11T04:37:19.846Z",
+  "durationMs": 6524,
   "meta": {
     "被测地址": "http://127.0.0.1:5002/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5002)\" (PID 29984)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5002)\" (PID 3400)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "设备条件": "本机没有连接 ESP32-S3-EYE，没有任何进程会 GET /api/pending_request，因此状态链预期停在「超时」",
@@ -16,106 +16,106 @@
     {
       "name": "点击 #req-btn",
       "detail": "真实 Input.dispatchMouseEvent",
-      "at": "2026-12-11T03:44:51.476Z",
-      "tRelMs": 233
+      "at": "2026-12-11T04:37:21.058Z",
+      "tRelMs": 1212
     },
     {
       "name": "状态变为「已提交」",
-      "detail": "142 ms: 已提交: 114451_E9DB31 [req-status pending]",
-      "at": "2026-12-11T03:44:51.619Z",
-      "tRelMs": 376
+      "detail": "151 ms: 已提交: 123721_1CEF61 [req-status pending]",
+      "at": "2026-12-11T04:37:21.210Z",
+      "tRelMs": 1364
     },
     {
       "name": "POST /api/request_collection 返回",
-      "detail": "{\"created_at\":\"2026-12-11 11:44:51\",\"device_id\":\"group01_esp32s3eye\",\"request_id\":\"20261211_114451_E9DB31\",\"status\":\"PENDING\"}",
-      "at": "2026-12-11T03:44:51.726Z",
-      "tRelMs": 483
+      "detail": "{\"created_at\":\"2026-12-11 12:37:21\",\"device_id\":\"group01_esp32s3eye\",\"request_id\":\"20261211_123721_1CEF61\",\"status\":\"PENDING\"}",
+      "at": "2026-12-11T04:37:21.311Z",
+      "tRelMs": 1465
     },
     {
       "name": "状态终态",
       "detail": "⏰ 超时 (5s) [req-status timeout]",
-      "at": "2026-12-11T03:44:56.605Z",
-      "tRelMs": 5362
+      "at": "2026-12-11T04:37:26.194Z",
+      "tRelMs": 6348
     }
   ],
   "assertions": [
     {
       "name": "页面真实渲染（canvas + 可见文本）",
       "ok": true,
-      "detail": "innerText 长度=371",
-      "at": "2026-12-11T03:44:51.475Z"
+      "detail": "innerText 长度=335",
+      "at": "2026-12-11T04:37:21.055Z"
     },
     {
       "name": "状态文案出现「已提交: <request_id 后 13 位>」",
       "ok": true,
-      "detail": "已提交: 114451_E9DB31",
-      "at": "2026-12-11T03:44:51.619Z"
+      "detail": "已提交: 123721_1CEF61",
+      "at": "2026-12-11T04:37:21.210Z"
     },
     {
       "name": "状态样式为 pending（等待板子）",
       "ok": true,
       "detail": "class=req-status pending",
-      "at": "2026-12-11T03:44:51.619Z"
+      "at": "2026-12-11T04:37:21.210Z"
     },
     {
       "name": "后端返回新 request_id（PENDING）",
       "ok": true,
-      "detail": "request_id=20261211_114451_E9DB31 status=PENDING",
-      "at": "2026-12-11T03:44:51.726Z"
+      "detail": "request_id=20261211_123721_1CEF61 status=PENDING",
+      "at": "2026-12-11T04:37:21.311Z"
     },
     {
       "name": "新 request_id 出现在 DOM 状态条里（后 13 位）",
       "ok": true,
-      "detail": "DOM=已提交: 114451_E9DB31 | 期望包含 114451_E9DB31",
-      "at": "2026-12-11T03:44:51.726Z"
+      "detail": "DOM=已提交: 123721_1CEF61 | 期望包含 123721_1CEF61",
+      "at": "2026-12-11T04:37:21.311Z"
     },
     {
       "name": "状态链走到终态（完成 或 超时），没有卡在等待",
       "ok": true,
       "detail": "终态=⏰ 超时 (5s)",
-      "at": "2026-12-11T03:44:56.706Z"
+      "at": "2026-12-11T04:37:26.293Z"
     },
     {
       "name": "无设备时页面显示超时而非伪造成「完成」",
       "ok": true,
       "detail": "⏰ 超时 (5s) (class=req-status timeout)",
-      "at": "2026-12-11T03:44:56.706Z"
+      "at": "2026-12-11T04:37:26.293Z"
     },
     {
       "name": "轮询接口返回的也是 PENDING/TIMEOUT（没有假的 COMPLETED）",
       "ok": true,
-      "detail": "最后一次 /api/request_status = {\"ax\":null,\"ay\":null,\"az\":null,\"completed_at\":null,\"created_at\":\"2026-12-11 11:44:51\",\"device_id\":\"group01_esp32s3eye\",\"device_time\":null,\"request_id\":\"20261211_114451_E9DB31\",\"status\":\"PENDING\"}",
-      "at": "2026-12-11T03:44:56.706Z"
+      "detail": "最后一次 /api/request_status = {\"ax\":null,\"ay\":null,\"az\":null,\"completed_at\":null,\"created_at\":\"2026-12-11 12:37:21\",\"device_id\":\"group01_esp32s3eye\",\"device_time\":null,\"request_id\":\"20261211_123721_1CEF61\",\"status\":\"PENDING\"}",
+      "at": "2026-12-11T04:37:26.293Z"
     },
     {
       "name": "数据库里能查到本次请求行",
       "ok": true,
-      "detail": "{\"request_id\":\"20261211_114451_E9DB31\",\"status\":\"PENDING\",\"created_at\":\"2026-12-11 11:44:51\",\"completed_at\":null}",
-      "at": "2026-12-11T03:44:56.770Z"
+      "detail": "{\"request_id\":\"20261211_123721_1CEF61\",\"status\":\"PENDING\",\"created_at\":\"2026-12-11 12:37:21\",\"completed_at\":null}",
+      "at": "2026-12-11T04:37:26.370Z"
     },
     {
       "name": "该请求在库里没有 COMPLETED（本机无设备上报）",
       "ok": true,
       "detail": "db.status=PENDING",
-      "at": "2026-12-11T03:44:56.770Z"
+      "at": "2026-12-11T04:37:26.370Z"
     },
     {
       "name": "全程无 JS 控制台错误",
       "ok": true,
       "detail": "0 条",
-      "at": "2026-12-11T03:44:56.770Z"
+      "at": "2026-12-11T04:37:26.370Z"
     }
   ],
   "metrics": [
     {
       "name": "点击→已提交 时延",
-      "value": 142,
+      "value": 151,
       "unit": "ms",
       "extra": null
     },
     {
       "name": "点击→终态 总耗时",
-      "value": 5294,
+      "value": 5312,
       "unit": "ms",
       "extra": "终态=⏰ 超时 (5s)"
     }
@@ -123,13 +123,13 @@
   "screenshots": [
     {
       "file": "evidence/week02/01_submitted.png",
-      "bytes": 55652,
-      "at": "2026-12-11T03:44:51.724Z"
+      "bytes": 55630,
+      "at": "2026-12-11T04:37:21.310Z"
     },
     {
       "file": "evidence/week02/02_final_state.png",
-      "bytes": 61835,
-      "at": "2026-12-11T03:44:56.706Z"
+      "bytes": 61951,
+      "at": "2026-12-11T04:37:26.293Z"
     }
   ],
   "notes": [

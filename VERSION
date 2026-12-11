@@ -1,4 +1,4 @@
-v2.0.8
+v2.0.9
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,69 @@ v2.0.8
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.8
-previous: v2.0.7
+version: v2.0.9
+previous: v2.0.8
 released: 2026-12-11
+changes_since_v2_0_8:
+  - 本轮起因：用户贴出整份 18 周大纲，问两件事 ——
+    「我的公网里面都有这个功能吗，都实现了吗」和
+    「仓库里都有证明完成了什么、还缺什么，我要真实可用的，不是写出来的实现」。
+    按这个要求做全量核对，**查出的问题全部当场改掉，不留在仓库里等老师发现**。
+
+  - 【最严重·编造】第16周 README 把演示数据写成了真人测试
+    · `week16_usability_test/data/sessions.jsonl` 8 条记录全部带 `"synthetic": true`，
+      且 8 条时间戳完全相同（`2026-11-30T14:36:33`）—— 同一秒批量写入；
+      来源是 `session_tool.py --demo` 里**硬编码的 8 条样例**。
+    · 但旧 README 写成「同伴测试 2 人」并编了「同伴 A 原话：是不是没点上？」这类细节，
+      没有任何记录支撑。这是编造，已整篇重写。
+    · 现在 README 第一句就是「当前真实样本数：0 人」，并说明 data/ 里那 8 条只能验证统计脚本能跑；
+      正式测试脚本、任务定义、记录命令、局限说明都保留，等你本人找人做。
+    · 工具也改了：`--analyze` 在「只有 synthetic」时不再 print 一句就 return（那会把旧的
+      n_total=8、成功率 50% 的 report.json 留在盘上被人当真实结果），
+      而是**显式覆写**成 `n_total: 0` + caveat。
+      实测新 report.json：`{"n_total": 0, "synthetic_excluded": 8, "caveat": "真人测试尚未发生…"}`。
+
+  - 【虚报】公网能力表把「模拟」和「不可用」都标成了 available
+    · 实测 `/api/capabilities`：视觉推理 = available、语音播报 = available；
+      而同一份部署：`/api/infer_image` 返回 `model_version: MOCK-V1`（随机标签+随机分数）、
+      `/api/tts` 返回 503、`/api/asr_status` 报 `local_asr_available: false`。
+    · 现在按**运行态派生**：视觉推理 → `mock`（明说随机标签、非真模型）；
+      语音播报 → `fallback`（本机无 SAPI，由浏览器合成）；
+      新增「语音识别」项 → `unavailable`（无 Vosk，并说明明文 http 下浏览器可能不给麦克风）。
+    · 本机版同样改为派生（本机有真 Vosk → available，并带上模型路径）。
+
+  - 【真实缺陷·公网拍照】设备离线时点「拍照」等 35 s 拿到的是 nginx 405 页面
+    · 实测 `POST /api/capture_image` 在设备不在时会等满 `CAPTURE_WAIT_S=45`，
+      但平台前置网关约 35 s 就掐断，用户看到一张 `405 Not Allowed` 的 HTML —— 不是应用返回的 JSON。
+    · 改为：平台侧等待压到 18 s（保证应用自己先说话）；超时文案直接说明
+      「本页是公网演示部署，没有接开发板，无法现场拍照」。
+    · 附带确认：板子在线时这条链路**是真能用的** —— 本轮实测 4.0 s 返回
+      `source=esp32_camera`、7,770 B、SOI/EOI 完整的真图（`evidence/week13/04_public_live_capture_20261211.jpg`），
+      并在真实公网页按按钮 8 项断言全 PASS（`tools/capture_check/verify_public_capture.mjs`）。
+
+  - 【真实缺陷·时区】公网「数据年龄」算成负数
+    · 实测 `/api/source_states` 里 `device_cache.age_seconds = -19375.3`（负数）、
+      `/api/latest` 里 `server_time` 比 `device_time` 慢 8 小时。
+      根因：容器默认 UTC，设备上报北京时间。
+    · `server_vps/server.py` 在 `import app` 之前设 `TZ='CST-8'` + `time.tzset()`
+      （POSIX 固定偏移，不依赖容器是否装 tzdata）。
+    · 修复后实测：device_cache 10020.2 s、device_vision 10422.2 s、network 0.3 s，全部为正。
+
+  - 【小谎】页面把运行位置写死
+    · 视觉面板原文写死「服务：Flask @ 10.1.41.43:5000」「Web 后端 Flask」，部署到公网后全是假话
+      （平台跑的是 miniweb，地址也不是那个内网 IP）。
+    · 改为运行时填充 `location.host` + `/api/_env` 的 `web_framework`，
+      并把框架名译成人话；实测公网渲染为
+      `123.58.43.162 · 平台容器（纯标准库服务）· 平台禁止出网`。
+      模型那一行也按推理返回的 `model_version` 填，MOCK 时明写「（模拟，非真模型）」。
+
+  - 本轮**没有改**的事实性限制（如实保留，不美化）：
+    · 公网视觉推理仍是 mock —— 平台禁止应用出网，真实 VLM 不可能在容器里跑；
+    · 公网语音识别不可用（无 Vosk 模型与依赖）；
+    · 公网语音播报靠浏览器 Web Speech（无 Windows SAPI）；
+    · 第16周真人测试 0 人；第17周心率迁移仍是设计+仿真（无 MAX30102）；
+    · 第18周现场答辩未进行（只是脚本在 11-30 真机跑过 3/3）。
+
 changes_since_v2_0_7:
   - **「我之前插有线耳机可以识别的呀，为什么又不能识别了」——这次是我把他的路堵死了**
     （用户原话，语气已明显不满；这个批评是对的）

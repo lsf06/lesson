@@ -2601,6 +2601,13 @@ capabilities = [
         "note": "本地规则引擎"
     },
     {
+        "name": "语音识别",
+        "location": "near_edge",
+        "offline_available": True,
+        "status": "not_attempted",
+        "note": "按 /api/asr_status 的实际结果派生"
+    },
+    {
         "name": "语音播报",
         "location": "near_edge",
         "offline_available": True,
@@ -2651,6 +2658,30 @@ def api_capabilities():
                 cap["note"] = ("ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；"
                                "尚未收到过板端视觉推理结果（device_vision 无有效记录）；"
                                "标签集 cat/dog，非本课程场景标签")
+    # ── 2026-12-11：能力表按运行态派生，不硬写 available ───────────────────
+    # 本机有真实 VLM（配了 VLM_MODEL 就调真模型）、真实 Vosk、真实 SAPI，
+    # 但如果没有配置/装了没生效，就必须如实显示，不能虚报「可用」。
+    for cap in capabilities:
+        if cap["name"] == "视觉推理" and ENABLE_MOCK_VISION:
+            cap["status"] = "mock"
+            cap["note"] = ("**模拟推理（MOCK-V1）**：随机标签 + 随机分数，只用于演示界面；"
+                           "本机未配置 VLM_MODEL 或 openai 依赖缺失")
+        if cap["name"] == "语音识别":
+            _asr_ok = False
+            try:
+                import vosk as _v  # noqa: F401
+                _asr_ok = os.path.isdir(VOSK_MODEL_DIR)
+            except Exception:
+                _asr_ok = False
+            if _asr_ok:
+                cap["status"] = "available"
+                cap["note"] = "本机 Vosk 离线识别，不联网；模型 %s" % VOSK_MODEL_DIR
+            else:
+                cap["status"] = "unavailable"
+                cap["note"] = "本机未装 vosk 或模型目录不存在，语音输入只能退回浏览器识别"
+        if cap["name"] == "语音播报" and os.name != 'nt':
+            cap["status"] = "fallback"
+            cap["note"] = "非 Windows 环境无 SAPI，播报退回浏览器 Web Speech"
     return jsonify({
         "success": True,
         "offline_mode": OFFLINE_MODE,

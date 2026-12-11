@@ -1456,7 +1456,12 @@ def api_capture_image():
     if os.path.isfile(latest_path):
         baseline_mtime = os.path.getmtime(latest_path)
 
-    CAPTURE_WAIT_S = 45.0
+    CAPTURE_WAIT_S = 18.0 if os.environ.get('PLATFORM_NO_EGRESS') else 45.0
+    # 2026-12-11 修（公网实测）：平台前置 nginx 在约 35 s 就断开长请求，
+    # 实测 `POST /api/capture_image` 等 35 s 后拿到的是 **nginx 的 405 HTML 页面**，
+    # 不是本应用返回的 JSON —— 用户看到的就是「点了拍照弹一张错误页」。
+    # 原值 45 s 在平台上前置网关早就掐断了，等再久也没机会把话说完。
+    # 平台侧压到 18 s，保证应用自己先返回一条可读的 JSON（成功或如实超时）。
     deadline = started_at + CAPTURE_WAIT_S
     last_busy_note = ''
     checked_cache = False
@@ -1509,13 +1514,21 @@ def api_capture_image():
     err = 'no images'
     if last_busy_note:
         err = last_busy_note
+    if os.environ.get('PLATFORM_NO_EGRESS'):
+        # 公网部署没有接板子（平台限制不让应用出网、也不在教室局域网里），
+        # 与其让用户以为「再点一次就好」，不如直接说清这一页拍不了新图。
+        err = ('本页是公网演示部署，没有接入开发板的实时采集链路，'
+               '无法现场拍照；页面里显示的是此前真机采集并已入库的图像。'
+               '要现场拍照请在本机 http://127.0.0.1:5000/ 使用')
     return jsonify({
         'success': False,
         'error': err,
         'source': 'timeout',
         'waited_seconds': waited,
         'device_busy_note': last_busy_note or None,
-        'hint': '再点一次通常就好；若反复失败请查看 server\\flask.log'
+        'hint': ('公网部署无设备在线，请改用本机控制台拍照'
+                 if os.environ.get('PLATFORM_NO_EGRESS')
+                 else '再点一次通常就好；若反复失败请查看 server\\flask.log')
     }), 404
 
 
@@ -2191,6 +2204,12 @@ def api_preferences_reset():
 # ─── 离线检测 ───────────────────────────────────────────────
 OFFLINE_MODE = False
 OFFLINE_REASON = ""  # "no_api_key" / "network_unreachable" / ""
+
+# 2026-12-11：能力表要按运行态如实派生，这里先声明本部署的真实底牌。
+#   · 公网版没有 Windows SAPI，/api/tts 固定 503 —— 不能把「语音播报」标 available。
+#   · 公网版没有 Vosk（容器里缺包、模型也没上传）—— 语音识别要标不可用。
+TTS_AVAILABLE = False
+VOSK_MODEL_DIR = (os.environ.get('VOSK_MODEL_DIR') or '').strip()
 ENABLE_CLOUD_INFER = os.environ.get('ENABLE_CLOUD_INFER', 'true').strip().lower() == 'true'
 
 def check_offline_status():
@@ -2259,6 +2278,13 @@ capabilities = [
         "note": "本地规则引擎"
     },
     {
+        "name": "语音识别",
+        "location": "near_edge",
+        "offline_available": True,
+        "status": "not_attempted",
+        "note": "按 /api/asr_status 的实际结果派生"
+    },
+    {
         "name": "语音播报",
         "location": "near_edge",
         "offline_available": True,
@@ -2309,6 +2335,36 @@ def api_capabilities():
                 cap["note"] = ("ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；"
                                "尚未收到过板端视觉推理结果（device_vision 无有效记录）；"
                                "标签集 cat/dog，非本课程场景标签")
+    # ── 2026-12-11 修：这三项原来是**硬写 available**，与实际运行态不符 ──────────
+    #   公网页于是宣称「视觉推理可用」「语音播报可用」，
+    #   而实测：视觉是 MOCK-V1 随机标签、/api/tts 直接 503、/api/asr_status 报不可用。
+    #   把不可用的能力标成 available，就是"写出来的实现"，不是真实可用。
+    #   这里改为按运行态派生，宁可显示"不可用"，也不虚报。
+    for cap in capabilities:
+        if cap["name"] == "视觉推理" and ENABLE_MOCK_VISION:
+            cap["status"] = "mock"
+            cap["note"] = ("**模拟推理（MOCK-V1）**：随机标签 + 随机分数，只用于演示界面，"
+                           "不是任何真模型的输出（页面顶部有橙色横幅标注）。"
+                           "本部署平台禁止应用出网，因此真实 VLM 不可用。")
+        if cap["name"] == "语音识别":
+            _asr_ok = False
+            try:
+                import vosk as _v  # noqa: F401
+                _asr_ok = os.path.isdir(VOSK_MODEL_DIR)
+            except Exception:
+                _asr_ok = False
+            if _asr_ok:
+                cap["status"] = "available"
+                cap["note"] = "本机 Vosk 离线识别，不联网"
+            else:
+                cap["status"] = "unavailable"
+                cap["note"] = ("本部署没有 Vosk 模型与依赖：语音输入只能靠浏览器 "
+                               "SpeechRecognition，而本页是明文 http（非安全上下文），"
+                               "浏览器可能不给麦克风权限；请改用下方文字输入")
+        if cap["name"] == "语音播报" and not TTS_AVAILABLE:
+            cap["status"] = "fallback"
+            cap["note"] = ("本部署没有本机语音合成（/api/tts 返回 503），"
+                           "播报由浏览器 Web Speech 完成；浏览器不支持则不出声")
     return jsonify({
         "success": True,
         "offline_mode": OFFLINE_MODE,

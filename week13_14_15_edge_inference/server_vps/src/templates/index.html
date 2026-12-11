@@ -460,11 +460,14 @@
                             <button id="correct-btn" onclick="openCorrection()">✏️ 人工纠正</button>
                             <button id="recapture-btn" onclick="recapture()">📷 重新采集</button>
                         </div>
-                        <!-- 第9周：运行位置标注 -->
-                        <div class="location-note">
-                            🖥️ 模型：Web 后端 Flask（模拟推理 MOCK-V1）<br>
-                            📷 设备：ESP32-S3-EYE 摄像头（COM4）<br>
-                            🌐 服务：Flask @ 10.1.41.43:5000
+                        <!-- 第9周：运行位置标注
+                             2026-12-11 改：原来这里是**写死的**「Web 后端 Flask / Flask @ 10.1.41.43:5000」。
+                             部署到公网之后这句全是假的：跑的是容器里的 miniweb，地址也不是那个内网 IP。
+                             现在改成运行时填充，见 JS 里的 fillRuntimeLocation()。 -->
+                        <div class="location-note" id="location-note">
+                            🖥️ 模型：<span id="loc-model">尚未推理</span><br>
+                            📷 设备：ESP32-S3-EYE 摄像头（板子经 Wi-Fi 直传）<br>
+                            🌐 服务：<span id="loc-service">读取中…</span>
                         </div>
                         <!-- 第9周：冷却提示 -->
                         <div class="cooldown-hint" id="cooldown-hint">已忽略本次询问，冷却中（剩余 <span id="cooldown-sec">60</span> 秒）</div>
@@ -801,6 +804,31 @@ function refresh(){fetch('/api/latest').then(function(r){return r.json();}).then
 }).catch(function(){});}).catch(function(e){console.error('Fetch error:',e);document.getElementById('status-dot').className='status-dot off';document.getElementById('connection-state').textContent='\u25cf OFFLINE';document.getElementById('connection-state').style.color='var(--red)';});}
 
 loadHistory();refresh();setInterval(refresh,200);
+
+/* ─── 运行位置自证（2026-12-11 新增）────────────────────────────────
+ * 原来「服务：Flask @ 10.1.41.43:5000」是写死的字符串，本机跑着是对的，
+ * 一旦部署到平台上就变成假话：容器里跑的是 miniweb，地址也不是那个内网 IP。
+ * 这里改成按当前页面实际地址 + /api/_env 的 web_framework 填充，
+ * 拿不到 _env（本机版没有这个接口）就只说当前地址，不编造框架名。 */
+function fillRuntimeLocation(){
+    var el = document.getElementById('loc-service');
+    if(!el) return;
+    var host = (location && location.host) ? location.host : '当前地址';
+    el.textContent = host;
+    fetch('/api/_env').then(function(r){ return r.json(); }).then(function(j){
+        var fw = (j && j.web_framework) || '';
+        // 平台的真实框架名是 "miniweb (pure stdlib stand-in for flask)"，
+        // 这种字串只有开发者看得懂。这里译成人话，别把内部术语甩给用户。
+        if(fw){
+            if(fw.toLowerCase().indexOf('miniweb') >= 0){ fw = '平台容器（纯标准库服务）'; }
+            el.textContent = host + ' · ' + fw;
+        }
+        if(j && j.egress === 'blocked-by-platform'){
+            el.textContent += ' · 平台禁止出网';
+        }
+    }).catch(function(){ /* 本机版没有 /api/_env，保持只显示地址 */ });
+}
+fillRuntimeLocation();
 window.addEventListener('resize',function(){chart.resize();});
 
 /* ─── Week 5: NLP Chat + Voice ─── */
@@ -1655,6 +1683,13 @@ function runInference() {
                 banner.style.display = '';
             } else {
                 banner.style.display = 'none';
+            }
+
+            // 运行位置标注里的「模型」也按真实返回填，不写死
+            var locModel = document.getElementById('loc-model');
+            if (locModel) {
+                locModel.textContent = data.model_version +
+                    (data.model_version === 'MOCK-V1' ? '（模拟，非真模型）' : '（真实模型）');
             }
 
             // Clear compare section

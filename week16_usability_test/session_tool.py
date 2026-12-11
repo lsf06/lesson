@@ -81,10 +81,26 @@ def analyze(args):
     if not os.path.exists(JSONL):
         print('暂无记录：', JSONL); return 1
     rows = [json.loads(l) for l in open(JSONL, encoding='utf-8') if l.strip()]
+    all_rows = rows
     if not args.include_synthetic:
         rows = [r for r in rows if not r.get('synthetic')]
     if not rows:
-        print('没有真实记录（仅 synthetic）；用 --include-synthetic 可查看演示数据'); return 0
+        # 2026-12-11 改：原来这里只是 print 一句就 return，**把旧的 report.json 留在盘上**。
+        # 那份旧报告是用 --demo 的演示数据算出来的，n_total=8、成功率 50%，
+        # 一旦有人翻到就会被当成真实测试结果。现在显式覆写成「0 名真实参与者」。
+        n_syn = sum(1 for r in all_rows if r.get('synthetic'))
+        report = {
+            'generated_at': datetime.datetime.now().isoformat(),
+            'n_total': 0,
+            'summary': {},
+            'failures': [],
+            'synthetic_excluded': n_syn,
+            'caveat': ('真人测试尚未发生：sessions.jsonl 中 %d 条均为 --demo 演示样例（synthetic=true），'
+                       '已排除，不计入任何指标。本文件不构成可用性结论。' % n_syn),
+        }
+        json.dump(report, open(REPORT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+        print('没有真实记录（仅 synthetic %d 条）；已把 report.json 改写为 n_total=0，不可作为证据' % n_syn)
+        return 0
     rounds = {}
     for r in rows:
         rounds.setdefault(r['round'], []).append(r)
