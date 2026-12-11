@@ -563,14 +563,28 @@ def upload():
     # 约束：必须异步（板子 HTTP 超时仅 3s），失败绝不影响本地落库（本地已经 commit 过了）。
     try:
         if vps_forward is not None and vps_forward.configured() and not late_response:
-            vps_forward.forward_async({
-                'device_id': device_id,
-                'ax': ax, 'ay': ay, 'az': az,
-                'device_time': device_time,
-                'original_ts': original_ts,
-                'retransmit_ts': retransmit_ts,
-                'request_id': request_id or '',
-            }, logger=log)
+            # 2026-12-11 红线修复：**只转发真实设备数据，测试注入的绝不外发**。
+            # 原来这里不判 data_origin，于是回归测试/状态注入写的 simulated 行
+            # （典型特征 az=9.81，那是把 m/s² 的重力当 g 用编出来的值）
+            # 也被当成"真实数据"推到公网；而 payload 里又没带 data_origin 字段，
+            # 公网 /api/upload 收到后只能默认成 'device' ——
+            # 结果就是公网页面上 6 条假数据挂着"真实设备"的标签。这是说假话，必须掐死。
+            if data_origin != 'device':
+                log.info('[VPS] 跳过非真实来源数据（data_origin=%s, az=%s），不转发公网',
+                         data_origin, az)
+            else:
+                vps_forward.forward_async({
+                    'device_id': device_id,
+                    'ax': ax, 'ay': ay, 'az': az,
+                    'device_time': device_time,
+                    'original_ts': original_ts,
+                    'retransmit_ts': retransmit_ts,
+                    'request_id': request_id or '',
+                    # 带上来源，公网那边就不必"默认成 device"——
+                    # 默认值等于替数据撒谎，能把举证责任交回给数据本身。
+                    'data_origin': data_origin,
+                    'delivery_status': delivery_status,
+                }, logger=log)
     except Exception as _e:
         log.warning('[VPS] 转发调度异常（本地不受影响）：%s', _e)
 

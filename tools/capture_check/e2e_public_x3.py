@@ -3,12 +3,15 @@
 import base64
 import hashlib
 import json
+import os
 import re
 import time
 import urllib.error
 import urllib.request
 
-env = open(r'../../week13_14_15_edge_inference/server/.env', encoding='utf-8').read()
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+env = open(os.path.join(_ROOT, 'week13_14_15_edge_inference', 'server', '.env'),
+           encoding='utf-8').read()
 U = re.search(r'VPS_USER=(\S+)', env).group(1)
 P = re.search(r'VPS_PASSWORD=(\S+)', env).group(1)
 BASE = 'http://123.58.43.162/groups/linsufan'

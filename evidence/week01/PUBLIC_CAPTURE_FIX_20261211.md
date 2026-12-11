@@ -278,6 +278,126 @@ PASS | 本机 vps_bridge 代领计数 +1（任务确实是从公网领回来的�
 
 ---
 
+## 4.5 顺手揪出的一个更严重问题：**假数据被当成真数据推上了公网**
+
+这一条不属于「拍照」，但它是在核对转发日志时撞见的，性质和「说假话」一样，必须记下来。
+
+### 怎么发现的
+
+修完拍照、翻转发日志确认成功时，看到这么几行：
+
+```
+[2026-12-11 09:34:47] INFO [VPS] 已转发真实数据 ax=0.1  ay=-0.2  az=9.81 -> {"status":"ok"}
+[2026-12-11 09:34:47] INFO [VPS] 已转发真实数据 ax=0.11 ay=-0.21 az=9.82 -> {"status":"ok"}
+[2026-12-11 09:34:48] INFO [VPS] 已转发真实数据 ax=0.05 ay=-0.02 az=9.79 -> {"status":"ok"}
+```
+
+`az=9.81` —— 固件是 `ACCE_FS_2G` 量程、驱动是 `raw/sensitivity`，**单位是 g**，
+静止合向量应该在 1.0 左右。9.81 是把 **m/s² 的重力值当 g 用**编出来的数。
+而日志把它称作「已转发真实数据」。
+
+### 追下去
+
+```
+本机库里 az>5 的记录：112 条 / 全库 1032 条
+按来源：  simulated 109 条
+          device      3 条（2026-10-21 的 9.9/8.8/7.7，是更早期的手工测试值）
+
+公网 /api/sensor_history：az>5 的记录 6 条，全部标着 data_origin='device'
+  {'id':987,'ax':0.1, 'ay':-0.2, 'az':9.81,'device_time':'2026-12-11 09:17:00','data_origin':'device'}
+  {'id':988,'ax':0.11,'ay':-0.21,'az':9.82,'device_time':'2026-12-11 09:16:59','data_origin':'device'}
+  {'id':989,'ax':0.05,'ay':-0.02,'az':9.79,'device_time':'2026-12-11 09:17:46','data_origin':'device'}
+  {'id':1018,...'az':9.81...}  {'id':1019,...'az':9.82...}  {'id':1020,...'az':9.79...}
+```
+
+### 根因：两层默认值把责任推掉了
+
+1. **转发时不看来源**。`vps_forward.forward_async()` 的 payload 里只有
+   `device_id/ax/ay/az/device_time/...`，**没有 `data_origin`**。
+   本机库里明明是 `simulated`，一转发这个事实就丢了。
+
+2. **公网按默认值接收**。公网 `/api/upload` 里：
+
+   ```python
+   data_origin = str(data.get('data_origin') or '').strip().lower()
+   if data_origin not in ('device', 'simulated'):
+       data_origin = 'simulated' if data.get('simulated') else 'device'   # ← 默认 device
+   ```
+
+   字段缺失 → 落到 `else 'device'` → **假数据拿到「真实设备」的标签**。
+
+**默认值等于替数据撒谎。** 一个字段没传，代码就替它选了一个更好看的答案。
+
+### 修法
+
+**① 源头拦截**（`server/app.py`，转发前）：
+
+```python
+if data_origin != 'device':
+    log.info('[VPS] 跳过非真实来源数据（data_origin=%s, az=%s），不转发公网', data_origin, az)
+else:
+    vps_forward.forward_async({..., 'data_origin': data_origin,
+                                    'delivery_status': delivery_status}, logger=log)
+```
+
+不只是"带上来源"，而是**根本不发**。公网是给老师和验收看的地方，
+测试注入数据连出现的机会都不该有 —— 哪怕它标着 simulated。
+
+**② 把来源一起送过去**，让公网不必依赖默认值。
+
+**③ 清掉公网已有的 6 条**。`server_vps/clean_vps_probe.py` 本来就是整表覆盖、
+且只保留 `device_id=group01_esp32s3eye AND data_origin='device'`，跑一次即可：
+
+```
+accelerometer       917 行（批 400+400+117）
+collection_requests 165 行 / captured_images 64 行 / vision_results 12 行 ...
+count : {'total': 917}
+latest: {'ax':-0.75,'ay':0.41,'az':-1.04,'device_time':'2026-12-11 09:41:22'}
+```
+
+### 验证
+
+`tools/capture_check/verify_origin_guard.py` —— 真发两条到本机：
+
+```
+基线: sent=0
+
+[1] 发一条真实设备数据（应转发）
+   HTTP 200 ok
+   sent: 0 -> 1  (+1)
+
+[2] 发一条测试注入数据 az=9.81（绝不该转发）
+   HTTP 200 ok
+   sent: 1 -> 1  (+0)
+
+结论: 真实数据被转发=True  注入数据被拦截=True
+```
+
+日志留痕（**历史那条不删，留作对照**）：
+
+```
+[2026-12-11 09:34:47] INFO [VPS] 已转发真实数据 ax=0.1 ay=-0.2 az=9.81 -> {"status":"ok"}   ← 修复前，说假话
+[2026-12-11 09:42:37] INFO [VPS] 跳过非真实来源数据（data_origin=simulated, az=9.81），不转发公网  ← 修复后
+```
+
+公网复查：
+
+```
+公网返回 200 条，az>5 的记录: 0
+来源分布: {'device': 200}
+```
+
+### 为什么这条值得单独写
+
+因为它**不是 bug，是价值观问题**。功能上「转发成功」了，日志还说"真实数据"，
+页面也正常显示 —— 从任何一个技术指标看都是绿的。只有拿物理量纲去对
+（g 不可能是 9.81），才发现这是在用假数据冒充真实采集。
+
+如果没顺手核对这一眼，公网页面上就会一直挂着 6 条编造的读数，
+而且标签写着「真实设备」。
+
+---
+
 ## 5. 如实保留的限制
 
 **没有粉饰的几条：**
@@ -299,8 +419,18 @@ PASS | 本机 vps_bridge 代领计数 +1（任务确实是从公网领回来的�
    改动必须两边分别同步，容易漏。本轮拍照逻辑已同步（`_captured_dir()` 那段除外，
    那是公网专属），但**这个双维护结构本身是个隐患**，长期应抽公共模块。
 
-5. **图片回推走的是公网 `/api/capture_image`，会额外写一条 `captured_images` 记录**。
+5. **来源拦截只拦「转发到公网」这一步**，本机库里仍保留 109 条 `simulated` 行。
+   这是有意的：回归测试需要它们，而且它们在本机接口里带 `data_origin` 标注，
+   不会被误读。拦的是「冒充真实采集上公网」，不是「不许有测试数据」。
+
+6. **图片回推走的是公网 `/api/capture_image`，会额外写一条 `captured_images` 记录**。
    所以公网的图片历史里，每张图都是真实的、都有对应文件，不是空壳索引。
+
+7. **本机库里还有 3 条 `data_origin='device'` 但 `az>5` 的历史记录**
+   （`2026-10-21` 的 `9.9/8.8/7.7`，更早期手工 curl 测试留下的）。
+   它们不会被转发（时间太早，早于转发功能上线），也没有清理 ——
+   因为它们是**当时测试留下的真实痕迹**，删了反而看不出历史。
+   若将来要清，应连同「什么时候为什么产生」一起记，不要静默删除。
 
 ---
 
@@ -322,11 +452,15 @@ node tools/vps_deploy/check_bridge.mjs
 # 5. 全量 UI 回归（12 用例 196 断言）
 node tools/ui_evidence/run.mjs
 
-# 6. 公网抓拍目录自证
+# 6. 验证假数据不再被转发（真实 +1、注入 +0）
+python tools/capture_check/verify_origin_guard.py
+
+# 7. 公网抓拍目录自证
 curl -u <user>:<pwd> http://123.58.43.162/groups/linsufan/api/_env
 ```
 
-> 上面 6 个脚本都已归档在 `tools/capture_check/`，可从仓库根目录直接复跑。
+> 上面 7 条都已归档在 `tools/capture_check/`（第 1~3、6 条是 Python 脚本），
+> 可从仓库根目录直接复跑；第 4、5 条是既有的 Node 取证脚本。
 
 ---
 
