@@ -1,95 +1,93 @@
-[2026-12-11 10:59:34] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
-[2026-12-11 10:59:34] INFO VISION: 真实模型 qwen3.8-max | timeout=120.0s max_edge=768px
-[2026-12-11 10:59:34] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week9_proactive_inquiry\server\sensor_data.db
-[2026-12-11 10:59:34] INFO Vision database initialized
+[2026-12-11 11:16:15] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
+[2026-12-11 11:16:15] INFO VISION: 真实模型 qwen3.8-max | timeout=120.0s max_edge=768px
+[2026-12-11 11:16:15] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week9_proactive_inquiry\server\sensor_data.db
+[2026-12-11 11:16:15] INFO Vision database initialized
  * Serving Flask app 'app'
  * Debug mode: off
-[2026-12-11 10:59:34] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+[2026-12-11 11:16:15] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on http://127.0.0.1:5009
-[2026-12-11 10:59:34] INFO [33mPress CTRL+C to quit[0m
-[2026-12-11 10:59:34] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-11 10:59:34] INFO 127.0.0.1 - - [11/Dec/2026 10:59:34] "GET / HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/proactive_state HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> POST /api/correct_label ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO Label corrected | result_id=-1 corrected_label=_noop_
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "POST /api/correct_label HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET / HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /static/echarts.min.js HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-11 10:59:35] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO History: returned 100 records
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /favicon.ico ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
-[2026-12-11 10:59:35] INFO >>> POST /api/record_user_action ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO User action recorded | result_id=43 action=ignore
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/proactive_state HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO Proactive cooldown set | until=2026-12-11T11:00:35 (60s)
-[2026-12-11 10:59:35] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "POST /api/record_user_action HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/proactive_state HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/proactive_state HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/trigger_status HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:35] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:35] INFO 127.0.0.1 - - [11/Dec/2026 10:59:35] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/trigger_status HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/trigger_status HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:36] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:36] INFO 127.0.0.1 - - [11/Dec/2026 10:59:36] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO >>> POST /api/correct_label ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO Label corrected | result_id=43 corrected_label=画面可用（人工纠正）
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "POST /api/correct_label HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "GET /api/count HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO >>> POST /api/correct_label ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO Label corrected | result_id=43 corrected_label=画面可用（人工纠正）
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "POST /api/correct_label HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO >>> GET /api/latest ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "GET /api/trigger_status HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "GET /api/latest HTTP/1.1" 200 -
-[2026-12-11 10:59:37] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-11 10:59:37] INFO 127.0.0.1 - - [11/Dec/2026 10:59:37] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:15] INFO [33mPress CTRL+C to quit[0m
+[2026-12-11 11:16:15] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-11 11:16:15] INFO 127.0.0.1 - - [11/Dec/2026 11:16:15] "GET / HTTP/1.1" 200 -
+[2026-12-11 11:16:15] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
+[2026-12-11 11:16:15] INFO 127.0.0.1 - - [11/Dec/2026 11:16:15] "GET /api/proactive_state HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> POST /api/correct_label ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO Label corrected | result_id=-1 corrected_label=_noop_
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "POST /api/correct_label HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET / HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /static/echarts.min.js HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-11 11:16:16] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO History: returned 100 records
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /favicon.ico ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-12-11 11:16:16] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO >>> POST /api/record_user_action ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO User action recorded | result_id=43 action=ignore
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO Proactive cooldown set | until=2026-12-11T11:17:16 (60s)
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "POST /api/record_user_action HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/proactive_state HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/proactive_state ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/proactive_state HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:16] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:16] INFO 127.0.0.1 - - [11/Dec/2026 11:16:16] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:17] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:17] INFO 127.0.0.1 - - [11/Dec/2026 11:16:17] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO >>> POST /api/correct_label ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO Label corrected | result_id=43 corrected_label=画面可用（人工纠正）
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "POST /api/correct_label HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO >>> POST /api/correct_label ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO Label corrected | result_id=43 corrected_label=画面可用（人工纠正）
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "POST /api/correct_label HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "GET /api/count HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO >>> GET /api/latest ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "GET /api/latest HTTP/1.1" 200 -
+[2026-12-11 11:16:18] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-11 11:16:18] INFO 127.0.0.1 - - [11/Dec/2026 11:16:18] "GET /api/count HTTP/1.1" 200 -

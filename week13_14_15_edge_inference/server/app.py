@@ -1164,8 +1164,17 @@ def api_asr_status():
         vosk_ok = True
     except Exception as e:
         vosk_err = str(e)
+    # 2026-12-11 加 reason：让前端能按「具体缺哪一环」说人话，
+    # 而不是把错误字符串直接甩给用户（公网页曾因此显示一串英文技术串）。
+    if vosk_ok and model_dir_ok:
+        reason = 'ok'
+    elif not vosk_ok:
+        reason = 'no-vosk-module'
+    else:
+        reason = 'model-dir-missing'
     return jsonify({
         'local_asr_available': bool(vosk_ok and model_dir_ok),
+        'reason': reason,
         'vosk_installed': vosk_ok,
         'vosk_error': vosk_err,
         'model_dir': VOSK_MODEL_DIR,

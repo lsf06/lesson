@@ -107,7 +107,12 @@
         .voice-btn.recording{background:rgba(248,81,73,.2);border-color:var(--red);color:var(--red);animation:pulse-red 1s infinite}
         .voice-btn:disabled{opacity:.5;cursor:not-allowed}
         @keyframes pulse-red{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(248,81,73,.4)}50%{opacity:.7;box-shadow:0 0 8px 4px rgba(248,81,73,.2)}}
-        .voice-status{font-size:.7em;padding:4px 10px;text-align:center;border-top:1px solid var(--border);min-height:24px;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;color:var(--dim)}
+        /* 2026-12-11 修：原来是 display:flex。flex 会把每个 <br>/<code>/<b>/<a>
+         * 都当成一个独立子项并排摆开，于是多行提示被摊成一条横排的文字碎片
+         * （截图里「请…入…过」散在两头就是这个原因）。改回 block，
+         * 让 <br> 正常换行、<code>/<a> 正常内联。 */
+        .voice-status{font-size:.7em;padding:6px 12px;text-align:center;border-top:1px solid var(--border);min-height:24px;display:block;line-height:1.75;transition:all .2s;color:var(--dim)}
+        .voice-status code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:3px;font-size:.95em;word-break:break-all}
         .voice-status.recording{color:var(--red)}.voice-status.recognizing{color:var(--accent)}.voice-status.executing{color:var(--orange)}.voice-status.broadcasting{color:var(--green)}.voice-status.error{color:var(--orange)}
         .stop-btn{background:var(--red);color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:.75em;font-weight:700;white-space:nowrap;transition:opacity .2s}
         .stop-btn:hover{opacity:.85}.stop-btn:disabled{opacity:.4;cursor:not-allowed}
@@ -1020,8 +1025,55 @@ var ASR={
         });
     }
 };
-/* 页面一加载就探测本机 ASR 是否就绪（不阻塞渲染） */
-ASR.probe();
+/* 把「语音为什么不能用」翻译成人话。
+ *
+ * 2026-12-11 加：原来是把后端的 vosk_error 原样塞进提示，
+ * 公网页于是显示 public deployment has no local ASR (by design) ——
+ * 一句开发者才懂的话，用户看了只会更困惑（用户截图反馈就是这样）。
+ * 现在按 reason 分支说清楚「哪一页、为什么、现在该怎么做」。
+ */
+function asrUnavailableHtml(d){
+    d = d || {};
+    var reason = d.reason || 'unknown';
+    var localLink = '<a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a>';
+    if(reason==='public-deployment'){
+        return '⚠️ 这一页是 <b>公网演示版</b>，平台上没有语音识别能力：'+
+               '部署环境禁止应用访问外网，容器里也没有 Vosk 模型（这是平台限制，不是你的麦克风坏了）。<br>'+
+               '要用语音请在本机打开 '+localLink+'（本机有模型，不联网也能识别）；'+
+               '本页可直接用<b>下方文字输入</b>，对话与指令功能完全不受影响。';
+    }
+    if(reason==='no-vosk-module'){
+        return '⚠️ 本机语音识别不可用：当前 Python 环境没装 <code>vosk</code> 模块。<br>'+
+               '错误：<code>'+((d.vosk_error||'import 失败'))+'</code><br>'+
+               '装好后刷新本页即可恢复；现在请改用<b>下方文字输入</b>。';
+    }
+    if(reason==='model-dir-missing'){
+        return '⚠️ 本机语音识别不可用：Vosk 模型目录不存在。<br>'+
+               '期望路径：<code>'+((d.model_dir)||'未配置')+'</code><br>'+
+               '把模型放回该路径即可恢复；现在请改用<b>下方文字输入</b>。';
+    }
+    return '⚠️ 本机语音识别不可用：<code>'+
+           ((d.load_error||d.vosk_error||d.note||'未探测到 /api/asr_status'))+'</code><br>'+
+           '现在请改用<b>下方文字输入</b>。';
+}
+/* 页面一加载就探测本机 ASR 是否就绪（不阻塞渲染）。
+ * 不可用时**立刻**在语音栏说清楚，而不是等用户按下按钮才弹 ——
+ * 按了才知道不支持，是最容易让人以为"我操作错了"的做法。 */
+ASR.probe().then(function(j){
+    if(ASR.available!==false){ return; }
+    setVoiceStatus('error', asrUnavailableHtml(j));
+    /* 只有在「原因确定」时才禁用按钮。如果只是这次探测请求失败（reason=unknown），
+     * 按钮保持可点 —— 用户再按一次会重新走 startVoice 里的探测，不该被一次网络抖动锁死。 */
+    var reason = (j && j.reason) || 'unknown';
+    if(reason==='unknown'){ return; }
+    var vb=document.getElementById('voice-btn');
+    if(vb){
+        vb.disabled=true;
+        vb.title='本页无本机语音识别能力，请改用下方文字输入';
+        vb.style.opacity='.45';
+        vb.style.cursor='not-allowed';
+    }
+});
 
 /* ─── Week 6: Cancel / Isolation / Timing ─── */
 var currentRequestId = null;
@@ -1047,11 +1099,7 @@ function startVoice(){
      * 公网容器没有 Vosk 模型、也没有 SAPI，这条链路天然不通 ——
      * 与其让用户以为是"自己麦克风坏了"，不如直接告诉他这一页不支持语音输入。 */
     if(ASR.available===false){
-        setVoiceStatus('error',
-            '⚠️ 当前页面没有本机语音识别能力（本机 Vosk 不可用），语音输入无法工作。<br>'+
-            '原因：<code>'+(ASR.detail&&(ASR.detail.vosk_error||ASR.detail.note)||'未探测到 /api/asr_status')+'</code><br>'+
-            '请<b>改用下方文字输入</b>，或在本机运行服务后通过 '+
-            '<a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a> 打开（本机有 Vosk 模型）。');
+        setVoiceStatus('error', asrUnavailableHtml(ASR.detail));
         return;
     }
     setVoiceStatus('recording','🔴 录音中… 松开结束（本机识别）');

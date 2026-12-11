@@ -1,765 +1,5 @@
 [
   {
-    "text": "883 -0.75 0.33 -1.04 2026-12-11 08:57:49 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "884 -0.75 0.32 -1.03 2026-12-11 08:57:49 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "885 -0.75 0.33 -1.04 2026-12-11 08:57:51 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "886 -0.75 0.34 -1.03 2026-12-11 08:57:52 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "887 -0.75 0.33 -1.04 2026-12-11 08:57:53 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "888 -0.75 0.33 -1.03 2026-12-11 08:57:57 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "889 -0.75 0.33 -1.03 2026-12-11 08:58:05 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "890 -0.74 0.34 -1.04 2026-12-11 08:58:06 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "891 -0.76 0.33 -1.04 2026-12-11 08:58:07 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "892 -0.75 0.34 -1.04 2026-12-11 08:58:07 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "893 -0.75 0.34 -1.04 2026-12-11 08:58:08 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "894 -0.76 0.34 -1.04 2026-12-11 08:58:09 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "895 -0.75 0.34 -1.04 2026-12-11 08:58:09 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "896 -0.75 0.33 -1.04 2026-12-11 08:58:10 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "897 -0.75 0.34 -1.03 2026-12-11 08:58:10 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "898 -0.76 0.33 -1.04 2026-12-11 08:58:11 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "899 -0.75 0.34 -1.04 2026-12-11 08:58:12 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "900 -0.74 0.34 -1.03 2026-12-11 08:58:13 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "901 -0.75 0.34 -1.04 2026-12-11 08:58:14 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "902 -0.75 0.34 -1.04 2026-12-11 08:58:16 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "903 -0.76 0.34 -1.04 2026-12-11 08:58:18 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "904 -0.75 0.34 -1.04 2026-12-11 08:58:18 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "905 -0.75 0.34 -1.03 2026-12-11 08:58:23 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "906 -0.75 0.34 -1.03 2026-12-11 08:58:29 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "907 -0.70 0.31 -1.04 2026-12-11 08:58:29 📡 真实设备",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      }
-    ]
-  },
-  {
-    "text": "908 -0.75 0.34 -1.03 2026-12-11 08:58:31 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "909 -0.74 0.34 -1.03 2026-12-11 08:58:32 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "910 -0.75 0.34 -1.04 2026-12-11 08:58:33 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "911 -0.75 0.34 -1.03 2026-12-11 08:58:33 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "912 -0.75 0.33 -1.03 2026-12-11 08:58:36 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "913 -0.74 0.34 -1.03 2026-12-11 08:58:37 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "914 -0.75 0.33 -1.03 2026-12-11 08:58:37 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "915 -0.75 0.34 -1.03 2026-12-11 08:58:38 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "916 -0.74 0.34 -1.03 2026-12-11 08:58:39 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "917 -0.76 0.33 -1.04 2026-12-11 08:58:41 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "918 -0.74 0.33 -1.04 2026-12-11 08:58:41 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "919 -0.75 0.34 -1.03 2026-12-11 08:58:42 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "920 -0.76 0.34 -1.03 2026-12-11 08:58:43 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "921 -0.75 0.34 -1.04 2026-12-11 08:58:44 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "922 -0.75 0.34 -1.03 2026-12-11 08:58:45 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "923 -0.76 0.33 -1.03 2026-12-11 08:58:46 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "924 -0.75 0.33 -1.04 2026-12-11 08:58:47 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "925 -0.75 0.34 -1.04 2026-12-11 08:58:51 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "926 -0.75 0.34 -1.04 2026-12-11 08:59:00 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "927 -0.75 0.34 -1.05 2026-12-11 08:59:01 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "928 -0.76 0.34 -1.05 2026-12-11 08:59:02 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "929 -0.74 0.34 -1.04 2026-12-11 08:59:03 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "930 -0.75 0.34 -1.04 2026-12-11 08:59:03 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "931 -0.74 0.34 -1.03 2026-12-11 08:59:03 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "932 -0.76 0.34 -1.03 2026-12-11 08:59:06 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "933 -0.75 0.33 -1.04 2026-12-11 08:59:07 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "934 -0.75 0.34 -1.04 2026-12-11 08:59:10 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "935 -0.75 0.34 -1.04 2026-12-11 08:59:14 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "936 -0.74 0.34 -1.04 2026-12-11 08:59:37 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "937 -0.74 0.34 -1.04 2026-12-11 08:59:38 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "938 -0.74 0.34 -1.04 2026-12-11 08:59:45 📡 真实设备 📦 补传",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      },
-      {
-        "cls": "origin-badge rec",
-        "text": "📦 补传"
-      }
-    ]
-  },
-  {
-    "text": "939 -0.71 0.31 -1.03 2026-12-11 08:59:47 📡 真实设备",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      }
-    ]
-  },
-  {
-    "text": "940 -0.72 0.32 -1.03 2026-12-11 08:59:50 📡 真实设备",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      }
-    ]
-  },
-  {
-    "text": "941 -0.71 0.32 -1.02 2026-12-11 09:00:13 📡 真实设备",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      }
-    ]
-  },
-  {
-    "text": "942 -0.71 0.31 -1.03 2026-12-11 09:01:29 📡 真实设备",
-    "badges": [
-      {
-        "cls": "origin-badge dev",
-        "text": "📡 真实设备"
-      }
-    ]
-  },
-  {
     "text": "943 -0.71 0.32 -1.03 2026-12-11 09:06:29 📡 真实设备",
     "badges": [
       {
@@ -2240,6 +1480,766 @@
   },
   {
     "text": "1082 0.11 -0.21 9.82 2026-12-11 10:54:18 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1083 0.05 -0.02 9.79 2026-12-11 10:54:19 🧪 注入样例",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      }
+    ]
+  },
+  {
+    "text": "1084 0.21 0.47 -0.03 2026-12-11 11:10:17 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1085 0.22 0.46 -0.05 2026-12-11 11:10:18 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1086 0.22 0.46 -0.04 2026-12-11 11:10:19 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1087 0.20 0.46 -0.03 2026-12-11 11:10:19 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1088 0.22 0.46 -0.04 2026-12-11 11:10:19 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1089 0.22 0.47 -0.03 2026-12-11 11:10:20 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1090 0.22 0.47 -0.04 2026-12-11 11:10:20 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1091 0.21 0.46 -0.03 2026-12-11 11:10:20 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1092 0.21 0.46 -0.04 2026-12-11 11:10:21 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1093 0.22 0.47 -0.04 2026-12-11 11:10:21 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1094 0.21 0.46 -0.03 2026-12-11 11:10:21 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1095 0.21 0.46 -0.04 2026-12-11 11:10:22 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1096 0.24 0.45 -0.04 2026-12-11 11:10:22 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1097 0.20 0.47 -0.03 2026-12-11 11:10:22 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1098 0.23 0.46 -0.04 2026-12-11 11:10:22 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1099 0.22 0.45 -0.04 2026-12-11 11:10:23 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1100 0.21 0.45 -0.02 2026-12-11 11:10:23 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1101 0.22 0.45 -0.03 2026-12-11 11:10:23 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1102 0.20 0.46 -0.03 2026-12-11 11:10:23 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1103 0.22 0.46 -0.03 2026-12-11 11:10:23 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1104 0.21 0.47 -0.04 2026-12-11 11:10:24 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1105 0.22 0.46 -0.04 2026-12-11 11:10:24 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1106 0.20 0.45 -0.04 2026-12-11 11:10:24 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1107 0.21 0.46 -0.04 2026-12-11 11:10:24 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1108 0.22 0.46 -0.04 2026-12-11 11:10:24 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1109 0.21 0.46 -0.04 2026-12-11 11:10:25 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1110 0.21 0.46 -0.02 2026-12-11 11:10:25 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1111 0.21 0.45 -0.04 2026-12-11 11:10:25 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1112 0.21 0.46 -0.04 2026-12-11 11:10:25 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1113 0.22 0.45 -0.03 2026-12-11 11:10:25 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1114 0.21 0.46 -0.04 2026-12-11 11:10:25 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1115 0.21 0.46 -0.04 2026-12-11 11:10:26 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1116 0.22 0.45 -0.03 2026-12-11 11:10:26 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1117 0.21 0.46 -0.04 2026-12-11 11:10:26 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1118 0.21 0.46 -0.04 2026-12-11 11:10:26 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1119 0.20 0.45 -0.04 2026-12-11 11:10:26 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1120 0.20 0.46 -0.04 2026-12-11 11:10:27 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1121 0.21 0.46 -0.03 2026-12-11 11:10:27 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1122 0.21 0.45 -0.04 2026-12-11 11:10:27 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1123 0.21 0.46 -0.03 2026-12-11 11:10:27 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1124 0.22 0.46 -0.05 2026-12-11 11:10:27 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1125 0.21 0.46 -0.03 2026-12-11 11:10:27 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1126 0.21 0.46 -0.03 2026-12-11 11:10:28 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1127 0.22 0.46 -0.04 2026-12-11 11:10:28 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1128 0.22 0.46 -0.04 2026-12-11 11:10:28 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1129 0.20 0.46 -0.03 2026-12-11 11:10:28 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1130 0.22 0.46 -0.03 2026-12-11 11:10:28 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1131 0.21 0.47 -0.03 2026-12-11 11:10:28 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1132 0.23 0.46 -0.04 2026-12-11 11:10:29 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1133 0.22 0.46 -0.04 2026-12-11 11:10:29 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1134 0.22 0.46 -0.03 2026-12-11 11:10:29 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1135 0.21 0.46 -0.04 2026-12-11 11:10:29 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1136 0.22 0.45 -0.03 2026-12-11 11:10:29 📡 真实设备 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1137 0.22 0.46 -0.04 2026-12-11 11:10:30 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "1138 0.22 0.45 -0.02 2026-12-11 11:10:30 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "1139 0.22 0.46 -0.03 2026-12-11 11:10:30 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "1140 0.22 0.46 -0.04 2026-12-11 11:10:30 📡 真实设备",
+    "badges": [
+      {
+        "cls": "origin-badge dev",
+        "text": "📡 真实设备"
+      }
+    ]
+  },
+  {
+    "text": "1141 0.10 -0.20 9.81 2026-12-11 11:12:31 🧪 注入样例 📦 补传",
+    "badges": [
+      {
+        "cls": "origin-badge sim",
+        "text": "🧪 注入样例"
+      },
+      {
+        "cls": "origin-badge rec",
+        "text": "📦 补传"
+      }
+    ]
+  },
+  {
+    "text": "1142 0.11 -0.21 9.82 2026-12-11 11:12:31 🧪 注入样例 📦 补传",
     "badges": [
       {
         "cls": "origin-badge sim",

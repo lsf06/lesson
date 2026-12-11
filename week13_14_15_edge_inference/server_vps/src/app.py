@@ -921,13 +921,18 @@ def api_asr_status():
     """
     return jsonify({
         'local_asr_available': False,
+        # reason 让前端区分「公网就是没有本机能力」和「本机缺模块」两种情况，
+        # 分别给出可执行的建议，而不是把技术串直接甩给用户。
+        'reason': 'public-deployment',
         'vosk_installed': False,
         'vosk_error': 'public deployment has no local ASR (by design)',
         'model_dir': '',
         'model_dir_exists': False,
         'model_loaded': False,
         'load_error': None,
-        'note': '公网版不提供本机 ASR：语音输入依赖浏览器 SpeechRecognition（需能访问 Google 语音服务）',
+        'egress': 'blocked-by-platform',
+        'note': '公网版不提供本机 ASR：部署平台禁止应用访问外网，容器内亦无 Vosk 模型；'
+                '语音输入请在本机打开 http://127.0.0.1:5000/',
     })
 
 

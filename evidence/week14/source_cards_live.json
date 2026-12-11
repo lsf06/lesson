@@ -3,8 +3,8 @@
     "name": "📷 摄像头",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "7分29秒前 [已过期]",
-    "text": "📷 摄像头 🟡 过期 📊 值: bytes=5965 filename=capture_20261211_104650.jpg ⏱ 7分29秒前 [已过期] 来源: ESP32-S3-EYE OV2640 @ COM4"
+    "age": "25分42秒前 [已过期]",
+    "text": "📷 摄像头 🟡 过期 📊 值: bytes=5965 filename=capture_20261211_104650.jpg ⏱ 25分42秒前 [已过期] 来源: ESP32-S3-EYE OV2640 @ COM4"
   },
   {
     "name": "❓ device_cache",
@@ -18,21 +18,21 @@
     "badge": "✅ 正常",
     "delay": "",
     "age": "刚刚",
-    "text": "🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-11 10:54:19 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4"
+    "text": "🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-11 11:12:32 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4"
   },
   {
     "name": "🧠 设备端视觉推理（ESP-DL）",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "7分29秒前 [已过期]",
-    "text": "🧠 设备端视觉推理（ESP-DL） 🟡 过期 📊 值: framework=ESP-DL (esp32-s3, on-device) image=capture_20261211_104650.jpg infer_ms=3307 label=cat label_scope=cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据 model=catdog_mobilenet_v2 score=0.8888 ⏱ 7分29秒前 [已过期] 来源: ESP3"
+    "age": "25分42秒前 [已过期]",
+    "text": "🧠 设备端视觉推理（ESP-DL） 🟡 过期 📊 值: framework=ESP-DL (esp32-s3, on-device) image=capture_20261211_104650.jpg infer_ms=3307 label=cat label_scope=cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据 model=catdog_mobilenet_v2 score=0.8888 ⏱ 25分42秒前 [已过期] 来源: ESP"
   },
   {
     "name": "📍 位置（GPS）",
     "badge": "🔵 无有效解（非故障）",
     "delay": "",
-    "age": "61727分43秒前 [已过期]",
-    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 61727分43秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [72927分29秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
+    "age": "61745分56秒前 [已过期]",
+    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 61745分56秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [72945分42秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
   },
   {
     "name": "🌐 网络连接",

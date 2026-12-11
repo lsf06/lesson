@@ -1,4 +1,4 @@
-v2.0.6
+v2.0.7
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,45 @@ v2.0.6
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.6
-previous: v2.0.5
+version: v2.0.7
+previous: v2.0.6
 released: 2026-12-11
+changes_since_v2_0_6:
+  - **「按了还是不能识别语音」——这次是排版 bug + 措辞不对，不是功能坏了**
+    （用户原话：「这是什么问题呢，我按了为什么不能识别语音呢」，附公网截图）
+    · 截图里能直接看出两件事：
+      ① 提示文字被摊成一条横向碎片（「请」「入」「过」散在两头），
+         原因是 `.voice-status` 用了 `display:flex` ——
+         flex 把每个 `<br>`/`<code>`/`<b>`/`<a>` 都当成独立子项并排摆，
+         `<br>` 不但不换行，还占了一个空子项位。
+         这是我在 v2.0.6 加提示文案时引入的，只有真的渲染出来才看得见。
+      ② 提示里直接印着 `public deployment has no local ASR (by design)`
+         —— 一句开发者才懂的话，用户看了只会更困惑。
+    · 用户打开的是**公网页**，不是本机页。公网页确实没有语音能力，
+      而且这是平台硬限制，不是漏修：
+      `/api/_env` 自证 `egress: blocked-by-platform`（禁止应用访问外网）、
+      `vosk: missing`（容器内无 Vosk，连 Flask 都被 miniweb 顶替）。
+      公网页既没有本机 Vosk，浏览器 SpeechRecognition 又要连 Google，
+      所以公网页的语音输入在这套平台上**真的做不了**。
+      v2.0.6 已如实声明，但没有把「为什么、现在怎么办」说到用户能懂。
+    · 修法：
+      ① `.voice-status` 从 flex 改回 block（`<br>` 恢复换行，长提示正常分段居中），
+         并补 `code` 内联样式（避免长路径撑破布局）；
+      ② 后端 `/api/asr_status` 新增机器可读的 `reason` 字段
+         （`ok` / `no-vosk-module` / `model-dir-missing` / `public-deployment`），
+         前端按 `reason` 分支说话，不再把原始错误串甩给用户；
+         公网版额外回报 `egress: blocked-by-platform`；
+      ③ 前端新增 `asrUnavailableHtml()`，三种原因各给一句人话 + 可执行建议；
+      ④ **页面一加载就提示**，不等用户按了才弹。不可用时麦克风按钮直接禁用
+         并写明 title —— 按了才知道不支持，最容易让人以为"是我操作错了"；
+         但只对「原因确定」的情况禁用，探测请求本身失败时仍可点，避免一次网络抖动把按钮锁死。
+    · 实测（新增 `tools/capture_check/verify_voice_notice_layout.mjs`，15 项断言全 PASS）：
+      在页面里把 `/api/asr_status` 换成公网版返回再加载，直接量几何：
+      子元素 top 从 `[285]` 变成 `[285, 306]`（说明真的分行）、容器高 55px / 3 行、
+      可见文字不含 `public deployment`、含「公网演示版」与 `127.0.0.1:5000`、
+      按钮 `disabled=true`。本机正常态回归：提示仍为「🎙 待机」、按钮可点。
+    · 同时确认前端正常路径没被改坏：`verify_console_asr.py` 22 项断言仍全 PASS，
+      `ui_evidence/run.mjs` 12 用例 / 196 断言全 PASS。
 changes_since_v2_0_5:
   - **「连蓝牙耳机后语音识别不出来」和「按了还是 not-allowed」——根因不是权限，也不是蓝牙**
     （用户原话：「我连蓝牙耳机为什么我的自然语言识别不能识别我的语音」
