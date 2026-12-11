@@ -359,10 +359,21 @@ def update_source_state(source_name, status, latest_value, observation_time=None
 #      写锁排队（threaded=True，上传与轮询并发抢锁），所以间隔必然抖动。
 # 因此把投递窗口放宽到 20s：既覆盖实测最坏值（10s 轮询 + 上传），
 # 又不至于把「真掉线」拖太久才报 TIMEOUT（真掉线时 20s 也能看出来）。
+#
+# 2026-12-11 再次调整 20 → 40s。依据是当天 collection_requests 表的实测分布：
+#   0s / 4s / 5s / 9s / 13s / 14s / 14s / 16s / 18s / 25s …… 另有 3 次 21~22s 被判 TIMEOUT。
+#   ping 到板子：8% 丢包、平均 538ms、最高 1441ms（到网关是 0ms/0%，说明是无线链路）。
+#   固件 HTTP_TIMEOUT_MS=3000，一次往返超 3s 就失败重试，重试期间板子不处理新任务。
+# 也就是说「20s 判超时」在这套网络下会**冤枉本来就成功的采集**——
+# 25s 那条数据其实是采到了的，只是比阈值晚了 5s。
+# 权衡：40s 仍能识别真掉线（真掉线时板子压根不 poll，source_states 的 age 会暴露），
+# 而不会把慢但成功的采集误判成失败。
 # 注意：这只影响「多久判超时」的展示与投递窗口，不改变 REQUEST_EXPIRE_S=60
 # 的任务有效期语义——过期判定仍以 expire_at 为准，两者独立。
-REQUEST_TIMEOUT_S = 20    # 投递窗口：PENDING/RECEIVED 超过 20s 不再投递（实测端到端最坏 ~11s）
-REQUEST_EXPIRE_S = 60     # Week15: 任务执行有效期（写入 expire_at）
+REQUEST_TIMEOUT_S = 40    # 投递窗口：PENDING/RECEIVED 超过 40s 不再投递（实测最坏 25s + 余量）
+REQUEST_EXPIRE_S = 120    # Week15: 任务执行有效期。原 60s：40s 投递窗口 + 板子串行补传
+                          # 排队很容易超过 60s，导致"还没投到就过期"。120s 给足余量，
+                          # 仍远短于"用户以为卡死"的心理上限。
 
 def _check_timeouts():
     """Mark any PENDING/RECEIVED requests older than 5s as TIMEOUT."""
@@ -1394,17 +1405,22 @@ def api_capture_image():
     # 2a. Check if a recent captured image already exists (< 30s old)
     if os.path.isfile(latest_path):
         age = time.time() - os.path.getmtime(latest_path)
-        if age < 30:
+        # 2026-12-11 改：原来只要 <30s 就直接返回缓存并**不发起新拍摄**。
+        # 后果是：连点两次拍照，第二次永远拿同一张图，还标"非本次采集"——
+        # 用户看到的就是「拍照按钮点了没用」。
+        # 现改为：只有极短窗口（2s，够挡掉误触双击）才走缓存；
+        # 超过 2s 视为用户确实想要新图，正常去让板子拍。
+        if age < 2:
             with open(latest_path, 'rb') as f:
                 raw = f.read()
             img_b64 = base64.b64encode(raw).decode('utf-8')
             mtime = os.path.getmtime(latest_path)
             captured_at = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(mtime))
             # Week7 red-line fix: a cached frame must never be reported as a live capture.
-            log.warning('Capture: recent cached image (age=%.1fs), NOT live', age)
+            log.info('Capture: reusing frame from %.1fs ago (double-click guard), not re-shooting', age)
             return jsonify({
                 'success': False,
-                'error': f'非本次采集：latest.jpg 是 {age:.1f}s 前上传的缓存图，本次未等待新图',
+                'error': f'刚拍过（{age:.1f}s 前），本次未重复拍摄。间隔 2s 以上再点即可拍新图',
                 'waited_seconds': 0.0,
                 'cache_file': 'latest.jpg',
                 'source': 'recent_cache',
@@ -1432,26 +1448,95 @@ def api_capture_image():
 
     log.info('Capture pending request created: id=%s', request_id)
 
-    # 2c. Poll for up to 30s waiting for ESP32 to upload the image
-    for attempt in range(60):
-        time.sleep(0.5)
+    # 2c. 等板子把新图传上来
+    #
+    # 2026-12-11 重写。原来的实现有两个真实缺陷，导致「拍照时好时坏」：
+    #
+    # 缺陷①：用 `age < 2.0` 猜「是不是新图」。
+    #   轮询间隔 0.5s，而板子端一次拍照要 3.3s 左右（capture_and_upload 里含
+    #   ESP-DL 推理，日志实测 device_ms=3322/3380）。图片落盘后 mtime 是写盘那一刻，
+    #   但板子 POST 到达与 Flask 写文件之间还有延迟；一旦这轮循环错过了 2s 窗口，
+    #   这张**刚拍的新图**就被判成「旧图」，于是继续空等 → 30s 超时。
+    #   证据：日志里同一次请求出现过 `attempt 17`（等了 8.5s 才看到）和 `attempt 0`，
+    #   波动完全来自这个时间窗口猜测。
+    #
+    # 缺陷②：完全不知道「板子在忙」。
+    #   板子固件 main.c:1119 在 `!cache_is_empty()` 时**先串行补传缓存**再处理新请求
+    #   （`while (!cache_is_empty())`），每条一次 HTTP。实测缓存峰值 84 条
+    #   → 最坏约 40s 内板子根本不理新任务。此时无论等 30s 还是 60s 都白等。
+    #
+    # 现在的做法：
+    #   · 用**请求创建时刻**作为基线，只要 latest.jpg 的 mtime 晚于它就认为是新图；
+    #     不再猜 2 秒窗口，也不受轮询相位影响。
+    #   · 每轮顺便查一次板子回报的 cache_count；若板子正在补传，就如实告知
+    #     "板子正在补传 N 条缓存，请稍候"，而不是让用户对着转圈猜。
+    #   · 总等待时长从 30s 提到 45s（覆盖 84 条缓存 × ~0.5s 的最坏排队）。
+    started_at = time.time()
+    baseline_mtime = 0.0
+    if os.path.isfile(latest_path):
+        baseline_mtime = os.path.getmtime(latest_path)
+
+    CAPTURE_WAIT_S = 45.0
+    deadline = started_at + CAPTURE_WAIT_S
+    last_busy_note = ''
+    checked_cache = False
+
+    while time.time() < deadline:
+        time.sleep(0.4)
+
+        # ── 是否是这次拍的新图 ──
         if os.path.isfile(latest_path):
-            age = time.time() - os.path.getmtime(latest_path)
-            if age < 2.0:  # file was just created/modified
+            mtime = os.path.getmtime(latest_path)
+            if mtime > baseline_mtime + 0.001:
                 with open(latest_path, 'rb') as f:
                     raw = f.read()
                 img_b64 = base64.b64encode(raw).decode('utf-8')
-                log.info('Capture: ESP32 image received after %.1fs (attempt %d)', age, attempt)
+                log.info('Capture: ESP32 image received after %.1fs (size=%d B)',
+                         time.time() - started_at, len(raw))
                 return jsonify({
                     'success': True,
                     'image': f'data:image/jpeg;base64,{img_b64}',
-                    'source': 'esp32_camera'
+                    'source': 'esp32_camera',
+                    'waited_seconds': round(time.time() - started_at, 1),
+                    'bytes': len(raw)
                 })
 
-    # 2d. Timeout — no image from ESP32
-    log.warning('Capture timeout: no image from ESP32 after 30s (request_id=%s)', request_id)
-    return jsonify({'success': False, 'error': 'no images', 'source': 'timeout',
-                    'waited_seconds': 30.0}), 404
+        # ── 板子是否在忙着补传缓存（只查一次，避免刷日志）──
+        if not checked_cache and (time.time() - started_at) > 4.0:
+            checked_cache = True
+            try:
+                conn = get_db()
+                row = conn.execute(
+                    "SELECT latest_value FROM source_states WHERE source_name='device_cache'"
+                ).fetchone()
+                conn.close()
+                if row and row['latest_value']:
+                    info = json.loads(row['latest_value'])
+                    n = int(info.get('count') or 0)
+                    if n > 8:
+                        last_busy_note = (
+                            '板子正在补传 %d 条离线缓存（每条一次 HTTP，串行），'
+                            '新任务要排在它们后面。等待时间会偏长，不是故障。' % n
+                        )
+                        log.info('Capture: device busy retransmitting %d cached records', n)
+            except Exception as e:
+                log.warning('Capture: failed to read device_cache state: %s', e)
+
+    # 2d. 超时 —— 如实说明为什么没等到
+    waited = round(time.time() - started_at, 1)
+    log.warning('Capture timeout: no new image after %.1fs (request_id=%s, busy_note=%s)',
+                waited, request_id, last_busy_note or 'none')
+    err = 'no images'
+    if last_busy_note:
+        err = last_busy_note
+    return jsonify({
+        'success': False,
+        'error': err,
+        'source': 'timeout',
+        'waited_seconds': waited,
+        'device_busy_note': last_busy_note or None,
+        'hint': '再点一次通常就好；若反复失败请查看 server\\flask.log'
+    }), 404
 
 
 # ═══════════════════════════════════════════════════════════

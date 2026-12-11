@@ -662,9 +662,9 @@ function pollRequestStatus(){
      * 结果「数据其实采到了，页面却先报 ⏰ 超时」。
      * 现放宽到 25s，略大于服务端 20s 的投递窗口，让服务端的判定为准，
      * 客户端只在网络彻底不通（fetch 一直失败）时兜底。 */
-    if(reqStartTime && (Date.now()-reqStartTime)>25000){
+    if(reqStartTime && (Date.now()-reqStartTime)>45000){
         var statusEl=document.getElementById('req-status');
-        statusEl.textContent='⏰ 超时 (25s 未收到板子回执)';
+        statusEl.textContent='⏰ 超时 (45s 未收到板子回执)';
         statusEl.className='req-status timeout';
         resetReqBtn();
         currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;
@@ -692,7 +692,7 @@ function pollRequestStatus(){
     }).catch(function(e){
         console.error('Poll status error:',e);
         // If poll fails for 5+ seconds, force timeout
-        if(reqStartTime && (Date.now()-reqStartTime)>25000){
+        if(reqStartTime && (Date.now()-reqStartTime)>45000){
             var statusEl=document.getElementById('req-status');
             statusEl.textContent='⏰ 超时 (网络异常)';
             statusEl.className='req-status timeout';
@@ -1045,16 +1045,24 @@ function captureImage(retriesLeft) {
         }
     })
     .catch(function(e) {
-        // Auto-retry on "no images" timeout
-        if (retriesLeft > 0 && (e.message === 'no images' || e.message.indexOf('timeout') >= 0)) {
-            status.textContent = '⏳ 等待ESP32拍照重试 (' + retriesLeft + ')...';
-            setTimeout(function() { captureImage(retriesLeft - 1); }, 2000);
+        /* 2026-12-11 改：以前只认 'no images' 这两个字，服务端给的
+         * device_busy_note（"板子正在补传 N 条缓存"）被整段丢掉，
+         * 用户只看到"❌ no images"，完全不知道为什么、也不知道要不要重试。
+         * 现在：服务端若说明板子在忙，就如实转达并延长重试间隔。 */
+        var msg = (e && e.message) ? e.message : '采集失败';
+        var busy = msg.indexOf('补传') >= 0;
+        if (retriesLeft > 0 && (msg === 'no images' || busy || msg.indexOf('timeout') >= 0)) {
+            var wait = busy ? 6000 : 2000;   // 板子在补传就多等一会儿，别硬催
+            status.textContent = '⏳ ' + (busy ? '板子正在补传缓存，' : '') +
+                                 '重试中 (' + retriesLeft + ' 次剩余)...';
+            status.className = 'cam-status';
+            setTimeout(function() { captureImage(retriesLeft - 1); }, wait);
             return;
         }
-        area.innerHTML = '<div class="capture-error">⚠️ ' + e.message + '</div>';
+        area.innerHTML = '<div class="capture-error">⚠️ ' + msg + '</div>';
         area.className = 'image-area visible';
         status.className = 'cam-status error';
-        status.textContent = '❌ ' + e.message;
+        status.textContent = '❌ ' + msg;
         badge.textContent = '❌ 采集失败';
     })
     .finally(function() {
