@@ -1200,6 +1200,31 @@ def image_history():
 
 # ====== Week 7: Image Capture (Precaptured Only) ======
 
+def _captured_dir():
+    """抓拍图到底写哪儿。
+
+    2026-12-11 修。原来这里写死 `os.path.join(os.path.dirname(__file__), 'static', 'captured')`，
+    在课程平台上那个目录是**只读**的（应用代码目录挂载为 ro），
+    于是板子把图 POST 上来时 `open(fpath,'wb')` 直接抛 OSError → 公网返回 500，
+    本机回推图片也就永远失败（实测 `image_failed` +1、`IMG HTTP 500`）。
+
+    这是本轮「公网页拍照拿不到图」的第二层原因：
+      第一层：本机压根没把图转发到公网（已在 vps_forward.forward_image_async 补上）；
+      第二层：就算转发到了，公网也写不进只读目录（就是这里）。
+
+    解法：环境变量 `CAPTURE_DIR` 优先（server.py 会把它指向可写的 /data/runtime/captured），
+    没配时才回落到原来的 static/captured（本机开发时行为完全不变）。
+    写不进去就让它如实报错，不伪造成功。
+    """
+    d = (os.environ.get('CAPTURE_DIR') or '').strip()
+    if not d:
+        d = os.path.join(os.path.dirname(__file__), 'static', 'captured')
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception as _e:
+        log.warning('CAPTURE_DIR 创建失败（%s），仍按该路径写入，失败会如实报错', _e)
+    return d
+
 @app.route('/api/capture_image', methods=['POST'])
 def api_capture_image():
     """
@@ -1211,8 +1236,7 @@ def api_capture_image():
     from datetime import datetime
     log.info('>>> 收到拍照请求！')
 
-    captured_dir = os.path.join(os.path.dirname(__file__), 'static', 'captured')
-    os.makedirs(captured_dir, exist_ok=True)
+    captured_dir = _captured_dir()
     latest_path = os.path.join(captured_dir, 'latest.jpg')
 
     # ============== Channel 1: ESP32 JPEG upload ==============
@@ -1314,17 +1338,22 @@ def api_capture_image():
     # 2a. Check if a recent captured image already exists (< 30s old)
     if os.path.isfile(latest_path):
         age = time.time() - os.path.getmtime(latest_path)
-        if age < 30:
+        # 2026-12-11 改：原来只要 <30s 就直接返回缓存并**不发起新拍摄**。
+        # 后果是：连点两次拍照，第二次永远拿同一张图，还标"非本次采集"——
+        # 用户看到的就是「拍照按钮点了没用」。
+        # 现改为：只有极短窗口（2s，够挡掉误触双击）才走缓存；
+        # 超过 2s 视为用户确实想要新图，正常去让板子拍。
+        if age < 2:
             with open(latest_path, 'rb') as f:
                 raw = f.read()
             img_b64 = base64.b64encode(raw).decode('utf-8')
             mtime = os.path.getmtime(latest_path)
             captured_at = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(mtime))
             # Week7 red-line fix: a cached frame must never be reported as a live capture.
-            log.warning('Capture: recent cached image (age=%.1fs), NOT live', age)
+            log.info('Capture: reusing frame from %.1fs ago (double-click guard), not re-shooting', age)
             return jsonify({
                 'success': False,
-                'error': f'非本次采集：latest.jpg 是 {age:.1f}s 前上传的缓存图，本次未等待新图',
+                'error': f'刚拍过（{age:.1f}s 前），本次未重复拍摄。间隔 2s 以上再点即可拍新图',
                 'waited_seconds': 0.0,
                 'cache_file': 'latest.jpg',
                 'source': 'recent_cache',
@@ -1352,26 +1381,95 @@ def api_capture_image():
 
     log.info('Capture pending request created: id=%s', request_id)
 
-    # 2c. Poll for up to 30s waiting for ESP32 to upload the image
-    for attempt in range(60):
-        time.sleep(0.5)
+    # 2c. 等板子把新图传上来
+    #
+    # 2026-12-11 重写。原来的实现有两个真实缺陷，导致「拍照时好时坏」：
+    #
+    # 缺陷①：用 `age < 2.0` 猜「是不是新图」。
+    #   轮询间隔 0.5s，而板子端一次拍照要 3.3s 左右（capture_and_upload 里含
+    #   ESP-DL 推理，日志实测 device_ms=3322/3380）。图片落盘后 mtime 是写盘那一刻，
+    #   但板子 POST 到达与 Flask 写文件之间还有延迟；一旦这轮循环错过了 2s 窗口，
+    #   这张**刚拍的新图**就被判成「旧图」，于是继续空等 → 30s 超时。
+    #   证据：日志里同一次请求出现过 `attempt 17`（等了 8.5s 才看到）和 `attempt 0`，
+    #   波动完全来自这个时间窗口猜测。
+    #
+    # 缺陷②：完全不知道「板子在忙」。
+    #   板子固件 main.c:1119 在 `!cache_is_empty()` 时**先串行补传缓存**再处理新请求
+    #   （`while (!cache_is_empty())`），每条一次 HTTP。实测缓存峰值 84 条
+    #   → 最坏约 40s 内板子根本不理新任务。此时无论等 30s 还是 60s 都白等。
+    #
+    # 现在的做法：
+    #   · 用**请求创建时刻**作为基线，只要 latest.jpg 的 mtime 晚于它就认为是新图；
+    #     不再猜 2 秒窗口，也不受轮询相位影响。
+    #   · 每轮顺便查一次板子回报的 cache_count；若板子正在补传，就如实告知
+    #     "板子正在补传 N 条缓存，请稍候"，而不是让用户对着转圈猜。
+    #   · 总等待时长从 30s 提到 45s（覆盖 84 条缓存 × ~0.5s 的最坏排队）。
+    started_at = time.time()
+    baseline_mtime = 0.0
+    if os.path.isfile(latest_path):
+        baseline_mtime = os.path.getmtime(latest_path)
+
+    CAPTURE_WAIT_S = 45.0
+    deadline = started_at + CAPTURE_WAIT_S
+    last_busy_note = ''
+    checked_cache = False
+
+    while time.time() < deadline:
+        time.sleep(0.4)
+
+        # ── 是否是这次拍的新图 ──
         if os.path.isfile(latest_path):
-            age = time.time() - os.path.getmtime(latest_path)
-            if age < 2.0:  # file was just created/modified
+            mtime = os.path.getmtime(latest_path)
+            if mtime > baseline_mtime + 0.001:
                 with open(latest_path, 'rb') as f:
                     raw = f.read()
                 img_b64 = base64.b64encode(raw).decode('utf-8')
-                log.info('Capture: ESP32 image received after %.1fs (attempt %d)', age, attempt)
+                log.info('Capture: ESP32 image received after %.1fs (size=%d B)',
+                         time.time() - started_at, len(raw))
                 return jsonify({
                     'success': True,
                     'image': f'data:image/jpeg;base64,{img_b64}',
-                    'source': 'esp32_camera'
+                    'source': 'esp32_camera',
+                    'waited_seconds': round(time.time() - started_at, 1),
+                    'bytes': len(raw)
                 })
 
-    # 2d. Timeout — no image from ESP32
-    log.warning('Capture timeout: no image from ESP32 after 30s (request_id=%s)', request_id)
-    return jsonify({'success': False, 'error': 'no images', 'source': 'timeout',
-                    'waited_seconds': 30.0}), 404
+        # ── 板子是否在忙着补传缓存（只查一次，避免刷日志）──
+        if not checked_cache and (time.time() - started_at) > 4.0:
+            checked_cache = True
+            try:
+                conn = get_db()
+                row = conn.execute(
+                    "SELECT latest_value FROM source_states WHERE source_name='device_cache'"
+                ).fetchone()
+                conn.close()
+                if row and row['latest_value']:
+                    info = json.loads(row['latest_value'])
+                    n = int(info.get('count') or 0)
+                    if n > 8:
+                        last_busy_note = (
+                            '板子正在补传 %d 条离线缓存（每条一次 HTTP，串行），'
+                            '新任务要排在它们后面。等待时间会偏长，不是故障。' % n
+                        )
+                        log.info('Capture: device busy retransmitting %d cached records', n)
+            except Exception as e:
+                log.warning('Capture: failed to read device_cache state: %s', e)
+
+    # 2d. 超时 —— 如实说明为什么没等到
+    waited = round(time.time() - started_at, 1)
+    log.warning('Capture timeout: no new image after %.1fs (request_id=%s, busy_note=%s)',
+                waited, request_id, last_busy_note or 'none')
+    err = 'no images'
+    if last_busy_note:
+        err = last_busy_note
+    return jsonify({
+        'success': False,
+        'error': err,
+        'source': 'timeout',
+        'waited_seconds': waited,
+        'device_busy_note': last_busy_note or None,
+        'hint': '再点一次通常就好；若反复失败请查看 server\\flask.log'
+    }), 404
 
 
 # ═══════════════════════════════════════════════════════════
@@ -1517,7 +1615,7 @@ def api_infer_image():
     log.info('收到推理请求，image_id=%s', image_id)
 
     # 与 api_capture_image 保持一致的路径：server/static/captured/latest.jpg
-    captured_dir = os.path.join(os.path.dirname(__file__), 'static', 'captured')
+    captured_dir = _captured_dir()
     latest_path = os.path.join(captured_dir, 'latest.jpg')
     log.info('推理目标图片路径: %s (exists=%s)', latest_path, os.path.isfile(latest_path))
 
@@ -2250,7 +2348,7 @@ def api_local_infer():
 def _latest_event_key():
     """第9/13周：事件指纹（图片内容哈希），同一画面重放用于去重。"""
     try:
-        p = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        p = os.path.join(_captured_dir(), 'latest.jpg')
         if os.path.isfile(p):
             with open(p, 'rb') as f:
                 return 'evt_' + hashlib.sha256(f.read()).hexdigest()[:16]
@@ -2264,7 +2362,7 @@ def _record_vision_result(label, score, model_version, status, source=None):
     修复（2026-11-30）：/api/infer 原实现不写库、不返回 result_id，
     导致页面"推理成功"后点"人工纠正"提示"请先执行推理"。"""
     try:
-        image_path = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        image_path = os.path.join(_captured_dir(), 'latest.jpg')
         ev = _latest_event_key()
         conn = get_db()
         cur = conn.execute(
@@ -2324,7 +2422,7 @@ def api_infer():
     # 有 API Key：始终尝试云调用（即使上次失败），成功则自动恢复
     try:
         import base64 as _b64
-        latest_path = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        latest_path = os.path.join(_captured_dir(), 'latest.jpg')
         if os.path.isfile(latest_path):
             _t0 = time.time()
             img_b64, _sz, _orig, _sent = _prepare_image_b64(latest_path)

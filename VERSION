@@ -1,4 +1,4 @@
-v2.0.3
+v2.0.4
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,71 @@ v2.0.3
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.3
-previous: v2.0.2
+version: v2.0.4
+previous: v2.0.3
 released: 2026-12-11
+changes_since_v2_0_3:
+  - **公网页面拍照拿不到图 —— 图片链路断了两处，都已修好**
+    v2.0.3 修完本机侧「连点不拍新图」后，本机 4/4 全新拍摄都正常了。
+    但顺手核对公网数据时发现一个对不上的现象：
+      公网 `/api/latest`         → `device_time 2026-12-11 09:26:05`（实时，在同步）
+      公网 `/api/image_history`  → 最新一条 `capture_20261209_090719.jpg`（停在 12-09）
+    **数据是活的，图片是死的。** 说明图片走的是另一条路，而那条路断了。
+  - **断点①：本机压根没把图转发到公网**
+    · `vps_forward.py` 原来只有 `forward_async()`，转的是 `{device_id, ax, ay, az, ...}`
+      —— **纯数值，没有图片**。板子拍的图只写进本机 `static/captured/`，到此为止。
+    · 修法：新增 `forward_image_async(jpeg_bytes, request_id, logger)`，异步 POST 公网
+      `/api/capture_image`，`Content-Type: image/jpeg` 原始字节（与固件发给本机的方式一致）。
+      四条约束：异步（板子超时仅 3s）、带 request_id（公网靠它闭环 capture 请求）、
+      失败只记日志（本地已落盘）、不伪造成功。
+    · **只推「确认来自公网的任务」**：`vps_bridge` 新增 `is_from_vps(request_id)`，
+      用环形缓冲记最近 200 个领回来的 request_id。不认识的 id 一律不推 ——
+      宁可漏推（本机页面照常），也不凭空往公网塞不属于任何公网请求的图。
+    · 连带修一处：固件拍照**不带 request_id**，原代码是一句
+      `UPDATE ... WHERE request_id=(子查询)`，命中了哪个 id 根本不知道，
+      后面就没法判断要不要回推。改为**先把 id 查出来赋给 `rid`**，
+      UPDATE 与回推用同一个 id，不会两边错位。
+  - **断点②：就算转发了，公网也写不进只读目录**
+    · 补上转发后第一次实测立刻拿到 `IMG HTTP 500`（`image_failed 0 → 1`）。
+      原因：公网版 `app.py` 写死
+      `os.path.join(os.path.dirname(__file__), 'static', 'captured')`，
+      而平台上**应用代码目录是只读挂载**，`open(fpath,'wb')` 直接 `OSError` → 500。
+    · 更值得记的一点：`server.py` 里**早就**建好了可写目录 `/data/runtime/captured`、
+      还把随包的历史抓拍图拷了进去、注释也解释了为什么 ——
+      唯独**没有一行告诉 `app.py` 去用它**。建了目录却没人用。
+    · 修法：公网版 `app.py` 加 `_captured_dir()`，读环境变量 `CAPTURE_DIR`，
+      没配才回落到原路径（本机行为一字不变）；5 处路径引用全部改用（含 `/api/infer`、
+      `_latest_event_key` ×2、视觉回退）；`server.py` 补上一行
+      `os.environ['CAPTURE_DIR'] = CAPTURED_DIR` 把它接通。
+    · `/api/_env` 补自证字段，以后不用翻日志猜：
+      `capture_dir` / `capture_dir_writable` / `latest_jpg{path,exists,bytes,mtime}`。
+  - **实测（修复前 → 修复后，同一脚本同一块板子）**
+    · 修复前：`HTTP 404`，30.0s，`source=timeout`，公网图片 13→13，`IMG HTTP 500`
+    · 修复后单次：`HTTP 200`，8.4s，`source=esp32_camera`，4697 B，
+      公网图片 13→**14**，`image_sent 0→1`
+    · 修复后连拍 3 次：**3/3 成功**（5.7s / 5.3s / 18.0s），
+      公网图片 14→**17**，**3 个不同图片哈希**（不是同一张图回放）
+    · 本机侧连拍 4 次：**4/4 全新拍摄**，字节 4716/4716/4734/4734，
+      4 个不同哈希，耗时 18.3s / 5.3s / 3.7s / 5.7s
+  - **验证**
+    · `check_bridge.mjs` **14/14 PASS**（公网记录数 922→923、代领 10→11、
+      |a|=1.347g 在 ±2g 内、单位标 g、页面 1.6s 显示「✅ 完成」）
+    · UI 回归 **12 用例 / 196 断言 全 PASS**
+    · 公网发布 `publish_console.py release` 94 文件 SHA256 全部一致
+  - **如实保留的限制**
+    · 公网页拍照会偶发 18s 级等待，原因与本机侧相同（板子 `poll_service` 串行 +
+      `while(!cache_is_empty())` 阻塞补传）。页面会显示「板子正在补传 N 条缓存」，
+      不是静默转圈。**根治要改固件**，本机无 `idf.py`，改不了也烧不了。
+    · `image_failed=3` 是历史 500 的残留计数，不是新增失败（修好后实测 `3 → 3` 不再增长），
+      不为了好看去清零。
+    · 只推「本进程领过的 request_id」，Flask 重启后内存记录清空，重启前领的任务不补推。
+      有意为之：那些请求早已超时，补推反而制造「任务过期但图还在到」的错乱。
+    · **`server/app.py` 与 `server_vps/src/app.py` 是两份文件**（公网版不能依赖
+      vps_forward/vps_bridge），改动必须两边分别同步，容易漏。本轮拍照逻辑已同步，
+      但这个双维护结构本身是隐患，长期应抽公共模块。
+  - 证据：`evidence/week01/PUBLIC_CAPTURE_FIX_20261211.md`（含修复前后返回码对照、
+    两处断点的代码级定位、以及「只验本机就以为完事了」「建了目录却没人用」两条踩坑记录）
+    复跑脚本归档在 `tools/capture_check/`（4 个，可从仓库根目录直接跑）
 changes_since_v2_0_2:
   - **用户三问：为什么采集时快时慢 / 是不是自己采的 / 拍照为什么拍不了**
     （原话：「为什么点采集的话，有时候能采集，但是有时候又要等很久，还有的就是会超时，

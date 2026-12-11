@@ -91,6 +91,14 @@ _thread = None
 _local_db_path = None
 _local_log = None
 
+# 本进程领回来过的 request_id（保留最近 200 个）。
+# 用途：板子拍完照上传时，本机要知道「这个任务是不是公网页点出来的」——
+# 是的话必须把图片也推一份到公网，否则公网页永远等不到图（实测公网图片停在 12-09）。
+# 只放内存：进程重启后历史任务已无意义（原请求早超时了），不写库。
+_claimed_ids = []
+_claimed_set = set()
+_CLAIMED_KEEP = 200
+
 
 def configured():
     return bool(BRIDGE_ENABLED and BASE_URL and _AUTH)
@@ -180,10 +188,35 @@ def _claim_once():
         _stats['last_claim_at'] = now_str
         _stats['last_request_id'] = request_id
         _stats['last_error'] = ''
+        _remember(request_id)
     if _local_log:
         _local_log.info('[VPS-BRIDGE] 领到公网任务 request_id=%s action=%s expire_at=%s → 已投递本机队列',
                         request_id, action, expire_at)
     return request_id
+
+
+def _remember(request_id):
+    """记下这是公网来的任务（调用方已持锁）。"""
+    if request_id in _claimed_set:
+        return
+    _claimed_set.add(request_id)
+    _claimed_ids.append(request_id)
+    while len(_claimed_ids) > _CLAIMED_KEEP:
+        old = _claimed_ids.pop(0)
+        _claimed_set.discard(old)
+
+
+def is_from_vps(request_id):
+    """这个 request_id 是不是本进程从公网领回来的？
+
+    拍照上传时用：公网来的任务，图片也必须回推公网，否则公网页等不到图。
+    不认识的 request_id 一律返回 False —— 宁可漏推（本机页面仍正常），
+    也不要凭空往公网推一张不属于任何公网请求的图。
+    """
+    if not request_id:
+        return False
+    with _lock:
+        return request_id in _claimed_set
 
 
 def _loop():

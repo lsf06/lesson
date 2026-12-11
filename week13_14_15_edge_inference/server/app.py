@@ -1335,6 +1335,20 @@ def api_capture_image():
             conn = get_db()
             conn.execute('INSERT INTO captured_images (filename, source, created_at) VALUES (?,?,?)',
                          (fname, 'esp32_camera', datetime.now().isoformat()))
+            if not rid:
+                # 固件不带 request_id，先把「本机最新一条未完成的 capture 请求」
+                # 的 id 查出来赋给 rid，再照常 UPDATE。
+                # 2026-12-11 改：原来这里是一句 UPDATE ... WHERE request_id=(子查询)，
+                # 压根不知道命中的是哪一个 id，后面的「图片要不要回推公网」就没法判断。
+                # 现在先把 id 取出来，UPDATE 与回推都用同一个 id，不会两边错位。
+                row = conn.execute(
+                    "SELECT request_id FROM collection_requests "
+                    "WHERE device_id=? AND action='capture' AND status IN ('PENDING','RECEIVED') "
+                    "ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                    (dev,)
+                ).fetchone()
+                if row:
+                    rid = row['request_id']
             if rid:
                 cur = conn.execute(
                     "UPDATE collection_requests SET status='COMPLETED', completed_at=? "
@@ -1363,6 +1377,29 @@ def api_capture_image():
             log.error('Capture: failed to record image/request in DB: %s', e)
 
         log.info('Image saved from ESP32: %s (%d bytes)', fname, len(raw))
+
+        # ── 公网来的拍照任务：图片也要回推公网 ──
+        # 2026-12-11 补。此前只转发传感器数据、不转发图片，导致：
+        #   · 本机页面拍照正常（图落在本机 static/captured/latest.jpg）
+        #   · 公网页面拍照必然等满 45s 报超时（公网那份 latest.jpg 从没被写过）
+        #   · 公网 image_history 最新一条停在 12-09
+        # 这不是阈值问题，是图根本没到公网。
+        # 只推「本进程从公网领回来的 request_id」：不认识的 id 一律不推，
+        # 宁可漏推也不凭空往公网塞一张不属于任何公网请求的图。
+        try:
+            # rid 在上面已经解析过：固件不带 request_id 时，rid 是「反查到的本机最新
+            # 未完成 capture 请求」。所以这里判断的正是「这张图是给哪个请求拍的」。
+            _cap_rid = rid or ''
+            if (vps_forward is not None and vps_bridge is not None
+                    and vps_forward.configured() and vps_bridge.is_from_vps(_cap_rid)):
+                vps_forward.forward_image_async(raw, _cap_rid, logger=log)
+                log.info('Capture: 该任务来自公网(%s)，图片已排队回推', _cap_rid)
+            elif _cap_rid:
+                log.info('Capture: request_id=%s 非公网代领任务，图片只留本机（不凭空推公网）', _cap_rid)
+            else:
+                log.info('Capture: 没有匹配的 capture 请求，图片只留本机（不凭空推公网）')
+        except Exception as _e:
+            log.warning('[VPS] 图片转发调度异常（本地不受影响）：%s', _e)
 
         # 第10周：更新摄像头源状态
         update_source_state('camera', 'success', json.dumps({'filename': fname, 'bytes': len(raw)}),

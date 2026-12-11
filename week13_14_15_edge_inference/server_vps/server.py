@@ -142,6 +142,14 @@ appmod.DB_PATH = DB_FILE
 CAPTURED_DIR = os.path.join(RUNTIME_DIR, 'captured')
 os.makedirs(CAPTURED_DIR, exist_ok=True)
 
+# 2026-12-11：让 app.py 的抓拍目录真的指到这里。
+# 原来只建了 CAPTURED_DIR、却没有任何一行告诉 app.py 用它 ——
+# app.py 里 `_captured_dir()` 读的是环境变量 CAPTURE_DIR，
+# 不设就一直回落到只读的 static/captured，于是板子传图上来的 open(...,'wb')
+# 直接 OSError → 公网 /api/capture_image 返回 500（实测 IMG HTTP 500）。
+# 必须在 import app 之后、处理请求之前设好；app.py 里是每次调用才读，所以这里设也生效。
+os.environ['CAPTURE_DIR'] = CAPTURED_DIR
+
 # 把随包带上去的真实抓拍图（如果有）拷到可写目录，保证历史图能显示
 _src_captured = os.path.join(SRC_DIR, 'static', 'captured')
 if os.path.isdir(_src_captured):
@@ -224,6 +232,20 @@ _import_state = {'at': None, 'tables': {}, 'by': None}
 # IMPORT_TOKEN 已在文件顶部（动环境变量之前）读好，这里不再重复读，避免出现「空口令」的假 403
 
 
+def _latest_jpg_info():
+    """latest.jpg 到底在哪、多大、什么时候写的。拍照排查全靠这三个数。"""
+    d = os.environ.get('CAPTURE_DIR') or os.path.join(SRC_DIR, 'static', 'captured')
+    p = os.path.join(d, 'latest.jpg')
+    if not os.path.isfile(p):
+        return {'path': p, 'exists': False}
+    return {
+        'path': p,
+        'exists': True,
+        'bytes': os.path.getsize(p),
+        'mtime': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(os.path.getmtime(p))),
+    }
+
+
 @app.route('/api/_env')
 def _api_env():
     """如实说明当前运行环境，避免把平台版当成完整能力版。"""
@@ -265,6 +287,11 @@ def _api_env():
         'vlm': 'mock (VLM_MODEL cleared on purpose)',
         'thirdparty': mods,
         'import_token_src': IMPORT_TOKEN_SRC,
+        # 2026-12-11 加：抓拍图到底落在哪、能否写。
+        # 不写这一项的话，"公网拍照 500" 只能靠翻日志猜；写出来就能一眼核对。
+        'capture_dir': os.environ.get('CAPTURE_DIR') or '(未设置，将回落到只读的 static/captured)',
+        'capture_dir_writable': os.access(os.environ.get('CAPTURE_DIR') or '.', os.W_OK),
+        'latest_jpg': _latest_jpg_info(),
         'note': '平台不允许应用主动访问外网，云端 LLM/VLM 在此不可用；'
                 '语言走项目自带规则引擎，视觉走 mock 并在页面显示橙色横幅。',
         'import_state': _import_state,
