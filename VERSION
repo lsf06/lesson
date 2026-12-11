@@ -1,4 +1,4 @@
-v2.0.5
+v2.0.6
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,58 @@ v2.0.5
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.5
-previous: v2.0.4
+version: v2.0.6
+previous: v2.0.5
 released: 2026-12-11
+changes_since_v2_0_5:
+  - **「连蓝牙耳机后语音识别不出来」和「按了还是 not-allowed」——根因不是权限，也不是蓝牙**
+    （用户原话：「我连蓝牙耳机为什么我的自然语言识别不能识别我的语音」
+      以及「按了还是这样」，附截图 `抱歉，未能识别您的语音 (not-allowed)`）
+    · 上一轮我判断错了，先认错：我以为只要换到 127.0.0.1（安全上下文）就能好，
+      于是只加了权限排查提示，还在 week5/week6 改了采样率重采样。
+      实测证明：**即使在 127.0.0.1 这个安全上下文下，
+      Chromium 的 SpeechRecognition 依然返回 not-allowed**。
+      提示写得再清楚，用户也点不出声音来 —— 那是改了文案没改功能。
+    · 真正的根因：**主控制台走的是浏览器 SpeechRecognition，
+      不是本机 Vosk**。`week13_14_15/server/app.py` 里 `api/asr` 出现 0 次，
+      它把音频送到 Google 在线语音服务；服务不可达时抛的错误码正是 `not-allowed`，
+      看起来像"麦克风权限被拒"，实际是"在线服务连不上"。
+      这就解释了为什么换地址、查权限、插不插蓝牙耳机都一个结果。
+    · 修法（补上本该有的本机链路，而不是继续改提示）：
+      ① 主控制台 `app.py` 新增 `/api/asr`（本机 Vosk，不联网）+ `/api/asr_status`（能力自证）；
+      ② 前端 `startVoice()` 改为**本机 Vosk 优先**，浏览器识别降为备路；
+         本机失败会自动退回浏览器识别一次，不再让用户自己猜；
+      ③ 录音用真实采样率 `AudioContext.sampleRate` + 重采样到 16k
+         （蓝牙耳机 HFP 常见 8k，前端/后端都兜底，后端不再 400 拒绝）；
+      ④ 播报新增 `/api/tts`（Windows SAPI 本机合成）作为 `speechSynthesis` 的兜底，
+         浏览器没中文语音包时不会静默失败；
+      ⑤ 公网版没有 Vosk 模型，`/api/asr_status` 如实返回 `local_asr_available=False`，
+         页面直接说明「本页不支持语音输入，请用文字或在本机打开」，不装能识别。
+    · 实测（`tools/capture_check/verify_console_asr.py`，22 项断言全 PASS）：
+      SAPI 合成真实中文语音 -> `/api/asr`：`现在几点了` 5/5 字、
+      `帮我拍一张照片` 7/7 字；8kHz / 44.1kHz 输入也能认对，且如实回报 `resampled_from`。
+      页面级 `e2e_console_voice.mjs`：走的是 `engine=local-vosk`，
+      假音频下**如实报「没听清」而不编造文字**，不再出现 not-allowed。
+
+  - **TTS 间歇 rc=5 的排查结论（避免以后再走一遍弯路）**
+    · 逐项实测并确认「不是原因」：路径含括号/空格/深度、pythonw 无控制台、
+      Start-Process 启动方式、子进程 stdin/stdout 句柄继承、线程上下文、CoInitialize、
+      Flask/werkzeug、dotenv、sqlite、vosk 模型加载、请求头、文件名长短、
+      进程句柄泄漏（387→395 稳定）。
+    · 真正来源：**残留的 powershell.exe 子进程堆积**占住 SAPI。
+    · 清理后连续 3 轮 × 25 次 = **75 次合成 0 失败**。
+    · 代码层加固：`stdin=DEVNULL`、超时从 60s 收紧到 45s 并显式记录超时、
+      失败重试 3 次且清掉 0 字节残文件、失败时把 fpath/txt 现场一起写日志。
+
+  - **测试方法与脚本（都放在 tools/capture_check/）**
+    · `verify_console_asr.py`：SAPI 合成 -> 本机 Vosk 识别闭环（含 8k/44.1k 重采样）
+    · `e2e_console_voice.mjs`：页面里真按住麦克风按钮跑一遍，校验状态机与引擎
+    · `verify_tts_fallback.mjs`：打哑浏览器 TTS，校验自动落到服务器合成并真的播放
+    · `diag_voice_click.mjs`：三个地址（127.0.0.1 / localhost / 局域网 IP）实测点击反应
+    · 踩坑记录：把中文经 stdin 喂给 PowerShell 会按 GBK 解码 UTF-8，
+      合成出来是乱码语音（听起来像"蹲反串复合验方"），识别结果全错 ——
+      这曾让我误判"识别功能坏了"。测试脚本必须写 UTF-8 临时文件 + `Get-Content -Encoding UTF8`。
+
 changes_since_v2_0_4:
   - **公网照片「看着被清空了」——其实一张没丢，是查错了目录（我上一轮造成的）**
     （用户原话：「为什么公网要把照片的数据清理掉」）

@@ -113,8 +113,17 @@ export async function portInUse(port) {
   });
 }
 
-/** 启动 headless Chrome 并返回 {chrome, browser, version, stop()} */
-export async function launchChrome({ basePort = 9333, width = 1440, height = 1000, verbose = false } = {}) {
+/** 启动 headless Chrome 并返回 {chrome, browser, version, stop()}
+ *
+ * extraArgs: 追加给 Chrome 的参数。需要麦克风/摄像头时用：
+ *   launchChrome({ extraArgs: [
+ *     '--use-fake-ui-for-media-stream',      // 自动答应权限提示
+ *     '--use-fake-device-for-media-stream',  // 提供假设备（否则 getUserMedia 直接 NotFoundError）
+ *   ]})
+ * 不加这两项，headless Chrome 里 getUserMedia 会以 NotFoundError 失败 ——
+ * 而很多页面的兜底逻辑会因此静默切到别的链路，测出来的结论就是假的。
+ */
+export async function launchChrome({ basePort = 9333, width = 1440, height = 1000, verbose = false, extraArgs = [] } = {}) {
   const exe = findChrome();
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-evidence-chrome-'));
   let port = 0;
@@ -127,6 +136,7 @@ export async function launchChrome({ basePort = 9333, width = 1440, height = 100
     '--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
     '--remote-allow-origins=*', '--disable-extensions', '--disable-background-networking', '--disable-sync',
     '--disable-dev-shm-usage', '--hide-scrollbars', '--mute-audio',
+    ...extraArgs,
     '--user-data-dir=' + userDataDir,
     '--remote-debugging-port=' + port,
     '--window-size=' + width + ',' + height,

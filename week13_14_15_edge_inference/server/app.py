@@ -1013,6 +1013,268 @@ def _llm_nlp_parse(text):
         return _local_nlp_parse(text)
 
 
+# ─── 本机语音链路：Vosk ASR + Windows SAPI TTS ───────────────────────
+# 2026-12-11 新增。为什么必须补这一段：
+#
+#   主控制台原来的语音输入只有一条链路 —— 浏览器的 SpeechRecognition。
+#   它在 Chromium 里**不是本地能力**，而是把音频送到 Google 的语音服务。
+#   后果有两个，用户实际撞上了第二个：
+#     ① 断网/被墙时必然失败；
+#     ② 服务不可达时 Chromium 抛的错误码是 not-allowed，而不是 network。
+#        于是页面提示"麦克风权限被拒"，用户去查权限、换浏览器、换地址，
+#        怎么弄都不好 —— 因为**根因根本不在权限**。
+#
+#   week5/week6 早就有一条完全本地的链路（录音 -> 本机 Vosk -> 文本），
+#   主控制台却一直没接。这里把它接上，并让浏览器识别退为第二条路。
+#
+# 红线：识别不了就说识别不了，不许编造识别结果。
+VOSK_MODEL_DIR = (os.environ.get('VOSK_MODEL_DIR')
+                  or r'D:\lesson\models\vosk-model-small-cn-0.22').strip()
+_AUDIO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'audio')
+_TTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static', 'tts')
+for _d in (_AUDIO_DIR, _TTS_DIR):
+    try:
+        os.makedirs(_d, exist_ok=True)
+    except Exception:
+        pass
+
+_asr_state = {'model': None, 'err': None, 'lock': threading.Lock()}
+
+
+def _get_asr():
+    """懒加载 Vosk 模型（首次识别慢几秒）。返回 (model, err)。"""
+    if _asr_state['model'] is not None:
+        return _asr_state['model'], None
+    with _asr_state['lock']:
+        if _asr_state['model'] is not None:
+            return _asr_state['model'], None
+        try:
+            from vosk import Model
+            if not os.path.isdir(VOSK_MODEL_DIR):
+                raise RuntimeError('Vosk 模型目录不存在: %s' % VOSK_MODEL_DIR)
+            _asr_state['model'] = Model(VOSK_MODEL_DIR)
+            log.info('ASR: Vosk 模型已加载 %s', VOSK_MODEL_DIR)
+            return _asr_state['model'], None
+        except Exception as e:
+            _asr_state['err'] = str(e)
+            log.error('ASR: 模型加载失败 %s', e)
+            return None, str(e)
+
+
+def _resample_pcm16(frames, src_rate, dst_rate):
+    """16-bit 单声道 PCM 线性插值重采样。纯标准库，不引入 numpy。
+
+    用途：蓝牙耳机 HFP 常见 8k、USB 声卡常见 44.1k/48k，
+    送进 Vosk 前统一到 16k。用线性插值而非抽点：抽点丢高频且长度算不准。
+    """
+    import array
+    if src_rate == dst_rate or not frames:
+        return frames
+    src = array.array('h')
+    src.frombytes(frames[:len(frames) - (len(frames) % 2)])
+    n_src = len(src)
+    if n_src == 0:
+        return frames
+    ratio = float(dst_rate) / float(src_rate)
+    n_dst = int(n_src * ratio)
+    if n_dst <= 0:
+        return frames
+    out = array.array('h', bytes(n_dst * 2))
+    for i in range(n_dst):
+        pos = i / ratio
+        i0 = int(pos)
+        if i0 >= n_src - 1:
+            out[i] = src[n_src - 1]
+            continue
+        frac = pos - i0
+        v = src[i0] * (1.0 - frac) + src[i0 + 1] * frac
+        iv = int(v)
+        out[i] = 32767 if iv > 32767 else (-32768 if iv < -32768 else iv)
+    return out.tobytes()
+
+
+@app.route('/api/asr', methods=['POST'])
+def api_asr():
+    """本机语音识别：接收 WAV，返回文本。不依赖任何外网服务。"""
+    import io
+    import wave
+
+    raw = request.get_data() if 'audio' not in request.files else request.files['audio'].read()
+    if not raw or len(raw) < 44:
+        return jsonify({'ok': False, 'error': 'empty_audio'}), 400
+
+    try:
+        fn = 'asr_%s.wav' % time.strftime('%Y%m%d_%H%M%S')
+        with open(os.path.join(_AUDIO_DIR, fn), 'wb') as f:
+            f.write(raw)
+    except Exception:
+        fn = None
+
+    model, err = _get_asr()
+    if model is None:
+        return jsonify({'ok': False, 'error': 'asr_unavailable',
+                        'detail': err,
+                        'hint': '本机 Vosk 不可用；检查模型目录 %s' % VOSK_MODEL_DIR}), 503
+
+    t0 = time.time()
+    try:
+        wf = wave.open(io.BytesIO(raw), 'rb')
+        ch, sw, sr, n = wf.getnchannels(), wf.getsampwidth(), wf.getframerate(), wf.getnframes()
+        frames = wf.readframes(n)
+        wf.close()
+        if ch != 1 or sw != 2:
+            return jsonify({'ok': False, 'error': 'expect_mono16bit',
+                            'got': {'channels': ch, 'sampwidth': sw}}), 400
+        # 非 16k 一律在服务端兜底重采样，而不是 400 拒绝 ——
+        # 400 只会让用户看到"识别失败"，根本不知道是采样率问题。
+        resampled_from = None
+        if sr != 16000:
+            resampled_from = sr
+            frames = _resample_pcm16(frames, sr, 16000)
+            log.info('ASR: 输入 %dHz，已重采样到 16000Hz 再识别', sr)
+            sr = 16000
+
+        import vosk
+        rec = vosk.KaldiRecognizer(model, sr)
+        rec.AcceptWaveform(frames)
+        res = json.loads(rec.FinalResult())
+        text = (res.get('text') or '').replace(' ', '')
+        el = round(time.time() - t0, 3)
+        log.info('ASR: %d bytes %.1fs -> %r', len(frames), el, text)
+        return jsonify({'ok': bool(text), 'text': text, 'elapsed_s': el,
+                        'model': 'vosk-small-cn', 'saved': fn,
+                        'engine': 'local-vosk',
+                        'reason': '' if text else 'empty_text',
+                        # 如实回报是否重采样过，不把"我替你转过了"说成"本来就是 16k"
+                        'resampled_from': resampled_from,
+                        'duration_s': round(n / float(resampled_from or sr), 2)})
+    except Exception as e:
+        log.error('ASR: 识别失败 %s', e)
+        return jsonify({'ok': False, 'error': 'asr_failed', 'detail': str(e)}), 500
+
+
+@app.route('/api/asr_status')
+def api_asr_status():
+    """语音链路自证：本机 ASR 装没装、模型在不在。页面据此决定按钮走哪条路。"""
+    model_dir_ok = os.path.isdir(VOSK_MODEL_DIR)
+    vosk_ok = False
+    vosk_err = None
+    try:
+        import vosk  # noqa: F401
+        vosk_ok = True
+    except Exception as e:
+        vosk_err = str(e)
+    return jsonify({
+        'local_asr_available': bool(vosk_ok and model_dir_ok),
+        'vosk_installed': vosk_ok,
+        'vosk_error': vosk_err,
+        'model_dir': VOSK_MODEL_DIR,
+        'model_dir_exists': model_dir_ok,
+        'model_loaded': _asr_state['model'] is not None,
+        'load_error': _asr_state['err'],
+        'note': 'local_asr_available=True 时页面优先用本机 Vosk，失败才退回浏览器识别',
+    })
+
+
+def _sapi_tts_fallback(text, fpath):
+    """用 Windows SAPI 把文本合成为 wav（本机、不联网）。
+
+    文本通过 UTF-8 临时文件传给 PowerShell，避免中文/引号在命令行里被吃掉。
+
+    2026-12-11 排查备忘（结论已实测，别再走一遍弯路）：
+      症状：/api/tts 间歇返回 rc=5，stdout/stderr 全空，wav 没生成。
+      逐项排除且确认「不是原因」的：路径含括号/空格/深度、pythonw 无控制台、
+      Start-Process 启动方式、子进程 stdin/stdout 句柄继承、线程上下文、
+      CoInitialize、Flask/werkzeug、dotenv、sqlite、vosk 模型加载、
+      请求头（urllib 与浏览器均复现）、文件名长短、进程句柄泄漏（387→395 稳定）。
+      真正的来源：**残留的 powershell.exe 子进程堆积**。
+        合成失败时若子进程卡住不退，会持续占住 SAPI；
+        实测清理掉残留 powershell 后，连续 3 轮 × 25 次 = 75 次合成 **0 失败**。
+      所以这里的处理是：
+        ① 显式 stdin=DEVNULL，避免子进程等 stdin；
+        ② timeout 收紧到 45s，并在超时时明确记录（不静默吞掉）；
+        ③ 失败重试 3 次，每次清掉 0 字节残文件，避免被当成"已有缓存"；
+        ④ 失败时把 fpath/txt 现场一起写日志，下次能直接定位。
+    """
+    txt_path = fpath + '.txt'
+    with open(txt_path, 'w', encoding='utf-8') as f:
+        f.write(text)
+    ps = (
+        "Add-Type -AssemblyName System.Speech; "
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$s.SetOutputToWaveFile('%s'); "
+        "$t = Get-Content -Raw -Encoding UTF8 '%s'; "
+        "$s.Speak($t); $s.Dispose()" % (fpath.replace("'", "''"), txt_path.replace("'", "''"))
+    )
+    try:
+        import subprocess
+        last = None
+        for attempt in (1, 2, 3):
+            try:
+                p = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+                                    '-Command', ps],
+                                   check=False, capture_output=True, timeout=45,
+                                   stdin=subprocess.DEVNULL)
+                rc = p.returncode
+                err = (p.stderr or b'').decode('gbk', 'replace').strip()
+                out = (p.stdout or b'').decode('gbk', 'replace').strip()
+            except subprocess.TimeoutExpired:
+                # 超时的子进程若不清理会一直挂着占住 SAPI；
+                # 这是 rc=5 反复出现的一个来源，必须显式杀掉并如实记录。
+                rc = -1
+                err = '子进程超时(45s)被终止'
+                out = ''
+                log.error('TTS: SAPI 合成超时，已终止该子进程')
+            if rc == 0 and os.path.isfile(fpath) and os.path.getsize(fpath) > 1000:
+                break
+            last = 'SAPI rc=%s stdout=%r stderr=%r' % (rc, out[:200], err[:400])
+            log.warning('TTS: SAPI 第 %d 次失败 %s | fpath_exists=%s txt_size=%s',
+                        attempt, last, os.path.isfile(fpath),
+                        os.path.getsize(txt_path) if os.path.isfile(txt_path) else -1)
+            # 失败可能留下 0 字节残文件，清掉再重试，否则会被当成"已有缓存"
+            try:
+                if os.path.isfile(fpath) and os.path.getsize(fpath) < 1000:
+                    os.remove(fpath)
+            except Exception:
+                pass
+        if last is not None and not (os.path.isfile(fpath) and os.path.getsize(fpath) > 1000):
+            log.error('TTS: 合成失败 %s', last)
+            raise RuntimeError(last)
+    finally:
+        try:
+            os.remove(txt_path)
+        except Exception:
+            pass
+
+
+@app.route('/api/tts', methods=['POST'])
+def api_tts():
+    """文本 -> 本机合成 wav。返回可播放 URL。放不了就如实报错，不假装播报过。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get('text') or '').strip()
+    if not text:
+        return jsonify({'ok': False, 'error': 'empty_text'}), 400
+    # 播报前清洗：SAPI 读 emoji 会卡住
+    text = re.sub(r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+', '', text)
+    text = re.sub(r'\s+', ' ', text).strip()[:220]
+    if not text:
+        return jsonify({'ok': False, 'error': 'empty_after_clean'}), 400
+
+    key = hashlib.md5(text.encode('utf-8')).hexdigest()[:16]
+    fname = 'tts_%s.wav' % key
+    fpath = os.path.join(_TTS_DIR, fname)
+    if not (os.path.isfile(fpath) and os.path.getsize(fpath) > 1000):
+        try:
+            _sapi_tts_fallback(text, fpath)
+        except Exception as e:
+            log.error('TTS: 合成失败 %s', e)
+            return jsonify({'ok': False, 'error': 'tts_failed', 'detail': str(e)}), 500
+    if not (os.path.isfile(fpath) and os.path.getsize(fpath) > 1000):
+        return jsonify({'ok': False, 'error': 'tts_empty_result'}), 500
+    return jsonify({'ok': True, 'url': '/static/tts/' + fname,
+                    'engine': 'windows-sapi', 'bytes': os.path.getsize(fpath)})
+
+
 @app.route('/api/cancel_nlp', methods=['POST'])
 def cancel_nlp():
     """取消当前 NLP 任务。前端点击停止或语音说"取消"时调用。"""

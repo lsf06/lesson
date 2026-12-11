@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-10T08:23:00.967Z",
+  "generated_at": "2026-12-11T01:39:37.964Z",
   "public_console": "http://123.58.43.162/groups/linsufan/",
   "local_server": "http://127.0.0.1:5000",
   "before": {
-    "pubCount": 686,
-    "localCount": 790,
-    "bridgeClaimed": 2
+    "pubCount": 922,
+    "localCount": 1031,
+    "bridgeClaimed": 10
   },
   "after": {
-    "pubCount": 688,
-    "bridgeClaimed": 5
+    "pubCount": 923,
+    "bridgeClaimed": 11
   },
   "timeline": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "t": "0.4",
-      "text": "已提交: 082243_A826E8",
+      "text": "已提交: 013919_F3ADBC",
       "cls": "req-status pending"
     },
     {
@@ -29,12 +29,28 @@
     },
     {
       "t": "1.6",
-      "text": "✅ 完成! [082243_A826E8] AX=-0.91 AY=0.66 AZ=-0.70",
+      "text": "✅ 完成! [013919_F3ADBC] AX=-0.76 AY=0.42 AZ=-1.03",
       "cls": "req-status completed"
     }
   ],
-  "final_text": "✅ 完成! [082243_A826E8] AX=-0.91 AY=0.66 AZ=-0.70",
+  "final_text": "✅ 完成! [013919_F3ADBC] AX=-0.76 AY=0.42 AZ=-1.03",
   "api_calls": [
+    {
+      "url": "capabilities",
+      "status": 200
+    },
+    {
+      "url": "source_states",
+      "status": 200
+    },
+    {
+      "url": "preferences",
+      "status": 200
+    },
+    {
+      "url": "context",
+      "status": 200
+    },
     {
       "url": "latest",
       "status": 200
@@ -44,23 +60,7 @@
       "status": 200
     },
     {
-      "url": "context",
-      "status": 200
-    },
-    {
-      "url": "source_states",
-      "status": 200
-    },
-    {
-      "url": "capabilities",
-      "status": 200
-    },
-    {
-      "url": "preferences",
-      "status": 200
-    },
-    {
-      "url": "offline_status",
+      "url": "sensor_history",
       "status": 200
     },
     {
@@ -68,63 +68,7 @@
       "status": 404
     },
     {
-      "url": "sensor_history",
-      "status": 200
-    },
-    {
-      "url": "count",
-      "status": 200
-    },
-    {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "count",
-      "status": 200
-    },
-    {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "count",
-      "status": 200
-    },
-    {
-      "url": "trigger_status",
-      "status": 200
-    },
-    {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "count",
-      "status": 200
-    },
-    {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "count",
-      "status": 200
-    },
-    {
-      "url": "source_states",
-      "status": 200
-    },
-    {
-      "url": "context",
-      "status": 200
-    },
-    {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "trigger_status",
+      "url": "offline_status",
       "status": 200
     },
     {
@@ -172,6 +116,58 @@
       "status": 200
     },
     {
+      "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "source_states",
+      "status": 200
+    },
+    {
+      "url": "trigger_status",
+      "status": 200
+    },
+    {
+      "url": "count",
+      "status": 200
+    },
+    {
+      "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "count",
+      "status": 200
+    },
+    {
+      "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "count",
+      "status": 200
+    },
+    {
+      "url": "trigger_status",
+      "status": 200
+    },
+    {
+      "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "count",
+      "status": 200
+    },
+    {
+      "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "count",
+      "status": 200
+    },
+    {
       "url": "source_states",
       "status": 200
     },
@@ -184,11 +180,7 @@
       "status": 200
     },
     {
-      "url": "count",
-      "status": 200
-    },
-    {
-      "url": "latest",
+      "url": "context",
       "status": 200
     },
     {
@@ -201,10 +193,18 @@
     },
     {
       "url": "count",
+      "status": 200
+    },
+    {
+      "url": "latest",
       "status": 200
     },
     {
       "url": "trigger_status",
+      "status": 200
+    },
+    {
+      "url": "count",
       "status": 200
     },
     {
@@ -225,10 +225,6 @@
     },
     {
       "url": "context",
-      "status": 200
-    },
-    {
-      "url": "source_states",
       "status": 200
     },
     {
@@ -240,6 +236,10 @@
       "status": 200
     },
     {
+      "url": "source_states",
+      "status": 200
+    },
+    {
       "url": "latest",
       "status": 200
     },
@@ -340,19 +340,19 @@
       "status": 200
     },
     {
-      "url": "source_states",
-      "status": 200
-    },
-    {
       "url": "trigger_status",
       "status": 200
     },
     {
-      "url": "context",
+      "url": "source_states",
       "status": 200
     },
     {
       "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "context",
       "status": 200
     },
     {
@@ -408,7 +408,15 @@
       "status": 200
     },
     {
+      "url": "latest",
+      "status": 200
+    },
+    {
       "url": "source_states",
+      "status": 200
+    },
+    {
+      "url": "count",
       "status": 200
     },
     {
@@ -416,15 +424,7 @@
       "status": 200
     },
     {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "request_status/20261210_082243_A826E8",
-      "status": 200
-    },
-    {
-      "url": "count",
+      "url": "request_status/20261211_013919_F3ADBC",
       "status": 200
     },
     {
@@ -448,7 +448,7 @@
       "status": 200
     },
     {
-      "url": "request_status/20261210_082243_A826E8",
+      "url": "request_status/20261211_013919_F3ADBC",
       "status": 200
     },
     {
@@ -469,10 +469,6 @@
     },
     {
       "url": "context",
-      "status": 200
-    },
-    {
-      "url": "latest",
       "status": 200
     },
     {
@@ -480,6 +476,10 @@
       "status": 200
     },
     {
+      "url": "latest",
+      "status": 200
+    },
+    {
       "url": "trigger_status",
       "status": 200
     },
@@ -488,7 +488,7 @@
       "status": 200
     },
     {
-      "url": "request_status/20261210_082243_A826E8",
+      "url": "request_status/20261211_013919_F3ADBC",
       "status": 200
     },
     {
@@ -512,7 +512,7 @@
       "status": 200
     },
     {
-      "url": "request_status/20261210_082243_A826E8",
+      "url": "request_status/20261211_013919_F3ADBC",
       "status": 200
     },
     {
@@ -529,6 +529,14 @@
     },
     {
       "url": "count",
+      "status": 200
+    },
+    {
+      "url": "trigger_status",
+      "status": 200
+    },
+    {
+      "url": "context",
       "status": 200
     },
     {
@@ -536,14 +544,6 @@
       "status": 200
     },
     {
-      "url": "context",
-      "status": 200
-    },
-    {
-      "url": "trigger_status",
-      "status": 200
-    },
-    {
       "url": "latest",
       "status": 200
     },
@@ -588,11 +588,7 @@
       "status": 200
     },
     {
-      "url": "context",
-      "status": 200
-    },
-    {
-      "url": "trigger_status",
+      "url": "latest",
       "status": 200
     },
     {
@@ -600,11 +596,15 @@
       "status": 200
     },
     {
+      "url": "trigger_status",
+      "status": 200
+    },
+    {
       "url": "source_states",
       "status": 200
     },
     {
-      "url": "latest",
+      "url": "context",
       "status": 200
     },
     {
@@ -645,6 +645,10 @@
     },
     {
       "url": "count",
+      "status": 200
+    },
+    {
+      "url": "trigger_status",
       "status": 200
     },
     {
@@ -652,7 +656,7 @@
       "status": 404
     },
     {
-      "url": "trigger_status",
+      "url": "latest",
       "status": 200
     },
     {
@@ -664,6 +668,10 @@
       "status": 200
     },
     {
+      "url": "count",
+      "status": 200
+    },
+    {
       "url": "latest",
       "status": 200
     },
@@ -672,7 +680,23 @@
       "status": 200
     },
     {
+      "url": "latest",
+      "status": 200
+    },
+    {
+      "url": "context",
+      "status": 200
+    },
+    {
       "url": "trigger_status",
+      "status": 200
+    },
+    {
+      "url": "source_states",
+      "status": 200
+    },
+    {
+      "url": "count",
       "status": 200
     },
     {
@@ -688,7 +712,7 @@
       "status": 200
     },
     {
-      "url": "count",
+      "url": "trigger_status",
       "status": 200
     },
     {
@@ -696,7 +720,11 @@
       "status": 200
     },
     {
-      "url": "source_states",
+      "url": "count",
+      "status": 200
+    },
+    {
+      "url": "trigger_status",
       "status": 200
     },
     {
@@ -704,7 +732,7 @@
       "status": 200
     },
     {
-      "url": "trigger_status",
+      "url": "source_states",
       "status": 200
     },
     {
@@ -716,23 +744,11 @@
       "status": 200
     },
     {
-      "url": "context",
-      "status": 200
-    },
-    {
       "url": "source_states",
       "status": 200
     },
     {
-      "url": "trigger_status",
-      "status": 200
-    },
-    {
-      "url": "latest",
-      "status": 200
-    },
-    {
-      "url": "count",
+      "url": "context",
       "status": 200
     },
     {
@@ -741,14 +757,6 @@
     },
     {
       "url": "trigger_status",
-      "status": 200
-    },
-    {
-      "url": "context",
-      "status": 200
-    },
-    {
-      "url": "source_states",
       "status": 200
     },
     {
@@ -775,17 +783,17 @@
     {
       "name": "页面最终显示「✅ 完成」而不是超时/一直转圈",
       "cond": true,
-      "detail": "耗时 1.6s | ✅ 完成! [082243_A826E8] AX=-0.91 AY=0.66 AZ=-0.70"
+      "detail": "耗时 1.6s | ✅ 完成! [013919_F3ADBC] AX=-0.76 AY=0.42 AZ=-1.03"
     },
     {
       "name": "页面显示的加速度在 ±2g 量程内（|a| 介于 0.1~2.5 g）",
       "cond": true,
-      "detail": "ax=-0.91 ay=0.66 az=-0.7 |a|=1.324g"
+      "detail": "ax=-0.76 ay=0.42 az=-1.03 |a|=1.347g"
     },
     {
       "name": "不是把 m/s² 当 g 用的假数据（|a| 不应≈9.8）",
       "cond": true,
-      "detail": "|a|=1.324g"
+      "detail": "|a|=1.347g"
     },
     {
       "name": "三个读数卡的单位标的是 g（固件 ±2g 量程的真实单位，不是 m/s²）",
@@ -800,12 +808,12 @@
     {
       "name": "公网记录数 +1（数据真的上行，不只是本机自转）",
       "cond": true,
-      "detail": "686 → 688 (+2)"
+      "detail": "922 → 923 (+1)"
     },
     {
       "name": "本机 vps_bridge 代领计数 +1（任务确实是从公网领回来的）",
       "cond": true,
-      "detail": "2 → 5 (+3)"
+      "detail": "10 → 11 (+1)"
     },
     {
       "name": "公网那份不显示无意义的 ☁ 指示器（接口不存在则整块隐藏）",
@@ -815,12 +823,12 @@
     {
       "name": "本机页面 ☁ 指示器可见且显示「已同步 N」",
       "cond": true,
-      "detail": "{\"found\":true,\"display\":\"block\",\"text\":\"已同步 5\",\"color\":\"rgb(63, 185, 80)\",\"title\":\"已把 5 条真实数据转发到公网 http://123.58.43.162/groups/linsufan；失败 0 条；最近成功 2026-12-10 16:22:54；公网采集任务已代领 5 条\"}"
+      "detail": "{\"found\":true,\"display\":\"block\",\"text\":\"已同步 10\",\"color\":\"rgb(63, 185, 80)\",\"title\":\"已把 10 条真实数据转发到公网 http://123.58.43.162/groups/linsufan；失败 7 条；最近成功 2026-12-11 09:39:31；公网采集任务已代领 11 条\"}"
     },
     {
       "name": "本机 ☁ 提示里说明了公网代领状态",
       "cond": true,
-      "detail": "已把 5 条真实数据转发到公网 http://123.58.43.162/groups/linsufan；失败 0 条；最近成功 2026-12-10 16:22:54；公网采集任务已代领 5 条"
+      "detail": "已把 10 条真实数据转发到公网 http://123.58.43.162/groups/linsufan；失败 7 条；最近成功 2026-12-11 09:39:31；公网采集任务已代领 11 条"
     },
     {
       "name": "页面无未捕获 JS 异常",

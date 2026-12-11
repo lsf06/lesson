@@ -2,38 +2,38 @@
   "db": "week2",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week2_request_collection\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-10T15:42:19",
+  "at": "2026-12-11T10:54:25",
   "sql": "SELECT request_id, status, created_at, completed_at FROM collection_requests ORDER BY created_at DESC, rowid DESC LIMIT 5",
   "rows": [
     {
-      "request_id": "20261210_154214_731487",
+      "request_id": "20261211_105420_35989B",
       "status": "PENDING",
-      "created_at": "2026-12-10 15:42:14",
+      "created_at": "2026-12-11 10:54:20",
       "completed_at": null
     },
     {
-      "request_id": "20261210_153939_D051DB",
+      "request_id": "20261211_101126_10526A",
       "status": "TIMEOUT",
-      "created_at": "2026-12-10 15:39:39",
-      "completed_at": "2026-12-10 15:42:13"
+      "created_at": "2026-12-11 10:11:26",
+      "completed_at": "2026-12-11 10:54:20"
     },
     {
-      "request_id": "20261210_153311_060741",
+      "request_id": "20261211_095821_58F3C4",
       "status": "TIMEOUT",
-      "created_at": "2026-12-10 15:33:11",
-      "completed_at": "2026-12-10 15:39:39"
+      "created_at": "2026-12-11 09:58:21",
+      "completed_at": "2026-12-11 10:11:26"
     },
     {
-      "request_id": "20261210_150617_B7C49C",
+      "request_id": "20261211_094329_25014C",
       "status": "TIMEOUT",
-      "created_at": "2026-12-10 15:06:17",
-      "completed_at": "2026-12-10 15:33:11"
+      "created_at": "2026-12-11 09:43:29",
+      "completed_at": "2026-12-11 09:58:21"
     },
     {
-      "request_id": "20261210_142907_EE8907",
+      "request_id": "20261211_093449_5941A7",
       "status": "TIMEOUT",
-      "created_at": "2026-12-10 14:29:07",
-      "completed_at": "2026-12-10 15:06:17"
+      "created_at": "2026-12-11 09:34:49",
+      "completed_at": "2026-12-11 09:43:28"
     }
   ],
   "row_count": 5

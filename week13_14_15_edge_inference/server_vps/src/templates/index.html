@@ -814,20 +814,214 @@ function addChatMsg(text, cls){
     log.appendChild(div);
     log.scrollTop=log.scrollHeight;
 }
+/* 播报：优先用浏览器 TTS（零延迟、无网络），失败则用服务器本机 SAPI 合成。
+ *
+ * 2026-12-11 加兜底的原因：浏览器 speechSynthesis 在部分环境里
+ * 没有中文语音包，speak() 会直接静默失败（连 onerror 都不一定触发），
+ * 用户看到的是"识别成功了但没声音"。服务器侧有 Windows SAPI 中文语音
+ * （Microsoft Huihui），可以作为可靠兜底。
+ */
+var __ttsAudio=null;
+function __stopTtsAudio(){
+    try{
+        if(__ttsAudio){__ttsAudio.pause();__ttsAudio.currentTime=0;__ttsAudio=null;}
+    }catch(e){}
+}
+window.__stopTts=__stopTtsAudio;
 function speakText(text){
-    if(!window.speechSynthesis)return;
-    window.speechSynthesis.cancel();
-    var utterance=new SpeechSynthesisUtterance(text);
-    utterance.lang='zh-CN';utterance.rate=1.0;
-    utterance.onstart=function(){setVoiceStatus('broadcasting','🔊 正在播报...');};
-    utterance.onend=function(){setVoiceStatus('idle','🎤 待机');};
-    utterance.onerror=function(){setVoiceStatus('idle','🎤 待机');};
-    window.speechSynthesis.speak(utterance);
+    var clean=(text||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').trim();
+    if(!clean){setVoiceStatus('idle','🎤 待机');return;}
+    if(window.speechSynthesis){
+        window.speechSynthesis.cancel();
+        __stopTtsAudio();
+        var utterance=new SpeechSynthesisUtterance(clean);
+        utterance.lang='zh-CN';utterance.rate=1.0;
+        var spoke=false;
+        utterance.onstart=function(){spoke=true;setVoiceStatus('broadcasting','🔊 正在播报...');};
+        utterance.onend=function(){setVoiceStatus('idle','🎤 待机');};
+        utterance.onerror=function(){
+            /* 浏览器合成失败 -> 走服务器 SAPI */
+            if(!spoke){speakServerTts(clean);}
+            else{setVoiceStatus('idle','🎤 待机');}
+        };
+        try{
+            window.speechSynthesis.speak(utterance);
+            /* 有些环境 speak() 既不 start 也不 error，2.5s 没动静就认为它哑了 */
+            setTimeout(function(){
+                if(!spoke){speakServerTts(clean);}
+            },2500);
+            return;
+        }catch(e){/* 落到下面 */}
+    }
+    speakServerTts(clean);
+}
+function speakServerTts(text){
+    /* 服务器本机 SAPI 合成（不联网）。合成不出来就如实说，不假装播报过。 */
+    __stopTtsAudio();
+    setVoiceStatus('broadcasting','🔊 正在播报（本机合成）...');
+    fetch('/api/tts',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({text:text})
+    }).then(function(r){return r.json();}).then(function(j){
+        if(!j.ok){throw new Error(j.error||'tts_failed');}
+        var a=new Audio(j.url);
+        __ttsAudio=a;
+        a.onended=function(){__ttsAudio=null;setVoiceStatus('idle','🎤 待机');};
+        a.onerror=function(){__ttsAudio=null;setVoiceStatus('error','🔇 播报音频播放失败（已识别成功，只是没声音）');};
+        return a.play();
+    }).catch(function(e){
+        setVoiceStatus('error','🔇 播报失败：'+e.message+'（识别结果仍在下方，可直接查看）');
+    });
 }
 var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 var recognition=null;
 var isRecording=false;
 var voiceTimeout=null;
+
+/* ══════════════════════════════════════════════════════════════════════
+ * 本机语音链路（2026-12-11 新增）—— 主控制台语音输入的主路
+ *
+ * 【为什么要加这一整段】
+ *   主控制台原来只有浏览器 SpeechRecognition 一条路。它**不是本地能力**：
+ *   Chromium 会把音频送到 Google 的在线语音服务。于是：
+ *     · 断网 / 服务不可达时，一定会失败；
+ *     · 更糟的是，服务不可达时抛的错误码是 **not-allowed**，不是 network。
+ *   于是页面提示「麦克风权限被拒」，用户反复查权限、换浏览器、换地址，
+ *   全都白费 —— 因为根因根本不在权限上。
+ *
+ *   项目里 week5/week6 早就有完全本地的链路（录音 → 本机 Vosk → 文本），
+ *   主控制台一直没接。这里接上：默认走本机 Vosk，失败才退回浏览器识别。
+ *
+ * 【红线】识别不出来就如实说识别不出来，绝不编造识别文本。
+ * ══════════════════════════════════════════════════════════════════════ */
+var ASR={
+    available:null,        /* null=未知, true/false=已探测 */
+    ctx:null, stream:null, node:null, buf:[], recording:false, rate:16000,
+    /* pending: getUserMedia 是异步的，点了按钮但还没拿到麦克风。
+     * 用户"轻轻点一下"时会先 mousedown 再立刻 mouseup，
+     * 那时 recording 还是 false，stopVoice 会把这次录音整个丢掉 ——
+     * 表现就是"点了没反应"。所以这里记一个 pending + stopAfterStart。 */
+    pending:false, stopAfterStart:false,
+    /* 探测一次就够。探测失败也不阻塞使用 —— 真到点按钮时还会再试。 */
+    probe:function(){
+        var self=this;
+        return fetch('/api/asr_status').then(function(r){return r.json();}).then(function(j){
+            self.available=!!j.local_asr_available;
+            self.detail=j;
+            return j;
+        }).catch(function(e){
+            self.available=false;
+            self.detail={error:String(e)};
+            return null;
+        });
+    },
+    encodeWav:function(samples,rate){
+        var buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf);
+        function w(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+        w(0,'RIFF');v.setUint32(4,36+samples.length*2,true);w(8,'WAVE');w(12,'fmt ');
+        v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+        v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+        w(36,'data');v.setUint32(40,samples.length*2,true);
+        for(var i=0;i<samples.length;i++){
+            var s=Math.max(-1,Math.min(1,samples[i]));
+            v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);
+        }
+        return new Blob([buf],{type:'audio/wav'});
+    },
+    merge:function(){
+        var n=0;this.buf.forEach(function(c){n+=c.length;});
+        var out=new Float32Array(n),o=0;
+        this.buf.forEach(function(c){out.set(c,o);o+=c.length;});
+        return out;
+    },
+    /* 任意采样率 → 16000Hz 线性插值。
+     * 蓝牙耳机 HFP 常见 8k、USB 声卡常见 44.1k/48k，
+     * 不转换就等于按错误速度喂识别器 —— 识别结果为空。 */
+    resample16k:function(samples,srcRate){
+        if(!srcRate||srcRate===16000)return samples;
+        var ratio=16000/srcRate;
+        var outLen=Math.max(1,Math.floor(samples.length*ratio));
+        var out=new Float32Array(outLen);
+        for(var i=0;i<outLen;i++){
+            var pos=i/ratio,i0=Math.floor(pos),i1=Math.min(i0+1,samples.length-1),frac=pos-i0;
+            out[i]=samples[i0]*(1-frac)+samples[i1]*frac;
+        }
+        return out;
+    },
+    release:function(){
+        try{
+            if(this.node)this.node.disconnect();
+            if(this.stream)this.stream.getTracks().forEach(function(t){t.stop();});
+            if(this.ctx)this.ctx.close();
+        }catch(e){}
+        this.node=null;this.stream=null;this.ctx=null;this.buf=[];this.recording=false;
+    },
+    /* 开始录音。失败时抛错，由调用方决定是退回浏览器识别还是报错。 */
+    start:function(){
+        var self=this;
+        if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){
+            return Promise.reject(new Error('浏览器不提供录音接口（需要安全上下文）'));
+        }
+        this.pending=true;this.stopAfterStart=false;
+        return navigator.mediaDevices.getUserMedia({
+            audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+        }).then(function(stream){
+            self.pending=false;
+            self.stream=stream;
+            var AC=window.AudioContext||window.webkitAudioContext;
+            /* 注意：sampleRate:16000 只是**请求值**，浏览器给的是设备真实采样率。
+             * 所以下面读 self.ctx.sampleRate 这个真实值，不能假定是 16000。 */
+            self.ctx=new AC({sampleRate:16000});
+            self.rate=self.ctx.sampleRate;
+            var src=self.ctx.createMediaStreamSource(stream);
+            self.node=self.ctx.createScriptProcessor(4096,1,1);
+            self.buf=[];self.recording=true;
+            self.node.onaudioprocess=function(ev){
+                if(!self.recording)return;
+                self.buf.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+            };
+            src.connect(self.node);self.node.connect(self.ctx.destination);
+            return self.rate;
+        }).catch(function(e){
+            self.pending=false;
+            throw e;
+        });
+    },
+    /* 停止录音并上传本机识别。resolve 出识别文本；识别不出来 resolve 空串。 */
+    stopAndRecognize:function(){
+        var self=this;
+        if(!this.recording)return Promise.resolve('');
+        this.recording=false;
+        var samples=this.merge();
+        var srcRate=this.rate||16000;
+        try{
+            if(this.node)this.node.disconnect();
+            if(this.stream)this.stream.getTracks().forEach(function(t){t.stop();});
+            if(this.ctx)this.ctx.close();
+        }catch(e){}
+        this.node=null;this.stream=null;this.ctx=null;
+        if(samples.length/srcRate<0.3){
+            return Promise.reject(new Error('录音太短（'+(samples.length/srcRate).toFixed(2)+'s），请按住多说一会儿'));
+        }
+        if(srcRate!==16000){samples=this.resample16k(samples,srcRate);}
+        window.__audioPath=(srcRate===16000?'pcm16k-local-asr':'pcm'+srcRate+'-resampled16k-local-asr');
+        return fetch('/api/asr',{
+            method:'POST',headers:{'Content-Type':'audio/wav'},
+            body:this.encodeWav(samples,16000)
+        }).then(function(r){return r.json();}).then(function(j){
+            window.__lastAsr=j;
+            if(!j.ok){
+                if(j.reason==='empty_text'||(!j.error&&!(j.text||'').trim()))return '';
+                throw new Error(j.error==='asr_unavailable'
+                    ? '本机识别服务不可用：'+(j.hint||j.detail||'')
+                    : '识别失败：'+(j.error||j.reason||'未知'));
+            }
+            return (j.text||'').trim();
+        });
+    }
+};
+/* 页面一加载就探测本机 ASR 是否就绪（不阻塞渲染） */
+ASR.probe();
 
 /* ─── Week 6: Cancel / Isolation / Timing ─── */
 var currentRequestId = null;
@@ -836,12 +1030,119 @@ var endOfSpeechTime = null;
 var firstFeedbackTime = null;
 var taskCompleteTime = null;
 function startVoice(){
-    if(!SpeechRecognition){setVoiceStatus('error','⚠️ 浏览器不支持语音识别，请改用文字输入');return;}
     if(isRecording)return;
+    /* 2026-12-11 改：**先走本机 Vosk，浏览器识别退为备路。**
+     *
+     * 上一版这里第一句就是「浏览器不支持语音识别就直接返回」，然后又加了一堆
+     * 权限排查提示 —— 但实测证明：即使在 127.0.0.1 这个安全上下文下，
+     * Chromium 的 SpeechRecognition 依然返回 not-allowed（它要连 Google 在线服务，
+     * 连不上就报这个词）。所以光换地址、光查权限是**修不好的**，
+     * 提示写得再清楚，用户也点不出声音来。
+     *
+     * 真正该做的是：用项目里已有的本机 Vosk 链路（不依赖外网）先把
+     * 语音识别跑通；只有它不可用时，才退回浏览器识别。
+     */
+    if(window.__stopTts){window.__stopTts();}
+    /* 本机 ASR 明确不可用（例如打开的是公网页）时，别让用户按下去才发现。
+     * 公网容器没有 Vosk 模型、也没有 SAPI，这条链路天然不通 ——
+     * 与其让用户以为是"自己麦克风坏了"，不如直接告诉他这一页不支持语音输入。 */
+    if(ASR.available===false){
+        setVoiceStatus('error',
+            '⚠️ 当前页面没有本机语音识别能力（本机 Vosk 不可用），语音输入无法工作。<br>'+
+            '原因：<code>'+(ASR.detail&&(ASR.detail.vosk_error||ASR.detail.note)||'未探测到 /api/asr_status')+'</code><br>'+
+            '请<b>改用下方文字输入</b>，或在本机运行服务后通过 '+
+            '<a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a> 打开（本机有 Vosk 模型）。');
+        return;
+    }
+    setVoiceStatus('recording','🔴 录音中… 松开结束（本机识别）');
+    stopVoice.__asrPath = true;
+    ASR.start().then(function(rate){
+        isRecording=true;
+        if(rate&&rate!==16000){
+            setVoiceStatus('recording','🔴 录音中… 松开结束（设备 '+rate+'Hz，自动转 16k）');
+        }
+        window.__voiceEngine='local-vosk';
+        /* 用户已经松手了（麦克风申请慢于按键时长）——立刻收尾，别让他空等 */
+        if(ASR.stopAfterStart){
+            ASR.stopAfterStart=false;
+            setTimeout(stopVoice,120);
+            return;
+        }
+        /* 兜底超时：超时自己收尾，别让用户卡在"录音中" */
+        voiceTimeout=setTimeout(function(){
+            if(isRecording){stopVoice();}
+        },15000);
+    }).catch(function(e){
+        isRecording=false;
+        stopVoice.__asrPath = false;
+        window.__voiceEngine='browser';
+        /* 本机录音起不来，分两种情况说清，别一律糊成"识别失败" */
+        if(!window.isSecureContext){
+            setVoiceStatus('error',
+                '⚠️ 当前地址 <b>'+location.host+'</b> 不是安全上下文，浏览器不允许录音。'+
+                '请改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a> 打开。'+
+                '（手机/其他电脑访问必须走 https，这是浏览器规定。）');
+            return;
+        }
+        if(!SpeechRecognition){
+            setVoiceStatus('error',
+                '⚠️ 本机识别不可用（'+e.message+'），浏览器也不支持语音识别。<br>'+
+                '请检查：<code>python -c "import vosk"</code> 是否可用、'+
+                '模型目录 <code>D:\\lesson\\models\\vosk-model-small-cn-0.22</code> 是否存在。<br>'+
+                '也可以直接改用下方文字输入。');
+            return;
+        }
+        /* 退回浏览器识别 */
+        setVoiceStatus('recording','🔴 本机录音不可用（'+e.message+'），改用浏览器识别…');
+        startBrowserVoice();
+    });
+}
+function stopVoice(){
+    /* 麦克风还在申请中就被松开了：记一下，等 start 的 then 里立刻收尾，
+     * 否则这次录音会被整个丢掉，用户看到的是"点了没反应"。 */
+    if(ASR.pending){ASR.stopAfterStart=true;return;}
+    if(!isRecording&&!ASR.recording)return;
+    if(voiceTimeout){clearTimeout(voiceTimeout);voiceTimeout=null;}
+    if(stopVoice.__asrPath===false){
+        /* 走的是浏览器识别 */
+        if(recognition&&isRecording){try{recognition.stop();}catch(e){}}
+        return;
+    }
+    isRecording=false;
+    setVoiceStatus('recognizing','🧠 识别中…（本机 Vosk，不联网）');
+    ASR.stopAndRecognize().then(function(text){
+        endOfSpeechTime = Date.now();
+        if(!text){
+            setVoiceStatus('error','🔇 没听清，请再说一次（本机 Vosk 未识别出文字）');
+            return;
+        }
+        setVoiceStatus('recognizing','📝 识别结果: "'+text+'"（本机 Vosk）');
+        var cancelWords = ['停止','别说了','取消','别讲了','闭嘴'];
+        for(var ci=0;ci<cancelWords.length;ci++){
+            if(text.indexOf(cancelWords[ci])>=0){
+                addChatMsg('🙋 '+text,'user');
+                cancelNlp();
+                return;
+            }
+        }
+        document.getElementById('nlp-input').value=text;
+        sendNlp();
+    }).catch(function(e){
+        /* 本机识别失败：如实报错，并且自动退回浏览器识别一次，而不是让用户自己猜 */
+        setVoiceStatus('error','⚠️ 本机识别失败：'+e.message+'（正在改用浏览器识别…）');
+        if(SpeechRecognition&&window.isSecureContext){
+            stopVoice.__asrPath=false;
+            setTimeout(function(){startBrowserVoice();},800);
+        }
+    });
+}
+/* 浏览器 SpeechRecognition 备路。保留原有的 not-allowed 说明。 */
+function startBrowserVoice(){
+    if(!SpeechRecognition){setVoiceStatus('error','⚠️ 浏览器不支持语音识别，请改用文字输入');return;}
     try{
         recognition=new SpeechRecognition();
         recognition.lang='zh-CN';recognition.interimResults=false;recognition.continuous=false;
-        recognition.onstart=function(){isRecording=true;setVoiceStatus('recording','🎤 录音中... 请说话');};
+        recognition.onstart=function(){isRecording=true;setVoiceStatus('recording','🎤 录音中... 请说话（浏览器识别）');};
         recognition.onresult=function(e){
             isRecording=false;
             var text=e.results[0][0].transcript;
@@ -865,7 +1166,21 @@ function startVoice(){
             if(voiceTimeout){clearTimeout(voiceTimeout);voiceTimeout=null;}
             if(e.error==='no-speech'){setVoiceStatus('error','🔇 未检测到声音，请重试或改用文字输入');}
             else if(e.error==='aborted'){setVoiceStatus('idle','🎤 待机');}
-            else{setVoiceStatus('error','😅 抱歉，未能识别您的语音 ('+e.error+')，请重试或改用文字输入');}
+            else if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+                /* 2026-12-11：这里必须说清一个容易被误解的事实 ——
+                 * Chromium 的 SpeechRecognition 不是本地能力，它要把音频送到
+                 * Google 的在线语音服务。连不上时抛的正是 not-allowed，
+                 * 看起来像"权限被拒"，实际是"服务不可达"。
+                 * 所以先让用户换回本机链路，而不是死磕权限。 */
+                setVoiceStatus('error',
+                    '🚫 浏览器语音服务不可用 (not-allowed)。<br>'+
+                    '注意：这个错误码不代表麦克风坏了 —— Chromium 的语音识别要把音频送到 Google 在线服务，'+
+                    '连不上时也报 not-allowed。<br>'+
+                    '<b>首选</b>：刷新页面后直接按麦克风，会走本机 Vosk（不联网）；<br>'+
+                    '若仍失败，再按顺序查：① 地址是否为 <b>localhost/127.0.0.1/https</b>；'+
+                    '② 地址栏麦克风图标是否被设成「阻止」；③ Windows 设置 → 隐私 → 麦克风是否允许。');
+            }
+            else{setVoiceStatus('error','😅 未能识别您的语音 ('+e.error+')，请重试或改用文字输入');}
         };
         recognition.onend=function(){
             isRecording=false;
@@ -883,11 +1198,6 @@ function startVoice(){
             }
         },10000);
     }catch(err){setVoiceStatus('error','⚠️ 语音启动失败: '+err.message);}
-}
-function stopVoice(){
-    if(recognition&&isRecording){
-        try{recognition.stop();}catch(e){}
-    }
 }
 function sendNlp(spoken){
     var input=document.getElementById('nlp-input');

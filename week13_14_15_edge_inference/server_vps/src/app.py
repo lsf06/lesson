@@ -908,6 +908,39 @@ def _llm_nlp_parse(text):
         return _local_nlp_parse(text)
 
 
+@app.route('/api/asr_status')
+def api_asr_status():
+    """语音能力自证。**公网版没有本机 Vosk，这里必须如实说不可用。**
+
+    2026-12-11 新增。为什么不在公网也装 Vosk：
+      · 公网容器每次发布都会重建，模型 50MB 带不上去；
+      · 平台是 Linux，服务器端也没有 Windows SAPI 可做 TTS 兜底。
+    所以公网页的语音输入仍然只能依赖浏览器 SpeechRecognition（要连 Google）。
+    与其让用户点了按钮看到含糊的错误，不如让页面一加载就知道「本机 ASR 不可用」，
+    直接提示「公网页不支持语音输入，请用文字输入或在本机打开」。
+    """
+    return jsonify({
+        'local_asr_available': False,
+        'vosk_installed': False,
+        'vosk_error': 'public deployment has no local ASR (by design)',
+        'model_dir': '',
+        'model_dir_exists': False,
+        'model_loaded': False,
+        'load_error': None,
+        'note': '公网版不提供本机 ASR：语音输入依赖浏览器 SpeechRecognition（需能访问 Google 语音服务）',
+    })
+
+
+@app.route('/api/tts', methods=['POST'])
+def api_tts():
+    """公网版没有 Windows SAPI，如实返回不可用，由前端退回浏览器 TTS。"""
+    return jsonify({
+        'ok': False,
+        'error': 'tts_unavailable',
+        'detail': '公网部署在 Linux 容器内，没有 Windows SAPI；请使用浏览器语音播报',
+    }), 503
+
+
 @app.route('/api/cancel_nlp', methods=['POST'])
 def cancel_nlp():
     """取消当前 NLP 任务。前端点击停止或语音说"取消"时调用。"""

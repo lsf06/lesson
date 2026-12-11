@@ -92,6 +92,11 @@ week5_voice_agent/server/static/audio/
 week5_voice_agent/server/static/tts/
 week6_voice_interaction/server/static/audio/
 week6_voice_interaction/server/static/tts/
+# 第13-15周：主控制台本机语音链路（2026-12-11 接上 Vosk ASR + SAPI TTS）
+# 录音 wav 和合成 wav 都是运行时生成物，每说一句话/播报一次就多一个文件，
+# 入库只会把仓库撑大且无法核验（内容随设备与语调变化），因此忽略。
+week13_14_15_edge_inference/server/static/audio/
+week13_14_15_edge_inference/server/static/tts/
 # 第16周：测试记录数据（真实测试由本人现场录入）
 week16_usability_test/data/
 # 运行时日志
