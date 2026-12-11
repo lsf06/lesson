@@ -112,3 +112,12 @@ week13_14_15_edge_inference/server_vps/data/
 
 # 2026-12-11: 自动启动器运行时日志，不入库
 _autostart.log
+
+# 2026-12-12：公网本地 ASR 相关
+# 下载并解包的 Linux 版 Vosk 轮子（26MB .so），只是中转物料，不随仓库走；
+# 重新获取方式：pip download vosk --platform manylinux2014_x86_64 --only-binary=:all: --no-deps
+_vosk_linux/
+# 测试用的合成语音与临时校验文件（可随时用 tools/capture_check/make_fake_audio.py 重生成）
+_fake_zh*.wav
+_s.js
+_syn.js

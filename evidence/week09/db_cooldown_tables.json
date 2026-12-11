@@ -2,7 +2,7 @@
   "db": "week9",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-11T12:42:07",
+  "at": "2026-12-11T13:21:16",
   "sql": "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%cooldown%'",
   "rows": [],
   "row_count": 0

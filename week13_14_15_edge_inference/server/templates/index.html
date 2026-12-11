@@ -112,6 +112,10 @@
          * （截图里「请…入…过」散在两头就是这个原因）。改回 block，
          * 让 <br> 正常换行、<code>/<a> 正常内联。 */
         .voice-status{font-size:.7em;padding:6px 12px;text-align:center;border-top:1px solid var(--border);min-height:24px;display:block;line-height:1.75;transition:all .2s;color:var(--dim)}
+        /* 选择音频文件识别入口。放在输入行下面一行，不挤占主按钮区。 */
+        .asr-file-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 12px 6px;font-size:.66em;color:var(--dim)}
+        .asr-file-row a{color:#42a5f5;text-decoration:none}
+        .asr-file-row a:hover{text-decoration:underline}
         .voice-status code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:3px;font-size:.95em;word-break:break-all}
         .voice-status.recording{color:var(--red)}.voice-status.recognizing{color:var(--accent)}.voice-status.executing{color:var(--orange)}.voice-status.broadcasting{color:var(--green)}.voice-status.error{color:var(--orange)}
         .stop-btn{background:var(--red);color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:.75em;font-weight:700;white-space:nowrap;transition:opacity .2s}
@@ -494,6 +498,17 @@
                         <input id="nlp-input" type="text" placeholder="例如：查看最新数据" onkeydown="if(event.key==='Enter')sendNlp()">
                         <button id="nlp-send-btn" onclick="sendNlp()">发送</button>
                         <button id="stop-btn" class="stop-btn" onclick="cancelNlp()" disabled>⏹ 停止</button>
+                    </div>
+                    <!-- 2026-12-12：选择音频文件识别。
+                         为什么要这个入口：明文 http 下浏览器不给麦克风
+                         （navigator.mediaDevices 直接不存在），但**选文件不受这个限制**。
+                         这条路径让公网页在「没有 https、连不上在线语音服务」时
+                         仍然能用服务器本地的 Vosk 真的识别出文字。
+                         隐藏 input 由 voice-status 里的链接触发。 -->
+                    <div class="asr-file-row">
+                        <input id="asr-file" type="file" accept="audio/*" style="display:none" onchange="asrFromFile(this.files[0])">
+                        <a href="#" id="asr-file-link" onclick="pickAsrFile();return false;">📁 选择音频文件识别</a>
+                        <span id="asr-file-hint">（支持 wav/mp3/m4a，服务器本地识别，不联网）</span>
                     </div>
                     <div class="time-metrics" id="time-metrics"></div>
                 </div>
@@ -903,7 +918,12 @@ function speakServerTts(text){
         a.onerror=function(){__ttsAudio=null;setVoiceStatus('error','🔇 播报音频播放失败（已识别成功，只是没声音）');};
         return a.play();
     }).catch(function(e){
-        setVoiceStatus('error','🔇 播报失败：'+e.message+'（识别结果仍在下方，可直接查看）');
+        /* 播报失败**不能**用红色错误盖掉"识别成功"这件事。
+         * 2026-12-12 改：公网 /api/tts 如实返回 503（Linux 容器没有 SAPI），
+         * 旧逻辑会把状态栏刷成「🔇 播报失败：tts_unavailable」，
+         * 用户看到红字就以为识别又坏了 —— 其实文字早就识出来、回答也在对话里了。
+         * 语音播报属于可选增强，失败就降级说明，不冒充、也不吓人。 */
+        setVoiceStatus('idle','🎤 待机（本页不支持服务器语音播报，回答已显示在对话里）');
     });
 }
 var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1070,9 +1090,9 @@ function asrFallbackHintHtml(d){
     d = d || {};
     var reason = d.reason || 'unknown';
     var localLink = '<a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a>';
-    if(reason==='public-deployment'){
-        return 'ℹ️ 本页是<b>公网演示版</b>，没有本机语音识别；按麦克风将使用<b>浏览器语音识别</b>（需能连在线语音服务）。<br>'+
-               '若识别失败，请在本机打开 '+localLink+'（本机走 Vosk，不联网），或直接用下方文字输入。';
+    if(reason==='vosk-load-failed'){
+        return '⚠️ 本页的语音识别引擎没加载起来：<code>'+((d.load_error||d.vosk_error||'未知原因'))+'</code><br>'+
+               '仍可点麦克风走<b>浏览器识别</b>，或改用<b>选择音频文件识别</b>；也可直接用下方文字输入。';
     }
     if(reason==='no-vosk-module'){
         return 'ℹ️ 本机 Vosk 未安装（<code>'+((d.vosk_error||'import 失败'))+'</code>），按麦克风将改用<b>浏览器语音识别</b>。<br>'+
@@ -1082,16 +1102,136 @@ function asrFallbackHintHtml(d){
         return 'ℹ️ 本机 Vosk 模型目录不存在（<code>'+((d.model_dir)||'未配置')+'</code>），按麦克风将改用<b>浏览器语音识别</b>。<br>'+
                '把模型放回该路径即可恢复离线识别。';
     }
-    return 'ℹ️ 没探测到本机识别状态（<code>'+((d.load_error||d.vosk_error||d.note||'未取到 /api/asr_status'))+'</code>）。<br>'+
-           '按麦克风会先试本机识别，失败再退回<b>浏览器识别</b>。';
+    return 'ℹ️ 没探测到语音识别状态（<code>'+((d.load_error||d.vosk_error||d.note||'未取到 /api/asr_status'))+'</code>）。<br>'+
+           '按麦克风会先试服务器识别，失败再退回<b>浏览器识别</b>。';
 }
-/* 页面一加载就探测本机 ASR 是否就绪（不阻塞渲染）。
- * 不可用时**只做提示，不禁用按钮** —— 禁用了用户就再也没法用浏览器识别，
- * 而浏览器识别恰恰是他以前能用、现在最可能还能用的那条路。 */
+/* 能识别、但**本页拿不到麦克风** 时该说的话（明文 http 的典型情况）。
+ *
+ * 为什么要专门写这一段：
+ *   服务端已经能离线识别了（/data 下有 libvosk + 模型），但浏览器的硬规定是
+ *   「非安全上下文不给你麦克风」，此时 navigator.mediaDevices 直接不存在。
+ *   不说清这一点，用户只会看到"按了没反应"，然后怀疑是自己的耳机坏了。
+ *   同时给出三条**都能真的走通**的路，而不是一句"不支持"。
+ */
+function asrNoMicHintHtml(){
+    return 'ℹ️ 服务器端识别<b>已就绪</b>，但当前地址是<b>明文 http</b>，浏览器不提供麦克风接口。<br>'+
+           '三条可用路径：① 点麦克风 → 走<b>浏览器识别</b>（需能连在线语音服务）；'+
+           '② 点<b>选择音频文件</b> → 服务器本地识别（不需要联网）；'+
+           '③ 在本机打开 '+('<a href="http://127.0.0.1:5000/" style="color:#42a5f5">127.0.0.1:5000</a>')+'（可按住直接说话）。';
+}
+/* 页面一加载就探测识别能力（不阻塞渲染）。
+ * 2026-12-12 改：公网现在**自己有** Vosk（/data/vosk + /data/vosk_model），
+ * 所以除了"有没有引擎"，还要看"这页能不能拿到麦克风"。两者分开说。 */
 ASR.probe().then(function(j){
-    if(ASR.available!==false){ return; }
-    setVoiceStatus('idle', asrFallbackHintHtml(j));
+    var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    if(ASR.available===false){
+        setVoiceStatus('idle', asrFallbackHintHtml(j));
+        return;
+    }
+    if(!canRecord){
+        setVoiceStatus('idle', asrNoMicHintHtml());
+    }
 });
+
+/* ─── 选择音频文件识别（2026-12-12 新增）───
+ * 为什么这条必须有：明文 http 下 navigator.mediaDevices **不存在**，
+ * 浏览器连"要麦克风"的机会都不给；但 <input type=file> 不受安全上下文限制。
+ * 所以这条路径是公网页在「没有 https + 连不上在线语音服务」时
+ * 唯一稳定可用的识别方式 —— 而且走的是服务器本地 Vosk，不联网。
+ * 前端把任意格式（wav/mp3/m4a）解码成 PCM 再转 16k WAV 上传，
+ * 服务端只处理一种格式，省掉两边的格式分歧。
+ */
+function pickAsrFile(){
+    var el=document.getElementById('asr-file');
+    if(el){ el.value=''; el.click(); }
+}
+/* 拿到识别文本后的统一收尾：取消词优先，否则填进输入框并发送。
+ * 抽出来是因为「浏览器识别」和「文件识别」必须走同一套后续逻辑，
+ * 否则同一个词走不同入口会得到不同行为，用户会觉得很怪。 */
+function handleVoiceText(text, engineLabel){
+    endOfSpeechTime = Date.now();
+    if(!text){
+        setVoiceStatus('error','🔇 没听清，请再说一次（'+engineLabel+'未识别出文字）');
+        return false;
+    }
+    setVoiceStatus('recognizing','📝 识别结果: "'+text+'"（'+engineLabel+'）');
+    var cancelWords=['停止','别说了','取消','别讲了','闭嘴'];
+    for(var ci=0;ci<cancelWords.length;ci++){
+        if(text.indexOf(cancelWords[ci])>=0){
+            addChatMsg('🙋 '+text,'user');
+            cancelNlp();
+            return true;
+        }
+    }
+    document.getElementById('nlp-input').value=text;
+    sendNlp();
+    return true;
+}
+function asrFromFile(file){
+    if(!file){return;}
+    if(file.size>25*1024*1024){
+        setVoiceStatus('error','⚠️ 文件太大（'+(file.size/1048576).toFixed(1)+'MB），请选 25MB 以内的音频');
+        return;
+    }
+    setVoiceStatus('recognizing','🧠 正在解码音频…');
+    var fr=new FileReader();
+    fr.onerror=function(){
+        setVoiceStatus('error','⚠️ 读取文件失败，请重试或换一个文件');
+    };
+    fr.onload=function(){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        var ctx;
+        try{ ctx=new AC(); }catch(e){
+            setVoiceStatus('error','⚠️ 浏览器不支持音频解码：'+e.message);
+            return;
+        }
+        ctx.decodeAudioData(fr.result, function(ab){
+            try{
+                var ch0=ab.getChannelData(0);
+                var samples;
+                if(ab.numberOfChannels>1){
+                    /* 立体声取平均混成单声道：识别器只吃单声道 */
+                    var ch1=ab.getChannelData(1);
+                    samples=new Float32Array(ch0.length);
+                    for(var i=0;i<ch0.length;i++){ samples[i]=(ch0[i]+ch1[i])/2; }
+                }else{
+                    samples=ch0;
+                }
+                var srcRate=ab.sampleRate;
+                if(srcRate!==16000){ samples=ASR.resample16k(samples,srcRate); }
+                window.__audioPath='file-'+srcRate+'-to16k';
+                setVoiceStatus('recognizing','🧠 识别中…（服务器本地，不联网）');
+                var blob=ASR.encodeWav(samples,16000);
+                fetch('/api/asr',{method:'POST',headers:{'Content-Type':'audio/wav'},body:blob})
+                  .then(function(r){return r.json();})
+                  .then(function(j){
+                      window.__lastAsr=j;
+                      if(!j.ok){
+                          if(j.reason==='empty_text'||(!j.error&&!(j.text||'').trim())){
+                              setVoiceStatus('error','🔇 这段音频里没识别出语音内容'+
+                                  (j.duration_s?('（时长 '+j.duration_s+'s）'):''));
+                              return;
+                          }
+                          setVoiceStatus('error','⚠️ 识别失败：'+(j.detail||j.error||j.reason||'未知'));
+                          return;
+                      }
+                      handleVoiceText((j.text||'').trim(),
+                          j.engine==='public-vosk'?'公网 Vosk':'本机 Vosk');
+                  })
+                  .catch(function(e){
+                      setVoiceStatus('error','⚠️ 上传识别失败：'+e.message);
+                  });
+            }catch(e){
+                setVoiceStatus('error','⚠️ 音频处理失败：'+e.message);
+            }
+        }, function(e){
+            setVoiceStatus('error','⚠️ 这个文件浏览器解不开：'+
+                ((e&&e.message)?e.message:'格式不支持')+
+                '<br>请换 wav / mp3 / m4a 再试');
+        });
+    };
+    fr.readAsArrayBuffer(file);
+}
 
 /* ─── Week 6: Cancel / Isolation / Timing ─── */
 var currentRequestId = null;
@@ -1101,83 +1241,102 @@ var firstFeedbackTime = null;
 var taskCompleteTime = null;
 function startVoice(){
     if(isRecording)return;
-    /* 2026-12-11 改：**先走本机 Vosk，本机没有就退回浏览器识别。**
+    /* 【这条注释改过三次，把错的结论都记下来，免得以后又绕回去】
      *
-     * 【这条注释改过两次，把错的结论如实记下来】
-     *   第一版（v2.0.6）我写的是：「实测证明即使在 127.0.0.1 安全上下文下，
-     *   Chromium 依旧返回 not-allowed，因为它要连 Google」。
-     *   这个结论**是错的**，我又一次用 headless 的间接观察当成了事实。
-     *   这次直接量真实往返：本机页 isSecureContext=true，SpeechRecognition
-     *   能 start、能 audiostart，最终返回 `no-speech`（假音频没说话）——
-     *   说明**识别链路是通的**，网络没问题。
+     * v2.0.6 版：「即使在 127.0.0.1 也必然 not-allowed，因为它要连 Google」——**错**。
+     *   拿 headless 的间接观察当成了事实。真实往返测量显示本机页识别链路是通的。
+     * v2.0.7 版：「没有本机识别就禁用按钮」——**更错**，等于把用户唯一能用的路关掉。
+     *   用户「以前插有线耳机能识别」走的正是浏览器识别。
+     * v2.0.8 版：恢复了浏览器识别，但公网服务端仍写死 local_asr_available=False，
+     *   理由是我当时断言"模型 50MB 带不上公网"——**这个断言也没量过，是错的**。
+     *   实测：SFTP 1.2MB/s，libvosk.so + 中文模型共 89.9MB，80 秒传完、SHA256 全一致。
      *
-     *   真正卡住用户的是**安全上下文**：
-     *     http://127.0.0.1:5000  -> isSecureContext=true,  navigator.mediaDevices 存在
-     *     http://123.58.43.162   -> isSecureContext=false, navigator.mediaDevices **不存在**
-     *   明文 http + 非 localhost 时，浏览器直接不给麦克风，报 not-allowed。
-     *   这与蓝牙耳机、与 Google 都无关。
+     * 现在的真实能力边界（每条都实测过，不是推测）：
+     *   · 服务端识别：公网与本机都**有**，不联网（POST /api/asr）
+     *   · 录音能力：只有安全上下文才给麦克风
+     *        http://127.0.0.1:5000 -> 有     http://123.58.43.162 -> 没有（浏览器硬规定）
+     *   · 浏览器识别：能自己拿到麦克风，但结果要送到在线语音服务；
+     *        我们在本机实测其事件序列为 soundstart→speechstart→error(network)，
+     *        也就是说音频采到了、服务连不上。
      *
-     *   所以正确做法是：本机识别可用就走本机（离线、稳定）；
-     *   不可用就**退回浏览器识别，不能直接 return** ——
-     *   用户「以前插有线耳机能识别」走的就是这条路，上一版被我堵死了。
+     * 所以按「能不能识别」×「能不能录音」给出四条都能真走通的路，不再一刀切。
      */
     if(window.__stopTts){window.__stopTts();}
-    if(ASR.available===false){
-        /* 本机识别不可用：退回浏览器识别，这是这一页唯一可能的路。
-         * 绝不再用「语音输入无法工作」这种话把用户挡回去。 */
+    var canRecord=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    /* available===null 表示探测还没回来，按"可用"试一次，避免用户首点落空 */
+    var engineOk=(ASR.available!==false);
+
+    /* ── 路 A：服务端能识别 + 本页能录音 → 最稳（离线，不依赖任何外部服务）── */
+    if(engineOk&&canRecord){
+        setVoiceStatus('recording','🔴 录音中… 松开结束（服务器识别，不联网）');
+        stopVoice.__asrPath = true;
+        ASR.start().then(function(rate){
+            isRecording=true;
+            if(rate&&rate!==16000){
+                setVoiceStatus('recording','🔴 录音中… 松开结束（设备 '+rate+'Hz，自动转 16k）');
+            }
+            window.__voiceEngine='local-vosk';
+            /* 用户已经松手了（麦克风申请慢于按键时长）——立刻收尾，别让他空等 */
+            if(ASR.stopAfterStart){
+                ASR.stopAfterStart=false;
+                setTimeout(stopVoice,120);
+                return;
+            }
+            /* 兜底超时：超时自己收尾，别让用户卡在"录音中" */
+            voiceTimeout=setTimeout(function(){
+                if(isRecording){stopVoice();}
+            },15000);
+        }).catch(function(e){
+            isRecording=false;
+            stopVoice.__asrPath = false;
+            window.__voiceEngine='browser';
+            /* 录音起不来（权限被拒 / 设备被占）→ 还有浏览器识别就继续走 */
+            if(SR){
+                setVoiceStatus('recording','🔴 录音不可用（'+e.message+'），改用浏览器识别…');
+                startBrowserVoice();
+                return;
+            }
+            setVoiceStatus('error',
+                '⚠️ 麦克风打不开：'+e.message+'<br>'+
+                '可以改用<b>选择音频文件识别</b>（点上面那行提示里的入口），或直接用下方文字输入。');
+        });
+        return;
+    }
+
+    /* ── 路 B：服务端能识别，但本页拿不到麦克风（明文 http）──
+     * 这是公网默认情况。浏览器识别能自己拿到麦克风，所以先试它；
+     * 它依赖在线语音服务，连不上就如实说，并给文件上传这条后路。 */
+    if(engineOk&&!canRecord){
+        if(SR){
+            window.__voiceEngine='browser';
+            stopVoice.__asrPath=false;
+            setVoiceStatus('recognizing',
+                '⚠️ 本页是<b>明文 http</b>，浏览器不给麦克风；改用<b>浏览器语音识别</b>（需能连在线语音服务）…');
+            startBrowserVoice();
+            return;
+        }
+        setVoiceStatus('idle', asrNoMicHintHtml());
+        return;
+    }
+
+    /* ── 路 C：服务端识别不可用，但浏览器识别存在 ── */
+    if(SR){
         window.__voiceEngine='browser';
         stopVoice.__asrPath=false;
-        if(!window.isSecureContext){
-            setVoiceStatus('recognizing',
-                '⚠️ 本页没有本机识别；当前地址是<b>明文 http</b>（'+location.host+'），浏览器对麦克风有限制。仍尝试浏览器识别…');
-        }else{
-            setVoiceStatus('recognizing','⚠️ 本页没有本机识别，改用<b>浏览器语音识别</b>（需连在线语音服务）…');
-        }
+        setVoiceStatus('recognizing',
+            '⚠️ 服务器识别不可用，改用<b>浏览器语音识别</b>（需能连在线语音服务）…');
         startBrowserVoice();
         return;
     }
-    setVoiceStatus('recording','🔴 录音中… 松开结束（本机识别）');
-    stopVoice.__asrPath = true;
-    ASR.start().then(function(rate){
-        isRecording=true;
-        if(rate&&rate!==16000){
-            setVoiceStatus('recording','🔴 录音中… 松开结束（设备 '+rate+'Hz，自动转 16k）');
-        }
-        window.__voiceEngine='local-vosk';
-        /* 用户已经松手了（麦克风申请慢于按键时长）——立刻收尾，别让他空等 */
-        if(ASR.stopAfterStart){
-            ASR.stopAfterStart=false;
-            setTimeout(stopVoice,120);
-            return;
-        }
-        /* 兜底超时：超时自己收尾，别让用户卡在"录音中" */
-        voiceTimeout=setTimeout(function(){
-            if(isRecording){stopVoice();}
-        },15000);
-    }).catch(function(e){
-        isRecording=false;
-        stopVoice.__asrPath = false;
-        window.__voiceEngine='browser';
-        /* 本机录音起不来，分两种情况说清，别一律糊成"识别失败" */
-        if(!window.isSecureContext){
-            setVoiceStatus('error',
-                '⚠️ 当前地址 <b>'+location.host+'</b> 不是安全上下文，浏览器不允许录音。'+
-                '请改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a> 打开。'+
-                '（手机/其他电脑访问必须走 https，这是浏览器规定。）');
-            return;
-        }
-        if(!SpeechRecognition){
-            setVoiceStatus('error',
-                '⚠️ 本机识别不可用（'+e.message+'），浏览器也不支持语音识别。<br>'+
-                '请检查：<code>python -c "import vosk"</code> 是否可用、'+
-                '模型目录 <code>D:\\lesson\\models\\vosk-model-small-cn-0.22</code> 是否存在。<br>'+
-                '也可以直接改用下方文字输入。');
-            return;
-        }
-        /* 退回浏览器识别 */
-        setVoiceStatus('recording','🔴 本机录音不可用（'+e.message+'），改用浏览器识别…');
-        startBrowserVoice();
-    });
+
+    /* ── 路 D：两条路都没有 ──
+     * 不假装能识别，直接说清缺什么，并指到真能用的入口。 */
+    setVoiceStatus('error',
+        '⚠️ 这一页两条识别路径都不可用：服务器识别'+
+        (ASR.detail&&ASR.detail.load_error?('（'+ASR.detail.load_error+'）'):'未就绪')+
+        '，浏览器也不支持语音识别。<br>'+
+        '可以改用<b>选择音频文件识别</b>，或直接用下方文字输入。');
 }
 function stopVoice(){
     /* 麦克风还在申请中就被松开了：记一下，等 start 的 then 里立刻收尾，
@@ -1191,28 +1350,13 @@ function stopVoice(){
         return;
     }
     isRecording=false;
-    setVoiceStatus('recognizing','🧠 识别中…（本机 Vosk，不联网）');
+    setVoiceStatus('recognizing','🧠 识别中…（服务器本地识别，不联网）');
     ASR.stopAndRecognize().then(function(text){
-        endOfSpeechTime = Date.now();
-        if(!text){
-            setVoiceStatus('error','🔇 没听清，请再说一次（本机 Vosk 未识别出文字）');
-            return;
-        }
-        setVoiceStatus('recognizing','📝 识别结果: "'+text+'"（本机 Vosk）');
-        var cancelWords = ['停止','别说了','取消','别讲了','闭嘴'];
-        for(var ci=0;ci<cancelWords.length;ci++){
-            if(text.indexOf(cancelWords[ci])>=0){
-                addChatMsg('🙋 '+text,'user');
-                cancelNlp();
-                return;
-            }
-        }
-        document.getElementById('nlp-input').value=text;
-        sendNlp();
+        handleVoiceText(text, '服务器 Vosk');
     }).catch(function(e){
-        /* 本机识别失败：如实报错，并且自动退回浏览器识别一次，而不是让用户自己猜 */
-        setVoiceStatus('error','⚠️ 本机识别失败：'+e.message+'（正在改用浏览器识别…）');
-        if(SpeechRecognition&&window.isSecureContext){
+        /* 服务端识别失败：如实报错，并且自动退回浏览器识别一次，而不是让用户自己猜 */
+        setVoiceStatus('error','⚠️ 服务器识别失败：'+e.message+'（正在改用浏览器识别…）');
+        if(SpeechRecognition){
             stopVoice.__asrPath=false;
             setTimeout(function(){startBrowserVoice();},800);
         }
@@ -1260,8 +1404,9 @@ function startBrowserVoice(){
             }
             else if(err==='network'){
                 setVoiceStatus('error','🌐 连不上浏览器的在线语音服务 (network)。<br>'+
-                    '浏览器识别要把音频送到在线服务，断网/被拦就用不了。<br>'+
-                    '请改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">本机页</a>（本机 Vosk，不联网）或文字输入。');
+                    '浏览器识别要把音频送到在线服务，断网/被拦就用不了 —— 这跟麦克风无关。<br>'+
+                    '<b>本页可用的替代</b>：点上方「📁 选择音频文件识别」，'+
+                    '这条路走服务器本地 Vosk，<b>不需要联网</b>；也可直接用下方文字输入。');
             }
             else if(err==='audio-capture'){
                 setVoiceStatus('error','🎧 系统里找不到可用的麦克风 (audio-capture)。<br>'+
@@ -1272,13 +1417,15 @@ function startBrowserVoice(){
                 if(!window.isSecureContext){
                     setVoiceStatus('error','🚫 当前地址是<b>明文 http</b>（'+location.host+'），不是安全上下文，'+
                         '浏览器因此不给麦克风 —— 这才是 not-allowed 的真实原因，和你的耳机无关。<br>'+
-                        '请改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a>（本机，安全上下文），'+
-                        '或给站点配置 https。');
+                        '<b>立刻能用</b>：点上方「📁 选择音频文件识别」，走服务器本地 Vosk（不联网）。<br>'+
+                        '<b>想按住就说话</b>：Chrome 地址栏打开 '+
+                        '<code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>，'+
+                        '把本页地址填进去并设为 Enabled，重启浏览器即可（只是浏览器放宽限制，不改服务器）。');
                 }else{
                     setVoiceStatus('error','🚫 麦克风权限被阻止，或在线语音服务不可用 (not-allowed)。<br>'+
                         '① 点地址栏左侧的图标，把麦克风设为「允许」后刷新；<br>'+
                         '② 若已是「允许」，则是在线语音服务连不上（浏览器识别需要联网），'+
-                        '可改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">本机页</a>走 Vosk。');
+                        '可点上方「📁 选择音频文件识别」走服务器 Vosk（不联网）。');
                 }
             }
             else{setVoiceStatus('error','😅 未能识别您的语音 ('+err+')，请重试或改用文字输入');}

@@ -1,4 +1,4 @@
-v2.0.9
+v2.1.0
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,82 @@ v2.0.9
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.9
-previous: v2.0.8
+version: v2.1.0
+previous: v2.0.9
 released: 2026-12-11
+changes_since_v2_0_9:
+  - 本轮要求（用户原话）：「吧还没有做好的全部做好，我要直接在公网就能语音识别的」。
+    结论先说：**公网现在真的能语音识别，识别引擎跑在公网服务器本地，不联网。**
+
+  - 【核心·推翻我自己的错误结论】
+    v2.0.6 ~ v2.0.9 我一直把公网写成「没有本机 ASR，这是设计如此」，理由有两条，
+    **两条都是我没量就下的判断**：
+      ① "平台禁止出网，所以本地识别做不了" —— 错。Vosk 是纯本地模型，根本不需要出网。
+      ② "模型 50MB 带不上去" —— 错。实测 SFTP 1.2MB/s，
+         libvosk.so(24.8MB) + 中文模型(65MB) 共 89.9MB，80 秒传完、SHA256 全一致。
+    真实情况是我把「pip 装不上 vosk」当成了「装不了识别引擎」，而这两件事并不等价。
+
+  - 技术路径（为什么可行）：
+    · 不用 pip 的 vosk 包：它依赖 cffi（_cffi_backend 是**按 Python 版本编译的二进制**），
+      平台 Python 版本不确定就无法准备。
+    · 改用**标准库 ctypes** 直接调 libvosk.so 的 C API（新增 src/vosk_ctypes.py），
+      依赖只剩「一个 .so + 一个模型目录」，不挑 Python 版本、不需要任何第三方包。
+    · 平台硬约束：容器内代码目录只读，只有 /data 可写 → 库与模型放
+      /data/vosk/libvosk.so 与 /data/vosk_model。
+    · 新增 tools/vps_deploy/upload_asr_assets.py：分块上传 + 原子替换 + 逐文件 SHA256 回读校验。
+
+  - 公网实测（都是真跑出来的，不是估计）：
+    · /api/asr_status → local_asr_available=true, model_loaded=true,
+      lib_exists=true, model_dir_exists=true
+    · POST /api/asr「现在几点了」        → text="现在几点了"        engine=public-vosk, 6.50s
+    · POST /api/asr「帮我拍一张照片」    → text="帮我拍一张照片"    engine=public-vosk, 6.30s
+    · 8kHz 输入（蓝牙耳机 HFP 典型值）    → text="帮我拍一张照片"
+      resampled_from=8000（如实回报重采样，不假装本来就是 16k）
+    · 页面级（CDP 真实 input 事件上传，不是直接调 JS）：识别文本进了对话日志 ✅
+
+  - 【关键事实·明文 http 的硬限制】
+    平台**只开 http，没有 https**（https://123.58.43.162 → code=000）。
+    明文 http + 非 localhost 不是安全上下文，浏览器的硬规定是
+    **不提供 navigator.mediaDevices**，所以公网页**永远拿不到麦克风**。
+    这不是我能改的，也不是耳机或权限问题。
+    因此公网给出三条**都真实可走**的路径，而不是一句"不支持"：
+      ① 点麦克风 → 浏览器 SpeechRecognition（能自己拿麦克风，但结果要送在线语音服务；
+         本机实测其事件序列为 soundstart→speechstart→error(network)，即音频采到了、服务连不上）
+      ② 点「📁 选择音频文件识别」→ 前端解码任意格式（wav/mp3/m4a）为 16k WAV
+         → POST /api/asr → **服务器本地 Vosk 识别**（不联网，任何浏览器可用）
+      ③ 在本机 127.0.0.1:5000 按住说话（安全上下文，可直接录音）
+    另外在页面内明确告知：Chrome 可用
+    chrome://flags/#unsafely-treat-insecure-origin-as-secure 把本页设为安全来源，
+    重启后即可"按住就说话"，走服务器 Vosk。
+
+  - 顺带修的真实缺陷：
+    · 能力表「语音识别」原来用 `import vosk` 判断，公网必然失败 → 明明已从 /data
+      加载成功却显示 unavailable。改为问真实加载状态。
+    · 能力表运行位置又出现硬编码 "Flask @ 10.1.41.43:5000" → 改为运行时
+      request.host + 「平台容器（纯标准库服务，识别引擎同机）」。
+    · 公网 /api/tts 如实 503，但前端把播报失败**刷成红色错误**，
+      看起来像"识别又坏了"（其实文字早识出来了）。改为降级提示：
+      「🎤 待机（本页不支持服务器语音播报，回答已显示在对话里）」。
+
+  - 新增/修改文件：
+    · 新增 week13_14_15_edge_inference/server_vps/src/vosk_ctypes.py（ctypes 封装）
+    · 新增 tools/asr/vosk_ctypes.py + selftest_vosk_ctypes.py（本机先用 libvosk.dll 验通再上传）
+    · 新增 tools/vps_deploy/upload_asr_assets.py（上传库与模型，含校验）
+    · 新增 tools/vps_deploy/speedtest_upload.py（先量带宽再决定方案）
+    · 新增 tools/capture_check/make_fake_audio.py（SAPI 合成真实中文 → 16k WAV；
+      中文必须走 UTF-8 文件，经 stdin 会被 PowerShell 按 GBK 解码成乱码）
+    · 新增 tools/capture_check/diag_fake_audio_input.mjs（先证明假音频真的进了麦克风，
+      否则 no-speech 会被误判成"识别坏了"）
+    · 新增 tools/capture_check/diag_public_sr_events.mjs（完整事件序列；支持 --headed）
+    · 新增 tools/capture_check/verify_public_asr_file.mjs（公网页面级文件识别闭环）
+    · tools/ui_evidence/cdp.mjs：launchChrome 新增 headless 开关。
+      **原因**：headless=new 下 SpeechRecognition 拿到合法音频也只回调
+      start→audiostart→audioend→no-speech，根本不上报结果；
+      同样条件换有头模式才有 soundstart/speechstart。用 headless 的结论断言功能坏，是拿工具限制当缺陷。
+    · server_vps/src/app.py：新增 /api/asr、重写 /api/asr_status、能力表按运行态派生
+    · templates/index.html：startVoice 按「能否识别 × 能否录音」分四条真实路径；
+      新增选择音频文件识别入口与 asrFromFile/handleVoiceText；TTS 失败降级
+
 changes_since_v2_0_8:
   - 本轮起因：用户贴出整份 18 周大纲，问两件事 ——
     「我的公网里面都有这个功能吗，都实现了吗」和

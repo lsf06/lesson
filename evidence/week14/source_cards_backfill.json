@@ -3,49 +3,49 @@
     "name": "📷 摄像头",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "3分9秒前 [已过期]",
-    "text": "📷 摄像头 🟡 过期 📊 值: bytes=7750 filename=capture_20261211_123409.jpg ⏱ 3分9秒前 [已过期] 来源: ESP32-S3-EYE OV2640 @ COM4"
+    "age": "42分39秒前 [已过期]",
+    "text": "📷 摄像头 🟡 过期 📊 值: bytes=7750 filename=capture_20261211_123409.jpg ⏱ 42分39秒前 [已过期] 来源: ESP32-S3-EYE OV2640 @ COM4"
   },
   {
     "name": "❓ device_cache",
     "badge": "✅ 正常",
     "delay": "",
-    "age": "1秒前",
-    "text": "❓ device_cache ✅ 正常 📊 值: capacity=90 count=0 device_id=group01_esp32s3eye drops=384 full=false ⏱ 1秒前 ✅ 已接收（实时） 来源: --"
+    "age": "刚刚",
+    "text": "❓ device_cache ✅ 正常 📊 值: capacity=90 count=0 device_id=group01_esp32s3eye drops=422 full=false ⏱ 刚刚 ✅ 已接收（实时） 来源: --"
   },
   {
     "name": "🧮 设备端加速度规则推理",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "7分53秒前 [已过期]",
-    "text": "🧮 设备端加速度规则推理 🟡 过期 📊 值: computed_at=2026-12-11 12:29:25 label=moving source=device ⏱ 7分53秒前 [已过期] 来源: ESP32-S3-EYE @ COM4"
+    "age": "24分32秒前 [已过期]",
+    "text": "🧮 设备端加速度规则推理 🟡 过期 📊 值: computed_at=2026-12-11 12:52:17 label=moving source=device ⏱ 24分32秒前 [已过期] 来源: ESP32-S3-EYE @ COM4"
   },
   {
     "name": "🧠 设备端视觉推理（ESP-DL）",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "3分9秒前 [已过期]",
-    "text": "🧠 设备端视觉推理（ESP-DL） 🟡 过期 📊 值: framework=ESP-DL (esp32-s3, on-device) image=capture_20261211_123409.jpg infer_ms=3309 label=dog label_scope=cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据 model=catdog_mobilenet_v2 score=0.5467 ⏱ 3分9秒前 [已过期] 来源: ESP32"
+    "age": "42分40秒前 [已过期]",
+    "text": "🧠 设备端视觉推理（ESP-DL） 🟡 过期 📊 值: framework=ESP-DL (esp32-s3, on-device) image=capture_20261211_123409.jpg infer_ms=3309 label=dog label_scope=cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据 model=catdog_mobilenet_v2 score=0.5467 ⏱ 42分40秒前 [已过期] 来源: ESP"
   },
   {
     "name": "📍 位置（GPS）",
     "badge": "🔵 无有效解（非故障）",
     "delay": "",
-    "age": "61830分42秒前 [已过期]",
-    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 61830分42秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [73030分27秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
+    "age": "61870分13秒前 [已过期]",
+    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 61870分13秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [73069分58秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
   },
   {
     "name": "🌐 网络连接",
     "badge": "✅ 正常",
-    "delay": "📦 已接收（补传） 原始时间：2026-12-11T12:37:18",
+    "delay": "📦 已接收（补传） 原始时间：2026-12-11T13:16:48",
     "age": "刚刚",
-    "text": "🌐 网络连接 ✅ 正常 📊 值: WiFi connected ⏱ 刚刚 📦 已接收（补传） 原始时间：2026-12-11T12:37:18 来源: ESP32-S3-EYE WiFi @ COM4"
+    "text": "🌐 网络连接 ✅ 正常 📊 值: WiFi connected ⏱ 刚刚 📦 已接收（补传） 原始时间：2026-12-11T13:16:48 来源: ESP32-S3-EYE WiFi @ COM4"
   },
   {
     "name": "📡 加速度传感器",
     "badge": "🟡 过期",
-    "delay": "📦 已接收（补传） 原始时间：2026-12-11T12:36:32",
-    "age": "46秒前 [已过期]",
-    "text": "📡 加速度传感器 🟡 过期 📊 值: ax=0.11 ay=-0.21 az=9.82 ⏱ 46秒前 [已过期] 📦 已接收（补传） 原始时间：2026-12-11T12:36:32 来源: ESP32-S3-EYE QMA6100P @ COM4"
+    "delay": "📦 已接收（补传） 原始时间：2026-12-11T13:16:02",
+    "age": "47秒前 [已过期]",
+    "text": "📡 加速度传感器 🟡 过期 📊 值: ax=0.11 ay=-0.21 az=9.82 ⏱ 47秒前 [已过期] 📦 已接收（补传） 原始时间：2026-12-11T13:16:02 来源: ESP32-S3-EYE QMA6100P @ COM4"
   }
 ]

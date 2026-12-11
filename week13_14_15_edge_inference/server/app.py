@@ -2687,9 +2687,13 @@ def api_capabilities():
         "offline_mode": OFFLINE_MODE,
         "capabilities": capabilities,
         "runtime_locations": [
-            {"name": "设备端", "detail": "ESP32-S3-EYE @ COM4", "icon": "📟"},
-            {"name": "近端边缘", "detail": "Flask @ 10.1.41.43:5000", "icon": "🖥️"},
-            {"name": "云端", "detail": "在线模型（若配置）" if not OFFLINE_MODE else "不可用", "icon": "☁️"}
+            # 2026-12-12：原来写死 "Flask @ 10.1.41.43:5000"。
+            # 本机 IP 会随 DHCP 变（今天就是 10.1.41.43，明天可能不是），
+            # 写死的值一旦变了就成了假话。改为取请求里的真实 Host。
+            {"name": "设备端", "detail": "ESP32-S3-EYE（Wi-Fi 上传；在线状态见多源状态）", "icon": "📟"},
+            {"name": "本机服务", "detail": "Flask %s（本机运行，识别引擎同机）"
+                                          % ((request.host or '').strip() or '127.0.0.1:5000'), "icon": "🖥️"},
+            {"name": "云端模型", "detail": "在线模型（若配置）" if not OFFLINE_MODE else "不可用", "icon": "☁️"}
         ]
     })
 

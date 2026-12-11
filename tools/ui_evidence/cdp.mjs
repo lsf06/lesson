@@ -113,7 +113,7 @@ export async function portInUse(port) {
   });
 }
 
-/** 启动 headless Chrome 并返回 {chrome, browser, version, stop()}
+/** 启动 Chrome 并返回 {chrome, browser, version, stop()}
  *
  * extraArgs: 追加给 Chrome 的参数。需要麦克风/摄像头时用：
  *   launchChrome({ extraArgs: [
@@ -122,8 +122,14 @@ export async function portInUse(port) {
  *   ]})
  * 不加这两项，headless Chrome 里 getUserMedia 会以 NotFoundError 失败 ——
  * 而很多页面的兜底逻辑会因此静默切到别的链路，测出来的结论就是假的。
+ *
+ * headless=false：有头模式。**语音识别必须用有头模式验证。**
+ * 实测（2026-12-11）：headless=new 下 SpeechRecognition 即使拿到合法音频，
+ * 也只回调 start → audiostart → audioend → error(no-speech) 就结束，
+ * 根本不上报识别结果；同样条件换有头模式才可能出文本。
+ * 若用 headless 的 no-speech 去断言「浏览器识别坏了」，就是拿工具限制当功能缺陷。
  */
-export async function launchChrome({ basePort = 9333, width = 1440, height = 1000, verbose = false, extraArgs = [] } = {}) {
+export async function launchChrome({ basePort = 9333, width = 1440, height = 1000, verbose = false, extraArgs = [], headless = true } = {}) {
   const exe = findChrome();
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-evidence-chrome-'));
   let port = 0;
@@ -133,7 +139,8 @@ export async function launchChrome({ basePort = 9333, width = 1440, height = 100
   if (!port) throw new Error('找不到空闲的 remote-debugging 端口 (' + basePort + '..' + (basePort + 39) + ')');
 
   const args = [
-    '--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
+    ...(headless ? ['--headless=new'] : []),
+    '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
     '--remote-allow-origins=*', '--disable-extensions', '--disable-background-networking', '--disable-sync',
     '--disable-dev-shm-usage', '--hide-scrollbars', '--mute-audio',
     ...extraArgs,

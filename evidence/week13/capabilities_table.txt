@@ -38,7 +38,7 @@ NLP意图解析	🖥️ 近端边缘	✅	可用	本地规则引擎
 云端大模型推理	☁️ 云端	❌	回退	需外网，未配置时回退本地
 🗺️ 运行位置清单
 层级	节点	详情
-📟 设备端	ESP32-S3-EYE @ COM4	运行中
+📟 设备端	ESP32-S3-EYE（Wi-Fi 上传；在线状态见多源状态）	运行中
 
 【注入的记录（仅用于验证渲染链路，不是真机新数据）】
 {"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","label_scope":"cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据"}

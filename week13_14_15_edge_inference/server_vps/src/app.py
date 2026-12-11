@@ -7,6 +7,7 @@ import hashlib
 import logging
 import random
 import re
+import sys
 import threading
 import uuid
 import json
@@ -908,31 +909,153 @@ def _llm_nlp_parse(text):
         return _local_nlp_parse(text)
 
 
+# ─── 本机 ASR（2026-12-12 修正）──────────────────────────────────────────
+# 之前这里写死「公网没有本机 Vosk」，并断言"模型 50MB 带不上去"。**这个判断是错的**，
+# 而且错在没有量就下结论：
+#   · vosk 的 Python 包只是 cffi 包装，真正能力在 libvosk.so（约 25MB）；
+#   · 用标准库 ctypes 直接调 C API，就不需要 cffi/_cffi_backend（那才挑 Python 版本）；
+#   · 中文小模型 66MB，平台 /data 可写，SFTP 实测 1.2MB/s → 90MB 只要 80 秒。
+# 于是公网**真能本地识别**，不依赖出网，也不依赖浏览器连 Google。
+#
+# 红线：识别不出就如实返回空文本 + 原因，绝不编造。
+_HERE_DIR = os.path.dirname(os.path.abspath(__file__))
+if _HERE_DIR not in sys.path:
+    sys.path.insert(0, _HERE_DIR)
+
+VOSK_SO_PATH = (os.environ.get('VOSK_SO_PATH') or '/data/vosk/libvosk.so').strip()
+VOSK_MODEL_DIR_PUB = (os.environ.get('VOSK_MODEL_DIR') or '/data/vosk_model').strip()
+os.environ.setdefault('LIBVOSK_PATH', VOSK_SO_PATH)
+
+_ASR_DIR = os.path.join('/tmp', 'egolink_audio')
+try:
+    os.makedirs(_ASR_DIR, exist_ok=True)
+except Exception:
+    _ASR_DIR = None
+
+_asr_pub = {'model': None, 'err': None, 'tried': False}
+_asr_pub_lock = threading.Lock()
+
+
+def _resample_pcm16_pub(frames, src_rate, dst_rate):
+    """16bit 单声道线性插值重采样（纯标准库，与客户端解耦）。
+
+    为什么必须做：蓝牙耳机走 HFP 常见 8kHz，浏览器 AudioContext 也可能是 44.1k/48k。
+    直接把这些数据丢给 16k 模型，识别结果会是乱码 —— 用户只会看到"识别不出来"。
+    """
+    import array
+    arr = array.array('h')
+    arr.frombytes(frames)
+    if src_rate == dst_rate:
+        return frames
+    ratio = float(src_rate) / float(dst_rate)
+    n_out = int(len(arr) / ratio)
+    out = array.array('h')
+    for i in range(n_out):
+        pos = i * ratio
+        i0 = int(pos)
+        frac = pos - i0
+        a = arr[i0]
+        b = arr[i0 + 1] if i0 + 1 < len(arr) else a
+        out.append(int(a + (b - a) * frac))
+    return out.tobytes()
+
+
+def _get_asr_pub():
+    """懒加载 libvosk + 模型。只加载一次，避免每次请求吃掉 66MB。"""
+    with _asr_pub_lock:
+        if _asr_pub['tried']:
+            return _asr_pub['model'], _asr_pub['err']
+        _asr_pub['tried'] = True
+        try:
+            import vosk_ctypes
+            lib, lerr = vosk_ctypes.load()
+            if lib is None:
+                _asr_pub['err'] = 'libvosk 加载失败: %s' % lerr
+                log.error('ASR: %s', _asr_pub['err'])
+                return None, _asr_pub['err']
+            _asr_pub['model'] = vosk_ctypes.Model(VOSK_MODEL_DIR_PUB)
+            _asr_pub['err'] = None
+            log.info('ASR: 模型已加载 %s', VOSK_MODEL_DIR_PUB)
+        except Exception as e:
+            _asr_pub['err'] = '%s: %s' % (type(e).__name__, e)
+            log.error('ASR: 加载失败 %s', _asr_pub['err'])
+        return _asr_pub['model'], _asr_pub['err']
+
+
+@app.route('/api/asr', methods=['POST'])
+def api_asr():
+    """公网语音识别：接收 WAV，返回文本。**不依赖外网，不依赖浏览器连 Google。**
+
+    契约与本机版完全一致（POST 原始 WAV 字节），前端一套代码两种部署都能用。
+    """
+    import io
+    import wave
+
+    raw = request.get_data() if 'audio' not in request.files else request.files['audio'].read()
+    if not raw or len(raw) < 44:
+        return jsonify({'ok': False, 'error': 'empty_audio',
+                        'detail': '没有收到音频数据'}), 400
+
+    model, err = _get_asr_pub()
+    if model is None:
+        # 如实报"引擎不可用"，不假装识别失败
+        return jsonify({'ok': False, 'error': 'asr_unavailable', 'detail': err,
+                        'reason': 'vosk-load-failed',
+                        'hint': '公网容器内 /data/vosk 或 /data/vosk_model 缺失'}), 503
+
+    t0 = time.time()
+    try:
+        wf = wave.open(io.BytesIO(raw), 'rb')
+        ch, sw, sr, n = wf.getnchannels(), wf.getsampwidth(), wf.getframerate(), wf.getnframes()
+        frames = wf.readframes(n)
+        wf.close()
+        if ch != 1 or sw != 2:
+            return jsonify({'ok': False, 'error': 'expect_mono16bit',
+                            'got': {'channels': ch, 'sampwidth': sw}}), 400
+        resampled_from = None
+        if sr != 16000:
+            resampled_from = sr
+            frames = _resample_pcm16_pub(frames, sr, 16000)
+            sr = 16000
+
+        import vosk_ctypes
+        text, _detail = vosk_ctypes.recognize_pcm16(model, frames, sr)
+        el = round(time.time() - t0, 3)
+        log.info('ASR(public): %d bytes %.2fs -> %r', len(frames), el, text)
+        return jsonify({'ok': bool(text), 'text': text, 'elapsed_s': el,
+                        'model': 'vosk-small-cn', 'engine': 'public-vosk',
+                        'reason': '' if text else 'empty_text',
+                        'resampled_from': resampled_from,
+                        'duration_s': round(n / float(resampled_from or sr), 2)})
+    except Exception as e:
+        log.error('ASR(public): 识别失败 %s', e)
+        return jsonify({'ok': False, 'error': 'asr_failed', 'detail': str(e)}), 500
+
+
 @app.route('/api/asr_status')
 def api_asr_status():
-    """语音能力自证。**公网版没有本机 Vosk，这里必须如实说不可用。**
+    """语音能力自证：真的去加载一次，把结果如实说出来。
 
-    2026-12-11 新增。为什么不在公网也装 Vosk：
-      · 公网容器每次发布都会重建，模型 50MB 带不上去；
-      · 平台是 Linux，服务器端也没有 Windows SAPI 可做 TTS 兜底。
-    所以公网页的语音输入仍然只能依赖浏览器 SpeechRecognition（要连 Google）。
-    与其让用户点了按钮看到含糊的错误，不如让页面一加载就知道「本机 ASR 不可用」，
-    直接提示「公网页不支持语音输入，请用文字输入或在本机打开」。
+    2026-12-12 修正：原来这里写死 local_asr_available=False，
+    理由是"平台禁止出网 + 没有 vosk" —— 但本地识别根本不需要出网，
+    而 libvosk.so + 模型是能传上去的（已实测上传 89.9MB、SHA256 全一致）。
+    写死 False 的结果是：明明能识别的公网页面，页面却告诉用户"本页不支持"。
     """
+    model, err = _get_asr_pub()
     return jsonify({
-        'local_asr_available': False,
-        # reason 让前端区分「公网就是没有本机能力」和「本机缺模块」两种情况，
-        # 分别给出可执行的建议，而不是把技术串直接甩给用户。
-        'reason': 'public-deployment',
-        'vosk_installed': False,
-        'vosk_error': 'public deployment has no local ASR (by design)',
-        'model_dir': '',
-        'model_dir_exists': False,
-        'model_loaded': False,
-        'load_error': None,
+        'local_asr_available': model is not None,
+        'reason': 'ok' if model is not None else 'vosk-load-failed',
+        'vosk_installed': model is not None,
+        'vosk_error': err,
+        'lib_path': VOSK_SO_PATH,
+        'lib_exists': os.path.isfile(VOSK_SO_PATH),
+        'model_dir': VOSK_MODEL_DIR_PUB,
+        'model_dir_exists': os.path.isdir(VOSK_MODEL_DIR_PUB),
+        'model_loaded': model is not None,
+        'load_error': err,
         'egress': 'blocked-by-platform',
-        'note': '公网版不提供本机 ASR：部署平台禁止应用访问外网，容器内亦无 Vosk 模型；'
-                '语音输入请在本机打开 http://127.0.0.1:5000/',
+        'note': '公网版内置 Vosk，识别在本机完成，不需要浏览器连 Google，也不需要平台出网；'
+                '若 local_asr_available=False，说明 /data 下的库或模型没传全。',
     })
 
 
@@ -2347,32 +2470,48 @@ def api_capabilities():
                            "不是任何真模型的输出（页面顶部有橙色横幅标注）。"
                            "本部署平台禁止应用出网，因此真实 VLM 不可用。")
         if cap["name"] == "语音识别":
-            _asr_ok = False
-            try:
-                import vosk as _v  # noqa: F401
-                _asr_ok = os.path.isdir(VOSK_MODEL_DIR)
-            except Exception:
-                _asr_ok = False
-            if _asr_ok:
+            # 2026-12-12：原来这里用 `import vosk` 判断，公网**必然**失败
+            # （容器里没有 pip 装的 vosk 包；我们改成用 ctypes 直接调 libvosk.so），
+            # 结果能力表永远显示"不可用"——而实际上已经从 /data 加载成功了。
+            # 判断方式必须和真实加载路径一致，否则能力表就是假的。
+            _asr_model, _asr_err = _get_asr_pub()
+            if _asr_model is not None:
                 cap["status"] = "available"
-                cap["note"] = "本机 Vosk 离线识别，不联网"
+                cap["note"] = ("服务端 Vosk 离线识别（/data/vosk + /data/vosk_model），"
+                               "不联网、不依赖浏览器麦克风；"
+                               "可按住说话（需安全上下文）或选择音频文件识别")
             else:
                 cap["status"] = "unavailable"
-                cap["note"] = ("本部署没有 Vosk 模型与依赖：语音输入只能靠浏览器 "
-                               "SpeechRecognition，而本页是明文 http（非安全上下文），"
-                               "浏览器可能不给麦克风权限；请改用下方文字输入")
+                cap["note"] = ("服务端识别引擎加载失败：%s；可退回浏览器 "
+                               "SpeechRecognition（需能连在线语音服务）"
+                               % (_asr_err or '未知原因'))
         if cap["name"] == "语音播报" and not TTS_AVAILABLE:
             cap["status"] = "fallback"
             cap["note"] = ("本部署没有本机语音合成（/api/tts 返回 503），"
                            "播报由浏览器 Web Speech 完成；浏览器不支持则不出声")
+    # 取本机对外地址：**不能用 request.host** ——
+    # miniweb 的 _Request 没有 host 属性（Flask 才有），会直接 AttributeError 500。
+    # 这里从 Host 头里取，并且大小写不敏感（不同客户端写法不一）。
+    _host = ''
+    try:
+        for _k, _v in (request.headers or {}).items():
+            if str(_k).lower() == 'host':
+                _host = str(_v).strip()
+                break
+    except Exception:
+        _host = ''
     return jsonify({
         "success": True,
         "offline_mode": OFFLINE_MODE,
         "capabilities": capabilities,
         "runtime_locations": [
-            {"name": "设备端", "detail": "ESP32-S3-EYE @ COM4", "icon": "📟"},
-            {"name": "近端边缘", "detail": "Flask @ 10.1.41.43:5000", "icon": "🖥️"},
-            {"name": "云端", "detail": "在线模型（若配置）" if not OFFLINE_MODE else "不可用", "icon": "☁️"}
+            # 2026-12-12 修：原来这里写死 "Flask @ 10.1.41.43:5000"，
+            # 而这个页面是部署在平台容器里的 —— 那句话在本机是真的，在公网是假的。
+            # 运行位置是课程明确要求如实标注的项（第13周验收），不能糊。
+            {"name": "设备端", "detail": "ESP32-S3-EYE（Wi-Fi 上传；在线状态见多源状态）", "icon": "📟"},
+            {"name": "服务端", "detail": "%s · 平台容器（纯标准库服务，识别引擎同机）"
+                                        % (_host or '课程 VPS 平台'), "icon": "🖥️"},
+            {"name": "云端模型", "detail": "平台禁止应用出网，本次部署不可达", "icon": "☁️"}
         ]
     })
 

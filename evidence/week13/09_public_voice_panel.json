@@ -1,0 +1,22 @@
+{
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "tabs": [
+    "dashboard",
+    "camera",
+    "nlp",
+    "history",
+    "sources",
+    "context",
+    "capabilities"
+  ],
+  "switched": "nlp",
+  "info": {
+    "statusText": "ℹ️ 服务器端识别已就绪，但当前地址是明文 http，浏览器不提供麦克风接口。三条可用路径：① 点麦克风 → 走浏览器识别（需能连在线语音服务）；② 点选择音频文件 → 服务器本地识别（不需要联网）；③ 在本机打开 127.0.0.1:5000（可按住直接说话）。",
+    "statusLines": 2,
+    "fileRowVisible": true,
+    "fileRowTop": 415,
+    "fileLink": "📁 选择音频文件识别",
+    "voiceBtnDisabled": false
+  },
+  "at": "2026-12-11T05:16:37.048Z"
+}

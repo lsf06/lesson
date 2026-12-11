@@ -1,0 +1,53 @@
+{
+  "url": "http://127.0.0.1:5000/",
+  "isSecureContext": true,
+  "hasWebkitSR": true,
+  "hasMediaDevices": true,
+  "events": [
+    [
+      "start-called",
+      "ok"
+    ],
+    {
+      "ev": "start",
+      "t": 1796964833520
+    },
+    {
+      "ev": "audiostart",
+      "t": 1796964835082
+    },
+    {
+      "ev": "soundstart",
+      "t": 1796964836793
+    },
+    {
+      "ev": "speechstart",
+      "t": 1796964836794
+    },
+    {
+      "ev": "speechend",
+      "t": 1796964838994
+    },
+    {
+      "ev": "soundend",
+      "t": 1796964838994
+    },
+    {
+      "ev": "audioend",
+      "t": 1796964838994
+    },
+    {
+      "ev": "error",
+      "t": 1796964856120,
+      "error": "network",
+      "message": ""
+    },
+    {
+      "ev": "end",
+      "t": 1796964856120
+    }
+  ],
+  "finalText": "",
+  "errorCode": "network",
+  "at": "2026-12-11T04:54:17.597Z"
+}

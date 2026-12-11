@@ -1,0 +1,42 @@
+{
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "page": {
+    "secure": false,
+    "hasGetUserMedia": false,
+    "hasFileInput": true,
+    "fileLinkText": "📁 选择音频文件识别",
+    "statusText": "ℹ️ 服务器端识别已就绪，但当前地址是明文 http，浏览器不提供麦克风接口。三条可用路径：① 点麦克风 → 走浏览器识别（需能连在线语音服务）；② 点选择音频文件 → 服务器本地识别（不需要联网）；③ 在本机打开 127.0.0.1:5000（可按住直接说话）。",
+    "statusClass": "voice-status idle",
+    "asrAvailable": true
+  },
+  "asr_status": {
+    "local_asr_available": true,
+    "reason": "ok",
+    "vosk_installed": true,
+    "vosk_error": null,
+    "lib_path": "/data/vosk/libvosk.so",
+    "lib_exists": true,
+    "model_dir": "/data/vosk_model",
+    "model_dir_exists": true,
+    "model_loaded": true,
+    "load_error": null,
+    "egress": "blocked-by-platform",
+    "note": "公网版内置 Vosk，识别在本机完成，不需要浏览器连 Google，也不需要平台出网；若 local_asr_available=False，说明 /data 下的库或模型没传全。"
+  },
+  "last_asr": {
+    "ok": true,
+    "text": "现在几点了",
+    "elapsed_s": 13.912,
+    "model": "vosk-small-cn",
+    "engine": "public-vosk",
+    "reason": "",
+    "resampled_from": null,
+    "duration_s": 2.24
+  },
+  "input_value": "",
+  "status_text": "🎤 待机（本页不支持服务器语音播报，回答已显示在对话里）",
+  "expect": "现在几点了",
+  "hit": 5,
+  "total": 5,
+  "at": "2026-12-11T05:16:14.864Z"
+}
