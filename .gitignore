@@ -104,3 +104,6 @@ tools/vps_deploy/.deploy_tmp.json
 tools/vps_deploy/deploy.json
 # server_vps 本地自测产生的可写数据与运行目录（平台上是 /data，不进仓库）
 week13_14_15_edge_inference/server_vps/data/
+
+# 2026-12-11: 自动启动器运行时日志，不入库
+_autostart.log
