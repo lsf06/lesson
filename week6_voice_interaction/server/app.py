@@ -963,6 +963,38 @@ def _sapi_tts_fallback(text, fpath):
             pass
 
 
+def _resample_pcm16(frames, src_rate, dst_rate):
+    """16-bit 单声道 PCM 线性插值重采样。纯标准库，不引入 numpy。
+
+    week6 之所以要自己存一份而不 import week5 的：各周目录是独立交付单元，
+    老师按周批改，跨周 import 会让单周目录跑不起来。
+    """
+    import array
+    if src_rate == dst_rate or not frames:
+        return frames
+    src = array.array('h')
+    src.frombytes(frames[:len(frames) - (len(frames) % 2)])
+    n_src = len(src)
+    if n_src == 0:
+        return frames
+    ratio = float(dst_rate) / float(src_rate)
+    n_dst = int(n_src * ratio)
+    if n_dst <= 0:
+        return frames
+    out = array.array('h', bytes(n_dst * 2))
+    for i in range(n_dst):
+        pos = i / ratio
+        i0 = int(pos)
+        if i0 >= n_src - 1:
+            out[i] = src[n_src - 1]
+            continue
+        frac = pos - i0
+        v = src[i0] * (1.0 - frac) + src[i0 + 1] * frac
+        iv = int(v)
+        out[i] = 32767 if iv > 32767 else (-32768 if iv < -32768 else iv)
+    return out.tobytes()
+
+
 @app.route('/api/asr', methods=['POST'])
 def api_asr():
     """接收 16 kHz / 16 bit / 单声道 WAV，返回识别文本与耗时。"""
@@ -994,8 +1026,15 @@ def api_asr():
         wf.close()
         if ch != 1 or sw != 2:
             return jsonify({'ok': False, 'error': 'expect_mono16bit', 'got': {'channels': ch, 'sampwidth': sw}}), 400
+        # 2026-12-11：与 week5 同一处修复 —— 服务端兜底重采样，不再一见非 16k 就 400。
+        # 蓝牙耳机 HFP 通道常是 8k，直接拒绝会让用户只看到"识别失败"，
+        # 完全不知道是采样率不对。现在转成 16k 再识别，并如实回报 resampled_from。
+        resampled_from = None
         if sr != 16000:
-            return jsonify({'ok': False, 'error': 'expect_16k', 'got': sr}), 400
+            resampled_from = sr
+            frames = _resample_pcm16(frames, sr, 16000)
+            log.info('ASR: 输入 %dHz，已重采样到 16000Hz 再识别', sr)
+            sr = 16000
         import vosk
         rec = vosk.KaldiRecognizer(model, sr)
         rec.AcceptWaveform(frames)
@@ -1006,7 +1045,8 @@ def api_asr():
         return jsonify({'ok': bool(text), 'text': text, 'elapsed_s': el,
                         'model': 'vosk-small-cn', 'saved': fn,
                         'reason': '' if text else 'empty_text',
-                        'duration_s': round(n / float(sr), 2)})
+                        'resampled_from': resampled_from,
+                        'duration_s': round(n / float(resampled_from or sr), 2)})
     except Exception as e:
         log.error('ASR: 识别失败 %s', e)
         return jsonify({'ok': False, 'error': 'asr_failed', 'detail': str(e)}), 500

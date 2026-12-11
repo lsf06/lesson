@@ -1166,14 +1166,23 @@ def image_history():
         conn.close()
         history = []
         static_dir = os.path.join(os.path.dirname(__file__), 'static')
+        # 2026-12-11 修：新拍的图写在 CAPTURE_DIR（平台上是可写的 /data/runtime/captured），
+        # 而这里原来只查 static/captured —— 于是「新图明明拍成功了、页面也能看到 latest，
+        # 但图片历史里每一条都是 exists=False」，看起来就像"照片被清理掉了"。
+        # 真相不是清掉了，是**查错了目录**：写进 A，读的是 B。
+        # 现在把 CAPTURE_DIR 排在最前面，static 里那些随包上传的历史图仍能查到。
+        _cap = _captured_dir()
         for r in rows:
             # 修复（2026-11-30）：ESP32 实时抓拍存 static/captured/，原实现只查 precaptured_images/，
             # 导致图片历史全部 image=null（页面上"看不了"）。现在按 captured → precaptured → static 根目录依次查找。
             candidates = [
+                os.path.join(_cap, r['filename']),                     # 新图：可写目录
+                os.path.join(_cap, 'latest.jpg') if r['filename'] == 'latest.jpg' else None,
                 os.path.join(static_dir, 'captured', r['filename']),
                 os.path.join(static_dir, 'precaptured_images', r['filename']),
                 os.path.join(static_dir, r['filename']),
             ]
+            candidates = [p for p in candidates if p]
             fpath = next((p for p in candidates if os.path.isfile(p)), None)
             img_b64 = None
             if fpath:

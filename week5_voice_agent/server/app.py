@@ -685,9 +685,45 @@ def _sapi_tts_fallback(text, fpath):
             pass
 
 
+def _resample_pcm16(frames, src_rate, dst_rate):
+    """16-bit 单声道 PCM 线性插值重采样。纯标准库（struct/array），不引入 numpy。
+
+    用途：蓝牙耳机（HFP 常见 8k）等非 16k 输入在送进 Vosk 前统一到 16k。
+    用线性插值而非简单抽点：抽点会丢高频且长度算不准，识别率明显变差。
+    """
+    import array
+    if src_rate == dst_rate or not frames:
+        return frames
+    src = array.array('h')
+    src.frombytes(frames[:len(frames) - (len(frames) % 2)])
+    n_src = len(src)
+    if n_src == 0:
+        return frames
+    ratio = float(dst_rate) / float(src_rate)
+    n_dst = int(n_src * ratio)
+    if n_dst <= 0:
+        return frames
+    out = array.array('h', bytes(n_dst * 2))
+    for i in range(n_dst):
+        pos = i / ratio
+        i0 = int(pos)
+        if i0 >= n_src - 1:
+            out[i] = src[n_src - 1]
+            continue
+        frac = pos - i0
+        v = src[i0] * (1.0 - frac) + src[i0 + 1] * frac
+        iv = int(v)
+        out[i] = 32767 if iv > 32767 else (-32768 if iv < -32768 else iv)
+    return out.tobytes()
+
+
 @app.route('/api/asr', methods=['POST'])
 def api_asr():
-    """接收 16 kHz / 16 bit / 单声道 WAV，返回识别文本与耗时。"""
+    """接收 16 kHz / 16 bit / 单声道 WAV，返回识别文本与耗时。
+
+    2026-12-11 更新：现在也接受非 16k 输入（服务端会重采样），
+    但**仍要求单声道 16bit** —— 那是 Vosk 的硬约束，改不了。
+    """
     raw = None
     if 'audio' in request.files:
         raw = request.files['audio'].read()
@@ -716,8 +752,20 @@ def api_asr():
         wf.close()
         if ch != 1 or sw != 2:
             return jsonify({'ok': False, 'error': 'expect_mono16bit', 'got': {'channels': ch, 'sampwidth': sw}}), 400
+        # 2026-12-11 改为「服务端兜底重采样」，不再一遇到非 16k 就 400 拒绝。
+        # 原来这里是 `if sr != 16000: return 400 expect_16k`。
+        # 前端已改成上传前重采样到 16k，但这一层必须能自保：
+        #   · 蓝牙耳机走 HFP，设备侧就是 8k；
+        #   · 万一前端老版本/别的客户端直接传 8k，400 只会让用户看到"识别失败"，
+        #     根本不知道是采样率问题。
+        # 现在：非 16k 就在服务端线性插值到 16k，并在响应里如实回报 resampled_from，
+        # 不假装"本来就是 16k"。
+        resampled_from = None
         if sr != 16000:
-            return jsonify({'ok': False, 'error': 'expect_16k', 'got': sr}), 400
+            resampled_from = sr
+            frames = _resample_pcm16(frames, sr, 16000)
+            log.info('ASR: 输入 %dHz，已重采样到 16000Hz 再识别', sr)
+            sr = 16000
         import vosk
         rec = vosk.KaldiRecognizer(model, sr)
         rec.AcceptWaveform(frames)
@@ -728,7 +776,9 @@ def api_asr():
         return jsonify({'ok': bool(text), 'text': text, 'elapsed_s': el,
                         'model': 'vosk-small-cn', 'saved': fn,
                         'reason': '' if text else 'empty_text',
-                        'duration_s': round(n / float(sr), 2)})
+                        # 如实回报是否重采样过：不把"我替你转过了"说成"本来就是 16k"
+                        'resampled_from': resampled_from,
+                        'duration_s': round(n / float(resampled_from or sr), 2)})
     except Exception as e:
         log.error('ASR: 识别失败 %s', e)
         return jsonify({'ok': False, 'error': 'asr_failed', 'detail': str(e)}), 500

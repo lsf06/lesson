@@ -522,6 +522,32 @@ function sendNlp(spoken){
     return out;
   }
 
+  /* 线性插值重采样：任意采样率 -> 16000 Hz。
+   *
+   * 为什么一定要有这一步：
+   *   Vosk 的 KaldiRecognizer 必须吃 16k（后端硬校验 sr==16000）。
+   *   而蓝牙耳机常见 8k（HFP 窄带），USB 声卡常见 44.1k/48k。
+   *   不转换就等于把音频按错误速度喂给识别器 —— 8k 当 16k 处理时，
+   *   "你好"会被听成两倍速的怪音，结果就是识别不出任何文字。
+   *
+   * 用线性插值而不是直接抽点：抽点会丢高频、且长度算不准；
+   * 线性插值够用且不引入额外依赖（这里不能用 npm 包，是纯静态页面）。
+   */
+  function resampleTo16k(samples, srcRate) {
+    if (!srcRate || srcRate === 16000) return samples;
+    var ratio = 16000 / srcRate;
+    var outLen = Math.max(1, Math.floor(samples.length * ratio));
+    var out = new Float32Array(outLen);
+    for (var i = 0; i < outLen; i++) {
+      var pos = i / ratio;                 // 在源序列中的位置
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(i0 + 1, samples.length - 1);
+      var frac = pos - i0;
+      out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+    }
+    return out;
+  }
+
   async function startReal() {
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
       status('error', '⚠️ 当前浏览器不支持录音，改用浏览器识别');
@@ -533,7 +559,28 @@ function sendNlp(spoken){
         audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
       });
       var AC = window.AudioContext || window.webkitAudioContext;
+      /* 2026-12-11 修：蓝牙耳机识别不出语音的根因就在下面这几行。
+       *
+       * 原来写的是 `new AC({ sampleRate: 16000 })`，然后不管三七二十一，
+       * 当成 16k 打包 WAV（encodeWav(samples, 16000)）。
+       *
+       * 问题：sampleRate 只是**请求值**，浏览器不保证满足。
+       * 蓝牙耳机走的是 HFP/HSP 免提通道，典型采样率是 8k（mSBC 才 16k），
+       * 而 `createMediaStreamSource(stream)` 的输入采样率由**设备**决定。
+       * 一旦设备给的是 8k，AudioContext 只能重采样，
+       * 但重采样后的 `samples` 长度是按 8k 来的，我们却按 16k 写进 WAV 头——
+       * 播放/识别速度直接快一倍，Vosk 拿到的是"倍速音频"，自然什么都识别不出。
+       *
+       * 修法：**用 A.ctx.sampleRate 这个真实值**，不用请求值。
+       * 并且如果真实值不是 Vosk 要的 16k，就在前端重采样到 16k 再上传，
+       * 后端那条 `sr != 16000 -> 400` 才不会把好端端的录音判成格式错误。
+       */
       A.ctx = new AC({ sampleRate: 16000 });
+      A.rate = A.ctx.sampleRate;          // 真实采样率，可能是 8000 / 44100 / 48000
+      A.requested16k = (A.rate === 16000);
+      if (!A.requested16k) {
+        status('recording', '🔴 录音中… 松开结束（设备采样率 ' + A.rate + 'Hz，将自动转换到 16k）');
+      }
       var src = A.ctx.createMediaStreamSource(A.stream);
       A.node = A.ctx.createScriptProcessor(4096, 1, 1);
       A.buf = []; A.recording = true; A.t0 = Date.now();
@@ -559,7 +606,20 @@ function sendNlp(spoken){
       if (A.ctx) A.ctx.close();
     } catch (e) { }
     var samples = merge();
-    if (samples.length / 16000 < 0.3) { status('error', '⚠️ 录音太短，请再说一次'); return; }
+    var srcRate = A.rate || 16000;
+    /* 2026-12-11：先按**真实**采样率算时长，再统一转成 16k 上传。
+     * 原来这里两处都写死 16000：
+     *   samples.length / 16000  -> 8k 录音会被算成只有一半时长（误报"录音太短"）
+     *   encodeWav(samples, 16000) -> WAV 头写 16k 但数据是 8k，播放快一倍
+     * 合起来的效果就是：用蓝牙耳机说一句正常长度的话，要么被判"太短"，
+     * 要么送进 Vosk 的是倍速音频 —— 两种都表现为"识别不出我的语音"。 */
+    if (samples.length / srcRate < 0.3) { status('error', '⚠️ 录音太短，请再说一次'); return; }
+    if (srcRate !== 16000) {
+      samples = resampleTo16k(samples, srcRate);
+      window.__audioPath = 'pcm' + srcRate + '-resampled16k-local-asr';
+    } else {
+      window.__audioPath = 'pcm16k-local-asr';
+    }
     status('recognizing', '🧠 识别中…（本机 Vosk）');
     try {
       var resp = await fetch('/api/asr', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: encodeWav(samples, 16000) });

@@ -599,7 +599,7 @@ function showTimeMetrics(){
   var legacyStop = window.stopVoice;
   var legacySpeak = window.speakText;
   var legacyCancel = window.cancelNlp;
-  var A = { ctx: null, stream: null, node: null, buf: [], recording: false };
+  var A = { ctx: null, stream: null, node: null, buf: [], recording: false, rate: 16000 };
   var TTS = { audio: null };
 
   function status(state, msg) {
@@ -624,6 +624,25 @@ function showTimeMetrics(){
     var n = 0; A.buf.forEach(function (c) { n += c.length; });
     var out = new Float32Array(n), o = 0;
     A.buf.forEach(function (c) { out.set(c, o); o += c.length; });
+    return out;
+  }
+
+  /* 线性插值重采样：任意采样率 -> 16000 Hz。
+   * Vosk 必须吃 16k（后端 /api/asr 硬校验 sr==16000）；
+   * 蓝牙耳机常见 8k、USB 声卡常见 44.1k/48k，不转换就等于按错误速度喂识别器。
+   * 用线性插值而非直接抽点：抽点丢高频且长度算不准，这里也不便引入第三方库。 */
+  function resampleTo16k(samples, srcRate) {
+    if (!srcRate || srcRate === 16000) return samples;
+    var ratio = 16000 / srcRate;
+    var outLen = Math.max(1, Math.floor(samples.length * ratio));
+    var out = new Float32Array(outLen);
+    for (var i = 0; i < outLen; i++) {
+      var pos = i / ratio;
+      var i0 = Math.floor(pos);
+      var i1 = Math.min(i0 + 1, samples.length - 1);
+      var frac = pos - i0;
+      out[i] = samples[i0] * (1 - frac) + samples[i1] * frac;
+    }
     return out;
   }
 
@@ -655,7 +674,24 @@ function showTimeMetrics(){
         audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
       });
       var AC = window.AudioContext || window.webkitAudioContext;
+      /* 2026-12-11 修：与 week5 同一处 bug —— 蓝牙耳机识别不出语音。
+       *
+       * 原写法 `new AC({ sampleRate: 16000 })` 假定设备一定是 16k。
+       * 实际上 sampleRate 只是请求值，浏览器会给**设备的真实采样率**：
+       *   蓝牙耳机 HFP/HSP 免提通道 -> 常见 8000Hz（mSBC 才 16k）
+       *   USB 声卡 / 板载          -> 通常 44100 或 48000Hz
+       * 而 createMediaStreamSource 的输入由设备决定，AudioContext 只能重采样；
+       * 重采样后 samples 的长度是按真实采样率来的，却被当成 16k 打包 WAV，
+       * 于是送进 Vosk 的是"倍速音频" —— 识别结果为空，用户看到的就是"识别不了"。
+       *
+       * 修法：用 A.ctx.sampleRate 这个真实值；不是 16k 就在前端重采样到 16k
+       * （后端 /api/asr 硬校验 sr==16000，不转换会被判 400 格式错误）。
+       */
       A.ctx = new AC({ sampleRate: 16000 });
+      A.rate = A.ctx.sampleRate;
+      if (A.rate !== 16000) {
+        status('recording', '🔴 录音中… 松开结束（设备 ' + A.rate + 'Hz，自动转 16k）');
+      }
       var src = A.ctx.createMediaStreamSource(A.stream);
       A.node = A.ctx.createScriptProcessor(4096, 1, 1);
       A.buf = []; A.recording = true;
@@ -681,7 +717,15 @@ function showTimeMetrics(){
       if (A.ctx) A.ctx.close();
     } catch (e) { }
     var samples = merge();
-    if (samples.length / 16000 < 0.3) { status('error', '⚠️ 录音太短，请再说一次'); return; }
+    var srcRate = A.rate || 16000;
+    /* 用真实采样率算时长 + 统一转 16k 上传。详见 startReal 里的说明。 */
+    if (samples.length / srcRate < 0.3) { status('error', '⚠️ 录音太短，请再说一次'); return; }
+    if (srcRate !== 16000) {
+      samples = resampleTo16k(samples, srcRate);
+      window.__audioPath = 'pcm' + srcRate + '-resampled16k-local-asr';
+    } else {
+      window.__audioPath = 'pcm16k-local-asr';
+    }
     status('recognizing', '🧠 识别中…（本机 Vosk）');
     try {
       var resp = await fetch('/api/asr', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: encodeWav(samples, 16000) });
