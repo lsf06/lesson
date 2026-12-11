@@ -139,9 +139,11 @@ ok(pub.lines >= 2, '至少渲染出 2 行文字', 'lines=' + pub.lines + ' (heig
 ok(pub.text.indexOf('public deployment') < 0, '可见文字里不再出现原始英文技术串');
 ok(pub.text.indexOf('公网演示版') >= 0, '明确告诉用户「这一页是公网演示版」');
 ok(pub.text.indexOf('127.0.0.1:5000') >= 0, '给出可执行建议：本机地址');
-ok(pub.text.indexOf('文字输入') >= 0, '给出可执行建议：改用文字输入');
-ok(pub.btnDisabled === true, '公网页麦克风按钮被禁用（按了也没用，不如别让按）');
-ok(String(pub.btnTitle).indexOf('文字输入') >= 0, '按钮 title 说明了为什么不可用', pub.btnTitle);
+/* 2026-12-11 改：上一版这里断言「按钮必须被禁用」——那是错的。
+ * 禁用等于把浏览器识别这条路一起关掉，而用户"以前插有线耳机能识别"走的正是它。
+ * 正确行为：按钮保持可点，点了就退回浏览器识别。 */
+ok(pub.text.indexOf('浏览器语音识别') >= 0, '说明会改用浏览器语音识别（不是"不能用"）');
+ok(pub.btnDisabled === false, '麦克风按钮**保持可点**（不能把浏览器识别这条路堵死）', 'disabled=' + pub.btnDisabled);
 
 /* ── 3. 关键：文字没有被横向摊开 ── */
 console.log('=== 3. 排版细节（对比 flex 会出现的症状）===');

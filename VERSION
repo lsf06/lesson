@@ -1,4 +1,4 @@
-v2.0.7
+v2.0.8
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,59 @@ v2.0.7
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.0.7
-previous: v2.0.6
+version: v2.0.8
+previous: v2.0.7
 released: 2026-12-11
+changes_since_v2_0_7:
+  - **「我之前插有线耳机可以识别的呀，为什么又不能识别了」——这次是我把他的路堵死了**
+    （用户原话，语气已明显不满；这个批评是对的）
+    · 先说结论：v2.0.6 与 v2.0.7 里，我做了两个动作把用户能用的功能关掉了：
+      ① `startVoice()` 里 `if(ASR.available===false){...return;}` ——
+         **本机识别不可用时直接返回**，等于不再尝试浏览器识别；
+      ② v2.0.7 又在探测到不可用时**把麦克风按钮禁用**。
+      而用户以前插有线耳机能识别，走的就是浏览器 SpeechRecognition。
+      我为了「这个页面本机没有 ASR」这一个事实，把唯一可能可用的路径一起封了。
+    · 更严重的是**我给出的根因是错的**。v2.0.6 我断言：
+      「即使在 127.0.0.1 这个安全上下文下，Chromium 的 SpeechRecognition
+        依然返回 not-allowed，因为它要连 Google 在线服务」。
+      这是拿 headless 环境的间接观察当成了事实。这次做真实往返测量：
+        本机 http://127.0.0.1:5000  isSecureContext=**true**,  navigator.mediaDevices 存在
+          SpeechRecognition → start → audiostart → 最终 error=`no-speech`（假音频没说话）
+          `no-speech` 说明**识别链路是通的**，网络没有问题。
+        公网 http://123.58.43.162 isSecureContext=**false**, navigator.mediaDevices **不存在**
+      结论修正：not-allowed 的真实成因是**非安全上下文**（明文 http + 非 localhost），
+      浏览器因此直接不给麦克风。**与蓝牙耳机无关，也不是 Google 连不上。**
+    · 修法（恢复可用性优先）：
+      ① `startVoice()`：本机识别不可用时**退回浏览器识别**，不再 return；
+      ② 去掉按钮禁用，只保留一条提示「按麦克风将使用浏览器识别」；
+      ③ 错误提示按错误码分开说，不再一律解释成 Google：
+         `no-speech`（没听到声音，服务是通的）、`network`（连不上在线服务）、
+         `audio-capture`（系统找不到麦克风，并提示蓝牙耳机的 HFP 免提通道问题）、
+         `not-allowed`（**分安全上下文两说**：非安全上下文则明说地址是明文 http；
+          安全上下文则谈权限与在线服务）；
+      ④ 代码注释里那段错误结论已改写，并注明「这里曾经写错过，留档避免重犯」。
+    · 实测（全部可复跑）：
+      `verify_browser_fallback.mjs`  6 项 PASS —— 伪造「本机不可用」后，
+        按钮未禁用；真实 mousedown 后 `__srStarted=1`、`__voiceEngine='browser'`、
+        状态「🎤 录音中... 请说话（浏览器识别）」。
+      `verify_public_mic_click.mjs`  7 项 PASS —— 在**真实公网页**上按麦克风：
+        确认 isSecureContext=false、mediaDevices 不存在、按钮可点、
+        SpeechRecognition 真的被启动、状态机正常收尾（不卡在"录音中"）。
+      `verify_console_asr.py`        22 项 PASS —— 本机 Vosk 主路未被改坏。
+      `e2e_console_voice.mjs`        全部 PASS —— 页面级本机链路。
+      `verify_voice_notice_layout.mjs` / `verify_public_voice_notice.mjs`
+        断言已从「按钮必须禁用」改为「按钮必须可点」，防止再犯同一个错。
+    · 遗留说明（不掩盖）：
+      ① 公网页是明文 http，属非安全上下文，`navigator.mediaDevices` 不存在。
+         浏览器 SpeechRecognition 在该环境下实测能启动，
+         但用真实麦克风能否稳定识别取决于浏览器实现；
+         要稳定用语音，仍建议在本机 127.0.0.1:5000 使用（走 Vosk，离线）。
+      ② `ui_evidence/run.mjs` 的「全程无 JS 控制台错误」这条断言存在**偶发抖动**，
+         与本版改动无关（week07 用例代码未动）：
+         页面每 200ms 轮询 `/api/latest`，在长时故障注入窗口内偶发一次
+         `TypeError: Failed to fetch`，被记成控制台错误。
+         连续三次全量的结果是：1 项失败(week13_dashboard) / 1 项失败(week07_image_capture) / 全 PASS，
+         失败用例每次不同，单用例复跑均 PASS。如实记录，不通过改断言来"变绿"。
 changes_since_v2_0_6:
   - **「按了还是不能识别语音」——这次是排版 bug + 措辞不对，不是功能坏了**
     （用户原话：「这是什么问题呢，我按了为什么不能识别语音呢」，附公网截图）

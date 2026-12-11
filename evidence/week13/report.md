@@ -2,9 +2,9 @@
 
 - 用例 ID：`week13_dev_infer_capability`
 - 结论：**PASS**（断言 14 条，失败 0 条）
-- 运行开始：2026-12-11T03:12:30.394Z（耗时 0.7 s）
+- 运行开始：2026-12-11T03:44:48.746Z（耗时 0.7 s）
 - 被测地址：http://127.0.0.1:5014/
-- 服务进程：python -u -c "import app; app.app.run(...port=5014)" (PID 10332)
+- 服务进程：python -u -c "import app; app.app.run(...port=5014)" (PID 46092)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 被测能力：/api/capabilities 的「目标端视觉推理（ESP-DL）」条目 + 页面能力表渲染
@@ -33,18 +33,18 @@
 
 ## 截图
 
-- `evidence/week13/w13_dev_infer_capability.png`（89696 B）
+- `evidence/week13/w13_dev_infer_capability.png`（84755 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +64 ms | 2026-12-11T03:12:30.458Z | 备份 source_states 原值 | {"id":268,"source_name":"device_vision","last_observation_time":"2026-12-11T10:46:50","last_receive_time":"2026-12-11T10:46:50.287905","status":"success","latest_value":"{\"label\": \"cat\", \"score\": 0.8888, \"infer_ms\": 3307, \"model\": \"catdog_mobilenet_v2\", \"framework\": \"ESP-DL (esp32-s3, on-device)\", \"label_scope\": \"cat/dog —— 非本课程场景标签，仅作\\\"目标端真实推理已接入\\\"的证据\", \"image\": \"capture_20261211_104650.jpg\"}","source_location":"ESP32-S3-EYE @ COM4 (ESP-DL)","previous_value":null,"previous_observation_time":null,"transmission_status":"live"} |
-| +64 ms | 2026-12-11T03:12:30.458Z | 阶段 1 | 清空 device_vision，模拟「从未跑过板端视觉推理」 |
-| +320 ms | 2026-12-11T03:12:30.714Z | 阶段1 页面该行 | 目标端视觉推理（ESP-DL）	📟 设备端	✅	未尝试	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签 |
-| +320 ms | 2026-12-11T03:12:30.714Z | 阶段 2 | 注入一条 label=cat 的 ESP-DL 记录 |
-| +569 ms | 2026-12-11T03:12:30.963Z | 阶段2 页面该行 | 目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13:06:48）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据 |
-| +738 ms | 2026-12-11T03:12:31.132Z | 还原 device_vision | 已按测试前快照还原 |
+| +64 ms | 2026-12-11T03:44:48.810Z | 备份 source_states 原值 | {"id":268,"source_name":"device_vision","last_observation_time":"2026-12-11T10:46:50","last_receive_time":"2026-12-11T10:46:50.287905","status":"success","latest_value":"{\"label\": \"cat\", \"score\": 0.8888, \"infer_ms\": 3307, \"model\": \"catdog_mobilenet_v2\", \"framework\": \"ESP-DL (esp32-s3, on-device)\", \"label_scope\": \"cat/dog —— 非本课程场景标签，仅作\\\"目标端真实推理已接入\\\"的证据\", \"image\": \"capture_20261211_104650.jpg\"}","source_location":"ESP32-S3-EYE @ COM4 (ESP-DL)","previous_value":null,"previous_observation_time":null,"transmission_status":"live"} |
+| +64 ms | 2026-12-11T03:44:48.810Z | 阶段 1 | 清空 device_vision，模拟「从未跑过板端视觉推理」 |
+| +312 ms | 2026-12-11T03:44:49.058Z | 阶段1 页面该行 | 目标端视觉推理（ESP-DL）	📟 设备端	✅	未尝试	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；尚未收到过板端视觉推理结果（device_vision 无有效记录）；标签集 cat/dog，非本课程场景标签 |
+| +312 ms | 2026-12-11T03:44:49.058Z | 阶段 2 | 注入一条 label=cat 的 ESP-DL 记录 |
+| +546 ms | 2026-12-11T03:44:49.292Z | 阶段2 页面该行 | 目标端视觉推理（ESP-DL）	📟 设备端	✅	可用	ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{"label":"cat","score":0.7341,"infer_ms":3310,"model":"catdog_mobilenet_v2","framework":"ESP-DL (esp32-s3, on-device)","（2026-11-30T13:06:48）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据 |
+| +703 ms | 2026-12-11T03:44:49.449Z | 还原 device_vision | 已按测试前快照还原 |
 
 ## 说明 / 数据来源标注
 

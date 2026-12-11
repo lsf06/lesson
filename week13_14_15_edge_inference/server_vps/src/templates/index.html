@@ -887,15 +887,19 @@ var voiceTimeout=null;
  * 本机语音链路（2026-12-11 新增）—— 主控制台语音输入的主路
  *
  * 【为什么要加这一整段】
- *   主控制台原来只有浏览器 SpeechRecognition 一条路。它**不是本地能力**：
- *   Chromium 会把音频送到 Google 的在线语音服务。于是：
- *     · 断网 / 服务不可达时，一定会失败；
- *     · 更糟的是，服务不可达时抛的错误码是 **not-allowed**，不是 network。
- *   于是页面提示「麦克风权限被拒」，用户反复查权限、换浏览器、换地址，
- *   全都白费 —— 因为根因根本不在权限上。
+ *   主控制台原来只有浏览器 SpeechRecognition 一条路，而它依赖外部条件：
+ *     · 地址必须是**安全上下文**（localhost / 127.0.0.1 / https）。
+ *       实测：http://127.0.0.1:5000 -> isSecureContext=true，navigator.mediaDevices 存在；
+ *             http://123.58.43.162  -> isSecureContext=false，navigator.mediaDevices **不存在**。
+ *       明文 http + 非 localhost 时浏览器直接不给麦克风，报 not-allowed。
+ *     · 它还要把音频送到在线语音服务，断网/被拦同样用不了。
+ *   本机 Vosk 不依赖以上任何一条：离线、纯本地。所以把它做成主路。
  *
- *   项目里 week5/week6 早就有完全本地的链路（录音 → 本机 Vosk → 文本），
- *   主控制台一直没接。这里接上：默认走本机 Vosk，失败才退回浏览器识别。
+ * 【这里曾经写错过，留档避免重犯】
+ *   v2.0.6 的注释断言「即使在 127.0.0.1 安全上下文下也必然 not-allowed，
+ *   因为要连 Google」。这是拿 headless 的间接观察当事实，**结论是错的**。
+ *   真实往返实测：本机页 SR 能 start、能 audiostart，最终返回 no-speech
+ *   （假音频没说话），说明链路通。用户的 not-allowed 来自非安全上下文那类地址。
  *
  * 【红线】识别不出来就如实说识别不出来，绝不编造识别文本。
  * ══════════════════════════════════════════════════════════════════════ */
@@ -1025,54 +1029,40 @@ var ASR={
         });
     }
 };
-/* 把「语音为什么不能用」翻译成人话。
+/* 本机识别不可用时，页面上该说的一句话。
  *
- * 2026-12-11 加：原来是把后端的 vosk_error 原样塞进提示，
- * 公网页于是显示 public deployment has no local ASR (by design) ——
- * 一句开发者才懂的话，用户看了只会更困惑（用户截图反馈就是这样）。
- * 现在按 reason 分支说清楚「哪一页、为什么、现在该怎么做」。
+ * 2026-12-11 第二次改（用户："我之前插有线耳机可以识别的呀，为什么又不能识别了"）：
+ *   上一版这里写成「语音输入无法工作，请改用文字输入」，并且在 startVoice 里
+ *   直接 return —— 等于**把浏览器识别这条路关掉了**。
+ *   但用户能用的时候，走的正是浏览器识别。所以这一版改成「提示 + 仍然可用」：
+ *   本机识别没有，就退回浏览器识别（这是公网页唯一可能的路），
+ *   只在真的失败了才谈具体错误。
  */
-function asrUnavailableHtml(d){
+function asrFallbackHintHtml(d){
     d = d || {};
     var reason = d.reason || 'unknown';
     var localLink = '<a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a>';
     if(reason==='public-deployment'){
-        return '⚠️ 这一页是 <b>公网演示版</b>，平台上没有语音识别能力：'+
-               '部署环境禁止应用访问外网，容器里也没有 Vosk 模型（这是平台限制，不是你的麦克风坏了）。<br>'+
-               '要用语音请在本机打开 '+localLink+'（本机有模型，不联网也能识别）；'+
-               '本页可直接用<b>下方文字输入</b>，对话与指令功能完全不受影响。';
+        return 'ℹ️ 本页是<b>公网演示版</b>，没有本机语音识别；按麦克风将使用<b>浏览器语音识别</b>（需能连在线语音服务）。<br>'+
+               '若识别失败，请在本机打开 '+localLink+'（本机走 Vosk，不联网），或直接用下方文字输入。';
     }
     if(reason==='no-vosk-module'){
-        return '⚠️ 本机语音识别不可用：当前 Python 环境没装 <code>vosk</code> 模块。<br>'+
-               '错误：<code>'+((d.vosk_error||'import 失败'))+'</code><br>'+
-               '装好后刷新本页即可恢复；现在请改用<b>下方文字输入</b>。';
+        return 'ℹ️ 本机 Vosk 未安装（<code>'+((d.vosk_error||'import 失败'))+'</code>），按麦克风将改用<b>浏览器语音识别</b>。<br>'+
+               '如需离线识别，装好 <code>vosk</code> 后刷新本页。';
     }
     if(reason==='model-dir-missing'){
-        return '⚠️ 本机语音识别不可用：Vosk 模型目录不存在。<br>'+
-               '期望路径：<code>'+((d.model_dir)||'未配置')+'</code><br>'+
-               '把模型放回该路径即可恢复；现在请改用<b>下方文字输入</b>。';
+        return 'ℹ️ 本机 Vosk 模型目录不存在（<code>'+((d.model_dir)||'未配置')+'</code>），按麦克风将改用<b>浏览器语音识别</b>。<br>'+
+               '把模型放回该路径即可恢复离线识别。';
     }
-    return '⚠️ 本机语音识别不可用：<code>'+
-           ((d.load_error||d.vosk_error||d.note||'未探测到 /api/asr_status'))+'</code><br>'+
-           '现在请改用<b>下方文字输入</b>。';
+    return 'ℹ️ 没探测到本机识别状态（<code>'+((d.load_error||d.vosk_error||d.note||'未取到 /api/asr_status'))+'</code>）。<br>'+
+           '按麦克风会先试本机识别，失败再退回<b>浏览器识别</b>。';
 }
 /* 页面一加载就探测本机 ASR 是否就绪（不阻塞渲染）。
- * 不可用时**立刻**在语音栏说清楚，而不是等用户按下按钮才弹 ——
- * 按了才知道不支持，是最容易让人以为"我操作错了"的做法。 */
+ * 不可用时**只做提示，不禁用按钮** —— 禁用了用户就再也没法用浏览器识别，
+ * 而浏览器识别恰恰是他以前能用、现在最可能还能用的那条路。 */
 ASR.probe().then(function(j){
     if(ASR.available!==false){ return; }
-    setVoiceStatus('error', asrUnavailableHtml(j));
-    /* 只有在「原因确定」时才禁用按钮。如果只是这次探测请求失败（reason=unknown），
-     * 按钮保持可点 —— 用户再按一次会重新走 startVoice 里的探测，不该被一次网络抖动锁死。 */
-    var reason = (j && j.reason) || 'unknown';
-    if(reason==='unknown'){ return; }
-    var vb=document.getElementById('voice-btn');
-    if(vb){
-        vb.disabled=true;
-        vb.title='本页无本机语音识别能力，请改用下方文字输入';
-        vb.style.opacity='.45';
-        vb.style.cursor='not-allowed';
-    }
+    setVoiceStatus('idle', asrFallbackHintHtml(j));
 });
 
 /* ─── Week 6: Cancel / Isolation / Timing ─── */
@@ -1083,23 +1073,39 @@ var firstFeedbackTime = null;
 var taskCompleteTime = null;
 function startVoice(){
     if(isRecording)return;
-    /* 2026-12-11 改：**先走本机 Vosk，浏览器识别退为备路。**
+    /* 2026-12-11 改：**先走本机 Vosk，本机没有就退回浏览器识别。**
      *
-     * 上一版这里第一句就是「浏览器不支持语音识别就直接返回」，然后又加了一堆
-     * 权限排查提示 —— 但实测证明：即使在 127.0.0.1 这个安全上下文下，
-     * Chromium 的 SpeechRecognition 依然返回 not-allowed（它要连 Google 在线服务，
-     * 连不上就报这个词）。所以光换地址、光查权限是**修不好的**，
-     * 提示写得再清楚，用户也点不出声音来。
+     * 【这条注释改过两次，把错的结论如实记下来】
+     *   第一版（v2.0.6）我写的是：「实测证明即使在 127.0.0.1 安全上下文下，
+     *   Chromium 依旧返回 not-allowed，因为它要连 Google」。
+     *   这个结论**是错的**，我又一次用 headless 的间接观察当成了事实。
+     *   这次直接量真实往返：本机页 isSecureContext=true，SpeechRecognition
+     *   能 start、能 audiostart，最终返回 `no-speech`（假音频没说话）——
+     *   说明**识别链路是通的**，网络没问题。
      *
-     * 真正该做的是：用项目里已有的本机 Vosk 链路（不依赖外网）先把
-     * 语音识别跑通；只有它不可用时，才退回浏览器识别。
+     *   真正卡住用户的是**安全上下文**：
+     *     http://127.0.0.1:5000  -> isSecureContext=true,  navigator.mediaDevices 存在
+     *     http://123.58.43.162   -> isSecureContext=false, navigator.mediaDevices **不存在**
+     *   明文 http + 非 localhost 时，浏览器直接不给麦克风，报 not-allowed。
+     *   这与蓝牙耳机、与 Google 都无关。
+     *
+     *   所以正确做法是：本机识别可用就走本机（离线、稳定）；
+     *   不可用就**退回浏览器识别，不能直接 return** ——
+     *   用户「以前插有线耳机能识别」走的就是这条路，上一版被我堵死了。
      */
     if(window.__stopTts){window.__stopTts();}
-    /* 本机 ASR 明确不可用（例如打开的是公网页）时，别让用户按下去才发现。
-     * 公网容器没有 Vosk 模型、也没有 SAPI，这条链路天然不通 ——
-     * 与其让用户以为是"自己麦克风坏了"，不如直接告诉他这一页不支持语音输入。 */
     if(ASR.available===false){
-        setVoiceStatus('error', asrUnavailableHtml(ASR.detail));
+        /* 本机识别不可用：退回浏览器识别，这是这一页唯一可能的路。
+         * 绝不再用「语音输入无法工作」这种话把用户挡回去。 */
+        window.__voiceEngine='browser';
+        stopVoice.__asrPath=false;
+        if(!window.isSecureContext){
+            setVoiceStatus('recognizing',
+                '⚠️ 本页没有本机识别；当前地址是<b>明文 http</b>（'+location.host+'），浏览器对麦克风有限制。仍尝试浏览器识别…');
+        }else{
+            setVoiceStatus('recognizing','⚠️ 本页没有本机识别，改用<b>浏览器语音识别</b>（需连在线语音服务）…');
+        }
+        startBrowserVoice();
         return;
     }
     setVoiceStatus('recording','🔴 录音中… 松开结束（本机识别）');
@@ -1212,23 +1218,42 @@ function startBrowserVoice(){
         recognition.onerror=function(e){
             isRecording=false;
             if(voiceTimeout){clearTimeout(voiceTimeout);voiceTimeout=null;}
-            if(e.error==='no-speech'){setVoiceStatus('error','🔇 未检测到声音，请重试或改用文字输入');}
-            else if(e.error==='aborted'){setVoiceStatus('idle','🎤 待机');}
-            else if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-                /* 2026-12-11：这里必须说清一个容易被误解的事实 ——
-                 * Chromium 的 SpeechRecognition 不是本地能力，它要把音频送到
-                 * Google 的在线语音服务。连不上时抛的正是 not-allowed，
-                 * 看起来像"权限被拒"，实际是"服务不可达"。
-                 * 所以先让用户换回本机链路，而不是死磕权限。 */
-                setVoiceStatus('error',
-                    '🚫 浏览器语音服务不可用 (not-allowed)。<br>'+
-                    '注意：这个错误码不代表麦克风坏了 —— Chromium 的语音识别要把音频送到 Google 在线服务，'+
-                    '连不上时也报 not-allowed。<br>'+
-                    '<b>首选</b>：刷新页面后直接按麦克风，会走本机 Vosk（不联网）；<br>'+
-                    '若仍失败，再按顺序查：① 地址是否为 <b>localhost/127.0.0.1/https</b>；'+
-                    '② 地址栏麦克风图标是否被设成「阻止」；③ Windows 设置 → 隐私 → 麦克风是否允许。');
+            var err=e.error||'unknown';
+            /* 2026-12-11 改：把错误码分开说。
+             * 上一版把 not-allowed 一律解释成「Chromium 要连 Google，连不上」，
+             * 实测证明这个解释是错的（本机页 SR 能正常跑到 no-speech）。
+             * not-allowed 最常见的真实原因是**当前地址不是安全上下文**：
+             * 明文 http + 非 localhost 时浏览器直接不给麦克风。 */
+            if(err==='no-speech'){
+                setVoiceStatus('error','🔇 没听到声音（识别服务本身是通的）。请靠近麦克风再说一次，或改用文字输入');
             }
-            else{setVoiceStatus('error','😅 未能识别您的语音 ('+e.error+')，请重试或改用文字输入');}
+            else if(err==='aborted'){
+                setVoiceStatus('idle','🎤 待机');
+            }
+            else if(err==='network'){
+                setVoiceStatus('error','🌐 连不上浏览器的在线语音服务 (network)。<br>'+
+                    '浏览器识别要把音频送到在线服务，断网/被拦就用不了。<br>'+
+                    '请改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">本机页</a>（本机 Vosk，不联网）或文字输入。');
+            }
+            else if(err==='audio-capture'){
+                setVoiceStatus('error','🎧 系统里找不到可用的麦克风 (audio-capture)。<br>'+
+                    '请确认耳机麦克风已被系统识别（声音设置 → 输入设备），或先拔掉耳机用内置麦克风试一次。<br>'+
+                    '注意：多数蓝牙耳机要走免提/HFP 通道才能当麦克风用。');
+            }
+            else if(err==='not-allowed'||err==='service-not-allowed'){
+                if(!window.isSecureContext){
+                    setVoiceStatus('error','🚫 当前地址是<b>明文 http</b>（'+location.host+'），不是安全上下文，'+
+                        '浏览器因此不给麦克风 —— 这才是 not-allowed 的真实原因，和你的耳机无关。<br>'+
+                        '请改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">http://127.0.0.1:5000/</a>（本机，安全上下文），'+
+                        '或给站点配置 https。');
+                }else{
+                    setVoiceStatus('error','🚫 麦克风权限被阻止，或在线语音服务不可用 (not-allowed)。<br>'+
+                        '① 点地址栏左侧的图标，把麦克风设为「允许」后刷新；<br>'+
+                        '② 若已是「允许」，则是在线语音服务连不上（浏览器识别需要联网），'+
+                        '可改用 <a href="http://127.0.0.1:5000/" style="color:#42a5f5">本机页</a>走 Vosk。');
+                }
+            }
+            else{setVoiceStatus('error','😅 未能识别您的语音 ('+err+')，请重试或改用文字输入');}
         };
         recognition.onend=function(){
             isRecording=false;

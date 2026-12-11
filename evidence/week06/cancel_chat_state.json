@@ -4,49 +4,49 @@
     "marks": [
       {
         "name": "submit",
-        "t": 33045.89999997616,
-        "wall": 1796958792901,
+        "t": 33062.700000047684,
+        "wall": 1796960731086,
         "extra": "帮我采集一次"
       },
       {
         "name": "cancel_click",
-        "t": 34335.5,
-        "wall": 1796958794191,
+        "t": 34339.10000002384,
+        "wall": 1796960732362,
         "extra": null
       },
       {
         "name": "late_cancelled",
-        "t": 34792.300000071526,
-        "wall": 1796958794647,
+        "t": 34838,
+        "wall": 1796960732861,
         "extra": {
-          "request_id": "a7cde872_1796958792904",
+          "request_id": "6a1867ee_1796960731088",
           "task_state": "cancelled",
           "reason": "cancelled"
         }
       }
     ],
-    "enterAt": 33045.800000071526,
+    "enterAt": 33062.700000047684,
     "chat": [
       {
-        "t": 33047.300000071526,
+        "t": 33063.39999997616,
         "n": 20
       },
       {
-        "t": 34354.5,
+        "t": 34344.5,
         "n": 21
       }
     ],
     "status": [
       {
-        "t": 33047.39999997616,
+        "t": 33063.39999997616,
         "text": "⚡ 任务执行中..."
       },
       {
-        "t": 34335.800000071526,
+        "t": 34339.5,
         "text": "⏹ 正在取消..."
       },
       {
-        "t": 34354.5,
+        "t": 34344.5,
         "text": "🎤 待机"
       }
     ],
@@ -72,11 +72,11 @@
       "chat-msg user | 🙋 查看最新数据",
       "chat-msg bot | 📭 设备 group01_esp32s3eye 暂无数据。",
       "chat-msg user | 🙋 帮我采集一次",
-      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261211_111241_788B07\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
+      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261211_114459_9544AE\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
       "chat-msg user | 🙋 帮我采集一次",
-      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261211_111251_A1A9D3\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
+      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261211_114510_1E64A2\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
       "chat-msg user | 🙋 帮我采集一次",
-      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261211_111302_3E3476\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
+      "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261211_114520_B3964E\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。",
       "chat-msg user | 🙋 帮我采集一次",
       "chat-msg error | ⏹ 已取消 — 回到空闲状态"
     ],

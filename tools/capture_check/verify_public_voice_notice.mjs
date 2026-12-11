@@ -101,9 +101,11 @@ ok(info.tops.length >= 2, '子元素分布在多行（不再横向摊开）', JS
 ok(info.text.indexOf('public deployment') < 0, '可见文字不含原始英文技术串');
 ok(info.text.indexOf('公网演示版') >= 0, '明确说明这是公网演示版');
 ok(info.text.indexOf('127.0.0.1:5000') >= 0, '给出本机地址');
-ok(info.text.indexOf('文字输入') >= 0, '给出改用文字输入的建议');
-ok(info.btnDisabled === true, '麦克风按钮已禁用（按了没用，别让用户白按）');
-ok(String(info.btnTitle).indexOf('文字输入') >= 0, '按钮 title 说明原因', String(info.btnTitle));
+/* 2026-12-11 改：上一版断言「按钮必须禁用」，那是错的 ——
+ * 禁用会把浏览器识别一起堵死，而用户能用的正是它。
+ * 现在断言：按钮必须保持可点，并说明会改用浏览器识别。 */
+ok(info.text.indexOf('浏览器语音识别') >= 0, '说明会改用浏览器语音识别');
+ok(info.btnDisabled === false, '麦克风按钮保持可点（没有把浏览器识别堵死）', 'disabled=' + info.btnDisabled);
 /* 防止"修提示把数据弄坏"：公网仪表盘必须仍有真实数据 */
 ok(info.connState && info.connState.indexOf('READY') >= 0, '公网仪表盘仍是 READY', String(info.connState));
 ok(Number(info.total) > 0, '公网仍有真实记录数（不是 0）', String(info.total));
