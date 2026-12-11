@@ -1,0 +1,20 @@
+{
+  "tested_at": "2026-12-11T05:44:54.898Z",
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "origin": "http://123.58.43.162",
+  "secure_context": true,
+  "假音频": "Chrome --use-file-for-fake-audio-capture 注入 WAV（与真实麦克风同一条 Web Audio 链路）",
+  "case_a_asr": {
+    "ok": true,
+    "text": "现在几点了现在几点了",
+    "elapsed_s": 8.101,
+    "model": "vosk-small-cn",
+    "engine": "public-vosk",
+    "reason": "",
+    "resampled_from": null,
+    "duration_s": 4.35
+  },
+  "case_a_reply": "🕐 现在是 2026-12-11 13:44:54（服务器时间）。 📡 最近一次采集：group01_esp32s3eye @ 2026-12-11 12:52:36",
+  "case_b_reply": "📷 收到，已经让 group01_esp32s3eye 拍照了。 设备下一次轮询会领走这个任务（约 3~5 秒出图），拍好会出现在「📷 图像采集」页。 请求号：20261211_134454_65EE51",
+  "pass": true
+}

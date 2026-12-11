@@ -1111,13 +1111,75 @@ function asrFallbackHintHtml(d){
  *   服务端已经能离线识别了（/data 下有 libvosk + 模型），但浏览器的硬规定是
  *   「非安全上下文不给你麦克风」，此时 navigator.mediaDevices 直接不存在。
  *   不说清这一点，用户只会看到"按了没反应"，然后怀疑是自己的耳机坏了。
- *   同时给出三条**都能真的走通**的路，而不是一句"不支持"。
+ *
+ * 2026-12-11 第三版（用户："我就要按住说话就能识别的"）：
+ *   不再只给替代方案，而是直接给出**让按住说话在本页真的可用**的两步，
+ *   并配两个能点的按钮：
+ *     · 复制本页地址 —— flag 只认「协议+主机+端口」，填成带路径的整串就是白填，
+ *       这是最容易踩的坑，所以按钮复制的是 location.origin，不是 location.href。
+ *     · 已启用，复测 —— 设完回来点一下就知道成没成，不用猜。
+ *   实测依据（tools/capture_check/verify_public_mic_flag.mjs，2026-12-11）：
+ *     加 --unsafely-treat-insecure-origin-as-secure=http://123.58.43.162 后
+ *     isSecureContext 由 false 变 true，getUserMedia 拿到轨道，
+ *     真实 mousedown/mouseup 走 local-vosk，服务端返回 "现在几点了"。
  */
+function copyOrigin(){
+    var txt=location.origin;
+    var done=function(okFlag,shown){
+        var el=document.getElementById('origin-copy-hint');
+        if(el){
+            el.textContent = okFlag ? ('✅ 已复制 '+shown+' —— 粘到 flag 页的输入框里') : ('请手动选中复制：'+shown);
+            el.style.color = okFlag ? '#66bb6a' : '#ffb74d';
+        }
+    };
+    /* 注意不能用 navigator.clipboard 打头：它在**非安全上下文里同样不存在**，
+     * 而这一段正好只在非安全上下文显示。所以先走 textarea + execCommand。 */
+    try{
+        var ta=document.createElement('textarea');
+        ta.value=txt;
+        ta.setAttribute('readonly','readonly');
+        ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ta.setSelectionRange(0,txt.length);}catch(e){}
+        var ok=document.execCommand('copy');
+        document.body.removeChild(ta);
+        if(ok){done(true,txt);return;}
+    }catch(e){}
+    try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+            navigator.clipboard.writeText(txt).then(function(){done(true,txt);},function(){done(false,txt);});
+            return;
+        }
+    }catch(e){}
+    done(false,txt);
+}
+function retestMic(){
+    if(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+        setVoiceStatus('idle','✅ 麦克风接口已开放 —— 按住「🎙 按住说话」即可（服务器识别，不联网）');
+        return;
+    }
+    /* 还没生效：多半是 flag 没填对，或者改完忘了点 Relaunch。
+     * 刷新一次比让用户自己判断更省事，刷新后这段提示会重新出现。 */
+    setVoiceStatus('recognizing','⏳ 重新检测…若仍是这条提示，请确认 flag 选了 Enabled 且点了 Relaunch');
+    setTimeout(function(){location.reload();},900);
+}
+var ORIGIN_BTN_STYLE='background:#1f6feb;color:#fff;border:none;border-radius:5px;'+
+    'padding:4px 10px;font-size:.78em;font-family:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0;';
 function asrNoMicHintHtml(){
-    return 'ℹ️ 服务器端识别<b>已就绪</b>，但当前地址是<b>明文 http</b>，浏览器不提供麦克风接口。<br>'+
-           '三条可用路径：① 点麦克风 → 走<b>浏览器识别</b>（需能连在线语音服务）；'+
-           '② 点<b>选择音频文件</b> → 服务器本地识别（不需要联网）；'+
-           '③ 在本机打开 '+('<a href="http://127.0.0.1:5000/" style="color:#42a5f5">127.0.0.1:5000</a>')+'（可按住直接说话）。';
+    var origin=location.origin;
+    return '🎙 服务器端识别<b>已就绪</b>，但本页是<b>明文 http</b>（<code>'+origin+'</code>），'+
+           '浏览器因此不把麦克风交给页面 —— 这是<b>安全上下文</b>的硬规定，跟耳机无关。<br>'+
+           '<b>让「按住说话」在本页可用（设一次，长期有效）：</b><br>'+
+           '① 复制本页地址（flag <b>只认到端口，不能带路径</b>，要的就是 <code>'+origin+'</code>）：'+
+           '<button style="'+ORIGIN_BTN_STYLE+'" onclick="copyOrigin()">📋 复制本页地址</button>'+
+           '<span id="origin-copy-hint"></span><br>'+
+           '② 地址栏打 <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>，'+
+           '把地址粘进输入框 → 右侧选 <b>Enabled</b> → 点 <b>Relaunch</b>，浏览器重启后回到本页。'+
+           '<button style="'+ORIGIN_BTN_STYLE+'" onclick="retestMic()">🔄 已启用，复测</button><br>'+
+           '<span style="opacity:.8">更省事：仓库里 <code>tools/public_mic/enable_public_mic.bat</code> 双击就开，'+
+           '参数已带好、直连本页。<br>'+
+           '启用后按住说话走<b>服务器本地 Vosk</b>（不联网）；还没启用时，下面的「📁 选择音频文件识别」照样能用。</span>';
 }
 /* 页面一加载就探测识别能力（不阻塞渲染）。
  * 2026-12-12 改：公网现在**自己有** Vosk（/data/vosk + /data/vosk_model），
@@ -1305,17 +1367,22 @@ function startVoice(){
     }
 
     /* ── 路 B：服务端能识别，但本页拿不到麦克风（明文 http）──
-     * 这是公网默认情况。浏览器识别能自己拿到麦克风，所以先试它；
-     * 它依赖在线语音服务，连不上就如实说，并给文件上传这条后路。 */
+     * 这是公网默认情况。2026-12-11 第三版改了这里的处理顺序：
+     *   上一版先试浏览器识别，用户要等它跑完 not-allowed 才看到提示，白等 3~5 秒。
+     *   实测事实：非安全上下文下 SpeechRecognition 也是 not-allowed（同一条硬规定），
+     *   所以在这种地址上先试它没有意义 —— 直接给出「怎么让按住说话可用」的两步，
+     *   并保留文件识别作即用退路。
+     *   只有 isSecureContext 为真、却依然没有录音接口这种少见情况，才交给浏览器识别。 */
     if(engineOk&&!canRecord){
-        if(SR){
+        if(window.isSecureContext!==false&&SR){
             window.__voiceEngine='browser';
             stopVoice.__asrPath=false;
             setVoiceStatus('recognizing',
-                '⚠️ 本页是<b>明文 http</b>，浏览器不给麦克风；改用<b>浏览器语音识别</b>（需能连在线语音服务）…');
+                '⚠️ 本页拿不到录音接口，改用<b>浏览器语音识别</b>（需能连在线语音服务）…');
             startBrowserVoice();
             return;
         }
+        window.__voiceEngine='none';
         setVoiceStatus('idle', asrNoMicHintHtml());
         return;
     }
@@ -1484,7 +1551,10 @@ function sendNlp(spoken){
         addChatMsg(reply,d.success!==false?'bot':'error');
         if(d.tool_used){
             document.getElementById('nlp-badge').textContent=
-                d.tool_used==='tool_query_latest'?'📡 查询' : d.tool_used==='tool_request_collection'?'📥 采集' : '🤖';
+                d.tool_used==='tool_query_latest'?'📡 查询'
+                : d.tool_used==='tool_request_collection'?'📥 采集'
+                : d.tool_used==='capture_photo'?'📷 拍照'
+                : d.tool_used==='answer_time'?'🕐 时间' : '🤖';
         }
         if(d.success!==false&&reply&&reply.indexOf('⚠️')!==0){
             speakText(reply);

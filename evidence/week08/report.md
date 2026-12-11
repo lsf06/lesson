@@ -2,9 +2,9 @@
 
 - 用例 ID：`week08_correction`
 - 结论：**PASS**（断言 18 条，失败 0 条）
-- 运行开始：2026-12-11T05:20:15.274Z（耗时 57.8 s）
+- 运行开始：2026-12-11T05:48:46.290Z（耗时 85.3 s）
 - 被测地址：http://127.0.0.1:5008/
-- 服务进程：python -u -c "import app; app.app.run(...port=5008)" (PID 13320)
+- 服务进程：python -u -c "import app; app.app.run(...port=5008)" (PID 8448)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 被测能力：大纲第8周「人工纠正」+「保留输入、结果和反馈三者对应」
@@ -21,33 +21,33 @@
 | :-- | :-- | :-- | :-- |
 | 1 | [注入] 拍照成功分支把推理按钮放出来了（否则无法进入纠正流程） | PASS | injected=true |
 | 2 | 页面把注入的回放图明确标为「预存图片（回放）」而不是实时拍摄（不拿回放冒充实时） | PASS | {"badge":"📁 预存图片（回放）","status":"⚠️ 摄像头不可用，使用预存图片","hasImg":true} |
-| 3 | 推理结果区渲染出来了（标签/分数/版本/状态都有值） | PASS | {"visible":true,"label":"画面不可用","score":"75.0%","version":"qwen3.8-max","status":"✅ 成功 (success)","mockBanner":"none","compareShown":false} |
+| 3 | 推理结果区渲染出来了（标签/分数/版本/状态都有值） | PASS | {"visible":true,"label":"画面不可用","score":"70.0%","version":"qwen3.8-max","status":"✅ 成功 (success)","mockBanner":"none","compareShown":false} |
 | 4 | 走的是**真实模型**而不是 mock（MOCK 横幅必须不出现） | PASS | banner=none \| version=qwen3.8-max |
 | 5 | 纠正前不显示「模型 vs 人工」对比区（还没有人工结论） | PASS | compareShown=false |
-| 6 | 库内新增一条真实推理记录（推理确实落库，不是只改页面） | PASS | 44 -> 45 |
-| 7 | 库内记录含模型原判（标签+分数+版本+状态） | PASS | {"label":"画面不可用","score":0.75,"ver":"qwen3.8-max","status":"success"} |
+| 6 | 库内新增一条真实推理记录（推理确实落库，不是只改页面） | PASS | 45 -> 46 |
+| 7 | 库内记录含模型原判（标签+分数+版本+状态） | PASS | {"label":"画面不可用","score":0.7,"ver":"qwen3.8-max","status":"success"} |
 | 8 | 推理用的图片路径真实存在（输入可追溯） | PASS | D:\lesson\xiaolin\lesson-main (1)\lesson-main\week8_vision_feedback\server\static\captured\latest.jpg |
 | 9 | 纠正用了原生 prompt，且被工具正确应答（页面没被弹窗阻塞） | PASS | [{"type":"prompt","accepted":true,"text":"画面模糊"}] |
 | 10 | 应答内容就是纠正标签（不是空串被当成取消） | PASS | promptText="画面模糊" |
 | 11 | 反馈落库：human_corrected_label 与输入一致 | PASS | db="画面模糊" |
-| 12 | 反馈带时间戳 corrected_at（可追溯何时改的） | PASS | corrected_at=2026-12-11T13:21:12.821798 |
-| 13 | **模型原判未被覆盖**（model_label/model_score 与纠正前一致，误判才能被追溯） | PASS | before=画面不可用/0.75 after=画面不可用/0.75 |
+| 12 | 反馈带时间戳 corrected_at（可追溯何时改的） | PASS | corrected_at=2026-12-11T13:50:11.314521 |
+| 13 | **模型原判未被覆盖**（model_label/model_score 与纠正前一致，误判才能被追溯） | PASS | before=画面不可用/0.7 after=画面不可用/0.7 |
 | 14 | 输入（图片路径）在同一条记录里没变——三方仍对应同一张图 | PASS | D:\lesson\xiaolin\lesson-main (1)\lesson-main\week8_vision_feedback\server\static\captured\latest.jpg |
-| 15 | 页面把「模型说」和「人工纠正为」并列展示（用户能看出这是纠正过的） | PASS | {"shown":true,"model":"画面不可用","score":"75.0%","human":"画面模糊","btnText":"✏️ 已纠正 ✓"} |
+| 15 | 页面把「模型说」和「人工纠正为」并列展示（用户能看出这是纠正过的） | PASS | {"shown":true,"model":"画面不可用","score":"70.0%","human":"画面模糊","btnText":"✏️ 已纠正 ✓"} |
 | 16 | 页面上的人工结论与库内模型原判不同（确实是纠正，不是原样复制） | PASS | model=画面不可用 human=画面模糊 |
 | 17 | 纠正后按钮置为「已纠正 ✓」且禁用（防重复提交） | PASS | btn=✏️ 已纠正 ✓ |
-| 18 | /api/vision_history 能读回这条纠正（纠正不是只停留在前端） | PASS | {"id":45,"model":"画面不可用","human":"画面模糊"} |
+| 18 | /api/vision_history 能读回这条纠正（纠正不是只停留在前端） | PASS | {"id":46,"model":"画面不可用","human":"画面模糊"} |
 
 ## 截图
 
-- `evidence/week08/05_correction_compare.png`（138516 B）
+- `evidence/week08/05_correction_compare.png`（138560 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +566 ms | 2026-12-11T05:20:15.839Z | 拍照前置（[注入] 成功响应） | {"badge":"📁 预存图片（回放）","status":"⚠️ 摄像头不可用，使用预存图片","hasImg":true} injected=true |
-| +57501 ms | 2026-12-11T05:21:12.775Z | 推理（真实云端 VLM） | {"label":"画面不可用","score":"75.0%","version":"qwen3.8-max","status":"✅ 成功 (success)","result_id":45} |
+| +643 ms | 2026-12-11T05:48:46.933Z | 拍照前置（[注入] 成功响应） | {"badge":"📁 预存图片（回放）","status":"⚠️ 摄像头不可用，使用预存图片","hasImg":true} injected=true |
+| +84981 ms | 2026-12-11T05:50:11.271Z | 推理（真实云端 VLM） | {"label":"画面不可用","score":"70.0%","version":"qwen3.8-max","status":"✅ 成功 (success)","result_id":46} |
 
 ## 说明 / 数据来源标注
 

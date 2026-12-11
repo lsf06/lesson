@@ -1,4 +1,4 @@
-v2.1.0
+v2.1.1
 # 版本说明
 # 本文件在 2026-11-27 新增。此前只有 git tag，没有文件形式的版本标识，
 # 导致"交付时到底是哪一版代码"要靠 tag 反查。
@@ -8,9 +8,95 @@ v2.1.0
 #   - 版本号与 git tag 保持一致；
 #   - 不写 commit hash（会造成"改了本文件就换 hash"的循环依赖）。
 
-version: v2.1.0
-previous: v2.0.9
+version: v2.1.1
+previous: v2.1.0
 released: 2026-12-11
+changes_since_v2_1_0:
+  - 本轮要求（用户原话）：「我就要按住说话就能识别的」。
+    结论先说：**公网按住说话现在真能用**，走服务器本地 Vosk，不联网。
+    但有一个前提必须说清楚：需要浏览器把本页当安全上下文（见下面第 1 条），
+    因为这是浏览器硬规定，服务器端改不了。
+
+  - 【核心·为什么之前按不出话】
+    公网是明文 http + 非 localhost ⇒ 浏览器判为**非安全上下文** ⇒
+    `navigator.mediaDevices` **根本不存在**（不是调用了报错，是整个对象没有）
+    ⇒ 任何 JS 都拿不到麦克风。与耳机、权限弹窗、能否连 Google 全都无关。
+    Chrome 唯一的口子：把指定 origin 当作可信来源。
+    · 实测（tools/capture_check/verify_public_mic_flag.mjs）：
+      带 `--unsafely-treat-insecure-origin-as-secure=http://123.58.43.162` 后
+        isSecureContext  false → **true**
+        getUserMedia     不存在 → **拿到 live 轨道**
+      真实 mousedown/mouseup 打在 #voice-btn 上（不是直接调 JS）：
+        状态「🔴 录音中… 松开结束（服务器识别，不联网）」，engine=local-vosk
+        服务端 /api/asr 返回 ok=true、text="现在几点了现在几点了"、
+        engine=public-vosk、elapsed_s=7.657（有头模式 8.099/8.294，多次一致）、
+        duration_s=4.35、audio_path=pcm16k-local-asr
+      （文本重复两遍是假音频循环播放所致，真麦克风不会）
+    · 证据：evidence/week13/10_public_hold_to_talk_flag.json、11_...png
+
+  - 【给用户的一键入口】新增 tools/public_mic/enable_public_mic.bat
+    · 双击即以该 flag 打开公网控制台，按住说话即可识别。
+    · 关键细节①：flag **只认 scheme+host+port**，填成带路径的整串
+      （http://123.58.43.162/groups/linsufan）**不生效** —— 这是最容易踩的坑。
+    · 关键细节②：Chrome 已开着时，新启动进程会把参数交给已有实例然后自己退出，
+      flag 完全不生效。所以脚本用**独立 --user-data-dir**（%LOCALAPPDATA%\LessonMicProfile），
+      才能起一个真带参数的实例。
+    · 使用说明：tools/public_mic/README.md（含手动设 flag 的步骤与实测表）。
+
+  - 【页面引导重写】asrNoMicHintHtml()
+    · 原来只给替代方案，现在直接给「让按住说话可用」的两步 + 两个能点的按钮：
+      「📋 复制本页地址」（复制 location.origin，避免用户手打错路径）、
+      「🔄 已启用，复测」。
+    · 复制**不能用 navigator.clipboard** —— 它在非安全上下文里同样不存在，
+      而这提示正好只在非安全上下文显示。改用 textarea + execCommand 兜底。
+    · startVoice 路 B 改了顺序：非安全上下文下**不再先跑一次浏览器识别**再报 not-allowed
+      （同一条规定必然失败，白等 3~5 秒），按下即给解法；
+      只有 isSecureContext 为真却没录音接口这种少见情况才交给浏览器识别。
+
+  - 【顺带修掉两个真实断点：识别出来了却不做事】
+    · 起因：第一次跑通按住说话时，识别文本正确地出了「现在几点了」，
+      但对话里回的是「抱歉，我没理解您的意图」——用户看到的就是"语音没用"。
+      查代码：qkw/ckw 里没有任何时间类词，落到 else 分支。
+    · 新增意图 `answer_time`：答服务器当前时间 + 最近一次采集时间。
+      "现在是什么时间"里带"是什么"，原来会被 qkw 抢成查数据，故时间判断放在最前，
+      但只在没同时提数据/采集时生效（"查看最新数据的时间"仍走查询）。
+    · 新增意图 `capture_photo`：「帮我拍一张照片」过去也回"没理解"。
+      实现方式是往 collection_requests 插一条 action='capture' 的 PENDING 记录，
+      板子下一次轮询自己领走 —— 不去调那个会阻塞 30s 等图的端点。
+      不用单字"拍"，避免"拍手"误触发。
+    · 两句都先短路回本地规则、不交给 LLM：那两个 tool 都要求 device_id，
+      这类句子没有设备，回来必被白名单拦成 reject_msg。
+    · 解析结果实测（AST 抽函数单跑，两台份 app.py 各一遍）：
+        现在几点了 → answer_time    现在是什么时间 → answer_time
+        今天几号   → answer_time    帮我拍一张照片 → capture_photo
+        查看最新数据 → tool_query_latest  查看最新数据的时间 → tool_query_latest
+        重新采集一次 → tool_request_collection   拍手 → AMBIGUOUS（未误触发）
+    · server/app.py 与 server_vps/src/app.py **是两份文件**（公网版没有 vps_forward），
+      本轮改动逐处在两边同步，并各自做了语法与行为校验。
+
+  - 【整条闭环实测】新增 tools/capture_check/verify_public_voice_e2e.mjs
+    · 真实公网页、真 UI 事件、10 项断言全 PASS：
+        A. 按住说「现在几点了」
+           → ASR text="现在几点了现在几点了" engine=public-vosk 8.101s
+           → 回答「🕐 现在是 2026-12-11 13:44:54（服务器时间）。
+                    📡 最近一次采集：group01_esp32s3eye @ 2026-12-11 12:52:36」
+           → 断言「不出现 抱歉，我没理解您的意图」通过
+        B. 「帮我拍一张照片」
+           → 回答「📷 收到，已经让 group01_esp32s3eye 拍照了…请求号：20261211_134454_65EE51」
+    · 证据：evidence/week13/12_public_voice_e2e.json、13_public_voice_e2e.png
+
+  - 本轮**没有**改，也不打算美化的：
+    · 按住说话在本页可用的前提是那个浏览器 flag。没设 flag 时按下去是给解法，不是装能用。
+      平台只开 http（https → code=000），服务器端无法把页面变成安全上下文。
+    · 拍照用例 B 只验证「任务已受理出请求号」。当时板子**不在线**
+      （/api/latest 停在 12:52:17），所以那张图不会出来 —— 设备在线时才拍得成，
+      这是设备状态，不是我能在服务器侧补的。
+    · 公网 TTS 仍不可用（平台禁止出网），状态栏如实显示
+      「本页不支持服务器语音播报，回答已显示在对话里」。
+
+  - 首次跑通的截图里还看到一条真实状态：顶部黄条「云端大模型不可用：已切换到本地安全推理」，
+    以及「本地已保存记录均已送达…设备本地缓存 0/90」。这两条都是运行时真值，未改动文案。
+
 changes_since_v2_0_9:
   - 本轮要求（用户原话）：「吧还没有做好的全部做好，我要直接在公网就能语音识别的」。
     结论先说：**公网现在真的能语音识别，识别引擎跑在公网服务器本地，不联网。**

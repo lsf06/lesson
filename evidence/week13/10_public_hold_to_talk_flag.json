@@ -1,0 +1,29 @@
+{
+  "tested_at": "2026-12-11T05:38:24.857Z",
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "origin": "http://123.58.43.162",
+  "mode": "headed",
+  "假音频输入": "Chrome --use-file-for-fake-audio-capture 注入（与真实麦克风同一条 Web Audio 链路）",
+  "secure_context": true,
+  "has_get_user_media": true,
+  "gum": {
+    "ok": true,
+    "label": "Fake Default Audio Input",
+    "state": "live"
+  },
+  "voice_engine": "local-vosk",
+  "audio_path": "pcm16k-local-asr",
+  "asr": {
+    "ok": true,
+    "text": "现在几点了现在几点了",
+    "elapsed_s": 8.099,
+    "model": "vosk-small-cn",
+    "engine": "public-vosk",
+    "reason": "",
+    "resampled_from": null,
+    "duration_s": 4.35
+  },
+  "voice_status_showed_result": false,
+  "voice_status_final": "🎤 待机（本页不支持服务器语音播报，回答已显示在对话里）",
+  "pass": true
+}

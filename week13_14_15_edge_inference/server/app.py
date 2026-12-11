@@ -907,6 +907,16 @@ def trigger_status():
 
 VALID_DEVICES = ['group01_esp32s3eye']
 
+# 时间类问法（2026-12-11 新增，本地规则与 LLM 短路共用同一份，避免两处词表走样）
+TIME_KW = ('几点', '现在时间', '当前时间', '什么时间', '几号', '日期', '星期几')
+# 是否同时还在问数据/要采集 —— 有这些词就不按"问时间"处理
+DATA_KW = ('查', '看', '数据', '采集', '测', '最新')
+# 拍照类说法（2026-12-11 新增）。
+#   起因：实测里用户对着麦克风说的就是"帮我拍一张照片"，识别出了文字，
+#   但意图表里没有拍照，回一句"没理解您的意图" —— 看着像语音坏了。
+#   不用单字"拍"：会把"拍手""一拍"也吞进来，误触发拍照。
+PHOTO_KW = ('拍照', '拍一张', '拍张', '拍个照', '拍一下照', '照一张', '照相', '画面', '拍一张照片')
+
 NLP_TOOLS = [
     {'type':'function','function':{'name':'tool_query_latest','description':'查询指定设备最近一次传感器数据（ax,ay,az）及时间戳','parameters':{'type':'object','properties':{'device_id':{'type':'string','description':'设备ID，如 group01_esp32s3eye'}},'required':['device_id']}}},
     {'type':'function','function':{'name':'tool_request_collection','description':'向指定设备发起一次新的数据采集请求，用于"重新采集""帮我测一下"等意图','parameters':{'type':'object','properties':{'device_id':{'type':'string','description':'设备ID，如 group01_esp32s3eye'}},'required':['device_id']}}}
@@ -947,11 +957,26 @@ def _local_nlp_parse(text):
     # 4. 意图分类
     qkw = ['查','查看','看','上次','最近','最新','数据','是什么','多少','看看','查询','上一条','记录','状态','显示','读取']
     ckw = ['采集','重新采集','测','测试','帮我测','收集','抓取','上报','发送','重新测','测一下','采一下','采','取样','捕获','capture']
-
+    # 时间类问法（2026-12-11 新增）
+    #   起因：公网「按住说话」实测说的就是"现在几点了"，识别成功出了文字，
+    #   但这里没有对应意图，落到 else 回了一句"抱歉，我没理解您的意图"。
+    #   用户看到的是"识别出来了却没反应"，会当成语音功能坏了。
+    #   所以补一个 answer_time，答当前时间 + 最近一次采集时间。
     is_q = any(k in t for k in qkw)
     is_c = any(k in t for k in ckw)
+    is_t = any(k in t for k in TIME_KW) and not any(k in t for k in DATA_KW)
+    is_p = any(k in t for k in PHOTO_KW)
 
-    if is_c and not is_q:
+    # 时间优先：但只在这句没同时问数据/要采集时。
+    #   "现在是什么时间" 里带"是什么"，原来会被 qkw 抢成查数据，答一堆 AX/AY/AZ；
+    #   "查看最新数据的时间" 带"数据"，仍然应该走查询。
+    if is_t:
+        intent = 'answer_time'
+    elif is_p:
+        # 拍照排在采集前面：说话人明确说"拍"的时候，哪怕句子里还有"看看"，
+        # 要的也是画面，不是加速度数据。
+        intent = 'capture_photo'
+    elif is_c and not is_q:
         intent = 'tool_request_collection'
     elif is_q:
         intent = 'tool_query_latest'
@@ -970,7 +995,18 @@ def _local_nlp_parse(text):
 
 
 def _llm_nlp_parse(text):
-    """大模型 API 解析（备用路径）。"""
+    """大模型 API 解析（备用路径）。
+
+    2026-12-11：问时间的句子在这里先短路回本地规则。
+    原因：LLM 那两个 tool 都要求 device_id，而"现在几点了"根本没有设备，
+    回来会被 VALID_DEVICES 白名单拦掉变成 reject_msg —— 等于答非所问。
+    本地规则判得更准，还省一次 API 往返。
+    """
+    if any(k in text for k in TIME_KW) and not any(k in text for k in DATA_KW):
+        return _local_nlp_parse(text)
+    # 拍照同理：LLM 的两个 tool 里没有拍照，交给它只会答"没理解"。
+    if any(k in text for k in PHOTO_KW):
+        return _local_nlp_parse(text)
     try:
         resp = _openai_client.chat.completions.create(
             model=LLM_MODEL,
@@ -1005,7 +1041,7 @@ def _llm_nlp_parse(text):
         if did not in VALID_DEVICES:
             return {'intent':'','device_id':'','ambiguous':False,'rejected':True,
                     'reject_msg':f'⛔ 设备 "{did}" 不在白名单中。'}
-        if intent not in ('tool_query_latest','tool_request_collection'):
+        if intent not in ('tool_query_latest','tool_request_collection','answer_time','capture_photo'):
             return {'intent':'','device_id':'','ambiguous':True,'message':'抱歉，我没理解您的意图。'}
         return {'intent':intent,'device_id':did,'ambiguous':False,'rejected':False}
     except Exception as e:
@@ -1366,6 +1402,56 @@ def nlp_query():
 
     intent = result['intent']
     device_id = result['device_id']
+
+    # ── capture_photo ──
+    # 板子领取拍照任务的方式是轮询 collection_requests 里 action='capture' 的 PENDING 行，
+    # 所以这里只插一条记录就能让它去拍 —— 不需要 /api/nlp 自己去调 /api/capture_image
+    # 那个会阻塞 30s 等图的端点（那也拿不到正确子路径前缀）。
+    if intent == 'capture_photo':
+        rid = _gen_request_id()
+        now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+        expire_epoch = int(time.time()) + REQUEST_EXPIRE_S
+        try:
+            conn = get_db()
+            conn.execute(
+                'INSERT INTO collection_requests (request_id, device_id, status, created_at, action, expire_at) '
+                'VALUES (?,?,?,?,?,?)',
+                (rid, device_id, 'PENDING', now_str, 'capture', expire_epoch)
+            )
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            log.error('NLP capture_photo: 建拍照请求失败: %s', e)
+            return _build_resp('⚠️ 拍照请求没建成：' + str(e), False, 'capture_photo', None)
+        log.info('NLP capture_photo: 已建拍照请求 request_id=%s device=%s', rid, device_id)
+        return _build_resp(
+            f'📷 收到，已经让 {device_id} 拍照了。\n'
+            f'　设备下一次轮询会领走这个任务（约 3~5 秒出图），'
+            f'拍好会出现在「📷 图像采集」页。\n'
+            f'　请求号：{rid}',
+            True, 'capture_photo',
+            {'request_id': rid, 'device_id': device_id},
+        )
+
+    # ── answer_time ──
+    if intent == 'answer_time':
+        now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+        conn = get_db()
+        row = conn.execute(
+            'SELECT device_id, server_time FROM accelerometer ORDER BY id DESC LIMIT 1'
+        ).fetchone()
+        conn.close()
+        if row:
+            tail = f'\n　📡 最近一次采集：{row["device_id"]} @ {row["server_time"]}'
+        else:
+            tail = '\n　📡 暂无采集数据'
+        return _build_resp(
+            f'🕐 现在是 {now_str}（服务器时间）。{tail}',
+            True, 'answer_time',
+            {'server_time': now_str,
+             'last_sample': (row['server_time'] if row else None),
+             'device_id': (row['device_id'] if row else None)},
+        )
 
     # ── tool_query_latest ──
     if intent == 'tool_query_latest':
