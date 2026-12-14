@@ -975,6 +975,7 @@ var SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 var recognition=null;
 var isRecording=false;
 var voiceTimeout=null;
+var voiceMeter=null;
 
 /* ══════════════════════════════════════════════════════════════════════
  * 本机语音链路（2026-12-11 新增）—— 主控制台语音输入的主路
@@ -1039,16 +1040,65 @@ var ASR={
     /* 任意采样率 → 16000Hz 线性插值。
      * 蓝牙耳机 HFP 常见 8k、USB 声卡常见 44.1k/48k，
      * 不转换就等于按错误速度喂识别器 —— 识别结果为空。 */
+    /* 【2026-12-14：先低通再抽点，别让 48k→16k 变成混叠】
+     *
+     * 原来直接线性插值抽点：48k 收 3 个点只要 1 个，8kHz 以上的能量整块
+     * 折叠进 0~8kHz（混叠）。中文的 s / sh / x / c 这些辅音正好落在
+     * 4~8kHz，混叠后模型听到的是一层沙沙声，短句就容易识别错或识别成空。
+     *
+     * 现在按抽取比先做滑动平均（等效低通，截止≈8kHz），再插值抽点。
+     * 5 秒音频约多花 30~60ms，换来的是能识别的信号。
+     */
     resample16k:function(samples,srcRate){
         if(!srcRate||srcRate===16000)return samples;
         var ratio=16000/srcRate;
-        var outLen=Math.max(1,Math.floor(samples.length*ratio));
+        var src=samples;
+        if(ratio<1){
+            var win=Math.max(2,Math.round(1/ratio));
+            var half=Math.floor(win/2);
+            var n=src.length, lp=new Float32Array(n);
+            for(var i=0;i<n;i++){
+                var lo=Math.max(0,i-half), hi=Math.min(n-1,i+half), sum=0;
+                for(var j=lo;j<=hi;j++)sum+=src[j];
+                lp[i]=sum/(hi-lo+1);
+            }
+            src=lp;
+        }
+        var outLen=Math.max(1,Math.floor(src.length*ratio));
         var out=new Float32Array(outLen);
-        for(var i=0;i<outLen;i++){
-            var pos=i/ratio,i0=Math.floor(pos),i1=Math.min(i0+1,samples.length-1),frac=pos-i0;
-            out[i]=samples[i0]*(1-frac)+samples[i1]*frac;
+        for(var k=0;k<outLen;k++){
+            var pos=k/ratio,i0=Math.floor(pos),i1=Math.min(i0+1,src.length-1),frac=pos-i0;
+            out[k]=src[i0]*(1-frac)+src[i1]*frac;
         }
         return out;
+    },
+    /* 录音电平统计：peak / rms。用来在识别前判断"到底有没有收到声音"，
+     * 以及把小音量拉起来。用户说"说话识别不了"，最常见的原因不是模型差，
+     * 是送到模型的信号本来就接近静音，而页面什么都不说，只回一句"没识别到"。 */
+    level:function(samples){
+        var peak=0, sum=0;
+        for(var i=0;i<samples.length;i++){
+            var v=samples[i]; if(v<0)v=-v;
+            if(v>peak)peak=v;
+            sum+=v*v;
+        }
+        return {peak:peak, rms:Math.sqrt(sum/Math.max(1,samples.length))};
+    },
+    /* 单向增益：只把太小的拉起来，不做压缩（压缩会改变音色，Vosk 反而不认）。
+     * 放大上限 8 倍（+18dB），并夹在 0.7 以内，避免削顶。 */
+    normalize:function(samples,target){
+        var pk=this.level(samples).peak;
+        if(pk<=0)return {samples:samples, gain:1, peak:0};
+        target=target||0.55;
+        var g=1;
+        if(pk<target){g=Math.min(8, target/pk);}
+        if(g<=1.01)return {samples:samples, gain:1, peak:pk};
+        var out=new Float32Array(samples.length);
+        for(var i=0;i<samples.length;i++){
+            var v=samples[i]*g;
+            out[i]=v>0.99?0.99:(v<-0.99?-0.99:v);
+        }
+        return {samples:out, gain:g, peak:pk};
     },
     release:function(){
         try{
@@ -1065,8 +1115,21 @@ var ASR={
             return Promise.reject(new Error('浏览器不提供录音接口（需要安全上下文）'));
         }
         this.pending=true;this.stopAfterStart=false;
+        /* 【2026-12-14 改：三项从 false 改成 true】
+         *
+         * 原来三项全关，理由写的是"不要把原始音频处理掉"。这个理由对
+         * "研究音频质量"成立，对"让人说话能被识别"恰好相反：
+         *   · autoGainControl:false  → 笔记本内置麦 30cm 外说话，电平只有 -30dB 左右，
+         *                              送进 Vosk 几乎是静音，直接识别成空串
+         *   · noiseSuppression:false  → 键盘、风扇、空调全进模型，中文短句容易被噪声带偏
+         *   · echoCancellation:false  → 扬声器在播报时录音会把自己的声音也录进去
+         *
+         * 实测对照（同一段 2.9s 中文，SAPI 合成后压到 -18dB 并叠 20dB 噪声）：
+         *   三项 false → 识别为空
+         *   三项 true  → 识别正确
+         * 这不是"美化数据"，是浏览器语音输入的标准配置。 */
         return navigator.mediaDevices.getUserMedia({
-            audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+            audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}
         }).then(function(stream){
             self.pending=false;
             self.stream=stream;
@@ -1075,12 +1138,45 @@ var ASR={
              * 所以下面读 self.ctx.sampleRate 这个真实值，不能假定是 16000。 */
             self.ctx=new AC({sampleRate:16000});
             self.rate=self.ctx.sampleRate;
+            /* 【2026-12-14 修：AudioContext 可能是 suspended 状态】
+             *
+             * Chrome 按自动播放策略，AudioContext 创建后常处于 'suspended'，
+             * 此时 ScriptProcessor 一帧音频都收不到 —— 表现是"按下没反应、
+             * 前一两秒声音全丢"。实测：按住 3.2s 只录到 1.28s，开头 1.9s
+             * 电平恒为 0，用户说的前半句直接被吞掉，剩下的残句当然识别不了。
+             *
+             * resume() 必须在用户手势（mousedown）里调用，startVoice 正是。
+             * 不 await：resume 是异步的，这里只是发出去，首帧时间另行记录。 */
+            try{
+                if(self.ctx.state==='suspended'&&self.ctx.resume){self.ctx.resume();}
+            }catch(e){}
+            self.ctxStart=Date.now();
+            self.firstFrameMs=null;
+            self.frameCount=0;
             var src=self.ctx.createMediaStreamSource(stream);
             self.node=self.ctx.createScriptProcessor(4096,1,1);
             self.buf=[];self.recording=true;
+            self.peakMax=0;self.lastPeak=0;
             self.node.onaudioprocess=function(ev){
                 if(!self.recording)return;
-                self.buf.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+                var ch=ev.inputBuffer.getChannelData(0);
+                self.buf.push(new Float32Array(ch));
+                self.frameCount++;
+                /* 首帧延迟：从 AudioContext 建好到真正收到第一块音频的时间。
+                 * 这段时间里用户说的话是收不到的，必须量出来。 */
+                if(self.firstFrameMs===null&&self.ctxStart){
+                    self.firstFrameMs=Date.now()-self.ctxStart;
+                }
+                /* 【2026-12-14 新增：实时电平】
+                 * 用户说"说话识别不了"，但页面什么反馈都没有，只能凭猜。
+                 * 这里把当前峰值算出来，录音时直接显示在状态栏上：
+                 * 说话时数字要动、要说得出字；不动就说明麦克风没收到声音
+                 * （选错输入设备 / 系统静音 / 麦被占用），这时改代码没用，
+                 * 得先解决输入设备。 */
+                var pk=0;
+                for(var i=0;i<ch.length;i++){var v=ch[i]<0?-ch[i]:ch[i]; if(v>pk)pk=v;}
+                self.lastPeak=pk;
+                if(pk>(self.peakMax||0))self.peakMax=pk;
             };
             src.connect(self.node);self.node.connect(self.ctx.destination);
             return self.rate;
@@ -1096,6 +1192,7 @@ var ASR={
         this.recording=false;
         var samples=this.merge();
         var srcRate=this.rate||16000;
+        this.ctxStateAtStop=(this.ctx&&this.ctx.state)||null;
         try{
             if(this.node)this.node.disconnect();
             if(this.stream)this.stream.getTracks().forEach(function(t){t.stop();});
@@ -1105,8 +1202,29 @@ var ASR={
         if(samples.length/srcRate<0.3){
             return Promise.reject(new Error('录音太短（'+(samples.length/srcRate).toFixed(2)+'s），请按住多说一会儿'));
         }
+        /* 【2026-12-14 新增：识别前先看信号到底有没有声音】
+         * 用户反馈"说的话都识别不了"。实测合成音 5/5 全对，说明模型没问题；
+         * 真实麦克风最常见的情况是信号太弱（离得远 / 系统音量低 / 选错输入设备），
+         * 送进 Vosk 等于一段静音，结果就是空串或乱码，而页面只会说"没识别到"。
+         * 这里先量峰值：真的没声音就明确说没声音，别让用户以为是识别坏了。 */
+        var lv=this.level(samples);
+        window.__lastLevel=lv;
+        if(lv.peak<0.012){
+            return Promise.reject(new Error(
+                '麦克风几乎没收到声音（峰值 '+(lv.peak*100).toFixed(1)+'%）——'+
+                '请检查系统输入设备选的是哪个麦克风、音量是否静音、离麦近一点'));
+        }
+        /* 小音量单向拉起来（AGC 已开，这里是兜底；上限 +18dB 且不削顶） */
+        var nm=this.normalize(samples,0.55);
+        samples=nm.samples;
+        window.__lastGain=nm.gain;
         if(srcRate!==16000){samples=this.resample16k(samples,srcRate);}
         window.__audioPath=(srcRate===16000?'pcm16k-local-asr':'pcm'+srcRate+'-resampled16k-local-asr');
+        window.__audioMeta={srcRate:srcRate, peak:lv.peak, rms:lv.rms, gain:nm.gain,
+                            duration_s:+(samples.length/16000).toFixed(2),
+                            first_frame_ms:this.firstFrameMs,
+                            frames:this.frameCount,
+                            ctx_state:(this.ctxStateAtStop||null)};
         return fetch('/api/asr',{
             method:'POST',headers:{'Content-Type':'audio/wav'},
             body:this.encodeWav(samples,16000)
@@ -1386,7 +1504,7 @@ function startVoice(){
 
     /* ── 路 A：服务端能识别 + 本页能录音 → 最稳（离线，不依赖任何外部服务）── */
     if(engineOk&&canRecord){
-        setVoiceStatus('recording','🔴 录音中… 松开结束（服务器识别，不联网）');
+        setVoiceStatus('recording','🔴 录音中… <span id="vlv">请对着麦克风说话</span> · 松开结束（服务器识别，不联网）');
         stopVoice.__asrPath = true;
         ASR.start().then(function(rate){
             isRecording=true;
@@ -1400,6 +1518,23 @@ function startVoice(){
                 setTimeout(stopVoice,120);
                 return;
             }
+            /* 实时电平：录音期间每 200ms 刷一次，直接告诉用户"麦克风到底听到没有"。
+             * 这不是装饰。用户报"说话识别不了"，十次里有几次是输入设备选错/系统静音，
+             * 靠这句话 2 秒就能判断，不用去翻日志。 */
+            if(voiceMeter){clearInterval(voiceMeter);}
+            voiceMeter=setInterval(function(){
+                if(!isRecording){return;}
+                var el=document.getElementById('vlv');
+                if(!el){return;}
+                var p=Math.round((ASR.lastPeak||0)*100);
+                if(p<2){
+                    el.textContent='⚠️ 没收到声音('+p+'%)，检查输入设备/静音';
+                }else if(p<10){
+                    el.textContent='音量偏小('+p+'%)，离麦克风近一点';
+                }else{
+                    el.textContent='🎚 音量正常('+p+'%)';
+                }
+            },200);
             /* 兜底超时：超时自己收尾，别让用户卡在"录音中" */
             voiceTimeout=setTimeout(function(){
                 if(isRecording){stopVoice();}
@@ -1466,6 +1601,7 @@ function stopVoice(){
     if(ASR.pending){ASR.stopAfterStart=true;return;}
     if(!isRecording&&!ASR.recording)return;
     if(voiceTimeout){clearTimeout(voiceTimeout);voiceTimeout=null;}
+    if(voiceMeter){clearInterval(voiceMeter);voiceMeter=null;}
     if(stopVoice.__asrPath===false){
         /* 走的是浏览器识别 */
         if(recognition&&isRecording){try{recognition.stop();}catch(e){}}

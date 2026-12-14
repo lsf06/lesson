@@ -398,6 +398,46 @@ def _gen_request_id():
     suffix = ''.join(random.choices('0123456789ABCDEF', k=6))
     return f'{ts}_{suffix}'
 
+
+# 设备多久没上报就算"不在线"。90 秒：周期上报是 5s 一包，出现 18 个周期空白，
+# 基本不可能是网络抖动，而是设备已断开 / 没通电 / 连的是别的服务。
+DEVICE_STALE_S = 90
+
+
+def _human_age(sec):
+    """秒数说成人话。"""
+    if sec is None:
+        return '无记录'
+    if sec < 90:
+        return '%d 秒前' % int(sec)
+    if sec < 3600:
+        return '%d 分钟前' % int(sec / 60)
+    if sec < 86400:
+        return '%.1f 小时前' % (sec / 3600.0)
+    return '%.1f 天前' % (sec / 86400.0)
+
+
+def _device_age_s(device_id):
+    """设备最近一次上报距今多少秒；没有记录返回 None。
+
+    用途：语音说"重新采集一次"时，如果设备根本不在线，
+    原来的代码会同步 sleep 最多 10 秒等一个永远不会来的回执，
+    用户体感就是"说完等十秒"。先查这个，不在线就立刻如实回话。
+    """
+    try:
+        conn = get_db()
+        row = conn.execute(
+            'SELECT server_time FROM accelerometer WHERE device_id=? ORDER BY id DESC LIMIT 1',
+            (device_id,)
+        ).fetchone()
+        conn.close()
+        if not row or not row['server_time']:
+            return None
+        ts = time.mktime(time.strptime(row['server_time'], '%Y-%m-%d %H:%M:%S'))
+        return max(0.0, time.time() - ts)
+    except Exception:
+        return None
+
 # ─── Request Logger ───────────────────────────────────────
 @app.before_request
 def log_request():
@@ -1385,11 +1425,20 @@ def nlp_query():
             'data': data, 'request_id': task_request_id, 'task_state': ts, 'reason': reason
         })
 
-    # 解析
-    if _OPENAI_AVAILABLE:
-        result = _llm_nlp_parse(text)
-    else:
-        result = _local_nlp_parse(text)
+    # 解析：【2026-12-14 改成本地规则优先】
+    # 原来只要 openai 可用就整句交给 LLM。实测「查看最新数据」这一句要 3.1s
+    # （qwen3.6-flash 一次往返），用户体感是"说完一句等三四秒"。
+    # 而这句本地规则 0.004s 就能判对，一个 token 都不用花。
+    # 现在：先用本地规则判，判出确定意图就直接用；
+    #       只有本地说"含糊"（关键词一个都没命中）时，才花那一次 LLM 往返去补。
+    result = _local_nlp_parse(text)
+    if result.get('ambiguous') and _OPENAI_AVAILABLE:
+        _llm = _llm_nlp_parse(text)
+        if not _llm.get('ambiguous') and not _llm.get('rejected'):
+            log.info('本地规则判不出，LLM 补出意图: %s', _llm.get('intent'))
+            result = _llm
+        else:
+            log.info('LLM 也判不出，保留本地追问: %s', _llm)
 
     log.info('NLP parse: "%s" -> %s', text[:60], result)
 
@@ -1490,6 +1539,21 @@ def nlp_query():
         conn.close()
         log.info('NLP collection request: id=%s device=%s expire_at=%d',
                  request_id, device_id, expire_epoch)
+
+        # ── 设备不在线：不干等，立刻如实回话（2026-12-14）──
+        # 原来无论设备在不在都 sleep 最多 10 秒等回执。设备离线时这段等待
+        # 纯粹是让用户干等，还会被当成"识别很慢"。先看最后一次上报。
+        _age = _device_age_s(device_id)
+        if _age is None or _age > DEVICE_STALE_S:
+            return _build_resp(
+                (f'📥 已提交采集请求 {request_id}\n'
+                 f'　⚠️ 但设备当前不在线：{device_id} 最后一次上报在 {_human_age(_age)}。\n'
+                 f'　任务已入队（有效期 {REQUEST_EXPIRE_S}s），设备连上网络后会自己领走，\n'
+                 f'　届时页面数据会自动更新。'),
+                True, 'tool_request_collection',
+                {'request_id': request_id, 'device_online': False,
+                 'last_seen_age_s': round(_age, 1) if _age is not None else None},
+                reason='device_offline')
 
         # ── 延迟注入（测试中途取消） ──
         if ENABLE_SLOW_INJECTION:

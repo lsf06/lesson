@@ -10,7 +10,7 @@ DEVICE: 14:07:23
 🤖 自然语言助手
 📜 数据历史
 ◈ Oscilloscope (Acc X/Y/Z)
-BUFFER: 112 pts
+BUFFER: 111 pts
 ◈ Real-Time Acceleration
 QMA6100P
 AX

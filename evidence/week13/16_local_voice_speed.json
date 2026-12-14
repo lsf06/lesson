@@ -1,0 +1,82 @@
+{
+  "tested_at": "2026-12-14T02:24:28.886Z",
+  "url": "http://127.0.0.1:5000/",
+  "headed": true,
+  "page_loaded_new_code": {
+    "hasBtn": true,
+    "hasMeter": true,
+    "hasLevel": true,
+    "secure": true,
+    "mic": true,
+    "asrAvailable": true
+  },
+  "hold_ms": 3200,
+  "meter_samples": [
+    {
+      "meter": "⚠️ 没收到声音(0%)，检查输入设备/静音",
+      "status": "🔴 录音中… ⚠️ 没收到声音(0%)，检查输入设备/静音 · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "🎚 音量正常(100%)",
+      "status": "🔴 录音中… 🎚 音量正常(100%) · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "🎚 音量正常(100%)",
+      "status": "🔴 录音中… 🎚 音量正常(100%) · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "🎚 音量正常(46%)",
+      "status": "🔴 录音中… 🎚 音量正常(46%) · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "⚠️ 没收到声音(0%)，检查输入设备/静音",
+      "status": "🔴 录音中… ⚠️ 没收到声音(0%)，检查输入设备/静音 · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "⚠️ 没收到声音(0%)，检查输入设备/静音",
+      "status": "🔴 录音中… ⚠️ 没收到声音(0%)，检查输入设备/静音 · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "🎚 音量正常(50%)",
+      "status": "🔴 录音中… 🎚 音量正常(50%) · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    },
+    {
+      "meter": "🎚 音量正常(51%)",
+      "status": "🔴 录音中… 🎚 音量正常(51%) · 松开结束（服务器识别，不联网）",
+      "engine": "local-vosk"
+    }
+  ],
+  "asr": {
+    "duration_s": 3.07,
+    "elapsed_s": 0.986,
+    "engine": "local-vosk",
+    "model": "vosk-small-cn",
+    "ok": true,
+    "reason": "",
+    "resampled_from": null,
+    "saved": "asr_20261214_102427.wav",
+    "text": "现在几点了现在"
+  },
+  "audio_meta": {
+    "srcRate": 16000,
+    "peak": 1.0002520084381104,
+    "rms": 0.12667971176600987,
+    "gain": 1,
+    "duration_s": 3.07,
+    "first_frame_ms": 247,
+    "frames": 12,
+    "ctx_state": "running"
+  },
+  "gain": 1,
+  "path": "pcm16k-local-asr",
+  "reply": "🕐 现在是 2026-12-14 10:24:28（服务器时间）。\n　📡 最近一次采集：group01_esp32s3eye @ 2026-12-11 13:45:20",
+  "release_to_asr_s": 1.32,
+  "release_to_reply_s": 1.32
+}
