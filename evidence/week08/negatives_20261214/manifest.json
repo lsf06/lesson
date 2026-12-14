@@ -1,0 +1,433 @@
+{
+ "capture_20261214_200713.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2902,
+  "sha256": "5ea5864c33cf6e222aad2dfdc5d37aa93e75e5fb5fccf9102186b531714c4f46",
+  "mean": 19.0,
+  "dark_frac": 0.5136,
+  "sat_frac": 0.0,
+  "sharp": 1.4,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_200904.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2902,
+  "sha256": "1ed12f2e97e75856a5155696311bee8cb407e31e3bcec5c404c2bf9be84ae32b",
+  "mean": 21.1,
+  "dark_frac": 0.3038,
+  "sat_frac": 0.0,
+  "sharp": 1.4,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_200912.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2884,
+  "sha256": "539513fba7d93595426e079e7fe36d27839f2f287fedd7bc4c01be129f2a0cfa",
+  "mean": 18.2,
+  "dark_frac": 0.5772,
+  "sat_frac": 0.0,
+  "sharp": 1.4,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201026.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2919,
+  "sha256": "de4c9485f8bcb6ab7e22894133509c98a242628a534c24d06c724a68b9f4d2a6",
+  "mean": 21.5,
+  "dark_frac": 0.2776,
+  "sat_frac": 0.0,
+  "sharp": 1.4,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201037.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2919,
+  "sha256": "52f30d4c3dec9509b394812b6ff7339d04c0c82716145445c54afffc1cd13541",
+  "mean": 20.7,
+  "dark_frac": 0.3277,
+  "sat_frac": 0.0,
+  "sharp": 1.3,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201053.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2923,
+  "sha256": "82f7e63ce8a26a6712ea738d47e1c3873f64dfdadbe1dfaa3585a6849989ccc8",
+  "mean": 21.3,
+  "dark_frac": 0.2723,
+  "sat_frac": 0.0,
+  "sharp": 1.5,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201105.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2921,
+  "sha256": "899c994a292382bf81660cc07ae90827a4e2a3c540f5043d368db54e9298c020",
+  "mean": 21.9,
+  "dark_frac": 0.2319,
+  "sat_frac": 0.0,
+  "sharp": 1.5,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201116.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2921,
+  "sha256": "98a1e6a009cf0ac340eba09ca7b77f6bf73268494af9b0764970be57e74fe85c",
+  "mean": 20.9,
+  "dark_frac": 0.3069,
+  "sat_frac": 0.0,
+  "sharp": 1.3,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201132.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2909,
+  "sha256": "ddbdb3ae771982458a287391a13a1f90cd4940b7ae76e14fcc420d1b85e4f0d2",
+  "mean": 20.3,
+  "dark_frac": 0.3732,
+  "sat_frac": 0.0,
+  "sharp": 1.5,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201146.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2909,
+  "sha256": "196f0a90599e97928e08d2150715591f865d001621f5515a8247e48e91e57bf9",
+  "mean": 21.8,
+  "dark_frac": 0.2346,
+  "sat_frac": 0.0,
+  "sharp": 1.3,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201156.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2895,
+  "sha256": "5bc36d5151d4d92aa7879dedd708fd42ef757e0f9a3476bc78f6e03eee2452d6",
+  "mean": 21.1,
+  "dark_frac": 0.2931,
+  "sat_frac": 0.0,
+  "sharp": 1.6,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201228.jpg": {
+  "group": "协议A_手掌全遮",
+  "bytes": 2899,
+  "sha256": "c3eb6d51929b610cdbfaa5598f4975b01ef99c264d73b4154e37e41ae618949b",
+  "mean": 21.3,
+  "dark_frac": 0.2736,
+  "sat_frac": 0.0,
+  "sharp": 1.4,
+  "auto_class": "B_极暗低对比"
+ },
+ "capture_20261214_201249.jpg": {
+  "group": "协议B_手指遮1/3_尝试",
+  "bytes": 5823,
+  "sha256": "2f060ba10ae92f73181b36fc82217a82c1b92eaf0b6cdcbb3f07d2331b20b99a",
+  "mean": 128.7,
+  "dark_frac": 0.0017,
+  "sat_frac": 0.0228,
+  "sharp": 363.6,
+  "auto_class": "E_正常",
+  "note": "B组失败：手指太近整片虚化，指标落进正常区间"
+ },
+ "capture_20261214_201259.jpg": {
+  "group": "协议B_手指遮1/3_尝试",
+  "bytes": 5858,
+  "sha256": "090c473a10d717f24beb71a72eee1d7a1013d58b576a2f25724d3770fdbb2231",
+  "mean": 128.7,
+  "dark_frac": 0.0019,
+  "sat_frac": 0.025,
+  "sharp": 368.4,
+  "auto_class": "E_正常",
+  "note": "B组失败：同上"
+ },
+ "capture_20261214_201310.jpg": {
+  "group": "协议B_手指遮1/3_尝试",
+  "bytes": 5956,
+  "sha256": "052a6acd9a145d3a9affffabff9a11f2fdaca3c0001b3d79dbf0bbe0a448e414",
+  "mean": 128.1,
+  "dark_frac": 0.0022,
+  "sat_frac": 0.0262,
+  "sharp": 362.2,
+  "auto_class": "E_正常",
+  "note": "B组失败：同上"
+ },
+ "capture_20261214_201354.jpg": {
+  "group": "协议B_手指遮1/3_尝试",
+  "bytes": 6103,
+  "sha256": "e4c4962d97326aee061cefc1a01b367593b5df0c05ea7b9cacc8f81644cf042e",
+  "mean": 129.1,
+  "dark_frac": 0.0019,
+  "sat_frac": 0.0292,
+  "sharp": 382.4,
+  "auto_class": "E_正常",
+  "note": "B组失败：同上"
+ },
+ "capture_20261214_201403.jpg": {
+  "group": "协议B_手指遮1/3_尝试",
+  "bytes": 3890,
+  "sha256": "b1092fb24881172a9642cfa72799e8dbbed392f44fb33e61e8985eabcfbd90fa",
+  "mean": 74.4,
+  "dark_frac": 0.0002,
+  "sat_frac": 0.0001,
+  "sharp": 61.8,
+  "auto_class": "E_正常",
+  "note": "B组失败：手悬镜前整片压暗，非局部遮挡"
+ },
+ "capture_20261214_200932.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 5113,
+  "sha256": "6b5b2818ab1503a1c077b50f4052b214670ebe759154fc74ee3458c68356367b",
+  "mean": 143.2,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0863,
+  "sharp": 99.6,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201619.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3677,
+  "sha256": "bff55591dac366945e224974ff2f8dd8c7b301b6b68b2b1df82b7fc9ae4c7049",
+  "mean": 121.0,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0887,
+  "sharp": 4.0,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201627.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3673,
+  "sha256": "3d955818c4a675a178e28db1f13cb2f8a073b5a08e85e61f2aba2af4984224ba",
+  "mean": 115.8,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0857,
+  "sharp": 3.8,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201635.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3696,
+  "sha256": "6b30357345908749ee3e7a47afdc72dac617199b83d5b32fa24dc5e9ad407594",
+  "mean": 118.2,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0869,
+  "sharp": 4.0,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201641.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3696,
+  "sha256": "cb23e3d7e45fb82f88da32f0742cb21adeb275a60f0e78e61b46b5987a99a18f",
+  "mean": 120.6,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0927,
+  "sharp": 3.9,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201731.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3708,
+  "sha256": "88d1180fe831f2345d34d833639cc09dfe59be0886d861b6af8a158b648c685c",
+  "mean": 116.1,
+  "dark_frac": 0.0,
+  "sat_frac": 0.084,
+  "sharp": 3.9,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201740.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3851,
+  "sha256": "40c4b2dc8e612d06b9cfcabb39f2aea0135725a6912d812c7ef3fe1392a8cc10",
+  "mean": 123.4,
+  "dark_frac": 0.0,
+  "sat_frac": 0.1077,
+  "sharp": 6.9,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201747.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3886,
+  "sha256": "e0a226a09473c82021b917c3fb10487b9c326d243111b01d5ac55e42c93cfedb",
+  "mean": 116.2,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0954,
+  "sharp": 5.0,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201753.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3905,
+  "sha256": "bf51d265d9102a3949e781ea9c0b78b16e1f2cbfcff9b01ffc77d1a4741ec423",
+  "mean": 113.9,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0948,
+  "sharp": 5.9,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201759.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3991,
+  "sha256": "faefa6e0631eef2732bccda1dd2d190585c391a55bb8cd7ac56d60e048f300d7",
+  "mean": 119.7,
+  "dark_frac": 0.0,
+  "sat_frac": 0.1056,
+  "sharp": 9.8,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201808.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 3991,
+  "sha256": "36585ebc8be95ea709fdfdac3f29daf04462262d4559d4b82dda193fd8ce2bac",
+  "mean": 110.3,
+  "dark_frac": 0.0008,
+  "sat_frac": 0.0935,
+  "sharp": 6.9,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_201840.jpg": {
+  "group": "协议D_逆光过曝",
+  "bytes": 4037,
+  "sha256": "7dcc5a099ded579e629ebebd977e8dd083e9e2b5ce2ea8808b81e8f04ac20123",
+  "mean": 112.2,
+  "dark_frac": 0.0034,
+  "sat_frac": 0.0968,
+  "sharp": 13.7,
+  "auto_class": "C_过曝逆光"
+ },
+ "capture_20261214_195409.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 6573,
+  "sha256": "5c681211a08cb5fb06361fd50a87b1ddb290f793ad0b7267ee406955f2cc4831",
+  "mean": 124.0,
+  "dark_frac": 0.0004,
+  "sat_frac": 0.0442,
+  "sharp": 524.2,
+  "auto_class": "E_正常",
+  "note": "A组未遮住（手没到位），指标正常"
+ },
+ "capture_20261214_195522.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 6425,
+  "sha256": "f6587d6ff84a154b4d6b76570bdea9863976ebe5dfa826023bf062441f73c023",
+  "mean": 123.8,
+  "dark_frac": 0.0004,
+  "sat_frac": 0.0442,
+  "sharp": 524.9,
+  "auto_class": "E_正常",
+  "note": "A组未遮住（手没到位），指标正常"
+ },
+ "capture_20261214_200350.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 6387,
+  "sha256": "df2ec4dce7298373ce0d9e6be6c1a295057a3896c64425ae1c6414505a543eab",
+  "mean": 123.9,
+  "dark_frac": 0.0005,
+  "sat_frac": 0.0446,
+  "sharp": 514.0,
+  "auto_class": "E_正常",
+  "note": "A组未遮住（手没到位），指标正常"
+ },
+ "capture_20261214_201238.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 3818,
+  "sha256": "0c7f8cbe6caa4260a36e80b76bbc941f5da3f1be69a94b0ee293af8ec2f4abb6",
+  "mean": 90.9,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0,
+  "sharp": 49.8,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_201419.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 6103,
+  "sha256": "6979f2eeed09efe4f5f93dca54c5933aeb5e9134d0d4d0dbf43bf2df82230871",
+  "mean": 110.4,
+  "dark_frac": 0.0011,
+  "sat_frac": 0.0054,
+  "sharp": 276.3,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_201430.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 5237,
+  "sha256": "2aabbe785a9600e17eb8deab65160173456f139753ca04fd6497f8f2a01988fa",
+  "mean": 116.2,
+  "dark_frac": 0.0011,
+  "sat_frac": 0.0075,
+  "sharp": 291.3,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_201611.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 5310,
+  "sha256": "0902a739172e080658c209ce2545defdb81e8a8d3397f48b08f05e0d41442d95",
+  "mean": 117.4,
+  "dark_frac": 0.0012,
+  "sat_frac": 0.0083,
+  "sharp": 309.4,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_201849.jpg": {
+  "group": "协议E_正常对照",
+  "bytes": 6755,
+  "sha256": "575d0cdce8fd1fd4e84cd5539641228b3e5aed75f85066c7df239deee6c61ff0",
+  "mean": 134.8,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0184,
+  "sharp": 156.0,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_195350.jpg": {
+  "group": "附加_失焦",
+  "bytes": 3736,
+  "sha256": "60b1147e3ef645bfc66d9c1adc770298933f5c8930778b4f0edb7e1254005410",
+  "mean": 106.3,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0,
+  "sharp": 3.0,
+  "auto_class": "D_低锐度雾化",
+  "note": "失焦帧，非运动模糊"
+ },
+ "capture_20261214_201856.jpg": {
+  "group": "附加_低照度",
+  "bytes": 3907,
+  "sha256": "78e259b1f3f08b1e91c6dc057c12fbb59f546a5e68aff3b59a0a133e85ad71dd",
+  "mean": 80.6,
+  "dark_frac": 0.0,
+  "sat_frac": 0.032,
+  "sharp": 16.7,
+  "auto_class": "D_低锐度雾化"
+ },
+ "capture_20261214_201903.jpg": {
+  "group": "附加_低照度",
+  "bytes": 4114,
+  "sha256": "3ec9ca7d2aea2a4218d0818d9c12ce9ef3118f4fc7d147458e2f57572b0d0c34",
+  "mean": 79.4,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0311,
+  "sharp": 49.4,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_191253.jpg": {
+  "group": "附加_板子自动采集",
+  "bytes": 6573,
+  "sha256": "68fcddcfab159bdac1ec69a849cf213a084b04d26fc55cadd5964da65508ba20",
+  "note": "19:12 自动采集，非手拍",
+  "mean": 125.5,
+  "dark_frac": 0.0002,
+  "sat_frac": 0.0421,
+  "sharp": 549.9,
+  "auto_class": "E_正常"
+ },
+ "capture_20261214_191334.jpg": {
+  "group": "附加_板子自动采集",
+  "bytes": 3729,
+  "sha256": "8cf713ad41349dd5e3c69934a164df0ed5784812b2f8c76d012bf4fad36f7568",
+  "note": "19:12 自动采集，失焦帧",
+  "mean": 102.1,
+  "dark_frac": 0.0,
+  "sat_frac": 0.0,
+  "sharp": 2.9,
+  "auto_class": "D_低锐度雾化"
+ }
+}
