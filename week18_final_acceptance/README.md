@@ -158,7 +158,7 @@
 | 第6周「澄清只有单轮」 | **已改有限多轮澄清**并另写用例 18/18。**修掉一个真缺陷「假放弃」**：连续三句含糊时第 2 句放弃、第 3 句立刻又开新槽位（`turns=1`），等于嘴上放弃、用户仍被困 → 加 10 s 放弃冷却 | `tools/ui_evidence/cases/week06_clarify.mjs`、`week6_voice_interaction/README_SUBMIT.md` §6b |
 | 「浏览器取证未成体系」 | **已成体系**：`tools/ui_evidence/` 12 个用例 / **196 条断言全绿**，一条命令复跑：`node tools/ui_evidence/run.mjs all` | `evidence/ui_evidence/summary.md`、`run.log` |
 
-> **顺便说明两个删除动作**：`week7/8/9/10` 下 16 个 `fix_html*.py` / `fix_prep.py` / `verify_fix.py`
+> **顺便说明两个删除动作**：`week7/8/9/10` 下 16 个「fix_html*.py / fix_prep.py / verify_fix.py」
 > 是历史一次性修补脚本（硬编码本机绝对路径，`week8` 里那份甚至指向 `week7`），
 > 第8周 README 自己就写着「非交付物，可清理」，已于 2026-12-10 删除。
 > 仓库里 `__pycache__`、`*.db`、`.env`、`esp32_firmware/build/` 均**未**被跟踪，不构成跑题内容。

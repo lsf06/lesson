@@ -1,11 +1,11 @@
-[2026-12-14T08:57:54.674Z] 用例选择: week14_offline
-[2026-12-14T08:57:54.957Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
-[2026-12-14T08:57:54.957Z] Node: v22.23.4
-[2026-12-14T08:57:54.957Z] 启动 week1314 服务: week13_14_15_edge_inference (端口 5014)
-[2026-12-14T08:57:56.569Z] 服务就绪: http://127.0.0.1:5014
-[2026-12-14T08:57:56.596Z] --- 用例开始: week14_offline
-[2026-12-14T08:57:58.223Z] --- 用例结束: week14_offline => PASS (1.6s, 断言 18)
-[2026-12-14T08:57:58.377Z] 已停止 week1314 服务 (端口 5014)
-[2026-12-14T08:57:59.083Z] 
-[2026-12-14T08:57:59.083Z] ==== 汇总: 1 个用例, PASS 1, FAIL 0, ERROR 0 ====
-[2026-12-14T08:57:59.083Z]   PASS  week14_offline  (0/18 失败)
+[2026-12-14T10:51:59.661Z] 用例选择: week09_proactive_modal
+[2026-12-14T10:51:59.983Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
+[2026-12-14T10:51:59.983Z] Node: v22.23.4
+[2026-12-14T10:51:59.983Z] 启动 week9 服务: week9_proactive_inquiry (端口 5009)
+[2026-12-14T10:52:01.052Z] 服务就绪: http://127.0.0.1:5009
+[2026-12-14T10:52:01.079Z] --- 用例开始: week09_proactive_modal
+[2026-12-14T10:52:03.656Z] --- 用例结束: week09_proactive_modal => PASS (2.6s, 断言 17)
+[2026-12-14T10:52:03.818Z] 已停止 week9 服务 (端口 5009)
+[2026-12-14T10:52:04.604Z] 
+[2026-12-14T10:52:04.604Z] ==== 汇总: 1 个用例, PASS 1, FAIL 0, ERROR 0 ====
+[2026-12-14T10:52:04.604Z]   PASS  week09_proactive_modal  (0/17 失败)

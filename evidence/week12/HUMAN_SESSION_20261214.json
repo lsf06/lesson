@@ -1,0 +1,231 @@
+{
+  "case": "week12_human_session",
+  "title": "同一事件：弹窗 → 忽略 → 再触发（应不弹）→ 看版本 → 恢复默认 → 再触发（应弹）",
+  "participant": "AUTO-REPLAY（非真人，自动化回放）",
+  "is_human": false,
+  "human_note": "自动化回放，非真人。原任务要求的「同伴走一遍」尚未由真人完成。",
+  "design": "1 人份流程 / 形成性测试 / 不外推",
+  "startedAt": "2026-12-14T13:02:56.512Z",
+  "event_key": "evt_humansession_20261214",
+  "steps": [
+    {
+      "step": 1,
+      "action": "触发同一事件（基线，无偏好）",
+      "config_version_before": 1,
+      "config_version_after": 1,
+      "shown": true,
+      "toast": "",
+      "toast_visible": false,
+      "waited_ms": 41,
+      "event_key": "evt_humansession_20261214",
+      "result_id": 910001,
+      "at": "2026-12-14T13:02:58.820Z",
+      "expect_shown": true,
+      "pass": true
+    },
+    {
+      "step": 2,
+      "action": "点击弹窗里的「忽略」按钮",
+      "config_version_before": 1,
+      "config_version_after": 1,
+      "clicked": true,
+      "overlay_closed": true,
+      "prefs_after": [
+        {
+          "config_version": 1,
+          "created_at": "2026-12-14T21:02:58.949633",
+          "expires_at": null,
+          "key": "event_ignore_910001",
+          "value": "ignore"
+        },
+        {
+          "config_version": 1,
+          "created_at": "2026-12-14T21:02:58.947633",
+          "expires_at": null,
+          "key": "event_ignore_evt_humansession_20261214",
+          "value": "ignore"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "step": 3,
+      "action": "再触发同一事件（应被偏好拦截，不弹）",
+      "config_version_before": 1,
+      "config_version_after": 1,
+      "switched_to_context_tab": {
+        "clicked": true
+      },
+      "shown": false,
+      "toast": "已忽略（偏好生效中）",
+      "toast_visible": true,
+      "waited_ms": 48,
+      "event_key": "evt_humansession_20261214",
+      "result_id": 910002,
+      "at": "2026-12-14T13:03:00.402Z",
+      "expect_shown": false,
+      "pass": true,
+      "toast_matches": true
+    },
+    {
+      "step": 4,
+      "action": "打开偏好面板查看当前版本",
+      "config_version_before": 1,
+      "config_version_after": 1,
+      "panel_opened": true,
+      "panel_how": "🧠 交互上下文",
+      "panel_visible": {
+        "exists": true,
+        "w": 1388,
+        "h": 120,
+        "display": "block",
+        "visibility": "visible",
+        "inViewport": true
+      },
+      "panel_page_text": {
+        "text": "v1",
+        "firstNumber": "1"
+      },
+      "prefs_list": [
+        {
+          "config_version": 1,
+          "created_at": "2026-12-14T21:02:58.949633",
+          "expires_at": null,
+          "key": "event_ignore_910001",
+          "value": "ignore"
+        },
+        {
+          "config_version": 1,
+          "created_at": "2026-12-14T21:02:58.947633",
+          "expires_at": null,
+          "key": "event_ignore_evt_humansession_20261214",
+          "value": "ignore"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "step": 5,
+      "action": "点击「恢复默认」",
+      "config_version_before": 1,
+      "config_version_after": 2,
+      "clicked": true,
+      "button_label": "🔄 恢复默认",
+      "prefs_after": [
+        {
+          "config_version": 2,
+          "created_at": "2026-12-14T21:03:01.496325",
+          "expires_at": null,
+          "key": "_RESET_",
+          "value": "reset"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "step": 6,
+      "action": "恢复默认后再触发同一事件（应恢复弹窗）",
+      "config_version_before": 2,
+      "config_version_after": 2,
+      "shown": true,
+      "toast": "",
+      "toast_visible": false,
+      "waited_ms": 43,
+      "event_key": "evt_humansession_20261214",
+      "result_id": 910003,
+      "at": "2026-12-14T13:03:02.635Z",
+      "expect_shown": true,
+      "pass": true
+    }
+  ],
+  "assertions": [
+    {
+      "name": "步骤3 toast 可见并被截图（触发瞬间抓取）",
+      "pass": true,
+      "detail": "{\"toast\":\"已忽略（偏好生效中）\",\"visible\":true,\"waited_ms\":48}"
+    },
+    {
+      "name": "步骤4 偏好面板可见且拍进截图",
+      "pass": true,
+      "detail": "{\"exists\":true,\"w\":1388,\"h\":120,\"display\":\"block\",\"visibility\":\"visible\",\"inViewport\":true}"
+    },
+    {
+      "name": "步骤1 基线触发弹窗",
+      "pass": true,
+      "detail": "shown=true"
+    },
+    {
+      "name": "步骤2 「忽略」按钮可点击且弹窗关闭",
+      "pass": true,
+      "detail": "clicked=true closed=true"
+    },
+    {
+      "name": "步骤3 同一事件再触发被拦截（不弹）",
+      "pass": true,
+      "detail": "shown=false"
+    },
+    {
+      "name": "步骤3 提示文案含「已忽略」",
+      "pass": true,
+      "detail": "\"已忽略（偏好生效中）\""
+    },
+    {
+      "name": "步骤4 偏好面板可打开",
+      "pass": true,
+      "detail": "🧠 交互上下文"
+    },
+    {
+      "name": "步骤5 「恢复默认」可点击",
+      "pass": true,
+      "detail": "🔄 恢复默认"
+    },
+    {
+      "name": "步骤6 恢复默认后重新弹窗",
+      "pass": true,
+      "detail": "shown=true"
+    },
+    {
+      "name": "config_version 单调不减（6 步）",
+      "pass": true,
+      "detail": "1 → 1 → 1 → 1 → 1 → 2 → 2"
+    },
+    {
+      "name": "忽略后写入了 event_ignore_<event_key> 偏好",
+      "pass": true,
+      "detail": "[\"event_ignore_910001\",\"event_ignore_evt_humansession_20261214\"]"
+    }
+  ],
+  "screenshots": [
+    "evidence/week12/06_human_step1_modal.png",
+    "evidence/week12/07_human_step3_blocked_toast.png",
+    "evidence/week12/08_human_step4_prefs_version.png",
+    "evidence/week12/09_human_step5_after_reset.png",
+    "evidence/week12/10_human_step6_modal_again.png"
+  ],
+  "env": {
+    "base": "http://127.0.0.1:5014",
+    "temp_db": "_local_scratch/week12_human_tmp/server/sensor_data.db",
+    "server_log": "evidence/week12/server_week12_human.log",
+    "chrome": "Chrome/154.0.8037.58",
+    "node": "v22.23.4",
+    "config_version_initial": 1
+  },
+  "summary": {
+    "baseline_shown": true,
+    "after_ignore_shown": false,
+    "after_reset_shown": true,
+    "version_chain": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2
+    ],
+    "conclusion": "链路成立：基线弹 → 忽略后不弹 → 恢复默认后又弹"
+  },
+  "status": "PASS",
+  "finishedAt": "2026-12-14T13:03:02.724Z",
+  "temp_db_archived": "evidence/week12/human_session_db_20261214.sqlite"
+}

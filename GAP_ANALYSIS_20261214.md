@@ -31,7 +31,7 @@
 | 14 | 本地缓存不显示为远端已收；恢复后不冒充实时 | 双状态条 + `device_cache` + 36 份证据 | **B** | 无双链路设备（4G 不能验） |
 | 15 | 重复不重复提醒；取消/过期不复活 | 串口 `Duplicate/Task expired` 实机留证；**重复入库已修** | **A/C** | `evidence/week15/REPLAY_DEDUP_20261214.md`；真实抓包重放未做 |
 | 16 | 保留失败尝试；第二轮与第9周同类任务对照 | 4 人 16 条、93.75%、`P04-T3` 失败保留；**对应表已补** | **C** | 缺 Round 2（大纲未规定人数） |
-| 17 | 本人解释输入/状态/输出/失败处理 + 独立改一处 | `module/` + 8 单测 + `regression.py` 可跑 | **C** | 本人动作未发生；`evidence/week17/` **目录不存在**（不是空目录）；迁移代码在 `Guardian-Star` 仓库 |
+| 17 | 本人解释输入/状态/输出/失败处理 + 独立改一处 | `module/` + 8 单测 + `regression.py` 可跑 | **C** | 本人动作未发生；「evidence/week17/」**目录不存在**（不是空目录）；迁移代码在 `Guardian-Star` 仓库 |
 | 18 | 现场运行 + 抽测异常恢复；结果与报告一致 | 报告 3/3（17:04 重跑，HEAD `0041019`）；**贡献索引/合并测试报告已补** | **A/C** | 现场答辩未进行 |
 
 ## 2. 本轮（12-14 下午）补掉的东西
@@ -45,9 +45,9 @@
 | 第10/11周冲突样例 3 组 | `evidence/week11/CONFLICT_SAMPLES_20261214.md` + JSON | 构造输入 → 真实引擎输出 |
 | 第15周重复入库修复 | `app.py` + `tools/test_replay_dedup.py` + `dedup_check.py` | 前后实测：多插 2 行 → 0 行 |
 | 第12周偏好前后次数对照 | `tools/ui_evidence/repeat_count_week12.mjs` + `evidence/week12/REPEAT_COUNT_20261214.*` | 临时库真实重放：5/5 → 0/5 → 5/5，5 断言 PASS |
-| 第15周历史重复存档（未删） | `evidence/week15/DEDUP_DRYRUN_20261214.json` | 1510 行 / 31 组 / 多出 38 行，dry-run |
+| 第15周历史重复存档（未删） | `evidence/week15/dedup_dryrun_20261214.json` | 1510 行 / 31 组 / 多出 38 行，dry-run |
 | 第16周口径守卫 | `week16_usability_test/verify_week16.py` + `data/VERIFY_20261214.txt` | 重算 `report.json`，一致才退出 0 |
-| 第13周抓拍清单与隐私筛查 | `tools/captured_manifest.py` + `evidence/week13/CAPTURED_MANIFEST_20261214.csv` | 19 张：2 张人脸、2 张人体，均标不入库 |
+| 第13周抓拍清单与隐私筛查 | `week13_14_15_edge_inference/tools/captured_manifest.py` + `evidence/week13/CAPTURED_MANIFEST_20261214.csv` | 19 张：2 张人脸、2 张人体，均标不入库 |
 | 第17周回归输出 | `week17_migration/REGRESSION_20261214.txt` | 8 单测 OK；旧/新规则变化 2/5 |
 | 第9周三课问题归因清单 | `evidence/week09/ATTRIBUTION_20261214.md` | 现有 17 条断言 + 日志，0 条新数据 |
 

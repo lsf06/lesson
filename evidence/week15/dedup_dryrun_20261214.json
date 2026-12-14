@@ -1,6 +1,6 @@
 {
  "db": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week13_14_15_edge_inference\\server\\sensor_data.db",
- "total_rows": 1496,
+ "total_rows": 1510,
  "duplicate_groups": [
   {
    "device_id": "group01_esp32s3eye",

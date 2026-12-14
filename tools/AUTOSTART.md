@@ -169,7 +169,7 @@ cd "D:\lesson\xiaolin\lesson-main (1)\lesson-main"
 | 计划任务 `EgoLink DevBench Server` | 登录自启 |
 | `server\_autostart.log` | 启动器日志 |
 
-> 注：`tools/autostart_server.bat` 曾尝试用批处理实现，**已删除**——
+> 注：「tools/autostart_server.bat」曾尝试用批处理实现，**已删除**——
 > 批处理里含中文注释时，GBK/UTF-8 编码不匹配会导致解析报错
 > （实测报错：`'棤鎺у埗鍙扮増鏈...' 不是内部或外部命令`）。
 > 改用纯 ASCII 的 `.ps1` 后正常。

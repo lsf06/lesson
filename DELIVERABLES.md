@@ -129,7 +129,7 @@ python week18_acceptance/acceptance_runner.py
    >
    > **但仍有一项客观约束未解**：代领依赖**本机 Flask 常开**。本机服务停了，
    > 公网就停在最后的快照上。根因是固件写死地址 + 公网要 Basic 认证，
-   > 而本机 `idf.py` 不存在、`esp-idf/export.ps1` 也没有，**改固件重烧不具备条件**。
+   > 而本机 `idf.py` 不存在、「esp-idf/export.ps1」也没有，**改固件重烧不具备条件**。
    >
    > ### ✅ **2026-12-14 更正：上面这条「不具备条件」已作废，且已实际改烧成功**
    > 定位到 ESP-IDF **v5.4.4** 在 `D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4`

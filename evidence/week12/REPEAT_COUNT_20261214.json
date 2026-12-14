@@ -1,0 +1,174 @@
+{
+  "case": "week12_repeat_count",
+  "title": "同一事件重放 5 次：偏好开启前后的重复提醒次数",
+  "startedAt": "2026-12-14T10:19:59.320Z",
+  "scope": "showProactiveInquiry() 前端偏好拦截路径；临时库；冷却归零",
+  "event_key": "evt_repeat_20261214",
+  "n_per_phase": 5,
+  "phases": [
+    {
+      "label": "A_baseline_no_preference",
+      "trials": [
+        {
+          "trial": 1,
+          "shown": true,
+          "toast": "",
+          "at": "2026-12-14T10:20:00.795Z"
+        },
+        {
+          "trial": 2,
+          "shown": true,
+          "toast": "",
+          "at": "2026-12-14T10:20:00.983Z"
+        },
+        {
+          "trial": 3,
+          "shown": true,
+          "toast": "",
+          "at": "2026-12-14T10:20:01.165Z"
+        },
+        {
+          "trial": 4,
+          "shown": true,
+          "toast": "",
+          "at": "2026-12-14T10:20:01.350Z"
+        },
+        {
+          "trial": 5,
+          "shown": true,
+          "toast": "",
+          "at": "2026-12-14T10:20:01.535Z"
+        }
+      ],
+      "shown": 5,
+      "total": 5
+    },
+    {
+      "label": "B_with_ignore_preference",
+      "trials": [
+        {
+          "trial": 1,
+          "shown": false,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:03.299Z"
+        },
+        {
+          "trial": 2,
+          "shown": false,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:04.978Z"
+        },
+        {
+          "trial": 3,
+          "shown": false,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:06.612Z"
+        },
+        {
+          "trial": 4,
+          "shown": false,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:08.268Z"
+        },
+        {
+          "trial": 5,
+          "shown": false,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:09.914Z"
+        }
+      ],
+      "shown": 0,
+      "total": 5
+    },
+    {
+      "label": "C_after_reset",
+      "trials": [
+        {
+          "trial": 1,
+          "shown": true,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:10.182Z"
+        },
+        {
+          "trial": 2,
+          "shown": true,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:10.365Z"
+        },
+        {
+          "trial": 3,
+          "shown": true,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:10.549Z"
+        },
+        {
+          "trial": 4,
+          "shown": true,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:10.732Z"
+        },
+        {
+          "trial": 5,
+          "shown": true,
+          "toast": "已忽略（偏好生效中）",
+          "at": "2026-12-14T10:20:10.925Z"
+        }
+      ],
+      "shown": 5,
+      "total": 5
+    }
+  ],
+  "assertions": [
+    {
+      "name": "基线 5 次全部弹出提醒",
+      "pass": true,
+      "detail": "5/5"
+    },
+    {
+      "name": "写入忽略偏好后 5 次全部不弹",
+      "pass": true,
+      "detail": "0/5"
+    },
+    {
+      "name": "被拦截时提示「已忽略（偏好生效中）」",
+      "pass": true,
+      "detail": "[\"已忽略（偏好生效中）\",\"已忽略（偏好生效中）\",\"已忽略（偏好生效中）\",\"已忽略（偏好生效中）\",\"已忽略（偏好生效中）\"]"
+    },
+    {
+      "name": "恢复默认后 5 次恢复弹出",
+      "pass": true,
+      "detail": "5/5"
+    },
+    {
+      "name": "config_version 递增（写偏好 → 恢复默认）",
+      "pass": true,
+      "detail": "1 -> 2"
+    }
+  ],
+  "screenshots": [
+    "evidence/week12/04_repeat_baseline_modal.png",
+    "evidence/week12/05_repeat_preference_toast.png"
+  ],
+  "env": {
+    "base": "http://127.0.0.1:5013",
+    "db": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\_local_scratch\\week12_repeat_tmp\\server\\sensor_data.db",
+    "server_log": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\evidence\\week12\\server_week12_repeat.log",
+    "chrome": "Chrome/154.0.8037.58",
+    "node": "v24.22.1",
+    "config_version_initial": 1,
+    "set_preference_status": 200,
+    "config_version_after_set": 1,
+    "reset_status": 200,
+    "config_version_after_reset": 2
+  },
+  "summary": {
+    "baseline_shown": 5,
+    "with_preference_shown": 0,
+    "after_reset_shown": 5,
+    "delta": 5,
+    "conclusion": "同一事件重放 5 次：无偏好弹 5 次，忽略偏好后 0 次，恢复默认后回到 5 次"
+  },
+  "status": "PASS",
+  "finishedAt": "2026-12-14T10:20:11.050Z",
+  "temp_db_archived": "evidence/week12/repeat_count_db_20261214.sqlite"
+}

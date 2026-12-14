@@ -51,7 +51,8 @@ MAC      94:a9:90:1c:6f:88
 
 ### 1.3 点一次采集，真的能采到
 
-`_local_scratch/probe_collect.py` 实测（创建请求 → 100ms 轮询状态 → 记录完成时刻）：
+一次性探针脚本 probe_collect.py 实测（创建请求 → 100ms 轮询状态 → 记录完成时刻）。
+**该脚本放在 `_local_scratch/`（已 .gitignore，不入库），现已删除**，等价操作见 §11 第 3 步的 curl 命令：
 
 ```
 created 20261210_153250_3315BA
@@ -414,7 +415,16 @@ powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 13
 curl "http://127.0.0.1:5000/api/source_states"
 
 # 3) 点一次采集，量端到端耗时（应 ~1s，状态 COMPLETED）
-python _local_scratch/probe_collect.py
+RID=$(curl -s -X POST "http://127.0.0.1:5000/api/request_collection" \
+        -H "Content-Type: application/json" -d '{}' | python -c "import sys,json;print(json.load(sys.stdin)['request_id'])")
+echo "request_id=$RID"
+for i in $(seq 1 40); do
+  S=$(curl -s "http://127.0.0.1:5000/api/request_status/$RID")
+  echo "  +$((i*100))ms $S"
+  echo "$S" | grep -q COMPLETED && break
+  sleep 0.1
+done
+# 说明：原 probe_collect.py 已删除（曾放在不入库的 _local_scratch/），本命令为等价替代
 
 # 4) 跑 UI 回归（应 3/3 PASS，45 断言）
 node tools/ui_evidence/run.mjs week1314

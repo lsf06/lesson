@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T08:57:59.081Z",
+  "at": "2026-12-14T10:52:04.600Z",
   "chrome": "Chrome/154.0.8037.58",
   "node": "v22.23.4",
   "totals": {
@@ -10,13 +10,13 @@
   },
   "cases": [
     {
-      "id": "week14_offline",
-      "title": "第14周断网态：离线横幅 + 本地缓存后补传的双状态渲染",
+      "id": "week09_proactive_modal",
+      "title": "第9周 主动询问：弹窗三选一 / 忽略后冷却 / 误判可纠正",
       "status": "PASS",
-      "durationMs": 1615,
-      "assertions": 18,
+      "durationMs": 2564,
+      "assertions": 17,
       "failed": 0,
-      "dir": "evidence/week14"
+      "dir": "evidence/week09"
     }
   ]
 }
