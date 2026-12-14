@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-14T14:23:52.691085",
+  "generated_at": "2026-12-14T15:16:13.717451",
   "summary": {
     "round_1": {
-      "n": 4,
+      "n": 12,
       "success_rate": 1.0,
       "understood_rate": 1.0,
       "mis_trigger_rate": 0.0,
       "recovered_rate": null
     }
   },
-  "n_total": 4,
+  "n_total": 12,
   "failures": [],
   "caveat": "小样本形成性测试；同伴测试结论不外推；synthetic 已排除"
 }

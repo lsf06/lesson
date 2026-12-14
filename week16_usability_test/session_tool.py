@@ -53,14 +53,14 @@ def record(args):
 
 def demo(args):
     samples = [
-        ('P01', 1, 'T1', True, True, False, True, '2', '一眼看懂'),
-        ('P01', 1, 'T2', False, False, False, None, '12', '不知道是否新采集，等待焦虑'),
-        ('P01', 1, 'T3', True, True, False, True, '5', '重拍后成功'),
-        ('P01', 1, 'T4', False, False, True, None, '20', '离线状态文案没注意'),
-        ('P02', 2, 'T1', True, True, False, True, '2', ''),
-        ('P02', 2, 'T2', True, True, False, True, '6', '看到新时间戳后确认'),
-        ('P02', 2, 'T3', True, True, False, True, '4', ''),
-        ('P02', 2, 'T4', True, True, False, True, '9', '看到了"本地已保存/远端未接收"'),
+        ('DEMO1', 1, 'T1', True, True, False, True, '2', '一眼看懂'),
+        ('DEMO1', 1, 'T2', False, False, False, None, '12', '不知道是否新采集，等待焦虑'),
+        ('DEMO1', 1, 'T3', True, True, False, True, '5', '重拍后成功'),
+        ('DEMO1', 1, 'T4', False, False, True, None, '20', '离线状态文案没注意'),
+        ('DEMO2', 2, 'T1', True, True, False, True, '2', ''),
+        ('DEMO2', 2, 'T2', True, True, False, True, '6', '看到新时间戳后确认'),
+        ('DEMO2', 2, 'T3', True, True, False, True, '4', ''),
+        ('DEMO2', 2, 'T4', True, True, False, True, '9', '看到了"本地已保存/远端未接收"'),
     ]
     for p, rnd, task, ok, und, mis, rec, wait, note in samples:
         rec_obj = {'ts': datetime.datetime.now().isoformat(timespec='seconds'), 'participant': p,
