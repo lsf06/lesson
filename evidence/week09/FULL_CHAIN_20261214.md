@@ -93,7 +93,7 @@ top5 [4.0, 8.0, 11.0, 24.0, 36.0]
  "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABA..."}
 ```
 
-服务端日志（`08_flask_excerpt_1839_1841.log`）：
+服务端日志（`08_flask_excerpt_1835_1849.log`）：
 ```
 [2026-12-14 18:39:03] INFO >>> POST /api/capture_image ?   from 127.0.0.1
 [2026-12-14 18:39:03] INFO Capture pending request created: id=20261214_183903_E33585
