@@ -43,17 +43,20 @@ powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 9    # 起第9
 
 ## 2. 第16–18 周
 
-### 第16周：体验测试（工具已完成，真人待录）
+### 第16周：体验测试（已录 **1 位真人**，n=1，样本不足）
 
 ```powershell
 cd week16_usability_test
-python session_tool.py --record --participant P01 --round 1 --task T1
+python session_tool.py --record --participant P01 --round 1 --task T1   # 或双击 record_one.bat
 python session_tool.py --analyze            # 两轮对照表 + data/report.json
 ```
 
-- 任务集：T1 查看最新数据并说时间／T2 请求采集并确认是新数据／T3 画面不可用时重拍或忽略并说明／T4 断网后确认"本地已保存、远端未接收"；
-- 要求：≥8 名成年同伴、两轮；如实标"同伴测试"，不外推；`synthetic` 演示数据默认排除；
-- **未完成**：真实参与者记录（0 份）。
+- 任务集：T1 查看最新数据并说时间／T2 请求采集并确认是新数据／T3 拍照并判断画面是否可用、不可用则重拍或忽略／T4 语音区是否可用、页面是否说明原因；
+  （T4 原为"断网双状态"，本轮改公网远程测，远端造不出断网态，该项由 `evidence/week14/` 承担）
+- 要求：成年同伴自愿参与；如实标"同伴测试"，不外推；`synthetic` 演示数据默认排除；
+- **已完成**：P01 × T1–T4 共 4 条真人记录（2026-12-14），`report.json` 样本 4 / 完成率 100% / 理解率 100% / 误触发 0%；
+- **未完成**：Round 2 对照；样本仅 1 人，**任何百分比只描述这一个人**；
+- AI 代理复验回执另存 `week16_usability_test/data/ai_proxy_reports/`，**不计入人类指标**。
 
 ### 第17周：个人项目迁移（迁移已完成，本人答辩待做）
 
@@ -82,12 +85,12 @@ python week18_acceptance/acceptance_runner.py
 | `evidence/week01/COLLECT_NOT_WORKING_20261210.md` | **用户报「采集不了数据」的完整排查**：板子健康证据、三处页面误报（STALE/伪造速率/5s 超时）、公网探针数据清理、以及我自己写错的两条断言 |
 | `evidence/week01/BRIDGE_E2E_20261210.md` | **公网点采集能驱动板子的闭环取证**：链路断在哪（两侧库不通）、`vps_bridge` 代领设计、14/14 断言、5 次采集读数逐次不同、单位 `m/s²`→`g` 的修正 |
 | `evidence/week01/bridge_click_check_20261210.json` / `.png` | 上述闭环的机器可读记录与页面截图 |
-| `week16_usability_test/data/` | 测试记录（运行时生成，默认不入库） |
+| `week16_usability_test/data/sessions.jsonl` + `report.json` | 第16周真实记录（**P01 × T1–T4，1 人**，2026-12-14）与统计结果；已入库便于批改核对 |
 | `week18_acceptance/report.json` | 现场验收报告（3 用例） |
 
 ## 4. 未完成项（如实，勿当已完成）
 
-1. 第16周 ≥8 人真人测试、第17周本人解释/小改动、第18周现场答辩；
+1. 第16周仅 1 人（n=1）且缺 Round 2 对照；第17周本人解释/小改动、第18周现场答辩；
 2. 第13周物理拔网线（现有为配置注入）；第14周 4G 切换（无双链路设备）；
 3. 第15周真实抓包重放（现为 HTTP 注入，已标注）；
 4. 硬件未到货：GNSS、MAX30102、板载 I2S 麦克风、守护星雷达/门磁 → 相关指标"未测"；
