@@ -106,14 +106,19 @@ def main():
 
     # ── 第 2 段：板子最近有没有上报 ─────────────────────────
     print('\n[2] 开发板 → 本地服务')
-    st, d = _jget(LOCAL + '/api/latest', timeout=6)
+    # 只认真机行：补传/回归注入的 data_origin='simulated' 行带的是伪造时间，
+    # 混进来会把「板子 3 天没上报」显示成「2 小时前」，让体检结论失真。
+    st, d = _jget(LOCAL + '/api/latest?origin=device', timeout=6)
     if st != 200 or not d:
         print('    %s 读不到 /api/latest' % BAD)
         problems.append('本地服务读不到最新数据')
+    elif d.get('device_id') == 'waiting':
+        print('    %s 数据库里还没有任何真机数据' % BAD)
+        problems.append('从未收到过开发板上报')
     else:
         dt = d.get('device_time') or d.get('server_time')
         age = _age(dt)
-        print('    最近一条记录的设备时间: %s（%s）' % (dt, _human(age)))
+        print('    真机最近一次上报: %s（%s）' % (dt, _human(age)))
         if age is None:
             print('    %s 没有可解析的时间' % WARN)
             problems.append('数据库里没有可用的时间戳')

@@ -427,7 +427,8 @@ def _device_age_s(device_id):
     try:
         conn = get_db()
         row = conn.execute(
-            'SELECT server_time FROM accelerometer WHERE device_id=? ORDER BY id DESC LIMIT 1',
+            'SELECT server_time FROM accelerometer '
+            'WHERE device_id=? AND data_origin=\'device\' ORDER BY id DESC LIMIT 1',
             (device_id,)
         ).fetchone()
         conn.close()
@@ -642,13 +643,25 @@ def upload():
 
 @app.route('/api/latest')
 def latest():
-    """Return the most recent record."""
+    """Return the most recent record.
+
+    2026-12-14 修：新增 ?origin=device 只取真机行。
+    原因：回归测试/补传演示注入的行 data_origin='simulated'，其中 device_time
+    是当时伪造的旧时间，但它 id 更大。不加过滤时它就成了「最新一条」，
+    页面顶部于是显示一个几十分钟前的时刻，把「板子已经 3 天没上报」这个
+    事实盖住了——看起来有数据，其实是测试注入的。真实状态必须可见。
+    """
     _check_timeouts()
+    origin = (request.args.get('origin') or '').strip()
+    sql = ('SELECT device_id, ax, ay, az, device_time, server_time, data_origin '
+           'FROM accelerometer ')
+    params = ()
+    if origin in ('device', 'simulated'):
+        sql += 'WHERE data_origin=? '
+        params = (origin,)
+    sql += 'ORDER BY id DESC LIMIT 1'
     conn = get_db()
-    row = conn.execute(
-        'SELECT device_id, ax, ay, az, device_time, server_time '
-        'FROM accelerometer ORDER BY id DESC LIMIT 1'
-    ).fetchone()
+    row = conn.execute(sql, params).fetchone()
     conn.close()
     if row:
         return jsonify({
@@ -657,7 +670,8 @@ def latest():
             'ay': row['ay'],
             'az': row['az'],
             'device_time': row['device_time'],
-            'server_time': row['server_time']
+            'server_time': row['server_time'],
+            'data_origin': row['data_origin'],
         })
     # No data yet - return safe defaults
     return jsonify({
@@ -1487,11 +1501,15 @@ def nlp_query():
         now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
         conn = get_db()
         row = conn.execute(
-            'SELECT device_id, server_time FROM accelerometer ORDER BY id DESC LIMIT 1'
+            'SELECT device_id, server_time FROM accelerometer '
+            'WHERE data_origin=\'device\' ORDER BY id DESC LIMIT 1'
         ).fetchone()
         conn.close()
         if row:
-            tail = f'\n　📡 最近一次采集：{row["device_id"]} @ {row["server_time"]}'
+            _age = _device_age_s(row['device_id'])
+            _tail_age = f'（{_human_age(_age)}）' if _age is not None else ''
+            tail = (f'\n　📡 最近一次真机采集：{row["device_id"]} @ '
+                    f'{row["server_time"]}{_tail_age}')
         else:
             tail = '\n　📡 暂无采集数据'
         return _build_resp(
@@ -1507,20 +1525,26 @@ def nlp_query():
         conn = get_db()
         row = conn.execute(
             'SELECT device_id, ax, ay, az, device_time, server_time '
-            'FROM accelerometer WHERE device_id=? ORDER BY id DESC LIMIT 1',
+            'FROM accelerometer WHERE device_id=? AND data_origin=\'device\' '
+            'ORDER BY id DESC LIMIT 1',
             (device_id,)
         ).fetchone()
         conn.close()
         if not row:
             return _build_resp(f'📭 设备 {device_id} 暂无数据。', True, 'tool_query_latest', None)
+        _age = _device_age_s(device_id)
+        _stale = (_age is not None and _age > DEVICE_STALE_S)
         return _build_resp(
-            (f'📡 设备 {row["device_id"]} 最新数据：\n'
+            (f'📡 设备 {row["device_id"]} 最新数据'
+             + (f'（{_human_age(_age)}，设备当前不在线）' if _stale else '') + '：\n'
              f'　AX={row["ax"]:.2f}　AY={row["ay"]:.2f}　AZ={row["az"]:.2f}\n'
              f'　📅 设备时间：{row["device_time"]}\n'
              f'　⏱ 服务器时间：{row["server_time"]}'),
             True, 'tool_query_latest',
             {'device_id': row['device_id'], 'ax': row['ax'], 'ay': row['ay'],
-             'az': row['az'], 'device_time': row['device_time'], 'server_time': row['server_time']}
+             'az': row['az'], 'device_time': row['device_time'],
+             'server_time': row['server_time'],
+             'last_seen_age_s': round(_age, 1) if _age is not None else None}
         )
 
     # ── tool_request_collection ──
