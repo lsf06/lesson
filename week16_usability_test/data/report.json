@@ -1,15 +1,30 @@
 {
-  "generated_at": "2026-12-14T15:16:13.717451",
+  "generated_at": "2026-12-14T15:36:00.846370",
   "summary": {
     "round_1": {
-      "n": 12,
-      "success_rate": 1.0,
+      "n": 16,
+      "success_rate": 0.9375,
       "understood_rate": 1.0,
       "mis_trigger_rate": 0.0,
       "recovered_rate": null
     }
   },
-  "n_total": 12,
-  "failures": [],
+  "n_total": 16,
+  "failures": [
+    {
+      "ts": "2026-12-14T15:36:00",
+      "participant": "P04",
+      "round": 1,
+      "task": "T3",
+      "task_desc": "画面不可用时重拍/忽略并说明原因",
+      "synthetic": false,
+      "success": false,
+      "understood": true,
+      "mis_trigger": false,
+      "recovered": null,
+      "wait_s": "",
+      "note": "**记为未完成**：图片 5590 B / 320×240 可解码（亮度复算 84.84、标准差 32.19、过曝 0%，偏暗），但执行方无视觉模型（read_image 报 model does not declare image input），只给出「无法判断」，**未做出重拍/忽略的可执行决策**。页面自身有模糊分（P01 曾见「画面模糊 83.6%」）但本次未读取 —— 属执行方式限制，不能直接判为产品缺陷，但任务确实没完成"
+    }
+  ],
   "caveat": "小样本形成性测试；同伴测试结论不外推；synthetic 已排除"
 }
