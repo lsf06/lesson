@@ -127,3 +127,11 @@ _vosk_linux/
 _fake_zh*.wav
 _s.js
 _syn.js
+
+# 2026-12-14: 第13周调试抓拍中经人工目视确认含人的 4 帧（2 张清晰人脸 + 2 张人体躯干）。
+# 依据 evidence/week13/CAPTURED_MANIFEST_20261214.csv 的 archive=no。
+# 显式拉黑，防止 git add -A / git add . 把它们误带进仓库。
+/week13_14_15_edge_inference/server/static/captured/capture_20261214_140224.jpg
+/week13_14_15_edge_inference/server/static/captured/capture_20261214_140605.jpg
+/week13_14_15_edge_inference/server/static/captured/capture_20261214_141237.jpg
+/week13_14_15_edge_inference/server/static/captured/capture_20261214_141955.jpg
