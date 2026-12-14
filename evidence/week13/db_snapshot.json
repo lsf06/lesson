@@ -2,41 +2,41 @@
   "db": "week1314",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week13_14_15_edge_inference\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-14T10:25:12",
+  "at": "2026-12-14T16:56:53",
   "sql": "SELECT id, device_id, ax, ay, az, device_time, server_time, delivery_status, data_origin FROM accelerometer ORDER BY id DESC LIMIT 3",
   "rows": [
     {
-      "id": 1345,
+      "id": 1506,
       "device_id": "group01_esp32s3eye",
-      "ax": 0.05,
-      "ay": -0.02,
-      "az": 9.79,
-      "device_time": "2026-12-11 13:45:20",
-      "server_time": "2026-12-11 13:45:20",
+      "ax": -0.75,
+      "ay": 0.4,
+      "az": -1.05,
+      "device_time": "2026-12-14 16:48:39",
+      "server_time": "2026-12-14 16:48:44",
       "delivery_status": "live",
-      "data_origin": "simulated"
+      "data_origin": "device"
     },
     {
-      "id": 1344,
+      "id": 1505,
       "device_id": "group01_esp32s3eye",
-      "ax": 0.11,
-      "ay": -0.21,
-      "az": 9.82,
-      "device_time": "2026-12-11 13:44:33",
-      "server_time": "2026-12-11 13:45:19",
-      "delivery_status": "recovered",
-      "data_origin": "simulated"
+      "ax": -0.76,
+      "ay": 0.4,
+      "az": -1.05,
+      "device_time": "2026-12-14 16:41:44",
+      "server_time": "2026-12-14 16:41:45",
+      "delivery_status": "live",
+      "data_origin": "device"
     },
     {
-      "id": 1343,
+      "id": 1502,
       "device_id": "group01_esp32s3eye",
-      "ax": 0.1,
-      "ay": -0.2,
-      "az": 9.81,
-      "device_time": "2026-12-11 13:44:34",
-      "server_time": "2026-12-11 13:45:19",
-      "delivery_status": "recovered",
-      "data_origin": "simulated"
+      "ax": -0.75,
+      "ay": 0.4,
+      "az": -1.05,
+      "device_time": "2026-12-14 16:40:58",
+      "server_time": "2026-12-14 16:40:59",
+      "delivery_status": "live",
+      "data_origin": "device"
     }
   ],
   "row_count": 3

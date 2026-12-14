@@ -71,9 +71,13 @@ export const uiCase = {
     rec.assert('新 request_id 出现在 DOM 状态条里（后 13 位）', submittedText.indexOf(String(rid).slice(-13)) >= 0, 'DOM=' + submittedText + ' | 期望包含 ' + String(rid).slice(-13));
 
     // ── 4. 终态：完成 或 超时 ──
+    // 口径说明（2026-12-14 核对）：本用例被测的是 week2 目录下**独立**服务，
+    // 它的 REQUEST_TIMEOUT_S=5（week2_request_collection/server/app.py:59），所以 5s 就转 TIMEOUT。
+    // 第13–15周合并服务的阈值是 40s（app.py:373），两者不是一个服务，别混用。
+    // 这里把等待从 12s 放宽到 50s：只影响"最多等多久"，不改判定；以后两处阈值统一时不必再改用例。
     let finalText = '';
     try {
-      await page.waitFor('/(完成|超时)/.test(document.getElementById("req-status").textContent)', { timeoutMs: 12000, intervalMs: 200, label: '终态' });
+      await page.waitFor('/(完成|超时)/.test(document.getElementById("req-status").textContent)', { timeoutMs: 50000, intervalMs: 200, label: '终态' });
     } catch (e) { rec.step('等待终态超时', e.message); }
     finalText = ((await page.text('#req-status')) || '').trim();
     const finalClass = await page.className('#req-status');

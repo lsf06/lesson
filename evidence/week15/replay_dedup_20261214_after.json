@@ -1,0 +1,82 @@
+{
+ "generated_at": "2026-12-14T17:00:05",
+ "label": "after",
+ "endpoint": "POST /api/upload（Flask test_client）",
+ "db": "临时 sqlite（tmpdir），非仓库证据库",
+ "device_id": "TEST_REPLAY_W15",
+ "original_ts": {
+  "first_event": 1765000000,
+  "second_event": 1765010000
+ },
+ "steps": [
+  {
+   "step": "① 首次上报（原始事件）",
+   "http": 200,
+   "resp": {
+    "kept_row_id": null,
+    "replay": false,
+    "server_time": "2026-12-14 17:00:05",
+    "status": "ok"
+   }
+  },
+  {
+   "step": "② 原样重放（同 original_ts、同数值）",
+   "http": 200,
+   "resp": {
+    "kept_row_id": 1,
+    "replay": true,
+    "server_time": "2026-12-14 17:00:05",
+    "status": "ok"
+   }
+  },
+  {
+   "step": "③ 同 original_ts 但数值被改（迟到覆盖的典型形态）",
+   "http": 200,
+   "resp": {
+    "kept_row_id": 1,
+    "replay": true,
+    "server_time": "2026-12-14 17:00:05",
+    "status": "ok"
+   }
+  },
+  {
+   "step": "④ 新事件（original_ts 不同）",
+   "http": 200,
+   "resp": {
+    "kept_row_id": null,
+    "replay": false,
+    "server_time": "2026-12-14 17:00:05",
+    "status": "ok"
+   }
+  }
+ ],
+ "rows_after_each_step": {
+  "①": 1,
+  "②": 1,
+  "③": 1,
+  "④": 2
+ },
+ "final_rows": [
+  {
+   "id": 1,
+   "ax": -0.75,
+   "ay": 0.4,
+   "az": -1.05,
+   "original_ts": 1765000000,
+   "delivery_status": "live"
+  },
+  {
+   "id": 2,
+   "ax": 0.33,
+   "ay": 0.4,
+   "az": -1.05,
+   "original_ts": 1765010000,
+   "delivery_status": "live"
+  }
+ ],
+ "verdict": {
+  "replay_inserted_extra_rows": 0,
+  "new_event_inserted": 1,
+  "first_value_kept": -0.75
+ }
+}

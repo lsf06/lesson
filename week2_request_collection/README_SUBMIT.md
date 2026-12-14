@@ -56,10 +56,15 @@ python app.py            # 0.0.0.0:5000
   `evidence/week02/TIMEOUT_TEST_20261130.log`、`TIMEOUT_OFFLINE_20261130.log` 内含 3 条 `status=TIMEOUT`
   与对应 DB 行（`20261130_102946_B5E69B`：created 10:29:46 → completed 10:29:52，三轴为空），
   判据 `PASS`（`ax/ay/az` 为空，旧值未被标成本次完成）。第15周另有 `Task expired receipt recorded` 可佐证。
-- **阈值变了，口径要跟着说**：当时超时窗口 5 s，**现为 40 s**（为免把"慢但成功"的采集误判成失败而调大，
-  见 `app.py` 的 `REQUEST_TIMEOUT_S`）。所以现在关掉板子约 **40 s** 才转 `TIMEOUT`（第18周 B 用例实测 40.9 s）。
-- **提交物"首版状态图"未单独成图**：只有文档里的文字/ASCII 状态机（本文件 §3、根 `README.md` §2），
-  没有 PNG/SVG 归档；属可补的交付物，不是功能缺口。
+- **超时窗口有两个值，别混用（2026-12-14 核对后更正）**：
+  本目录自己的服务 `week2_request_collection/server/app.py:59` 是 **`REQUEST_TIMEOUT_S=5`**，
+  所以 `evidence/week02/` 的截图和断言里就是「⏰ 超时 (5s)」——**那份证据与本周代码一致，没有过期**；
+  第13–15周合并服务是 **40 s**（`week13_14_15_edge_inference/server/app.py:373`，为免把"慢但成功"的采集误判成失败而调大，
+  第18周 B 用例实测 40.9 s）。两者是**两个不同的服务**，引用时要说清是哪一个。
+- **提交物"首版状态图"**：~~只有文档里的文字/ASCII 状态机，没有 PNG/SVG~~ → **已补（2026-12-14）**：
+  `evidence/week02/03_state_diagram.svg`（960×640，按 `app.py` 现有代码手绘：PENDING → RECEIVED → COMPLETED，
+  以及 CANCELLED / TIMEOUT / EXPIRED 三条旁支与"终态之后"的处理规则；阈值 40 s / 120 s 已标在图上）。
+  图里同时标了**已知口子**：TIMEOUT 之后若设备迟到回执，状态会被补成 COMPLETED，页面可能先显示超时、后变成完成。
 
 ---
 **复现所需**：ESP32-S3-EYE、PC 与板子同网段、能暂停周期上传的固件开关。

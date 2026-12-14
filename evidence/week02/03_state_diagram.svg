@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" font-family="Microsoft YaHei, PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      .box{stroke-width:1.4}
+      .t{font-size:14px;font-weight:600;fill:#24292f}
+      .s{font-size:10.5px;fill:#57606a}
+      .e{font-size:11.5px;fill:#3d444d}
+      .lbl{font-size:11.5px;fill:#57606a}
+      .num{font-size:11px;font-weight:700;fill:#ffffff}
+      .arrow{stroke:#57606a;stroke-width:1.4;fill:none;marker-end:url(#arw)}
+      .dash{stroke:#8b949e;stroke-width:1.2;stroke-dasharray:5 4;fill:none}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="640" fill="#ffffff"/>
+
+  <text x="32" y="36" style="font-size:18px;font-weight:700;fill:#1f2328">第2周：采集请求状态机（PENDING → RECEIVED → 终态）</text>
+  <text x="32" y="58" class="s">依据 week13_14_15_edge_inference/server/app.py 现有代码绘制 ｜ REQUEST_TIMEOUT_S=40s ｜ REQUEST_EXPIRE_S=120s ｜ 原 ASCII 版：evidence/week02/report.md</text>
+
+  <!-- ① 起点 -->
+  <rect x="32" y="92" width="136" height="62" rx="9" class="box" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="100" y="117" text-anchor="middle" class="t">Web 点「请求采集」</text>
+  <text x="100" y="136" text-anchor="middle" class="s">POST /api/request_collection</text>
+
+  <path d="M168,123 L200,123" class="arrow"/>
+  <circle cx="184" cy="123" r="11" fill="#0969da"/>
+  <text x="184" y="127" text-anchor="middle" class="num">1</text>
+
+  <!-- PENDING -->
+  <rect x="204" y="92" width="136" height="62" rx="9" class="box" fill="#ddf4ff" stroke="#54aeff"/>
+  <text x="272" y="117" text-anchor="middle" class="t">PENDING</text>
+  <text x="272" y="136" text-anchor="middle" class="s">页面「已提交: …后13位」</text>
+
+  <path d="M340,123 L408,123" class="arrow"/>
+  <circle cx="374" cy="123" r="11" fill="#0969da"/>
+  <text x="374" y="127" text-anchor="middle" class="num">2</text>
+
+  <!-- RECEIVED -->
+  <rect x="412" y="92" width="136" height="62" rx="9" class="box" fill="#e7f0ff" stroke="#7aa7ff"/>
+  <text x="480" y="117" text-anchor="middle" class="t">RECEIVED</text>
+  <text x="480" y="136" text-anchor="middle" class="s">页面「板子已接收」</text>
+
+  <path d="M548,123 L624,123" class="arrow"/>
+  <circle cx="586" cy="123" r="11" fill="#1a7f37"/>
+  <text x="586" y="127" text-anchor="middle" class="num">3</text>
+
+  <!-- COMPLETED -->
+  <rect x="628" y="92" width="160" height="62" rx="9" class="box" fill="#e6f4ea" stroke="#2ea043" stroke-width="2"/>
+  <text x="708" y="117" text-anchor="middle" class="t" fill="#116329">COMPLETED</text>
+  <text x="708" y="136" text-anchor="middle" class="s">页面「✅ 完成 AX/AY/AZ」</text>
+
+  <!-- 非终态总线 -->
+  <path d="M272,154 L272,236" class="dash"/>
+  <path d="M480,154 L480,236" class="dash"/>
+  <path d="M100,236 L620,236" stroke="#8b949e" stroke-width="1.2" fill="none"/>
+  <path d="M100,236 L100,262" class="arrow"/>
+  <path d="M360,236 L360,262" class="arrow"/>
+  <path d="M620,236 L620,262" class="arrow"/>
+  <text x="636" y="232" class="lbl">非终态都可能走到下面三态</text>
+
+  <!-- CANCELLED -->
+  <rect x="32" y="266" width="136" height="62" rx="9" class="box" fill="#f0f1f3" stroke="#8b949e"/>
+  <text x="100" y="291" text-anchor="middle" class="t" fill="#4b5358">CANCELLED</text>
+  <text x="100" y="310" text-anchor="middle" class="s">用户主动取消</text>
+
+  <!-- TIMEOUT -->
+  <rect x="292" y="266" width="136" height="62" rx="9" class="box" fill="#fff8e1" stroke="#d4a72c"/>
+  <text x="360" y="291" text-anchor="middle" class="t" fill="#7d4e00">TIMEOUT</text>
+  <text x="360" y="310" text-anchor="middle" class="s">40 s 内未完成</text>
+
+  <!-- EXPIRED -->
+  <rect x="552" y="266" width="136" height="62" rx="9" class="box" fill="#fdecea" stroke="#cf222e"/>
+  <text x="620" y="291" text-anchor="middle" class="t" fill="#a40e26">EXPIRED</text>
+  <text x="620" y="310" text-anchor="middle" class="s">超过有效期才到</text>
+
+  <!-- 图例 -->
+  <text x="32" y="368" style="font-size:13px;font-weight:700;fill:#1f2328">六条迁移的真实触发条件</text>
+
+  <circle cx="43" cy="390" r="10" fill="#0969da"/><text x="43" y="394" text-anchor="middle" class="num">1</text>
+  <text x="60" y="394" class="e">Web 点「请求采集」→ 建单 PENDING，页面显示 request_id 后 13 位</text>
+
+  <circle cx="43" cy="416" r="10" fill="#0969da"/><text x="43" y="420" text-anchor="middle" class="num">2</text>
+  <text x="60" y="420" class="e">板子 GET /api/pending_request 领到（固件轮询）→ RECEIVED</text>
+
+  <circle cx="43" cy="442" r="10" fill="#1a7f37"/><text x="43" y="446" text-anchor="middle" class="num">3</text>
+  <text x="60" y="446" class="e">板子 POST /api/upload（带 device_time）→ COMPLETED</text>
+
+  <circle cx="500" cy="390" r="10" fill="#d4a72c"/><text x="500" y="394" text-anchor="middle" class="num">4</text>
+  <text x="517" y="394" class="e">非终态超 40 s → TIMEOUT（_check_timeouts）</text>
+
+  <circle cx="500" cy="416" r="10" fill="#8b949e"/><text x="500" y="420" text-anchor="middle" class="num">5</text>
+  <text x="517" y="420" class="e">用户取消 → CANCELLED（仅限 PENDING/RECEIVED）</text>
+
+  <circle cx="500" cy="442" r="10" fill="#cf222e"/><text x="500" y="446" text-anchor="middle" class="num">6</text>
+  <text x="517" y="446" class="e">回执到达时已过 expire_at → EXPIRED（只留原始观测）</text>
+
+  <!-- 终态规则 -->
+  <rect x="32" y="466" width="896" height="118" rx="10" fill="#fffaf0" stroke="#e3b341" stroke-width="1.2"/>
+  <text x="48" y="490" style="font-size:12.5px;font-weight:700;fill:#7d4e00">终态之后的行为（这一栏是"防止冒充成功"的关键）</text>
+  <text x="48" y="512" class="e">· COMPLETED 之后再到同一 request_id 的回执 → 幂等丢弃（duplicate=true），不新增行、不改旧值。</text>
+  <text x="48" y="533" class="e">· CANCELLED / EXPIRED 之后到的回执 → 只写原始观测留档，不写完成态、不覆盖最新值（迟到结果不重播）。</text>
+  <text x="48" y="554" class="e">· TIMEOUT 之后若设备迟到回执到达，状态会被补成 COMPLETED（代码 WHERE status IN ('PENDING','RECEIVED','TIMEOUT')）</text>
+  <text x="60" y="573" class="e">→ 这是已知口子：页面可能先显示「⏰ 超时」、稍后变成完成。第18周用例 B 就是按此校验「不新增观测」。</text>
+
+  <text x="32" y="612" class="s">说明：本图按现有代码手绘，不含尚未实现的分支；页面文案取自 templates/index.html 的同名字符串。改代码请同步改此图。</text>
+</svg>

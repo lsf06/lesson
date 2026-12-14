@@ -1,11 +1,11 @@
-[POST] /api/upload status=200 original_ts=1797215068 retransmit_ts=1797215113 -> {"server_time": "2026-12-14 10:25:13", "status": "ok"}
-[POST] /api/upload status=200 original_ts=1797215067 retransmit_ts=1797215113 -> {"server_time": "2026-12-14 10:25:13", "status": "ok"}
+[POST] /api/upload status=200 original_ts=1797238632 retransmit_ts=1797238677 -> {"kept_row_id": null, "replay": false, "server_time": "2026-12-14 16:57:57", "status": "ok"}
+[POST] /api/upload status=200 original_ts=1797238631 retransmit_ts=1797238677 -> {"kept_row_id": null, "replay": false, "server_time": "2026-12-14 16:57:57", "status": "ok"}
 
 === /api/history 回吐（仅本次注入行）===
 original_ts | retransmit_ts | delivery_status | data_origin
 -----------------------------------------------------------
- 1797215068 |    1797215113 |       recovered | simulated
- 1797215067 |    1797215113 |       recovered | simulated
+ 1797238632 |    1797238677 |       recovered | simulated
+ 1797238631 |    1797238677 |       recovered | simulated
 
 PASS: 2 行均为 delivery_status=recovered + data_origin=simulated
 注意：这是状态注入结果，前端会显示「🧪 注入样例」标记；实物断网补传仍未验证。

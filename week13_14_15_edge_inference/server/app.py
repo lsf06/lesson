@@ -556,20 +556,46 @@ def upload():
     if data_origin not in ('device', 'simulated'):
         data_origin = 'simulated' if data.get('simulated') else 'device'
 
-    # Always insert into accelerometer (Week14: original_ts/retransmit_ts/delivery_status; fix: data_origin)
+    # ── Week15 修（2026-12-14）：同一事件重放，不得重复入库 ──
+    # 缺陷现场：库内 id 1484/1485 同一 device_id、同一 original_ts、三轴相同，却落了两行。
+    # 原因：老代码只用 request_id 判重；同一个 request_id 在 COMPLETED 之后能挡住，
+    #       但**设备重传时 request_id 可能为空/已换**，而 original_ts 才是"同一事件"的身份。
+    # 判据：(device_id, original_ts, data_origin)。original_ts<=0/缺失的老固件不参与判重（无法识别身份，宁可留档）。
+    # 为什么要带 data_origin：测试注入 fixture 的 original_ts 取 now-delay，可能与真机同一秒撞上，
+    # 那不是"同一事件重放"。`tools/backfill_fixture.py` 在 2026-12-10 就踩过同类误吞，这里不能重犯。
+    replay_of_row = None
     try:
-        c.execute(
-            'INSERT INTO accelerometer (device_id, ax, ay, az, device_time, server_time, original_ts, retransmit_ts, delivery_status, data_origin) '
-            'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            (device_id, ax, ay, az, device_time, server_time, original_ts, retransmit_ts, delivery_status, data_origin)
-        )
+        _orig_ts_val = float(original_ts or 0)
     except Exception:
-        # Fallback: columns may not exist yet
-        c.execute(
-            'INSERT INTO accelerometer (device_id, ax, ay, az, device_time, server_time) '
-            'VALUES (?, ?, ?, ?, ?, ?)',
-            (device_id, ax, ay, az, device_time, server_time)
-        )
+        _orig_ts_val = 0
+    if _orig_ts_val > 0:
+        dup = c.execute(
+            'SELECT id, ax, ay, az FROM accelerometer '
+            'WHERE device_id=? AND original_ts=? AND IFNULL(data_origin, \'device\')=? ORDER BY id LIMIT 1',
+            (device_id, original_ts, data_origin)
+        ).fetchone()
+        if dup:
+            replay_of_row = dup['id']
+            log.info('Replay ignored (same device_id+original_ts): device=%s original_ts=%s kept_row=%s '
+                     'new=(%.3f,%.3f,%.3f) kept=(%.3f,%.3f,%.3f)',
+                     device_id, original_ts, replay_of_row, ax, ay, az, dup['ax'], dup['ay'], dup['az'])
+
+    # Always insert into accelerometer (Week14: original_ts/retransmit_ts/delivery_status; fix: data_origin)
+    # Week15: 识别为重放时**不插入**——同一事件只留第一行，迟到的改写不能覆盖历史值
+    if replay_of_row is None:
+        try:
+            c.execute(
+                'INSERT INTO accelerometer (device_id, ax, ay, az, device_time, server_time, original_ts, retransmit_ts, delivery_status, data_origin) '
+                'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                (device_id, ax, ay, az, device_time, server_time, original_ts, retransmit_ts, delivery_status, data_origin)
+            )
+        except Exception:
+            # Fallback: columns may not exist yet
+            c.execute(
+                'INSERT INTO accelerometer (device_id, ax, ay, az, device_time, server_time) '
+                'VALUES (?, ?, ?, ?, ?, ?)',
+                (device_id, ax, ay, az, device_time, server_time)
+            )
 
     # If request_id present, mark the collection request as COMPLETED (skip if CANCELLED)
     if request_id and not late_response:
@@ -604,6 +630,10 @@ def upload():
     # 约束：必须异步（板子 HTTP 超时仅 3s），失败绝不影响本地落库（本地已经 commit 过了）。
     try:
         if vps_forward is not None and vps_forward.configured() and not late_response:
+            if replay_of_row is not None:
+                # Week15: 重放不重复外发——否则公网那边会把同一事件算成两条
+                log.info('[VPS] 跳过重放数据（original_ts=%s 已在 row %s），不重复转发',
+                         original_ts, replay_of_row)
             # 2026-12-11 红线修复：**只转发真实设备数据，测试注入的绝不外发**。
             # 原来这里不判 data_origin，于是回归测试/状态注入写的 simulated 行
             # （典型特征 az=9.81，那是把 m/s² 的重力当 g 用编出来的值）
@@ -639,7 +669,9 @@ def upload():
         log.info('Upload: request_id=%s is %s, skipping device_inference state update',
                  request_id, existing_status)
 
-    return jsonify({'status': 'ok', 'server_time': server_time})
+    return jsonify({'status': 'ok', 'server_time': server_time,
+                    'replay': replay_of_row is not None,
+                    'kept_row_id': replay_of_row})
 
 @app.route('/api/latest')
 def latest():

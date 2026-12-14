@@ -1588,10 +1588,24 @@ def api_context():
     uncertain_items = []
 
     # -- 加速度已知事实（规则推断）--
+    # 2026-12-14 修：原来只要 age 不为 None 就当"当前"用，2 小时前的加速度也写「当前可能静止」，
+    # 与"陈旧坐标不包装成当前位置"是同一类错，只是发生在传感器上。现按 STALE_THRESHOLD_SECONDS 分档。
     sensor_age = sensor.get('age_seconds')
-    if sensor_age is not None:
+    if sensor_age is not None and sensor_age < STALE_THRESHOLD_SECONDS:
         fact_text = '当前可能静止' if derived['is_moving'] == '静止' else '当前可能在移动'
         known_facts.append({'fact': fact_text, 'source': '规则推断', 'observed_at': src_time(sensor)})
+    elif sensor_age is not None:
+        _sensor_min_ago = max(1, int(sensor_age / 60))
+        _last_text = '可能静止' if derived['is_moving'] == '静止' else '可能在移动'
+        known_facts.append({
+            'fact': f'上次观测到{_last_text}（{_sensor_min_ago}分钟前）',
+            'source': '规则推断',
+            'observed_at': src_time(sensor),
+        })
+        uncertain_items.append({
+            'item': '当前运动状态',
+            'reason': f'传感器上次更新在{_sensor_min_ago}分钟前，已过期',
+        })
 
     # -- 网络已知事实 --
     net = raw.get('network', {})

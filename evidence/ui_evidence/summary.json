@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T02:34:29.961Z",
+  "at": "2026-12-14T08:57:59.081Z",
   "chrome": "Chrome/154.0.8037.58",
   "node": "v22.23.4",
   "totals": {
@@ -10,13 +10,13 @@
   },
   "cases": [
     {
-      "id": "week06_voice_latency",
-      "title": "第6周 文字入口时延实测（>=5 次）+ 取消后迟到结果隔离",
+      "id": "week14_offline",
+      "title": "第14周断网态：离线横幅 + 本地缓存后补传的双状态渲染",
       "status": "PASS",
-      "durationMs": 75157,
-      "assertions": 22,
+      "durationMs": 1615,
+      "assertions": 18,
       "failed": 0,
-      "dir": "evidence/week06"
+      "dir": "evidence/week14"
     }
   ]
 }
