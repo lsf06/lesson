@@ -1750,6 +1750,47 @@ VISION_LABELS = [
     "异常闯入", "设备异常", "画面模糊"
 ]
 
+def _quality_infer(q):
+    """浏览器端算出来的「画面可用性」判定（2026-12-14 新增）。
+
+    为什么要它：本部署平台禁止应用出网，云端 VLM 调不到，之前的「视觉推理」
+    走的是 _mock_infer() —— random.choice 随机标签 + random.uniform 随机分数。
+    那对界面演示够用，但**不是任何计算的结果**，用户问"为什么公网和本地不一样"
+    时这就是最直接的那条。
+
+    浏览器拿到的是真实的解码后像素，能算亮度 / 对比度 / 拉普拉斯清晰度。
+    这三项足以完成第 8 周的保底任务：**画面可用性 / 遮挡识别**。
+    计算发生在浏览器（页面里 analyzeFrameQuality），这里只负责判定与落库口径，
+    因此不需要服务器有 PIL / numpy / 模型，也不需要出网。
+
+    注意：score 是算法给出的"可用性把握"，**不是概率、不是正确率**。
+    """
+    try:
+        b = float(q.get('brightness'))
+        c = float(q.get('contrast'))
+        s = float(q.get('sharpness'))
+    except (TypeError, ValueError):
+        return None
+
+    def _r(v):
+        return round(max(0.0, min(1.0, v)), 4)
+
+    if b < 38:
+        return {'label': '画面过暗', 'score': _r(0.55 + (38 - b) / 76.0), 'status': 'success',
+                'detail': '平均亮度 %.1f/255，几乎没有可用细节' % b}
+    if b > 228:
+        return {'label': '画面过曝', 'score': _r(0.55 + (b - 228) / 54.0), 'status': 'success',
+                'detail': '平均亮度 %.1f/255，高光溢出' % b}
+    if c < 11:
+        return {'label': '疑似遮挡', 'score': _r(0.9 - c / 55.0), 'status': 'success',
+                'detail': '对比度 %.1f 过低，画面几乎无层次（镜头被挡或对着纯色面）' % c}
+    if s < 9:
+        return {'label': '画面模糊', 'score': _r(0.6 + (9 - s) / 30.0), 'status': 'uncertain',
+                'detail': '清晰度 %.1f 偏低，可能失焦或抖动' % s}
+    return {'label': '画面可用', 'score': _r(0.6 + min(0.39, s / 100.0)), 'status': 'success',
+            'detail': '亮度 %.1f、对比度 %.1f、清晰度 %.1f 均在正常范围' % (b, c, s)}
+
+
 def _mock_infer():
     """
     模拟视觉推理。
@@ -1886,9 +1927,30 @@ def api_infer_image():
 
     image_path = latest_path
 
-    if ENABLE_MOCK_VISION:
-        result = _mock_infer()
-        log.info('Mock infer | label=%s score=%.4f status=%s', result['label'], result['score'], result['status'])
+    # 2026-12-14：浏览器端传上来真实像素指标时，用它做判定（真实计算，不是随机数）。
+    # 只在「本来要退回 mock」时才用 —— 有真 VLM 的部署不该被它覆盖。
+    _q = data.get('quality')
+    _qres = _quality_infer(_q) if (_q and ENABLE_MOCK_VISION) else None
+
+    if _qres:
+        _qres['model_version'] = 'browser-quality-v1'
+        _qres['source'] = 'browser_near_edge'
+        _qres['elapsed_s'] = round(float((data.get('quality') or {}).get('elapsed_s') or 0.0), 3)
+        result = _qres
+        log.info('Quality infer | label=%s score=%.4f b=%.1f c=%.1f s=%.1f',
+                 result['label'], result['score'],
+                 float(_q.get('brightness') or 0), float(_q.get('contrast') or 0),
+                 float(_q.get('sharpness') or 0))
+    elif ENABLE_MOCK_VISION:
+        # 2026-12-14：不再返回随机标签 + 随机分数。
+        # 没有浏览器端像素指标时，任何"结论"都只能是编的；如实说做不了，比给个随机数强。
+        return jsonify({
+            'success': False,
+            'error': 'no_pixel_metrics',
+            'detail': ('视觉推理在浏览器端对真实像素计算亮度/对比度/清晰度；'
+                       '本次请求没带 quality 字段，无法给出结论（不会用随机数冒充）。'
+                       '请在页面上点「推理」，页面会先算指标再提交。')
+        }), 400
     else:
         try:
             result = _real_infer(image_path)
@@ -2543,11 +2605,15 @@ def api_capabilities():
     #   把不可用的能力标成 available，就是"写出来的实现"，不是真实可用。
     #   这里改为按运行态派生，宁可显示"不可用"，也不虚报。
     for cap in capabilities:
-        if cap["name"] == "视觉推理" and ENABLE_MOCK_VISION:
-            cap["status"] = "mock"
-            cap["note"] = ("**模拟推理（MOCK-V1）**：随机标签 + 随机分数，只用于演示界面，"
-                           "不是任何真模型的输出（页面顶部有橙色横幅标注）。"
-                           "本部署平台禁止应用出网，因此真实 VLM 不可用。")
+        if cap["name"] == "视觉推理":
+            # 2026-12-14：从「MOCK-V1 随机数」改成浏览器端真实像素计算。
+            # 平台禁止出网，云端 VLM 到不了；但浏览器手里有解码后的真实像素，
+            # 亮度/对比度/拉普拉斯清晰度足以完成第8周保底任务（画面可用性/遮挡识别）。
+            cap["status"] = "available"
+            cap["note"] = ("画面可用性判定（browser-quality-v1）：由浏览器对真实像素计算"
+                           "亮度均值 / 灰度标准差 / 拉普拉斯清晰度，输出 "
+                           "画面可用·过暗·过曝·模糊·疑似遮挡。不联网、不需要模型，"
+                           "也不返回随机数。前端与本机是同一份实现，因此两边结论一致。")
         if cap["name"] == "语音识别":
             # 2026-12-12：原来这里用 `import vosk` 判断，公网**必然**失败
             # （容器里没有 pip 装的 vosk 包；我们改成用 ctypes 直接调 libvosk.so），
@@ -2564,10 +2630,16 @@ def api_capabilities():
                 cap["note"] = ("服务端识别引擎加载失败：%s；可退回浏览器 "
                                "SpeechRecognition（需能连在线语音服务）"
                                % (_asr_err or '未知原因'))
-        if cap["name"] == "语音播报" and not TTS_AVAILABLE:
-            cap["status"] = "fallback"
-            cap["note"] = ("本部署没有本机语音合成（/api/tts 返回 503），"
-                           "播报由浏览器 Web Speech 完成；浏览器不支持则不出声")
+        if cap["name"] == "语音播报":
+            # 2026-12-14 改：原来只要服务器 /api/tts 不可用就标 fallback/不可用，
+            # 但页面播报是**浏览器优先**（window.speechSynthesis 直接在本机发声，
+            # 完全不经过服务器）。用户看到「不可用」会以为公网没有播报能力，
+            # 实际按下后是有声音的。这里改为按真实链路标注，并写清声音从哪来。
+            cap["status"] = "available"
+            cap["note"] = ("页面播报由浏览器 Web Speech 直接在本机合成发声（不经服务器，因此不需要平台出网）；"
+                           "服务器自建的 /api/tts 在本容器内不可用（Linux 无 SAPI），仅作本地部署的兜底；"
+                           "浏览器没有中文语音包时不出声，状态栏会如实说明。"
+                           "本地与公网用的是同一份页面，播报行为一致。")
     # 取本机对外地址：**不能用 request.host** ——
     # miniweb 的 _Request 没有 host 属性（Flask 才有），会直接 AttributeError 500。
     # 这里从 Host 头里取，并且大小写不敏感（不同客户端写法不一）。

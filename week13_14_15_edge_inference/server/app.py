@@ -1963,6 +1963,41 @@ VISION_LABELS = [
     "异常闯入", "设备异常", "画面模糊"
 ]
 
+def _quality_infer(q):
+    """浏览器端算出来的「画面可用性」判定（2026-12-14 新增，与公网版同源）。
+
+    浏览器拿到的是真实解码像素，算亮度 / 对比度 / 拉普拉斯清晰度，
+    足以完成第 8 周保底任务：画面可用性 / 遮挡识别。
+    本机配了真 VLM 时不会被它覆盖（见 api_infer_image 里的 ENABLE_MOCK_VISION 条件），
+    只有在"本来要退回 mock"的部署上才用它 —— 那样也比随机数诚实。
+    注意：score 是算法给的"可用性把握"，不是概率、不是正确率。
+    """
+    try:
+        b = float(q.get('brightness'))
+        c = float(q.get('contrast'))
+        s = float(q.get('sharpness'))
+    except (TypeError, ValueError):
+        return None
+
+    def _r(v):
+        return round(max(0.0, min(1.0, v)), 4)
+
+    if b < 38:
+        return {'label': '画面过暗', 'score': _r(0.55 + (38 - b) / 76.0), 'status': 'success',
+                'detail': '平均亮度 %.1f/255，几乎没有可用细节' % b}
+    if b > 228:
+        return {'label': '画面过曝', 'score': _r(0.55 + (b - 228) / 54.0), 'status': 'success',
+                'detail': '平均亮度 %.1f/255，高光溢出' % b}
+    if c < 11:
+        return {'label': '疑似遮挡', 'score': _r(0.9 - c / 55.0), 'status': 'success',
+                'detail': '对比度 %.1f 过低，画面几乎无层次（镜头被挡或对着纯色面）' % c}
+    if s < 9:
+        return {'label': '画面模糊', 'score': _r(0.6 + (9 - s) / 30.0), 'status': 'uncertain',
+                'detail': '清晰度 %.1f 偏低，可能失焦或抖动' % s}
+    return {'label': '画面可用', 'score': _r(0.6 + min(0.39, s / 100.0)), 'status': 'success',
+            'detail': '亮度 %.1f、对比度 %.1f、清晰度 %.1f 均在正常范围' % (b, c, s)}
+
+
 def _mock_infer():
     """
     模拟视觉推理。
@@ -2099,9 +2134,29 @@ def api_infer_image():
 
     image_path = latest_path
 
-    if ENABLE_MOCK_VISION:
-        result = _mock_infer()
-        log.info('Mock infer | label=%s score=%.4f status=%s', result['label'], result['score'], result['status'])
+    # 2026-12-14：浏览器端传真实像素指标时用它判定。只在本来要退回 mock 时生效，
+    # 配了真 VLM 的部署（本机）仍走真模型，不会退化成像素统计。
+    _q = data.get('quality')
+    _qres = _quality_infer(_q) if (_q and ENABLE_MOCK_VISION) else None
+
+    if _qres:
+        _qres['model_version'] = 'browser-quality-v1'
+        _qres['source'] = 'browser_near_edge'
+        _qres['elapsed_s'] = round(float((data.get('quality') or {}).get('elapsed_s') or 0.0), 3)
+        result = _qres
+        log.info('Quality infer | label=%s score=%.4f b=%.1f c=%.1f s=%.1f',
+                 result['label'], result['score'],
+                 float(_q.get('brightness') or 0), float(_q.get('contrast') or 0),
+                 float(_q.get('sharpness') or 0))
+    elif ENABLE_MOCK_VISION:
+        # 2026-12-14：不再返回随机标签 + 随机分数。没有真实像素指标就如实说做不了。
+        return jsonify({
+            'success': False,
+            'error': 'no_pixel_metrics',
+            'detail': ('视觉推理在浏览器端对真实像素计算亮度/对比度/清晰度；'
+                       '本次请求没带 quality 字段，无法给出结论（不会用随机数冒充）。'
+                       '请在页面上点「推理」，页面会先算指标再提交。')
+        }), 400
     else:
         try:
             result = _real_infer(image_path)
@@ -2749,9 +2804,12 @@ def api_capabilities():
     # 但如果没有配置/装了没生效，就必须如实显示，不能虚报「可用」。
     for cap in capabilities:
         if cap["name"] == "视觉推理" and ENABLE_MOCK_VISION:
-            cap["status"] = "mock"
-            cap["note"] = ("**模拟推理（MOCK-V1）**：随机标签 + 随机分数，只用于演示界面；"
-                           "本机未配置 VLM_MODEL 或 openai 依赖缺失")
+            # 2026-12-14：随机数已删除，改成浏览器端真实像素计算（与公网同一份实现）。
+            cap["status"] = "available"
+            cap["note"] = ("画面可用性判定（browser-quality-v1）：浏览器对真实像素计算"
+                           "亮度/灰度标准差/拉普拉斯清晰度，输出 画面可用·过暗·过曝·模糊·疑似遮挡。"
+                           "本机未配置 VLM_MODEL（或 openai 依赖缺失），因此不调云端 VLM；"
+                           "两条路都不返回随机数。")
         if cap["name"] == "语音识别":
             _asr_ok = False
             try:

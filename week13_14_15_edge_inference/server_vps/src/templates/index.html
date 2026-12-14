@@ -687,8 +687,9 @@ function pollRequestStatus(){
      * 客户端只在网络彻底不通（fetch 一直失败）时兜底。 */
     if(reqStartTime && (Date.now()-reqStartTime)>45000){
         var statusEl=document.getElementById('req-status');
-        statusEl.textContent='⏰ 超时 (45s 未收到板子回执)';
+        statusEl.textContent='⏰ 超时：45 秒没有收到板子回执。'+devSilentHint();
         statusEl.className='req-status timeout';
+        statusEl.title=devSilentHint();
         resetReqBtn();
         currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;
         return;
@@ -706,7 +707,8 @@ function pollRequestStatus(){
             resetReqBtn();
             currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;
         }else if(d.status==='TIMEOUT'){
-            statusEl.textContent='⏰ 超时';
+            statusEl.textContent='⏰ 超时：板子没来领这条采集命令。'+devSilentHint();
+            statusEl.title=devSilentHint();
             statusEl.className='req-status timeout';
             resetReqBtn();
             currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;
@@ -717,7 +719,7 @@ function pollRequestStatus(){
         // If poll fails for 5+ seconds, force timeout
         if(reqStartTime && (Date.now()-reqStartTime)>45000){
             var statusEl=document.getElementById('req-status');
-            statusEl.textContent='⏰ 超时 (网络异常)';
+            statusEl.textContent='⏰ 超时：浏览器连不上服务器（网络异常）。'+devSilentHint();
             statusEl.className='req-status timeout';
             resetReqBtn();
             currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;
@@ -748,6 +750,37 @@ function pollTriggerStatus(){
 setInterval(pollTriggerStatus,500);
 
 function loadHistory(){fetch('/api/history?count=100').then(function(r){return r.json();}).then(function(d){if(!d.records||d.records.length===0)return;for(var i=0;i<d.records.length;i++){var r=d.records[i];timeline.push(r.server_time?r.server_time.slice(-8):'');dataX.push(r.ax);dataY.push(r.ay);dataZ.push(r.az);}while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';hasData=true;document.getElementById('no-data-overlay').style.display='none';}).catch(function(e){console.error('History error:',e);});}
+/* ─── 设备数据年龄（2026-12-14 新增）───────────────────────────
+ * 为什么必须加：顶部「DEVICE: 13:45:20」原来只显示时分秒，**不带日期也不带年龄**。
+ * 板子三天前就停了，页面照样显示 13:45:20，看起来跟"刚刚"一模一样，
+ * 用户会以为板子在线、以为服务器坏了——真实原因却是根本没数据到达。
+ * 这里统一给出「多久以前」，超过 90 秒标橙，超过 1 小时标红。
+ */
+var lastDeviceTimeStr=null;
+function devAgeSeconds(){
+    if(!lastDeviceTimeStr)return null;
+    var t=new Date(lastDeviceTimeStr.replace(' ','T')).getTime();
+    if(!isFinite(t))return null;
+    var s=Math.floor((Date.now()-t)/1000);
+    return s>=0?s:null;
+}
+function devAgeText(short){
+    var s=devAgeSeconds();
+    if(s===null)return '';
+    if(s<10)return short?'':'(刚刚)';
+    if(s<60)return ' ('+s+' 秒前)';
+    if(s<3600)return ' ('+Math.floor(s/60)+' 分钟前)';
+    if(s<86400)return ' ('+Math.floor(s/3600)+' 小时前)';
+    return ' ('+Math.floor(s/86400)+' 天前)';
+}
+/* 采集失败时用这句说清"为什么"，不要只甩一个「超时」让用户猜。 */
+function devSilentHint(){
+    var s=devAgeSeconds();
+    if(s===null)return '尚未收到过开发板的任何数据。';
+    if(s<30)return '开发板 '+s+' 秒前还有上报，可能是这一条命令没轮到它。';
+    var human=s<3600?Math.floor(s/60)+' 分钟':(s<86400?Math.floor(s/3600)+' 小时':Math.floor(s/86400)+' 天');
+    return '开发板最后一次上报在 '+human+'前，现在没有新的上报——它没连到这个服务器（或没通电／没连上 Wi-Fi）。';
+}
 function updateDisplay(d){
     var ax=d.ax,ay=d.ay,az=d.az;
     document.getElementById('ax').textContent=ax.toFixed(2);
@@ -756,7 +789,19 @@ function updateDisplay(d){
     document.getElementById('dev-id').textContent=d.device_id||'--';
     document.getElementById('dev-id-short').textContent=(d.device_id&&d.device_id!=='waiting')?d.device_id:'N/A';
     if(d.server_time)document.getElementById('srv-time').textContent=d.server_time.slice(-8);
-    if(d.device_time)document.getElementById('dev-time').textContent=d.device_time.slice(-8);
+    if(d.device_time){
+        /* 光显示 13:45:20 会让三天前的数据看起来像"刚刚"。带上年龄与颜色。 */
+        lastDeviceTimeStr=d.device_time;
+        var elDT=document.getElementById('dev-time');
+        elDT.textContent=d.device_time.slice(-8)+devAgeText(true);
+        var ageS=devAgeSeconds();
+        elDT.style.color = (ageS!==null&&ageS>3600) ? 'var(--red,#e53935)'
+                         : (ageS!==null&&ageS>90)   ? 'var(--orange)'
+                         : '';
+        elDT.title = (ageS!==null&&ageS>90)
+            ? ('设备最近一次上报：'+d.device_time+'（'+devAgeText(true).trim()+'），当前没有新的上报')
+            : ('设备最近一次上报：'+d.device_time);
+    }
     if(lastAx!==null&&ax!==lastAx)flashCard('card-ax');
     if(lastAy!==null&&ay!==lastAy)flashCard('card-ay');
     if(lastAz!==null&&az!==lastAz)flashCard('card-az');
@@ -1168,18 +1213,28 @@ var ORIGIN_BTN_STYLE='background:#1f6feb;color:#fff;border:none;border-radius:5p
     'padding:4px 10px;font-size:.78em;font-family:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0;';
 function asrNoMicHintHtml(){
     var origin=location.origin;
-    return '🎙 服务器端识别<b>已就绪</b>，但本页是<b>明文 http</b>（<code>'+origin+'</code>），'+
-           '浏览器因此不把麦克风交给页面 —— 这是<b>安全上下文</b>的硬规定，跟耳机无关。<br>'+
-           '<b>让「按住说话」在本页可用（设一次，长期有效）：</b><br>'+
-           '① 复制本页地址（flag <b>只认到端口，不能带路径</b>，要的就是 <code>'+origin+'</code>）：'+
-           '<button style="'+ORIGIN_BTN_STYLE+'" onclick="copyOrigin()">📋 复制本页地址</button>'+
+    /* 2026-12-14 改：原来一进来就糊 6 行技术说明，占掉半个对话框，用户直说"太难看"。
+     * 现在默认只有一行：结论 + 一个可点开的链接。要看的才展开，不看的不会挡路。 */
+    return '🎙 识别服务正常。本页 http 不给麦克风，'+
+           '<a href="javascript:void(0)" onclick="toggleMicHelp()" '+
+           'style="color:var(--accent);text-decoration:underline">按住说话怎么开 ›</a>'+
+           '<div id="mic-help" style="display:none;margin-top:8px;padding:10px 12px;'+
+           'background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.2);border-radius:8px;'+
+           'line-height:2;font-size:12px;max-width:640px">'+
+           '<span style="opacity:.7">明文 http 属非安全上下文，浏览器禁止页面取麦克风（跟耳机/权限无关）。设一次，长期有效：</span><br>'+
+           '① 复制地址（<b>只到端口，不能带路径</b>）：<code>'+origin+'</code>'+
+           '<button style="'+ORIGIN_BTN_STYLE+'" onclick="copyOrigin()">📋 复制</button>'+
            '<span id="origin-copy-hint"></span><br>'+
-           '② 地址栏打 <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>，'+
-           '把地址粘进输入框 → 右侧选 <b>Enabled</b> → 点 <b>Relaunch</b>，浏览器重启后回到本页。'+
+           '② 打开 <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>，'+
+           '粘贴 → 选 <b>Enabled</b> → <b>Relaunch</b>'+
            '<button style="'+ORIGIN_BTN_STYLE+'" onclick="retestMic()">🔄 已启用，复测</button><br>'+
-           '<span style="opacity:.8">更省事：仓库里 <code>tools/public_mic/enable_public_mic.bat</code> 双击就开，'+
-           '参数已带好、直连本页。<br>'+
-           '启用后按住说话走<b>服务器本地 Vosk</b>（不联网）；还没启用时，下面的「📁 选择音频文件识别」照样能用。</span>';
+           '<span style="opacity:.7">省事做法：双击 <code>tools/public_mic/enable_public_mic.bat</code>，参数已带好。'+
+           '不用 flag 也行：下面「📁 选择音频文件识别」走同一个服务器 Vosk。</span>'+
+           '</div>';
+}
+function toggleMicHelp(){
+    var el=document.getElementById('mic-help');
+    if(el)el.style.display=(el.style.display==='none'?'block':'none');
 }
 /* 页面一加载就探测识别能力（不阻塞渲染）。
  * 2026-12-12 改：公网现在**自己有** Vosk（/data/vosk + /data/vosk_model），
@@ -1849,6 +1904,63 @@ function loadImageHistory() {
 // AI Vision Inference (视觉推理)
 // ═══════════════════════════════════════════════════════════
 
+/* ═══════════════════════════════════════════════════════════
+ * 画面可用性分析（2026-12-14 新增，替代 MOCK 随机数）
+ * ───────────────────────────────────────────────────────────
+ * 之前公网的「AI 视觉推理」是 random.choice 随机标签 + 随机分数，
+ * 本地却是真 VLM，这就是"公网和本地不一样"里最扎眼的一条。
+ *
+ * 公网容器禁止出网、也没有 PIL/numpy/模型，真 VLM 不可能跑；
+ * 但浏览器手里有**解码后的真实像素**，算三件事足够完成第8周的保底任务
+ * （画面可用性 / 遮挡识别）：
+ *   亮度均值 brightness —— 过暗、过曝
+ *   灰度标准差 contrast —— 是否几乎无层次（遮挡/纯色面）
+ *   拉普拉斯响应均值 sharpness —— 是否失焦、抖动
+ * 这份代码本地与公网是同一份，所以两边结论一致。
+ * ═══════════════════════════════════════════════════════════ */
+function analyzeFrameQuality(imgUrl) {
+    return new Promise(function(resolve) {
+        var t0 = performance.now();
+        var img = new Image();
+        img.onload = function() {
+            try {
+                var S = 128;
+                var cv = document.createElement('canvas');
+                cv.width = S; cv.height = S;
+                var ctx = cv.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, S, S);
+                var px = ctx.getImageData(0, 0, S, S).data;
+                var gray = new Float32Array(S * S);
+                var sum = 0;
+                for (var i = 0; i < S * S; i++) {
+                    var v = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+                    gray[i] = v; sum += v;
+                }
+                var mean = sum / (S * S);
+                var acc = 0;
+                for (var j = 0; j < S * S; j++) { var d = gray[j] - mean; acc += d * d; }
+                var std = Math.sqrt(acc / (S * S));
+                var lapSum = 0, lapCnt = 0;
+                for (var y = 1; y < S - 1; y++) {
+                    for (var x = 1; x < S - 1; x++) {
+                        var k = y * S + x;
+                        var lap = -4 * gray[k] + gray[k - 1] + gray[k + 1] + gray[k - S] + gray[k + S];
+                        lapSum += Math.abs(lap); lapCnt++;
+                    }
+                }
+                resolve({
+                    brightness: mean,
+                    contrast: std,
+                    sharpness: lapCnt ? lapSum / lapCnt : 0,
+                    elapsed_s: (performance.now() - t0) / 1000
+                });
+            } catch (e) { console.warn('画面分析失败:', e); resolve(null); }
+        };
+        img.onerror = function() { resolve(null); };
+        img.src = imgUrl;
+    });
+}
+
 var lastVisionResultId = null;
 var proactiveCooldownUntil = 0;
 var cooldownTimer = null;
@@ -1864,7 +1976,21 @@ function runInference() {
     resultDiv.style.display = 'none';
     emptyHint.textContent = '⏳ 正在推理...';
 
-    fetch('/api/infer_image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    /* 先在浏览器里对真实像素算亮度/对比度/清晰度，再连服务器。
+     * 公网没有 true VLM，但这一步是真的计算，不是随机数。 */
+    var _qSrc = lastCapturedImageUrl;
+    if (!_qSrc) {
+        var _imgEl = document.querySelector('.image-area img');
+        if (_imgEl) _qSrc = _imgEl.src;
+    }
+    var _qP = _qSrc ? analyzeFrameQuality(_qSrc) : Promise.resolve(null);
+
+    _qP.then(function(q) {
+        return fetch('/api/infer_image', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quality: q })
+        });
+    })
         .then(function(r) {
             if (!r.ok) { return r.json().then(function(e) { throw new Error(e.error || '推理失败'); }); }
             return r.json();
@@ -1905,12 +2031,25 @@ function runInference() {
             // 运行位置标注里的「模型」也按真实返回填，不写死
             var locModel = document.getElementById('loc-model');
             if (locModel) {
-                locModel.textContent = data.model_version +
-                    (data.model_version === 'MOCK-V1' ? '（模拟，非真模型）' : '（真实模型）');
+                if (data.model_version === 'browser-quality-v1') {
+                    locModel.textContent = '浏览器本地像素计算（亮度/对比度/清晰度，非神经网络模型）';
+                } else if (data.model_version === 'MOCK-V1') {
+                    locModel.textContent = data.model_version + '（模拟，非真模型）';
+                } else {
+                    locModel.textContent = data.model_version + '（真实模型）';
+                }
             }
-
-            // Clear compare section
+            /* 先清掉上一轮的人机对照，再决定要不要填判定依据
+             * （原来这句在填依据之后执行，会把刚写进去的依据整段抹掉）。 */
             document.getElementById('vr-compare').style.display = 'none';
+            /* 把判定依据摊开说，别只给一个标签让人猜。 */
+            if (data.detail) {
+                var cmpEl = document.getElementById('vr-compare');
+                if (cmpEl) {
+                    cmpEl.style.display = '';
+                    cmpEl.innerHTML = '📐 依据：' + data.detail;
+                }
+            }
 
             // 第13周：source 标签展示
             var sourceTag = document.getElementById('vr-source-tag');
