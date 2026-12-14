@@ -3,7 +3,10 @@
 > **项目名称**: group01_esp32s3eye — QMA6100P EgoLink DevBench  
 > **硬件平台**: ESP32-S3-EYE + OV2640 摄像头 + QMA6100P 加速度计  
 > **服务器**: Flask (Python) + SQLite  
-> **串口**: COM4 | **WiFi**: SSID `431` / 密码 `88888888` | **服务器 IP**: `10.1.41.43:5000`
+> **串口**: COM4 | **WiFi**: SSID `Xiaomi_037C` / 密码 `12345678` | **服务器 IP**: `192.168.31.214:5000`
+>
+> ⚠️ **2026-12-14 网段已变**：原 `431` / `10.1.41.43` 已不存在，固件 `main.c` 的 SSID/密码/5 个 URL 已全部改烧为 `Xiaomi_037C` + `192.168.31.214`。
+> 板子现 IP `192.168.31.137`。**下文历史证据段落中的 `10.1.41.x` 是当时实测记录，保留不改**（它们是事实，不是当前配置）。
 
 ---
 
@@ -742,8 +745,8 @@ CREATE TABLE vision_results (
 | **开发板** | ESP32-S3-EYE (ESP32-S3R8 + PSRAM 8MB) |
 | **摄像头** | 板载 OV2640（通过 FPC 排线连接） |
 | **串口** | COM4 (CP2102 USB 转串口) |
-| **WiFi** | SSID: `431` / 密码: `88888888` |
-| **服务器 IP** | `10.1.41.43:5000` |
+| **WiFi** | SSID: `Xiaomi_037C` / 密码: `12345678`（2026-12-14 起；原 `431` 已不存在） |
+| **服务器 IP** | `192.168.31.214:5000`（板子 `192.168.31.137`；原 `10.1.41.43` 为旧网段） |
 | **IDF 版本** | ESP-IDF v5.4.4 |
 | **设备 ID** | `group01_esp32s3eye` |
 
@@ -835,7 +838,7 @@ cd "D:\lesson\xiaolin\lesson-main (1)\lesson-main\week9_proactive_inquiry\server
 python app.py
 
 
-浏览器访问：http://10.1.41.43:5000
+浏览器访问：http://192.168.31.214:5000 （旧网段为 10.1.41.43，2026-12-14 起作废）
 
 ---
 
@@ -1434,7 +1437,7 @@ pip install flask opencv-python-headless pillow openai torch torchvision numpy p
 python app.py
 ```
 
-浏览器打开 `http://10.1.41.43:5000`。
+浏览器打开 `http://192.168.31.214:5000`（旧网段 `10.1.41.43` 已作废）。
 
 ---
 

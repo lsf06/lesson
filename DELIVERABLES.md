@@ -12,14 +12,14 @@
 
 ## 0. 通用启动方式
 
-板端固件写死服务器 `http://10.1.41.43:5000`，同一时间只能起一个周的服务：
+板端固件写死服务器 `http://192.168.31.214:5000`（2026-12-14 起；原 `10.1.41.43` 为旧网段，已作废），同一时间只能起一个周的服务：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -List      # 看周次 → 目录映射
 powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 9    # 起第9周服务（5000）
 ```
 
-浏览器打开 `http://127.0.0.1:5000/`（本机）或 `http://10.1.41.43:5000/`（局域网/板子同网）。
+浏览器打开 `http://127.0.0.1:5000/`（本机）或 `http://192.168.31.214:5000/`（局域网/板子同网）。
 
 ## 1. 第1–15 周逐项清单
 
@@ -118,6 +118,20 @@ python week18_acceptance/acceptance_runner.py
    > **但仍有一项客观约束未解**：代领依赖**本机 Flask 常开**。本机服务停了，
    > 公网就停在最后的快照上。根因是固件写死地址 + 公网要 Basic 认证，
    > 而本机 `idf.py` 不存在、`esp-idf/export.ps1` 也没有，**改固件重烧不具备条件**。
+   >
+   > ### ✅ **2026-12-14 更正：上面这条「不具备条件」已作废，且已实际改烧成功**
+   > 定位到 ESP-IDF **v5.4.4** 在 `D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4`
+   > （`idf.py` 不在 PATH 里，所以之前误判为「不存在」）。
+   > 已直接改 `week13_14_15_edge_inference/esp32_firmware/main/main.c`：
+   > - `WIFI_SSID` `431` → **`Xiaomi_037C`**，`WIFI_PASSWORD` → **`12345678`**（旧 SSID 已不存在，这是板子掉线 3 天的真因）
+   > - 5 个 URL（upload / poll / trigger / cancel / capture_image）全部 `10.1.41.43` → **`192.168.31.214`**
+   >
+   > 用 `idf5.4_py3.10_env/Scripts/python.exe -m esptool` 重烧 COM4，5.36 MB 写入并 hash 校验通过。
+   > 实机结果：板子 IP `192.168.31.137`，离线缓存 15 条一次补传，采集 **1.2 s** 完成；
+   > 公网 `http://123.58.43.162/groups/linsufan` 点采集 **3 s** 返回真读数，拍照 9.4 s 返回真图。
+   >
+   > **唯一仍然成立的约束**：公网采集走 `vps_bridge` 代领，**依赖本机 Flask 常开**（板子写死的是本机内网地址，
+   > 它对公网无凭据）。本机服务停了，公网就停在最后一次快照上——这条没有变。
    >
    > 同日还清掉了公网库里的 1 条探针数据（排查时我自己推的 `probe_from_local`，
    > 它一度成了页面「最新数据」主显示，把真实读数盖住）+ 93 条回归测试注入数据。
