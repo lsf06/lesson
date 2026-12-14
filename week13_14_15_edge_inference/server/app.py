@@ -376,7 +376,7 @@ REQUEST_EXPIRE_S = 120    # Week15: 任务执行有效期。原 60s：40s 投递
                           # 仍远短于"用户以为卡死"的心理上限。
 
 def _check_timeouts():
-    """Mark any PENDING/RECEIVED requests older than 5s as TIMEOUT."""
+    """Mark any PENDING/RECEIVED requests older than REQUEST_TIMEOUT_S (40s) as TIMEOUT."""
     now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
     conn = get_db()
     c = conn.cursor()

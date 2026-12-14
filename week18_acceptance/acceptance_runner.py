@@ -83,7 +83,7 @@ t0 = time.time()
 req = http_post('/api/request_collection', {'device_id': 'device_not_present_zzz'})
 rid_b = req['request_id']
 old = db('SELECT COUNT(*) c FROM accelerometer')[0]['c']
-status_b = wait_request(rid_b, 12)
+status_b = wait_request(rid_b, 55)
 row_b = db('SELECT status, completed_at FROM collection_requests WHERE request_id=?', (rid_b,))
 new = db('SELECT COUNT(*) c FROM accelerometer')[0]['c']
 B_ok = bool(status_b and status_b.get('status') == 'TIMEOUT' and row_b and row_b[0]['completed_at'] and new == old)
