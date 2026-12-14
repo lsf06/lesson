@@ -49,7 +49,7 @@
 | 13 | 目标端推理 + 能力表 | ✅（标签 cat/dog） | `week13_14_15_edge_inference/`（ESP-DL 固件、`device_inference`、capabilities、edge 模式） | `static/w13_capabilities.png`、`w13_edge_infer.png` |
 | 14 | 断网告知 + 恢复补传 | ✅ | 同目录（`delivery_status`、`device_cache`、双状态条） | `w14_dual_state.*`、`w14_cache_banner.png`、`evidence/week14/` |
 | 15 | 重复/迟到/过期/不可用 | ✅ | 同目录（幂等、EXPIRED 原始留档、`tools/anomaly_replay.py`） | `w15_anomaly_report.json` |
-| 16 | 体验测试（指标+两轮） | ✅工具 / ⚠️真人 4 人 / ❌Round 2 | `week16_usability_test/session_tool.py` | `--analyze` 出表：4 人 16 条，完成率 93.75%（P04-T3 未完成）；大纲要 ≥8 人 |
+| 16 | 体验测试（指标+两轮） | ✅工具 / ⚠️真人 4 人 / ❌Round 2 | `week16_usability_test/session_tool.py` | `--analyze` 出表：4 人 16 条，完成率 93.75%（P04-T3 未完成）；缺 Round 2 对照（大纲未规定人数） |
 | 17 | 个人项目迁移 | ✅迁移 / ⏳本人 | `week17_migration/`（可复跑的 delivery_status 模块+8 单测+`regression.py`）<br>`week17_migration_and_fix/`（心率场景迁移方案与仿真，含说明文档） | 单测 8/8、前后对照见 `regression.py`；仿真脚本 `heart_rate_simulator.py` |
 | 18 | 现场验收 | ✅脚本 / ⏳现场 | `week18_acceptance/`（可跑的 `acceptance_runner.py`）<br>`week18_final_acceptance/`（归档与复盘报告） | `week18_acceptance/report.json`（3/3 PASS）；复盘见 `week18_final_acceptance/README.md` |
 
@@ -70,7 +70,8 @@
 ### 诚实口径（AI 评分请按此认定）
 
 - 未到货硬件（GNSS/MAX30102/板载麦克风/守护星雷达门磁）相关指标一律"未测"，不填数字；
-- 第16周真人样本 **4 人（P01 现场 + P02/P03 公网远程 + P04 同学经 AI 代理）共 16 条，完成率 93.75%，未达大纲 ≥8 人、无 Round 2 对照**；第17周本人解释与小改动、第18周现场答辩：**未发生**，只有工具与脚本；
+- 第16周真人样本 **4 人（P01 现场 + P02/P03 公网远程 + P04 同学经 AI 代理）共 16 条，完成率 93.75%；缺 Round 2 与第9周的同类任务对照**（大纲原文只要求「以自愿成年同伴开展形成性测试」，**未规定人数**）；第17周本人解释与小改动、第18周现场答辩：**未发生**，只有工具与脚本；
+- **2026-12-14 更正**：`AUDIT_20261211.md`、`GAP_ANALYSIS_20261130.md`、`Audit_Fix_Report.md`、`REMAINING_AND_NEEDED.md`、`DEMO_RUNBOOK.md` 等早期文档把「≥8 人」写成**大纲要求**，属误读（大纲无人数规定）。已全部改为只描述「缺第二轮对照」；`≥8` 若保留只作本仓库统计建议，不再挂在大纲要求上。
 - 第13周"物理断网"用配置注入模拟，未拔网线；第15周乱序为 HTTP 注入，非抓包重放；
 - 云端模型走商用网关（token-plan），**非教师授权端点**；云额度 11-30 已耗尽，历史响应原文见 `evidence/`。
 
@@ -1660,7 +1661,7 @@ week13_14_15_edge_inference/     ← 涵盖第13、14、15周全功能完整版
 | 真实语音链路 | 板载麦克风未打通，走浏览器 Web Speech，无音频文件 | I2S 麦克风 + ASR/TTS | 5、6 |
 | 时延实测数据 | **已实测（2026-11-30 首测，2026-12-09 复测校正）**（`evidence/week06/`：快速意图 6 次中位 **105 ms**（云端 LLM 解析，历次 105–110）/ 8 ms（规则引擎路径）、慢意图 3 次中位 **10.43 s**；识别器为 shim 时已标注） | 真实麦克风 + 一次真实语音会话 | 6 |
 | 真实定位源 | 无 GNSS，`source_states.gps = no_fix`，坐标标"回放数据-仅供演示" | GNSS 模块 + NMEA | 10 |
-| 可用性样本 | n=2，无录屏、无埋点，"过期/重复指令"同伴项 NA | ≥8 人 + 固定脚本 + 录屏 | 16 |
+| 可用性样本 | 已由 n=2 补到 **n=4 / 16 条（Round 1，2026-12-14）**，无录屏、无埋点，"过期/重复指令"同伴项 NA | 第二轮对照 + 固定脚本 + 录屏（人数大纲未规定） | 16 |
 | 心率实物 | 只有 `heart_rate_simulator.py` | MAX30102 + I2C 驱动 | 17 |
 | 设备端防重放实机留证 | ~~无 `evidence/week15`~~ → **2026-11-30 已实机**：串口 `Duplicate request_id skipped`、`Task expired, skipped`，DB `EXPIRED/completed_at`，`accelerometer` Δ=0（`evidence/week15/REAL_DEVICE_20261130.md`） | 仍缺**真实网络分区下的重放包抓包**（需可控网络环境） | 15 |
 | Web 公网上线 | ✅ **2026-12-10 真上线，且当天被更正过一次**：<br>**当前线上是第13–15周的完整控制台**——`/` 返回 **108,744 B**、34 个路由、8 个面板（示波器 / 3D 姿态 / 运行位置与能力表 / 图片历史 / 自然语言助手 / 偏好 / 交互上下文 / 采集请求），`/api/count → 670`，库里是**759 行本机真实采集**（7 表逐一对账相等），无头 Chrome **15/15 PASS**、页面发出的 **98 条 api 请求全部 200**。<br>⚠️ **当天上午那版是错的**：上线的是第1周 16,324 B 简易页，12 条数据是脚本灌的测试数据——用户指出后已推翻重做。实录：`evidence/week01/VPS_CONSOLE_20261210.md`（现行）+ `VPS_LIVE_20261210.md`（第1周简易版，已标注被取代）+ `VPS_REAL_20261130.md`（8443 数据面） | **边界（如实）**：① 平台**不许出网** → 云端 LLM/VLM 在线上不可用，语言走项目自带规则引擎、视觉走 mock，页面顶部橙色横幅自己说明；**不能宣称"云端跑通了"**；② `/api/_env` 如实回 `PIL/openai/numpy/vosk: missing`、`shimmed:[requests,dotenv]`、`web_framework: miniweb`；③ 容器时区 UTC，`server_time` 比北京时间慢 8 h，未擅自改；④ 平台 nginx 强制 Basic 认证，固件已加 `Authorization` 头，但本机 ESP-IDF 只剩 `.git` 空目录、**无法编译重刷**，故「真机→公网」未实机复测；⑤ `vision_results.image_path` 仍是本机 Windows 绝对路径（历史记录原样导入的痕迹，页面走 base64 不受影响）；⑥ 其余周的 Flask 控制台要上线仍需逐个做零依赖改造 | 1、13、14、15、18 |

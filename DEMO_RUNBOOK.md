@@ -42,7 +42,7 @@
 | 13 | `week13_14_15_edge_inference\server` | 打开"运行位置与能力"页；拔网线再试 | 云端可用→`source=cloud`；不可用→`source=local_near_edge` + 黄条提示；目标端推理标"待补" | `evidence/week13/` |
 | 14 | 同上（14 周分支） | 停掉服务端 1 min 再开 | 页面 `📦已接收（补传）+原始时间`；`✅已接收（实时）` 两态互斥；DB `delivery_status=recovered` | `README §5.1`、`evidence/week14/` |
 | 15 | 同上（15 周分支） | 连续点两次采集；或改库把旧 request 置回 PENDING | 设备端 `Duplicate request_id skipped`；过期任务 `Task expired, skipped` + `EXPIRED`；不重复执行 | `evidence/week15/REAL_DEVICE_20261130.md` |
-| 16 | 无服务（文档） | 按 `week16_usability_test/README.md` 组织同伴测试 | n 至少 8 人才有统计意义；保留失败尝试 | 需真人 |
+| 16 | 无服务（文档） | 按 `week16_usability_test/README.md` 组织同伴测试 | 两轮对照（人数大纲未规定，4 人以上才有模式可看）；保留失败尝试 | 需真人 |
 | 17 | 无服务（文档+脚本） | `python week17_migration_and_fix/heart_rate_simulator.py` | 仿真断言全过；实物心率待 MAX30102 | 需器件 |
 | 18 | 任选上面服务 | 见 §3 验收脚本 | 正常任务 + 失败任务 + 异常恢复 | `week18_final_acceptance/README.md` |
 
@@ -106,7 +106,7 @@
 ## 6. 还需要你配合的事（详见 `GAP_ANALYSIS_20261130.md`）
 
 - 教师授权端点（现在用商用网关，报告要写运行位置）
-- ≥8 名同伴（16 周）+ 1 名纠错用户（12 周）
+- 同一批同伴第二轮测试（16 周）+ 1 名纠错用户（12 周）
 - GNSS / MAX30102（10、17 周，你已确认没有 → 保持"待补验"）
 - VPS 的 SSH/静态托管（1、18 周网页上线）
 - 第5/6周音频留证（你戴耳机说 3–5 句，约 30 分钟）

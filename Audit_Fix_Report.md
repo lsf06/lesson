@@ -1,5 +1,7 @@
 # 证据造假 / 夸大 审计与修复报告
 
+> **2026-12-14 补记**：本报告 2026-10-29 时点写的「≥8 人可用性测试」属**自定统计建议被误标成大纲要求**（大纲原文未规定人数）。第16周现状：Round 1 已 4 人 16 条（2026-12-14），完成率 93.75%，缺**第二轮对照**。
+
 > 审计对象：`d:\lesson\xiaolin\lesson-main (1)\lesson-main`
 > 执行日期：2026-10-29
 > 判定口径：只看三类证据 —— **代码、接口实测输出、数据库原始字段**。口头描述、设计文档、单张截图不算证据。
@@ -614,7 +616,7 @@ A1 在**无摄像头图**的条件下返回 `画面不可用`，这是正确语�
 | 13 | 边缘推理注册 + 云/本地回退 | **B** | 4 个 API（`/api/capabilities`、`/api/local_infer`、`/api/infer`、`/api/offline_status`）+ 断网横幅 15 s 轮询；无图时返回「画面不可用」而非编造结论（批1 §11.2 A1） | 本地是 `device_infer_accel()` 的 if/else 阈值，**不是模型**；无权重、无端侧加速数据 |
 | 14 | 离线缓存与断网续传 | **A** | 2026-11-02 10:37–10:39：`queue` 峰值 **23/90**、`RETRANSMIT: sending 23 cached records` → `23/23 sent, 0 remain`、DB **19 条 `recovered`（delay 31–92 s）+ 4 条 `live`（17–27 s）**、0 丢失；BOD 由 `esp_wifi_set_max_tx_power(32)` 修复（根 `README.md` §5.1） | 无；10-21 另有 19 条真实补传记录（`week18_final_acceptance/evidence/week14_retransmit_records_20261021.csv`） |
 | 15 | 重复 / 迟到 / 过期任务 | **C** | 服务端 `Duplicate upload ignored` **229 条**、`Task expired receipt recorded` **3 条**（含 `W15_EXPIRED_TEST`），DB 有对应 `EXPIRED`/`CANCELLED`（`week18_final_acceptance/README.md` §2） | 设备端防重放（`last_executed_request_id`）与 `expire_at` 比对只有开发者自测，无该项实机留证 |
-| 16 | 可用性检验 | **B** | 同伴测试 n=2 原始观察与用户原话（`week16_usability_test/README.md`）：误触 1/2、横幅误读 1/2、补传时机理解 0/1 | 无录屏、无埋点、n=2 不具统计意义；补证：≥8 人 + 录屏 + 固定脚本 |
+| 16 | 可用性检验 | **B** | 同伴测试 n=2 原始观察与用户原话（`week16_usability_test/README.md`）：误触 1/2、横幅误读 1/2、补传时机理解 0/1 | 无录屏、无埋点、n=2 不具统计意义；补证：第二轮对照 + 录屏 + 固定脚本（人数大纲未规定，「≥8」系早期误标） |
 | 17 | 改进落地与个人项目迁移 | **B** | UI 改进真实落地（`index.html:578-611` 3 s 倒计时 + 横幅新文案）；心率迁移为设计 + 仿真，`ALL ASSERTIONS PASSED (live=5, recovered=23, dropped=5)` | 无 MAX30102 实物与驱动，未做真实心率采样；补证：接器件跑 1 Hz 并复现队列满丢最旧 |
 | 18 | 现场验收与联合复盘 | **C** | `week18_final_acceptance/README.md`：能力清单 + 未完成项 + CSV 证据索引；tag `v1.0-final` **已推远端** | 归档中 3 条「未验证」已于 11-02 补实测（见 12.4），正文口径需同步；VPS 只做 401 探活，未重新登录复验 |
 
@@ -654,7 +656,7 @@ A1 在**无摄像头图**的条件下返回 `画面不可用`，这是正确语�
 | 3 | 补第 9 周冷却时间（`cooldown` 未实现），并用 fixture 断言 | 纯代码 | 9（功能缺口） | 1 h |
 | 4 | 设备端防重放 / `expire_at` 比对的实机留证（同 §3.2 取证法） | 板子 + 20 min | 15（C→A） | 30 min |
 | 5 | MAX30102 I2C 驱动 + 1 Hz 采样，复现队列满丢最旧 | 心率器件 | 17 | 1 天 |
-| 6 | ≥8 人可用性测试 + 录屏 + 固定脚本 | 人 + 半天 | 16 | 半天 |
+| 6 | 第二批同伴 + 第二轮对照 + 录屏 + 固定脚本（人数大纲未规定） | 人 + 半天 | 16 | 半天 |
 | 7 | 接入教师 VLM 基线替换 `_mock_infer()` | 权重 / 授权 | 8、9 | 1–2 天 |
 | 8 | VPS 落地 gunicorn + nginx + 域名 + TLS | 域名 / 证书 | 1（部署入口） | 1 天 |
 
