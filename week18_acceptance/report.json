@@ -1,46 +1,46 @@
 {
-  "generated_at": "2026-12-14T15:09:24",
-  "git_head": "81196b6",
+  "generated_at": "2026-12-14T16:41:45",
+  "git_head": "59ea0f4",
   "server": "http://127.0.0.1:5000",
   "all_pass": true,
   "cases": [
     {
       "case": "A 正常任务（真机采集）",
-      "request_id": "20261214_150835_6B8D7A",
+      "request_id": "20261214_164052_80E293",
       "expected": "设备接收并完成，产生带原始时间的新观测",
       "actual": {
         "status": "COMPLETED",
-        "device_time": "2026-12-14 15:08:38",
-        "ax": -0.65
+        "device_time": "2026-12-14 16:40:58",
+        "ax": -0.75
       },
-      "elapsed_s": 3.8,
+      "elapsed_s": 7.5,
       "pass": true
     },
     {
       "case": "B 失败任务（设备不可达）",
-      "request_id": "20261214_150839_146EA4",
+      "request_id": "20261214_164100_33A322",
       "expected": "TIMEOUT；旧值不被标成本次完成；不新增观测",
       "actual": {
         "status": "TIMEOUT",
         "new_rows": 0,
-        "elapsed_s": 40.7
+        "elapsed_s": 40.9
       },
       "pass": true
     },
     {
       "case": "C 异常恢复（重复/过期后继续可用）",
-      "request_id": "20261214_150920_128202",
+      "request_id": "20261214_164141_C0D12A",
       "expected": "重复上传幂等；过期命令 EXPIRED；随后正常请求仍可完成",
       "actual": {
         "second_upload": {
           "duplicate": true,
-          "server_time": "2026-12-14 15:09:20",
+          "server_time": "2026-12-14 16:41:41",
           "status": "ok"
         },
         "expired_status": "EXPIRED",
-        "recovery_request": "20261214_150920_DA4E82",
+        "recovery_request": "20261214_164141_5E2664",
         "recovery_status": "COMPLETED",
-        "elapsed_s": 4.0
+        "elapsed_s": 4.3
       },
       "pass": true
     }

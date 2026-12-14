@@ -88,11 +88,17 @@ python server.py         # 监听 0.0.0.0:$PORT（默认 8000）
   无头 Chrome 12/12 断言 PASS，ECharts 实例里读到 `AX/AY/AZ 各 32 点`。
   完整实录见 `evidence/week01/VPS_LIVE_20261210.md`。
 - **上线但有三条边界（如实）**：
-  1. **真机 → 公网未实机复测**：平台 nginx 强制 Basic 认证（实测不带认证 `POST /api/upload` 直接 401），
-     固件已加 `Authorization: Basic` 头（`UPLOAD_TARGET_VPS` 分支）；
-     但本机 ESP-IDF 只剩 `.git` 空目录、**没有 `idf.py`**，编译不了也刷不了。
-     协议一致性已用「与固件逐字段相同的请求」验证（同 `device_id`、同 `%.2f`、同 JSON 键、同 `Content-Type`）。
-  2. **容器时区是 UTC**：`server_time` 比北京时间慢 8 h（`srv 05:39:20` vs `dev 13:39:30`），**未擅自改**。
+  1. **真机"直传"公网仍未实机复测**（路径改为经本机转发后已实测）：
+     平台 nginx 强制 Basic 认证（不带认证 `POST /api/upload` 直接 401），固件 `UPLOAD_TARGET_VPS`
+     分支虽已带 `Authorization: Basic` 头，但**当前固件上传目标是本机 Flask `192.168.31.214:5000`**
+     （`main.c:47/48/57/58/78`），再由它 `vps_forward` 转发到公网，所以"板子直接打到 VPS"这条路没跑过。
+     ~~但本机 ESP-IDF 只剩 `.git` 空目录、**没有 `idf.py`**，编译不了也刷不了。~~
+     **该断言已作废（2026-12-14）**：IDF v5.4.4 在 `D:/lesson/Download/esp-idf/Espressif/frameworks/esp-idf-v5.4.4`，
+     当日实改 SSID/5 个 URL 并烧 COM4，5.36 MB hash 校验通过，板子上线 `192.168.31.137`。
+     协议一致性另有「与固件逐字段相同的请求」验证（同 `device_id`、同 `%.2f`、同 JSON 键、同 `Content-Type`）。
+  2. ~~**容器时区是 UTC**：`server_time` 比北京时间慢 8 h~~ → **当前数据未见该偏移（2026-12-14 复核）**：
+     公网 `GET /api/latest?origin=device` 返回 `device_time 16:41:44 / server_time 16:41:45`（差 1 s）。
+     走转发链路时 `server_time` 由本机生成；若改走"板子直传"分支、由平台自算时间，仍需复测是否回落 UTC。
   3. **云端大模型用不了**：官方明确「应用不能主动访问外网」，与本周无关但影响第4/8/9/13 周。
 - **无域名/证书/备案**：平台只给 `http://IP/groups/账号/` 明文 HTTP（官方注明「试运行 HTTP 不提供传输加密」）。
 - **平台约束导致必须改造**（不是可选优化）：平台**没有 flask** 且**不执行 `pip install`**，
