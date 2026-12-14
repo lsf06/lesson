@@ -33,10 +33,14 @@
 | 点击→已提交 时延 | 178 ms |  |
 | 点击→终态 总耗时 | 5382 ms | 终态=⏰ 超时 (5s) |
 
-## 截图
+## 截图 / 状态图
 
 - `evidence/week02/01_submitted.png`（55836 B）
 - `evidence/week02/02_final_state.png`（61781 B）
+- `evidence/week02/03_state_diagram.svg` — 状态机**成图**（2026-12-14 补，按 `app.py` 现有代码手绘）：
+  PENDING → RECEIVED → COMPLETED，以及 CANCELLED / TIMEOUT / EXPIRED 三条旁支与"终态之后"的处理规则。
+  说明：本用例被测的是 week2 独立服务（`REQUEST_TIMEOUT_S=5`），所以截图里是「⏰ 超时 (5s)」；
+  第13–15周合并服务是 40 s，两者不是一个服务，别混用。
 
 ## 步骤时间线
 

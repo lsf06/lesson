@@ -23,7 +23,7 @@
   <!-- ① 起点 -->
   <rect x="32" y="92" width="136" height="62" rx="9" class="box" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="100" y="117" text-anchor="middle" class="t">Web 点「请求采集」</text>
-  <text x="100" y="136" text-anchor="middle" class="s">POST /api/request_collection</text>
+  <text x="100" y="136" text-anchor="middle" class="s">（POST 建单）</text>
 
   <path d="M168,123 L200,123" class="arrow"/>
   <circle cx="184" cy="123" r="11" fill="#0969da"/>

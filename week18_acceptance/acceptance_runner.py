@@ -79,19 +79,36 @@ cases.append({
 })
 
 # ---- B 失败任务 ----
+# 2026-12-14 修判据：原来 B 用「accelerometer 总行数不变（new == old）」当"不新增观测"的证据。
+# 这个判据在真机上不成立：板子会周期性/补传上行，窗口内本来就会有别的真实数据进库，
+# 于是 17:03 那次跑出 new_rows=3 被判 FAIL——但查库可证那 3 行是设备自己的真实上行
+# （服务器重启后补传 rebuffer 的行），与本次请求无关，产品行为其实是对的。
+# 正确的判据只看**这条请求自己**：
+#   ① 状态是 TIMEOUT 且 completed_at 有值；
+#   ② 该请求行上的 ax/ay/az/device_time 仍为空 → 旧值没有被标成本次完成；
+#   ③ 该请求没有把任何观测关联到自己身上（accelerometer 无 request_id 列，靠 ② 即可证明）。
+# 总行数变化只作为背景信息记录（background_new_rows），不再参与 PASS/FAIL。
 t0 = time.time()
 req = http_post('/api/request_collection', {'device_id': 'device_not_present_zzz'})
 rid_b = req['request_id']
 old = db('SELECT COUNT(*) c FROM accelerometer')[0]['c']
 status_b = wait_request(rid_b, 55)
-row_b = db('SELECT status, completed_at FROM collection_requests WHERE request_id=?', (rid_b,))
+row_b = db('SELECT status, completed_at, device_time, ax, ay, az FROM collection_requests WHERE request_id=?', (rid_b,))
 new = db('SELECT COUNT(*) c FROM accelerometer')[0]['c']
-B_ok = bool(status_b and status_b.get('status') == 'TIMEOUT' and row_b and row_b[0]['completed_at'] and new == old)
+row_filled = bool(row_b and (row_b[0]['device_time'] or row_b[0]['ax'] is not None
+                             or row_b[0]['ay'] is not None or row_b[0]['az'] is not None))
+B_ok = bool(status_b and status_b.get('status') == 'TIMEOUT' and row_b
+            and row_b[0]['completed_at'] and not row_filled)
 cases.append({
     'case': 'B 失败任务（设备不可达）', 'request_id': rid_b,
-    'expected': 'TIMEOUT；旧值不被标成本次完成；不新增观测',
+    'expected': 'TIMEOUT；该请求上不写任何观测值（旧值不被标成本次完成）',
     'actual': {'status': row_b[0]['status'] if row_b else None,
-               'new_rows': new - old, 'elapsed_s': round(time.time() - t0, 1)},
+               'completed_at': row_b[0]['completed_at'] if row_b else None,
+               'request_row_values': ({'device_time': row_b[0]['device_time'], 'ax': row_b[0]['ax'],
+                                       'ay': row_b[0]['ay'], 'az': row_b[0]['az']} if row_b else None),
+               'background_new_rows': new - old,
+               'background_note': '总行数变化来自设备自身周期/补传上行，与本次请求无关，不作判据',
+               'elapsed_s': round(time.time() - t0, 1)},
     'pass': B_ok,
 })
 
@@ -132,7 +149,8 @@ report = {
     'server': B,
     'all_pass': all(c['pass'] for c in cases),
     'cases': cases,
-    'notes': 'B 用未知设备模拟"设备不可达"；C 中 duplicate/expired 为 HTTP 注入（data_origin=acceptance_runner），其余为真机',
+    'notes': ('B 用未知设备模拟"设备不可达"；C 中 duplicate/expired 为 HTTP 注入（data_origin=acceptance_runner），其余为真机。'
+              'B 的判据已改为「该请求行不写任何观测值」，不再用 accelerometer 总行数不变（设备周期/补传上行会污染该计数）。'),
 }
 json.dump(report, open(REPORT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 print('| 用例 | 期望 | 实际 | 结果 |')

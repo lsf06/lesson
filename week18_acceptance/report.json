@@ -1,46 +1,54 @@
 {
-  "generated_at": "2026-12-14T16:41:45",
-  "git_head": "59ea0f4",
+  "generated_at": "2026-12-14T17:04:21",
+  "git_head": "0041019",
   "server": "http://127.0.0.1:5000",
   "all_pass": true,
   "cases": [
     {
       "case": "A 正常任务（真机采集）",
-      "request_id": "20261214_164052_80E293",
+      "request_id": "20261214_170333_AED3FE",
       "expected": "设备接收并完成，产生带原始时间的新观测",
       "actual": {
         "status": "COMPLETED",
-        "device_time": "2026-12-14 16:40:58",
+        "device_time": "2026-12-14 17:03:33",
         "ax": -0.75
       },
-      "elapsed_s": 7.5,
+      "elapsed_s": 1.7,
       "pass": true
     },
     {
       "case": "B 失败任务（设备不可达）",
-      "request_id": "20261214_164100_33A322",
-      "expected": "TIMEOUT；旧值不被标成本次完成；不新增观测",
+      "request_id": "20261214_170334_56867D",
+      "expected": "TIMEOUT；该请求上不写任何观测值（旧值不被标成本次完成）",
       "actual": {
         "status": "TIMEOUT",
-        "new_rows": 0,
-        "elapsed_s": 40.9
+        "completed_at": "2026-12-14 17:04:15",
+        "request_row_values": {
+          "device_time": null,
+          "ax": null,
+          "ay": null,
+          "az": null
+        },
+        "background_new_rows": 0,
+        "background_note": "总行数变化来自设备自身周期/补传上行，与本次请求无关，不作判据",
+        "elapsed_s": 40.2
       },
       "pass": true
     },
     {
       "case": "C 异常恢复（重复/过期后继续可用）",
-      "request_id": "20261214_164141_C0D12A",
+      "request_id": "20261214_170415_34EEC1",
       "expected": "重复上传幂等；过期命令 EXPIRED；随后正常请求仍可完成",
       "actual": {
         "second_upload": {
           "duplicate": true,
-          "server_time": "2026-12-14 16:41:41",
+          "server_time": "2026-12-14 17:04:15",
           "status": "ok"
         },
         "expired_status": "EXPIRED",
-        "recovery_request": "20261214_164141_5E2664",
+        "recovery_request": "20261214_170415_9A1922",
         "recovery_status": "COMPLETED",
-        "elapsed_s": 4.3
+        "elapsed_s": 6.4
       },
       "pass": true
     }

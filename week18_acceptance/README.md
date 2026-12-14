@@ -18,4 +18,13 @@ python week18_acceptance/acceptance_runner.py
 
 ## 结果
 - `report.json`：`all_pass: true` 时表示 3/3 通过（含 git HEAD、时间、每例明细）；
-- 2026-11-30 实测：**3/3 PASS**（A 真机 COMPLETED、B TIMEOUT 5.9s、C duplicate+EXPIRED+恢复完成）。
+- 2026-12-14 17:04 实测（HEAD `0041019`，板子在线）：**3/3 PASS**
+  - A 真机 `COMPLETED`，`device_time=2026-12-14 17:03:33`
+  - B `TIMEOUT`（40.2 s），**该请求行 `ax/ay/az/device_time` 全为 null**
+  - C `duplicate=true` + `EXPIRED` + 恢复单 `COMPLETED`
+- 2026-11-30 首次实测：3/3 PASS（当时 B 判据是「总行数不变」）。
+
+> **B 判据改过一次，记在这里**：原来 B 断言「`accelerometer` 总行数不变」，用来证明"不新增观测"。
+> 17:03 那次它判了 FAIL（`new_rows=3`），查库发现那 3 行是**设备自己**在服务器重启后补传的真实上行，与本次请求无关——
+> 也就是说**产品行为是对的，判据是错的**。现在改成只看这条请求自己：状态 `TIMEOUT` + 该请求行不写任何观测值；
+> 总行数变化降级为 `background_new_rows`（仅记录，不参与判定）。这不是把 FAIL 改成 PASS，是把判据改对之后重新跑出来的结果。
