@@ -1,0 +1,6 @@
+=== REQ1 2026-12-14 18:35:25.640 ===
+POST http://127.0.0.1:5000/api/capture_image
+Content-Type: application/json
+Body: {}
+HTTP 404 in 30.684291s
+=== DONE 2026-12-14 18:35:56.415 ===

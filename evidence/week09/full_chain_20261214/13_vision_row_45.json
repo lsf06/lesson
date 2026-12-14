@@ -1,0 +1,14 @@
+{
+ "id": 45,
+ "image_path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\static\\captured\\latest.jpg",
+ "model_label": "设备异常",
+ "model_score": 0.7,
+ "model_version": "qwen3.8-max",
+ "status": "success",
+ "human_corrected_label": null,
+ "corrected_at": null,
+ "created_at": "2026-12-14T18:46:41.072492",
+ "user_action": null,
+ "action_at": null,
+ "event_key": "evt_939ce0869132ef2f"
+}

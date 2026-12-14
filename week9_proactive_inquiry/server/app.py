@@ -233,10 +233,15 @@ def init_vision_db():
     log.info('Vision database initialized')
 
 # ─── Helpers ────────────────────────────────────────────────
-REQUEST_TIMEOUT_S = 5
+# 2026-12-14 修复：原值 5s，短于板子的实际轮询周期。
+# 实测（18:35–18:37，42 次 pending_request）：间隔中位数 2s，p90 4s，**最坏 36s**
+# （板子上传积压时会出现）。5s 会让 capture 请求在板子来取之前就被 _check_timeouts()
+# 判成 TIMEOUT —— 18:35:25 建的单，18:35:31 就被判死，板子 18:35:31 来取时已无 PENDING。
+# 改为 45s：覆盖实测最坏 36s + 余量。客户端等待窗口同步改到 45s（见 api_capture_image 的轮询段）。
+REQUEST_TIMEOUT_S = 45
 
 def _check_timeouts():
-    """Mark any PENDING/RECEIVED requests older than 5s as TIMEOUT."""
+    """Mark any PENDING/RECEIVED requests older than REQUEST_TIMEOUT_S as TIMEOUT."""
     now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
     conn = get_db()
     c = conn.cursor()
@@ -1062,8 +1067,10 @@ def api_capture_image():
 
     log.info('Capture pending request created: id=%s', request_id)
 
-    # 2c. Poll for up to 30s waiting for ESP32 to upload the image
-    for attempt in range(60):
+    # 2c. Poll waiting for ESP32 to upload the image
+    # 2026-12-14 修复：原等 30s。板子轮询最坏 36s，30s 窗口会在板子还没来取时就放弃。
+    # 现等到 50s（> REQUEST_TIMEOUT_S=45s + 5s 余量），保证"等不到"确实是板子没回，而不是窗口太短。
+    for attempt in range(100):
         time.sleep(0.5)
         if os.path.isfile(latest_path):
             age = time.time() - os.path.getmtime(latest_path)
@@ -1079,9 +1086,9 @@ def api_capture_image():
                 })
 
     # 2d. Timeout — no image from ESP32
-    log.warning('Capture timeout: no image from ESP32 after 30s (request_id=%s)', request_id)
+    log.warning('Capture timeout: no image from ESP32 after 50s (request_id=%s)', request_id)
     return jsonify({'success': False, 'error': 'no images', 'source': 'timeout',
-                    'waited_seconds': 30.0}), 404
+                    'waited_seconds': 50.0}), 404
 
 
 # ═══════════════════════════════════════════════════════════
@@ -1327,13 +1334,38 @@ def api_proactive_state():
 
     前端在弹出"是否重拍"之前先问这里；即使换浏览器、清 localStorage，
     冷却仍然生效。返回 remaining_s=0 表示可以询问。
+
+    2026-12-14 修复：原来只查全局 'cooldown_until'，不查按事件记录的 'asked_<event_key>'。
+    两套去重是并行的：
+      - cooldown_until  ：全局冷却（PROACTIVE_COOLDOWN_S=60s）
+      - asked_<evt_key> ：同一事件窗口（PROACTIVE_EVENT_WINDOW_S=300s）
+    18:47 实测：全黑帧推理后 already_asked=True（事件级在生效），但本接口返回
+    cooling=false / remaining_s=0（全局冷却早已过期）→ 前端会弹窗，弹了又被 infer 拒掉。
+    现改为：带上 event_key 时同时考虑事件级去重，两者取较大剩余时间。
     """
+    event_key = (request.args.get('event_key') or '').strip()
     remaining = _cooldown_remaining()
+    event_remaining = 0
+    if event_key:
+        try:
+            conn = get_db()
+            row = conn.execute("SELECT value FROM proactive_state WHERE key=?",
+                               ('asked_' + event_key,)).fetchone()
+            conn.close()
+            if row and row['value']:
+                left = int(PROACTIVE_EVENT_WINDOW_S - (time.time() - float(row['value'])))
+                event_remaining = max(0, left)
+        except Exception as e:
+            log.warning('Event cooldown read failed: %s', e)
+    remaining = max(remaining, event_remaining)
     return jsonify({
         'success': True,
         'cooling': remaining > 0,
         'remaining_s': remaining,
         'cooldown_s': PROACTIVE_COOLDOWN_S,
+        'event_key': event_key or None,
+        'event_window_s': PROACTIVE_EVENT_WINDOW_S,
+        'event_remaining_s': event_remaining,
     })
 
 

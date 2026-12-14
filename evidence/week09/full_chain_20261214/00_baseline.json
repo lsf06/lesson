@@ -1,0 +1,13 @@
+{
+ "ts": "2026-12-14 18:35:20",
+ "accelerometer_rows": 368,
+ "captured_images_rows": 27,
+ "vision_results_rows": 43,
+ "collection_requests_total": 77,
+ "max_vision_id": 43,
+ "max_image_id": 27,
+ "latest_jpg_mtime": "2026-11-30 14:10:00",
+ "latest_jpg_size": 6075,
+ "latest_md5": "fb1b4635cd983de6783f47347fa02efe",
+ "flask_log_bytes": 21619975
+}

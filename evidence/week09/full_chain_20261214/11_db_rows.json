@@ -1,0 +1,82 @@
+{
+ "request_row": [
+  {
+   "request_id": "20261214_183525_147409",
+   "device_id": "group01_esp32s3eye",
+   "status": "TIMEOUT",
+   "created_at": "2026-12-14 18:35:25",
+   "completed_at": "2026-12-14 18:35:31",
+   "ax": null,
+   "ay": null,
+   "az": null,
+   "device_time": null,
+   "action": "capture"
+  },
+  {
+   "request_id": "20261214_183903_E33585",
+   "device_id": "group01_esp32s3eye",
+   "status": "COMPLETED",
+   "created_at": "2026-12-14 18:39:03",
+   "completed_at": "2026-12-14 18:39:12",
+   "ax": null,
+   "ay": null,
+   "az": null,
+   "device_time": null,
+   "action": "capture"
+  }
+ ],
+ "captured_images_new": [
+  {
+   "id": 28,
+   "filename": "capture_20261214_183912.jpg",
+   "source": "esp32_camera",
+   "created_at": "2026-12-14T18:39:12.757681"
+  }
+ ],
+ "vision_results_new": [
+  {
+   "id": 44,
+   "image_path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\static\\captured\\latest.jpg",
+   "model_label": "环境正常",
+   "model_score": 0.72,
+   "model_version": "qwen3.8-max",
+   "status": "success",
+   "human_corrected_label": null,
+   "corrected_at": null,
+   "created_at": "2026-12-14T18:40:01.021356",
+   "user_action": null,
+   "action_at": null,
+   "event_key": "evt_5c7a060ec2a267d6"
+  }
+ ],
+ "accelerometer_count": 418,
+ "accelerometer_last3": [
+  {
+   "id": 418,
+   "device_id": "group01_esp32s3eye",
+   "ax": -1.69,
+   "ay": 0.47,
+   "az": -0.03,
+   "device_time": "2026-12-14 18:34:54",
+   "server_time": "2026-12-14 18:36:13"
+  },
+  {
+   "id": 417,
+   "device_id": "group01_esp32s3eye",
+   "ax": -1.7,
+   "ay": 0.47,
+   "az": -0.03,
+   "device_time": "2026-12-14 18:34:50",
+   "server_time": "2026-12-14 18:36:12"
+  },
+  {
+   "id": 416,
+   "device_id": "group01_esp32s3eye",
+   "ax": -1.7,
+   "ay": 0.47,
+   "az": -0.03,
+   "device_time": "2026-12-14 18:34:46",
+   "server_time": "2026-12-14 18:36:12"
+  }
+ ]
+}

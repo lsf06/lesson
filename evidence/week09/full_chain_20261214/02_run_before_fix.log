@@ -1,0 +1,486 @@
+[2026-12-14 18:34:54] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
+[2026-12-14 18:34:54] INFO VISION: 真实模型 qwen3.8-max | timeout=120.0s max_edge=768px
+[2026-12-14 18:34:54] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week9_proactive_inquiry\server\sensor_data.db
+[2026-12-14 18:34:54] INFO Vision database initialized
+[2026-12-14 18:34:54] INFO Starting sensor dashboard on http://0.0.0.0:5000
+ * Serving Flask app 'app'
+ * Debug mode: off
+[2026-12-14 18:34:54] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.31.214:5000
+[2026-12-14 18:34:54] INFO [33mPress CTRL+C to quit[0m
+[2026-12-14 18:34:56] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=90&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:34:56] INFO 192.168.31.137 - - [14/Dec/2026 18:34:56] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=90&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:34:56] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:34:56] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.060
+[2026-12-14 18:34:56] INFO 192.168.31.137 - - [14/Dec/2026 18:34:56] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:34:57] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:34:59] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-14 18:34:59] INFO 127.0.0.1 - - [14/Dec/2026 18:34:59] "GET /api/count HTTP/1.1" 200 -
+[2026-12-14 18:35:00] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:00] INFO 192.168.31.137 - - [14/Dec/2026 18:35:00] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:00] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:00] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:00] INFO 192.168.31.137 - - [14/Dec/2026 18:35:00] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:00] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:01] INFO Upload: device=group01_esp32s3eye ax=-0.740 ay=0.410 az=-1.050
+[2026-12-14 18:35:01] INFO 192.168.31.137 - - [14/Dec/2026 18:35:01] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:01] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:01] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.040
+[2026-12-14 18:35:01] INFO 192.168.31.137 - - [14/Dec/2026 18:35:01] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:02] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:05] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:05] INFO 192.168.31.137 - - [14/Dec/2026 18:35:05] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:07] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=85&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:35:07] INFO 192.168.31.137 - - [14/Dec/2026 18:35:07] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=85&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:35:08] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:08] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:08] INFO 192.168.31.137 - - [14/Dec/2026 18:35:08] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:08] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:09] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.060
+[2026-12-14 18:35:09] INFO 192.168.31.137 - - [14/Dec/2026 18:35:09] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:10] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:11] INFO Upload: device=group01_esp32s3eye ax=-0.740 ay=0.410 az=-1.040
+[2026-12-14 18:35:11] INFO 192.168.31.137 - - [14/Dec/2026 18:35:11] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:11] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:12] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.060
+[2026-12-14 18:35:12] INFO 192.168.31.137 - - [14/Dec/2026 18:35:12] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:13] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:15] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:15] INFO 192.168.31.137 - - [14/Dec/2026 18:35:15] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:15] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:15] INFO Upload: device=group01_esp32s3eye ax=-0.760 ay=0.410 az=-1.040
+[2026-12-14 18:35:15] INFO 192.168.31.137 - - [14/Dec/2026 18:35:15] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:15] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:15] INFO Upload: device=group01_esp32s3eye ax=-0.740 ay=0.390 az=-1.050
+[2026-12-14 18:35:15] INFO 192.168.31.137 - - [14/Dec/2026 18:35:15] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:16] INFO Upload: device=group01_esp32s3eye ax=-0.760 ay=0.400 az=-1.060
+[2026-12-14 18:35:16] INFO 192.168.31.137 - - [14/Dec/2026 18:35:16] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:16] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:16] INFO 192.168.31.137 - - [14/Dec/2026 18:35:16] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:16] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.060
+[2026-12-14 18:35:16] INFO 192.168.31.137 - - [14/Dec/2026 18:35:16] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:16] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:16] INFO 192.168.31.137 - - [14/Dec/2026 18:35:16] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:16] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.040
+[2026-12-14 18:35:16] INFO 192.168.31.137 - - [14/Dec/2026 18:35:16] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:16] INFO Upload: device=group01_esp32s3eye ax=-0.760 ay=0.400 az=-1.050
+[2026-12-14 18:35:16] INFO 192.168.31.137 - - [14/Dec/2026 18:35:16] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:16] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.760 ay=0.410 az=-1.040
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.060
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:17] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:17] INFO 192.168.31.137 - - [14/Dec/2026 18:35:17] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:17] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:18] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:18] INFO 192.168.31.137 - - [14/Dec/2026 18:35:18] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:18] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:18] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:18] INFO 192.168.31.137 - - [14/Dec/2026 18:35:18] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:18] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:18] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:18] INFO 192.168.31.137 - - [14/Dec/2026 18:35:18] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:18] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:18] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.390 az=-1.050
+[2026-12-14 18:35:18] INFO 192.168.31.137 - - [14/Dec/2026 18:35:18] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:18] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:18] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:18] INFO 192.168.31.137 - - [14/Dec/2026 18:35:18] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:18] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:18] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:18] INFO 192.168.31.137 - - [14/Dec/2026 18:35:18] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:18] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:19] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:19] INFO 192.168.31.137 - - [14/Dec/2026 18:35:19] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:19] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:19] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:19] INFO 192.168.31.137 - - [14/Dec/2026 18:35:19] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:19] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:19] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.030
+[2026-12-14 18:35:19] INFO 192.168.31.137 - - [14/Dec/2026 18:35:19] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:19] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:19] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:19] INFO 192.168.31.137 - - [14/Dec/2026 18:35:19] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:19] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:19] INFO Upload: device=group01_esp32s3eye ax=-0.740 ay=0.400 az=-1.050
+[2026-12-14 18:35:19] INFO 192.168.31.137 - - [14/Dec/2026 18:35:19] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:19] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:19] INFO Upload: device=group01_esp32s3eye ax=-0.760 ay=0.410 az=-1.050
+[2026-12-14 18:35:19] INFO 192.168.31.137 - - [14/Dec/2026 18:35:19] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.040
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.060
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.060
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.760 ay=0.400 az=-1.040
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:20] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-14 18:35:20] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "[33mGET /api/source_states HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:20] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "[33mGET /api/context HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:20] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "[33mGET /api/preferences HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "[33mGET /api/offline_status HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:20] INFO >>> GET /api/vps_forward_status ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "[33mGET /api/vps_forward_status HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "[33mGET /api/capabilities HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:20] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-14 18:35:20] INFO 127.0.0.1 - - [14/Dec/2026 18:35:20] "GET /api/count HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.040
+[2026-12-14 18:35:20] INFO 192.168.31.137 - - [14/Dec/2026 18:35:20] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:20] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:21] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.060
+[2026-12-14 18:35:21] INFO 192.168.31.137 - - [14/Dec/2026 18:35:21] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:21] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:21] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.410 az=-1.050
+[2026-12-14 18:35:21] INFO 192.168.31.137 - - [14/Dec/2026 18:35:21] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:21] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:21] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:21] INFO 192.168.31.137 - - [14/Dec/2026 18:35:21] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:21] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:21] INFO Upload: device=group01_esp32s3eye ax=-0.750 ay=0.400 az=-1.050
+[2026-12-14 18:35:21] INFO 192.168.31.137 - - [14/Dec/2026 18:35:21] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:21] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:21] INFO Upload: device=group01_esp32s3eye ax=-1.680 ay=0.540 az=-0.580
+[2026-12-14 18:35:21] INFO 192.168.31.137 - - [14/Dec/2026 18:35:21] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:21] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.670 ay=0.310 az=-0.150
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:22] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.460 az=-0.040
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:22] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.040
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:22] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:22] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:22] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.460 az=-0.040
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:22] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:22] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.460 az=-0.030
+[2026-12-14 18:35:22] INFO 192.168.31.137 - - [14/Dec/2026 18:35:22] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:23] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:23] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.020
+[2026-12-14 18:35:23] INFO 192.168.31.137 - - [14/Dec/2026 18:35:23] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:23] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:23] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.040
+[2026-12-14 18:35:23] INFO 192.168.31.137 - - [14/Dec/2026 18:35:23] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:23] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:23] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:23] INFO 192.168.31.137 - - [14/Dec/2026 18:35:23] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:23] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:23] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.040
+[2026-12-14 18:35:23] INFO 192.168.31.137 - - [14/Dec/2026 18:35:23] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:24] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:24] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:24] INFO 192.168.31.137 - - [14/Dec/2026 18:35:24] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:24] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:25] INFO >>> POST /api/capture_image ?   from 127.0.0.1
+[2026-12-14 18:35:25] INFO >>> 收到拍照请求！
+[2026-12-14 18:35:25] INFO Capture pending request created: id=20261214_183525_147409
+[2026-12-14 18:35:25] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:25] INFO 192.168.31.137 - - [14/Dec/2026 18:35:25] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:25] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:26] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.460 az=-0.030
+[2026-12-14 18:35:26] INFO 192.168.31.137 - - [14/Dec/2026 18:35:26] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:31] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=27&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:35:31] INFO Timeout: marked 1 request(s) as TIMEOUT
+[2026-12-14 18:35:31] INFO 192.168.31.137 - - [14/Dec/2026 18:35:31] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=27&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:35:31] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:32] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:32] INFO 192.168.31.137 - - [14/Dec/2026 18:35:32] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:32] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:32] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.030
+[2026-12-14 18:35:32] INFO 192.168.31.137 - - [14/Dec/2026 18:35:32] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:32] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:33] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.030
+[2026-12-14 18:35:33] INFO 192.168.31.137 - - [14/Dec/2026 18:35:33] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:34] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:39] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=24&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:35:39] INFO 192.168.31.137 - - [14/Dec/2026 18:35:39] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=24&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:35:40] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:40] INFO 192.168.31.137 - - [14/Dec/2026 18:35:40] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:40] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:40] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:40] INFO 192.168.31.137 - - [14/Dec/2026 18:35:40] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:41] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:41] INFO Upload: device=group01_esp32s3eye ax=-1.710 ay=0.470 az=-0.030
+[2026-12-14 18:35:41] INFO 192.168.31.137 - - [14/Dec/2026 18:35:41] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:42] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:42] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.030
+[2026-12-14 18:35:42] INFO 192.168.31.137 - - [14/Dec/2026 18:35:42] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:43] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:43] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.040
+[2026-12-14 18:35:43] INFO 192.168.31.137 - - [14/Dec/2026 18:35:43] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:45] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:47] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:47] INFO 192.168.31.137 - - [14/Dec/2026 18:35:47] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:48] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:49] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.040
+[2026-12-14 18:35:49] INFO 192.168.31.137 - - [14/Dec/2026 18:35:49] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:49] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:49] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.040
+[2026-12-14 18:35:49] INFO 192.168.31.137 - - [14/Dec/2026 18:35:49] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:49] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:50] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:50] INFO 192.168.31.137 - - [14/Dec/2026 18:35:50] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:51] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:51] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:51] INFO 192.168.31.137 - - [14/Dec/2026 18:35:51] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:52] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:54] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:54] INFO 192.168.31.137 - - [14/Dec/2026 18:35:54] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:55] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:55] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:55] INFO 192.168.31.137 - - [14/Dec/2026 18:35:55] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:56] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:56] WARNING Capture timeout: no image from ESP32 after 30s (request_id=20261214_183525_147409)
+[2026-12-14 18:35:56] INFO 127.0.0.1 - - [14/Dec/2026 18:35:56] "[33mPOST /api/capture_image HTTP/1.1[0m" 404 -
+[2026-12-14 18:35:58] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.030
+[2026-12-14 18:35:58] INFO 192.168.31.137 - - [14/Dec/2026 18:35:58] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:35:58] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:35:59] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:35:59] INFO 192.168.31.137 - - [14/Dec/2026 18:35:59] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:00] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:00] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.030
+[2026-12-14 18:36:00] INFO 192.168.31.137 - - [14/Dec/2026 18:36:00] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:01] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:02] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:36:02] INFO 192.168.31.137 - - [14/Dec/2026 18:36:02] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:03] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:06] INFO Upload: device=group01_esp32s3eye ax=-1.720 ay=0.480 az=-0.000
+[2026-12-14 18:36:06] INFO 192.168.31.137 - - [14/Dec/2026 18:36:06] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:06] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:07] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:36:07] INFO 192.168.31.137 - - [14/Dec/2026 18:36:07] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:07] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:07] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.020
+[2026-12-14 18:36:07] INFO 192.168.31.137 - - [14/Dec/2026 18:36:07] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:08] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:08] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:36:08] INFO 192.168.31.137 - - [14/Dec/2026 18:36:08] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:08] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:09] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.020
+[2026-12-14 18:36:09] INFO 192.168.31.137 - - [14/Dec/2026 18:36:09] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:10] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:10] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:36:10] INFO 192.168.31.137 - - [14/Dec/2026 18:36:10] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:11] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:12] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:36:12] INFO 192.168.31.137 - - [14/Dec/2026 18:36:12] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:12] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:12] INFO Upload: device=group01_esp32s3eye ax=-1.700 ay=0.470 az=-0.030
+[2026-12-14 18:36:12] INFO 192.168.31.137 - - [14/Dec/2026 18:36:12] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:13] INFO >>> POST /api/upload ?   from 192.168.31.137
+[2026-12-14 18:36:13] INFO Upload: device=group01_esp32s3eye ax=-1.690 ay=0.470 az=-0.030
+[2026-12-14 18:36:13] INFO 192.168.31.137 - - [14/Dec/2026 18:36:13] "POST /api/upload HTTP/1.1" 200 -
+[2026-12-14 18:36:15] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:15] INFO 192.168.31.137 - - [14/Dec/2026 18:36:15] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:16] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:16] INFO 192.168.31.137 - - [14/Dec/2026 18:36:16] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:18] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:18] INFO 192.168.31.137 - - [14/Dec/2026 18:36:18] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:20] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:20] INFO 192.168.31.137 - - [14/Dec/2026 18:36:20] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:20] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-14 18:36:20] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "[33mGET /api/source_states HTTP/1.1[0m" 404 -
+[2026-12-14 18:36:20] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "[33mGET /api/context HTTP/1.1[0m" 404 -
+[2026-12-14 18:36:20] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "[33mGET /api/preferences HTTP/1.1[0m" 404 -
+[2026-12-14 18:36:20] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "[33mGET /api/offline_status HTTP/1.1[0m" 404 -
+[2026-12-14 18:36:20] INFO >>> GET /api/vps_forward_status ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "[33mGET /api/vps_forward_status HTTP/1.1[0m" 404 -
+[2026-12-14 18:36:20] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "[33mGET /api/capabilities HTTP/1.1[0m" 404 -
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-14 18:36:20] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "GET /api/count HTTP/1.1" 200 -
+[2026-12-14 18:36:20] INFO 127.0.0.1 - - [14/Dec/2026 18:36:20] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-14 18:36:22] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:22] INFO 192.168.31.137 - - [14/Dec/2026 18:36:22] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:25] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:25] INFO 192.168.31.137 - - [14/Dec/2026 18:36:25] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:27] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:27] INFO 192.168.31.137 - - [14/Dec/2026 18:36:27] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:29] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:29] INFO 192.168.31.137 - - [14/Dec/2026 18:36:29] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:31] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:31] INFO 192.168.31.137 - - [14/Dec/2026 18:36:31] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:33] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:33] INFO 192.168.31.137 - - [14/Dec/2026 18:36:33] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:34] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:34] INFO 192.168.31.137 - - [14/Dec/2026 18:36:34] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:35] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:35] INFO 192.168.31.137 - - [14/Dec/2026 18:36:35] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:36] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:36] INFO 192.168.31.137 - - [14/Dec/2026 18:36:36] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:37] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:37] INFO 192.168.31.137 - - [14/Dec/2026 18:36:37] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:38] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:38] INFO 192.168.31.137 - - [14/Dec/2026 18:36:38] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:39] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:39] INFO 192.168.31.137 - - [14/Dec/2026 18:36:39] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:40] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:40] INFO 192.168.31.137 - - [14/Dec/2026 18:36:40] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:42] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:42] INFO 192.168.31.137 - - [14/Dec/2026 18:36:42] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:43] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:43] INFO 192.168.31.137 - - [14/Dec/2026 18:36:43] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:44] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:44] INFO 192.168.31.137 - - [14/Dec/2026 18:36:44] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:45] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:45] INFO 192.168.31.137 - - [14/Dec/2026 18:36:45] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:46] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:46] INFO 192.168.31.137 - - [14/Dec/2026 18:36:46] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:47] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:47] INFO 192.168.31.137 - - [14/Dec/2026 18:36:47] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:48] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:48] INFO 192.168.31.137 - - [14/Dec/2026 18:36:48] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:51] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:51] INFO 192.168.31.137 - - [14/Dec/2026 18:36:51] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:52] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:52] INFO 192.168.31.137 - - [14/Dec/2026 18:36:52] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:54] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:54] INFO 192.168.31.137 - - [14/Dec/2026 18:36:54] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:36:58] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:36:58] INFO 192.168.31.137 - - [14/Dec/2026 18:36:58] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:00] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:00] INFO 192.168.31.137 - - [14/Dec/2026 18:37:00] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:01] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:01] INFO 192.168.31.137 - - [14/Dec/2026 18:37:01] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:03] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:03] INFO 192.168.31.137 - - [14/Dec/2026 18:37:03] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:04] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:04] INFO 192.168.31.137 - - [14/Dec/2026 18:37:04] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:05] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:05] INFO 192.168.31.137 - - [14/Dec/2026 18:37:05] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:07] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:07] INFO 192.168.31.137 - - [14/Dec/2026 18:37:07] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:09] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:09] INFO 192.168.31.137 - - [14/Dec/2026 18:37:09] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:10] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:10] INFO 192.168.31.137 - - [14/Dec/2026 18:37:10] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:13] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:13] INFO 192.168.31.137 - - [14/Dec/2026 18:37:13] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:16] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:16] INFO 192.168.31.137 - - [14/Dec/2026 18:37:16] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:18] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:18] INFO 192.168.31.137 - - [14/Dec/2026 18:37:18] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:19] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:19] INFO 192.168.31.137 - - [14/Dec/2026 18:37:19] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:20] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:20] INFO 192.168.31.137 - - [14/Dec/2026 18:37:20] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:20] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-14 18:37:20] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "[33mGET /api/source_states HTTP/1.1[0m" 404 -
+[2026-12-14 18:37:20] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "[33mGET /api/context HTTP/1.1[0m" 404 -
+[2026-12-14 18:37:20] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "[33mGET /api/preferences HTTP/1.1[0m" 404 -
+[2026-12-14 18:37:20] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "[33mGET /api/offline_status HTTP/1.1[0m" 404 -
+[2026-12-14 18:37:20] INFO >>> GET /api/vps_forward_status ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "[33mGET /api/vps_forward_status HTTP/1.1[0m" 404 -
+[2026-12-14 18:37:20] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "[33mGET /api/capabilities HTTP/1.1[0m" 404 -
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-14 18:37:20] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-14 18:37:20] INFO 127.0.0.1 - - [14/Dec/2026 18:37:20] "GET /api/count HTTP/1.1" 200 -
+[2026-12-14 18:37:22] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:22] INFO 192.168.31.137 - - [14/Dec/2026 18:37:22] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:23] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:23] INFO 192.168.31.137 - - [14/Dec/2026 18:37:23] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:24] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:24] INFO 192.168.31.137 - - [14/Dec/2026 18:37:24] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:27] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:27] INFO 192.168.31.137 - - [14/Dec/2026 18:37:27] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:29] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:29] INFO 192.168.31.137 - - [14/Dec/2026 18:37:29] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:34] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:34] INFO 192.168.31.137 - - [14/Dec/2026 18:37:34] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:36] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:36] INFO 192.168.31.137 - - [14/Dec/2026 18:37:36] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:37] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:37] INFO 192.168.31.137 - - [14/Dec/2026 18:37:37] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:38] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:38] INFO 192.168.31.137 - - [14/Dec/2026 18:37:38] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:40] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:40] INFO 192.168.31.137 - - [14/Dec/2026 18:37:40] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:41] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:41] INFO 192.168.31.137 - - [14/Dec/2026 18:37:41] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:43] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:43] INFO 192.168.31.137 - - [14/Dec/2026 18:37:43] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:44] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:44] INFO 192.168.31.137 - - [14/Dec/2026 18:37:44] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:47] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:47] INFO 192.168.31.137 - - [14/Dec/2026 18:37:47] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:50] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:50] INFO 192.168.31.137 - - [14/Dec/2026 18:37:50] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:51] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:51] INFO 192.168.31.137 - - [14/Dec/2026 18:37:51] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:52] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:52] INFO 192.168.31.137 - - [14/Dec/2026 18:37:52] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:53] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:53] INFO 192.168.31.137 - - [14/Dec/2026 18:37:53] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:54] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:54] INFO 192.168.31.137 - - [14/Dec/2026 18:37:54] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:37:56] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:37:56] INFO 192.168.31.137 - - [14/Dec/2026 18:37:56] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:38:01] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:38:01] INFO 192.168.31.137 - - [14/Dec/2026 18:38:01] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:38:02] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:38:02] INFO 192.168.31.137 - - [14/Dec/2026 18:38:02] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -
+[2026-12-14 18:38:03] INFO >>> GET /api/pending_request ? device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182  from 192.168.31.137
+[2026-12-14 18:38:03] INFO 192.168.31.137 - - [14/Dec/2026 18:38:03] "GET /api/pending_request?device_id=group01_esp32s3eye&cache_count=0&cache_cap=90&cache_drops=1182 HTTP/1.1" 200 -

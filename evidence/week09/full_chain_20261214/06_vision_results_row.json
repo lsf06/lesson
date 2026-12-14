@@ -1,0 +1,14 @@
+{
+ "id": 44,
+ "image_path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\static\\captured\\latest.jpg",
+ "model_label": "环境正常",
+ "model_score": 0.72,
+ "model_version": "qwen3.8-max",
+ "status": "success",
+ "human_corrected_label": null,
+ "corrected_at": null,
+ "created_at": "2026-12-14T18:40:01.021356",
+ "user_action": null,
+ "action_at": null,
+ "event_key": "evt_5c7a060ec2a267d6"
+}
