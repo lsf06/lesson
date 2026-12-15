@@ -48,7 +48,11 @@
 /* base64("linsufan:bGbGECpQIvIhoGsMCMWY7efp") —— 每次改密码/换组必须同步改这里 */
 #define VPS_AUTH_B64        "bGluc3VmYW46YkdiR0VDcFFJdklob0dzTUNNV1k3ZWZw"
 #else
-#define SERVER_URL          "http://10.1.41.43:5000/api/upload"
+/* 2026-12-15 改：LOCAL 分支原为 10.1.41.43（旧网段，板子挂在 Xiaomi_037C 即
+ * 192.168.31.x，与该网段不可互通）。改成与其余 11 个周目录一致的本机地址，
+ * 这样把 UPLOAD_TARGET 切回 LOCAL 时也能直接跑，不会又踩一次"连不上"。
+ * 只改地址，上传逻辑与 VPS 分支均未动。 */
+#define SERVER_URL          "http://192.168.31.214:5000/api/upload"
 #endif
 
 #define DEVICE_ID           "group01_esp32s3eye"

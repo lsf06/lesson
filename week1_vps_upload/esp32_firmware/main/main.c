@@ -33,10 +33,17 @@
 #include "esp_timer.h"
 
 /* ====== CONFIGURATION ====== */
-#define WIFI_SSID           "431"
-#define WIFI_PASSWORD       "88888888"
-#define SERVER_URL          "http://10.1.41.43:5000/api/upload"
-#define SERVER_POLL_URL     "http://10.1.41.43:5000/api/pending_request?device_id=group01_esp32s3eye"
+/* 2026-12-15 改（与 week1/week3/week13 同步，原配置现场跑不通）：
+ *   1) WIFI_SSID 原为 "431"，现场周围无此 SSID，串口持续 reason=201 NO_AP_FOUND，
+ *      板子连不上网 → 改用已长期验证的 "Xiaomi_037C" / "12345678"。
+ *   2) 服务地址原为 192.168.31.214（旧网络）。板子挂在 Xiaomi_037C 即 192.168.31.x，
+ *      与 10.1.41.x 不可互通，故 5 个 URL 全部改为 192.168.31.214（本机 Flask）。
+ *   注：本次只改网络参数，功能逻辑一行未动；改完须重新 idf.py build flash 才生效。
+ */
+#define WIFI_SSID           "Xiaomi_037C"
+#define WIFI_PASSWORD       "12345678"
+#define SERVER_URL          "http://192.168.31.214:5000/api/upload"
+#define SERVER_POLL_URL     "http://192.168.31.214:5000/api/pending_request?device_id=group01_esp32s3eye"
 #define DEVICE_ID           "group01_esp32s3eye"
 
 #define POLL_INTERVAL_MS    1000    /* poll server every 1 s for pending requests */
@@ -45,8 +52,8 @@
 /* ====== Week3: Button + LCD Status + ACK ====== */
 #define BUTTON_GPIO         GPIO_NUM_0
 #define DEBOUNCE_MS         20
-#define SERVER_TRIGGER_URL  "http://10.1.41.43:5000/api/trigger"
-#define SERVER_CANCEL_URL   "http://10.1.41.43:5000/api/cancel"
+#define SERVER_TRIGGER_URL  "http://192.168.31.214:5000/api/trigger"
+#define SERVER_CANCEL_URL   "http://192.168.31.214:5000/api/cancel"
 #define TRIGGER_TIMEOUT_MS  5000
 
 /* ====== Week7: OV2640 Camera ====== */
@@ -66,7 +73,7 @@
 #define CAMERA_PIN_VSYNC     6
 #define CAMERA_PIN_HREF      7
 #define CAMERA_PIN_PCLK      13
-#define CAPTURE_SERVER_URL   "http://10.1.41.43:5000/api/capture_image"
+#define CAPTURE_SERVER_URL   "http://192.168.31.214:5000/api/capture_image"
 
 static const char *TAG = "MAIN";
 
