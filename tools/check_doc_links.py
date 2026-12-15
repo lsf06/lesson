@@ -72,6 +72,13 @@ ALLOW = {
     'status/runtime.log': '远端 VPS 平台写入的容器运行日志路径（/status/runtime.log），非仓库文件',
     'runtime.log': '同上，远端平台日志的简称',
     'workspace/control/deploy.json': '远端 VPS 平台绝对路径的写法（/workspace/control/deploy.json），非仓库文件',
+    # 2026-12-15：以下 3 条是文档里**明确标注「已删除」的废物证**，不是有效引用。
+    # 保留原文件名是为了让读者知道"当时确实产出过、后来因不可信被删了"，
+    # 直接抹掉名字反而让这段自我纠错失去可核对性。文件本身已不存在，属预期。
+    'facts_baseline_20261215095146.json': '已删除的废物证（板子已死、无 device_vision），文档在"已删"表格里点名说明，保留名字便于追溯',
+    'facts_baseline_20261215095402.json': '同上，已删除的废物证，文档点名说明其残缺原因',
+    'facts_wan_only_20261215060932.json': '已删除的废物证（该轮 page_changed=false，判据不成立），文档点名说明后才删的',
+    'evidence/week3/facts_wan_only_20261215060932.json': '同上，带路径前缀的写法指向同一个已删除废物证',
 }
 
 # 明显不是仓库内路径的扩展名/片段

@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-15T11:21:59.598Z",
+  "base": "http://127.0.0.1:5001",
+  "page": {
+    "trigger_text": "按键: 远端已确认",
+    "dot_class": "trigger-dot acked",
+    "body_text": "EgoLink DevBench group01_esp32s3eye SERVER: 13:58:35 DEVICE: 13:58:34 ⚡ 5 🔬 采集一次最新数据 未发起 按键: 远端已确认 ◈ Oscilloscope (Acc X/Y/Z) BUFFER: 19 pts ◈ Real-Time Acceleration QMA6100P AX -0.74 m/s² AY 0.51 m/s² AZ -1.04 m/s² ◈ 3D Device Attitude Pitch / Roll ACCEL AX AX AZ AZ PITCH (X) 21.8° ROLL (Y) 144.6° DEVICE ID group01_esp32s3eye RECORDS 6 QMA6100P 3-Axis Accelerometer ● ONLINE"
+  },
+  "api": {
+    "acknowledged_at": "2026-12-15 19:04:52",
+    "cancelled_at": null,
+    "created_at": "2026-12-15 19:04:52",
+    "device_id": "group01_esp32s3eye",
+    "event_id": "20261215_190451_3C91",
+    "has_event": true,
+    "status": "REMOTE_ACKED"
+  },
+  "verdict": {
+    "api_latest_event": "20261215_190451_3C91",
+    "api_latest_status": "REMOTE_ACKED",
+    "page_trigger_text": "按键: 远端已确认",
+    "page_claims_remote_acked": true,
+    "page_shows_local_pending": false,
+    "violation": true,
+    "note": "页面在\"本次事件未到达远端\"时显示「远端已确认」。注意：该文案来自旧事件 20261215_190451_3C91（2026-12-15 19:04:52），而板子本次触发的新 event_id 根本没入库。这正是第3周当堂验证禁止的情形：「无远端接收证据时不得显示\"对方已收到\"」。"
+  }
+}

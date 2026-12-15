@@ -360,15 +360,46 @@ def cancel():
 
 @app.route('/api/trigger_status', methods=['GET'])
 def trigger_status():
-    """Return the latest trigger event for frontend display."""
+    """Return the latest trigger event for frontend display.
+
+    2026-12-15 缺陷修复（对齐第3周当堂验证）：
+    大纲原文要求「无远端接收证据时不得显示"对方已收到"」。
+    改前的实现是「无条件返回全表最新一条」，于是出现这种情况：
+      - 板子按下键、新 event_id 因 HTTP 503 没能入库；
+      - 接口返回的仍是几小时前那条旧事件，状态 REMOTE_ACKED；
+      - 页面据此显示「远端已确认」——把旧证据当成了本次结果。
+    这就是大纲明令禁止的冒充。
+
+    改法：引入「会话水位线」。
+      - 页面首次轮询不带 since，服务端把**服务器当前时间**作为 server_now 回给前端，
+        前端把它当作水位线起点。这样"页面打开前就已存在的历史事件"一律不算本次结果。
+      - 此后每次轮询都带 since=<水位线>，服务端只返回严格晚于水位线的事件。
+      - 本次按键没入库 → 没有新行 → has_event=False → 页面显示"待机"，
+        历史记录单独以"上次: ... + 时间戳"呈现，绝不冒充本次已收到。
+
+    since 用「严格大于」而非「大于等于」，避免水位线那条自己被反复当成新事件。
+    """
+    since = (request.args.get('since') or '').strip()
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
     conn = get_db()
-    row = conn.execute(
-        'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
-        'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
-    ).fetchone()
+    if since:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
+            'FROM trigger_events WHERE created_at > ? '
+            'ORDER BY created_at DESC LIMIT 1',
+            (since,)
+        ).fetchone()
+    else:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
+            'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        ).fetchone()
     conn.close()
 
     if not row:
+        # 只有 since 水位线之后没有任何事件时才走这里。
+        # 前端收到 has_event=False 必须显示「待机」，不得显示「远端已确认」。
         return jsonify({
             'has_event': False,
             'event_id': '',
@@ -376,7 +407,10 @@ def trigger_status():
             'status': 'IDLE',
             'created_at': '',
             'acknowledged_at': '',
-            'cancelled_at': ''
+            'cancelled_at': '',
+            'since': since,
+            'watermark': '',
+            'server_now': now_str
         })
 
     return jsonify({
@@ -386,7 +420,14 @@ def trigger_status():
         'status': row['status'],
         'created_at': row['created_at'],
         'acknowledged_at': row['acknowledged_at'],
-        'cancelled_at': row['cancelled_at']
+        'cancelled_at': row['cancelled_at'],
+        'since': since,
+        # server_now 只在首次轮询（since 为空）时用作会话水位线起点
+        'server_now': now_str,
+        # watermark：本条事件的时间，前端下次轮询可作水位线
+        'watermark': row['created_at'],
+        # is_history：True 表示这是页面打开前就存在的旧事件，不是本次结果
+        'is_history': (not since)
     })
 
 # ─── Main ──────────────────────────────────────────────────

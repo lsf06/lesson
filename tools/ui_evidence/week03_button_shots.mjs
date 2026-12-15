@@ -47,8 +47,12 @@ const argOf = (name, dft) => {
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dft;
 };
 
-const BASE = 'http://127.0.0.1:5000';
+const BASE = process.env.W3_BASE || argOf('base', 'http://127.0.0.1:5000');
 const ROUND = argOf('round', 'wan_only');       // wan_only / link_down
+// 2026-12-15 加 --base：第3周第二轮要造「板子→Flask 的 5000 不通」这个条件。
+// 做法是 Flask 改在 5001 提供页面，5000 空着不监听（板子固件写死打 5000），
+// 于是页面照常可用、板子必然送达失败。此时脚本必须去 5001 取页面，
+// 但"远端有没有收到"仍需看 5001 的库（它就是那个远端）。
 const WAIT_S = Number(argOf('wait', '60'));     // 等操作者按按钮的窗口
 const OUT = path.join(REPO_ROOT, 'evidence', 'week3');
 

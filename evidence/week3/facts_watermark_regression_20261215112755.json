@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-15T11:27:55.425Z",
+  "base": "http://127.0.0.1:5001",
+  "kind": "watermark_regression",
+  "step_a_text": "按键: 待机（无远端证据）",
+  "step_b_payload": {
+    "device_id": "group01_esp32s3eye",
+    "event_id": "REG7334078134"
+  },
+  "step_b_response": {
+    "ack": true,
+    "event_id": "REG7334078134"
+  },
+  "step_b_text": "按键: 待机（无远端证据）",
+  "step_c_text": "按键: 待机（无远端证据）",
+  "api_latest": {
+    "acknowledged_at": "2026-12-15 19:27:58",
+    "cancelled_at": null,
+    "created_at": "2026-12-15 19:27:58",
+    "device_id": "group01_esp32s3eye",
+    "event_id": "REG7334078134",
+    "has_event": true,
+    "is_history": false,
+    "server_now": "2026-12-15 19:28:03",
+    "since": "2000-01-01 00:00:00",
+    "status": "REMOTE_ACKED",
+    "watermark": "2026-12-15 19:27:58"
+  },
+  "results": [
+    {
+      "name": "A 无新事件时不显示\"远端已确认\"",
+      "pass": true,
+      "detail": "按键: 待机（无远端证据）"
+    },
+    {
+      "name": "A 无新事件时显示待机/无证据",
+      "pass": true,
+      "detail": "按键: 待机（无远端证据）"
+    },
+    {
+      "name": "B 新事件到达后显示\"远端已确认\"",
+      "pass": false,
+      "detail": "按键: 待机（无远端证据）"
+    },
+    {
+      "name": "C 静止 3s 后仍显示该新事件的确认态",
+      "pass": false,
+      "detail": "按键: 待机（无远端证据）"
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "passed": 2,
+    "failed": 2
+  }
+}

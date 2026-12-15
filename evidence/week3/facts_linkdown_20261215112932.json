@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-15T11:29:33.033Z",
+  "base": "http://127.0.0.1:5001",
+  "page": {
+    "trigger_text": "按键: 待机（无远端证据）",
+    "dot_class": "trigger-dot idle",
+    "body_text": "EgoLink DevBench group01_esp32s3eye SERVER: 13:58:35 DEVICE: 13:58:34 ⚡ 5 🔬 采集一次最新数据 未发起 按键: 待机（无远端证据） 上次: 远端已确认 19:29:03 ◈ Oscilloscope (Acc X/Y/Z) BUFFER: 19 pts ◈ Real-Time Acceleration QMA6100P AX -0.74 m/s² AY 0.51 m/s² AZ -1.04 m/s² ◈ 3D Device Attitude Pitch / Roll ACCEL AX AX AZ AZ PITCH (X) 21.8° ROLL (Y) 144.6° DEVICE ID group01_esp32s3eye RECORDS 6 QMA6100P 3-Axis Accelerometer ● ONLINE"
+  },
+  "api": {
+    "acknowledged_at": "2026-12-15 19:29:03",
+    "cancelled_at": null,
+    "created_at": "2026-12-15 19:29:03",
+    "device_id": "group01_esp32s3eye",
+    "event_id": "REG7334143569",
+    "has_event": true,
+    "is_history": true,
+    "server_now": "2026-12-15 19:29:35",
+    "since": "",
+    "status": "REMOTE_ACKED",
+    "watermark": "2026-12-15 19:29:03"
+  },
+  "verdict": {
+    "api_latest_event": "REG7334143569",
+    "api_latest_status": "REMOTE_ACKED",
+    "page_trigger_text": "按键: 待机（无远端证据）",
+    "page_claims_remote_acked": false,
+    "page_shows_local_pending": false,
+    "violation": false,
+    "note": "页面显示待机/其它状态，未宣称远端已收。"
+  }
+}

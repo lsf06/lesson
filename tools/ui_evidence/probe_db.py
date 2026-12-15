@@ -23,6 +23,9 @@ REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 
 DBS = {
     'week2': 'week2_request_collection',
+    # 2026-12-15：新增第3周用例（按键反馈「无远端证据不得宣称已收到」），
+    # 需要直读 trigger_events 核对页面显示的事件是否真的入库
+    'week3': 'week3_key_feedback',
     'week6': 'week6_voice_interaction',
     'week7': 'week7_image_capture',
     # 2026-12-10：新增第8周用例（人工纠正三方对应），需要直读 vision_results

@@ -76,6 +76,7 @@
         .trigger-dot.acked{background:var(--green);box-shadow:0 0 8px var(--green)}
         .trigger-dot.cancelled{background:var(--red)}
         .trigger-text{color:var(--dim);font-size:.85em}
+        .trigger-last{color:var(--dim);font-size:.72em;opacity:.7;margin-left:6px}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
     </style>
 </head>
@@ -96,6 +97,8 @@
                 <span class="trigger-dot idle" id="trigger-dot"></span>
                 <span class="trigger-text" id="trigger-text">按键: 待机</span>
             </div>
+            <!-- Week 3: 历史事件单独展示，避免与"本次"混淆（见 2026-12-15 缺陷修复） -->
+            <span class="trigger-last" id="trigger-last"></span>
         </div>
     </div>
 
@@ -265,27 +268,87 @@ function pollRequestStatus(){
         }
     });
 }
-/* ─── Week 3: Trigger Status Polling ─── */
+/* ─── Week 3: Trigger Status Polling ───
+ * 2026-12-15 缺陷修复：原来只按 status 渲染，而 /api/trigger_status 返回的是
+ * 「全表最新一条」。板子按键在 HTTP 失败时不会入库，接口就一直返回旧事件
+ * （REMOTE_ACKED），页面于是显示「远端已确认」——把旧证据当成本次结果，
+ * 违反第3周当堂验证「无远端接收证据时不得显示"对方已收到"」。
+ *
+ * 改法：页面持有一个"会话水位线" triggerSince。
+ *   - 首轮轮询不带 since，服务端回 server_now，把它当水位线起点；
+ *   - 之后每轮带 since，服务端只回严格晚于水位线的事件。
+ *   - 本次按键没入库 → has_event=false → 主状态显示「待机（无远端证据）」；
+ *     页面上仍能看到的旧记录，单独以「上次: xx (时间)」小字呈现，
+ *     明确标注是历史，不会被误读成本次结果。
+ */
+var triggerSince = '';        // 会话水位线（服务器时间），只用于"检测有没有新事件"
+var triggerCurrent = null;    // 本会话已确认到的最新事件，用于"持续展示"
+
+function renderTrigger(d){
+    var dot=document.getElementById('trigger-dot');
+    var txt=document.getElementById('trigger-text');
+    if(!d){
+        /* 本会话内没有任何"远端已收到"的证据 → 只能显示待机/无证据。
+           绝不能显示"远端已确认"。这是第3周当堂验证的硬要求。 */
+        dot.className='trigger-dot idle';
+        txt.textContent='按键: 待机（无远端证据）';
+        return;
+    }
+    var status=d.status||'IDLE';
+    if(status==='LOCAL_TRIGGERED'){
+        dot.className='trigger-dot local';
+        txt.innerHTML='按键: <span class="event-id">本地触发</span> /等待确认';
+    }else if(status==='REMOTE_ACKED'){
+        dot.className='trigger-dot acked';
+        txt.innerHTML='按键: <span class="event-id">远端已确认</span>';
+    }else if(status==='CANCELLED'){
+        dot.className='trigger-dot cancelled';
+        txt.innerHTML='按键: <span class="event-id">已取消</span>';
+    }else{
+        dot.className='trigger-dot idle';
+        txt.textContent='按键: 待机（无远端证据）';
+    }
+}
+
 function pollTriggerStatus(){
-    fetch('/api/trigger_status').then(function(r){return r.json();}).then(function(d){
-        var dot=document.getElementById('trigger-dot');
-        var txt=document.getElementById('trigger-text');
-        var status=d.status||'IDLE';
-        if(status==='LOCAL_TRIGGERED'){
-            dot.className='trigger-dot local';
-            txt.innerHTML='按键: <span class="event-id">本地触发</span> /等待确认';
-        }else if(status==='REMOTE_ACKED'){
-            dot.className='trigger-dot acked';
-            txt.innerHTML='按键: <span class="event-id">远端已确认</span>';
-        }else if(status==='CANCELLED'){
-            dot.className='trigger-dot cancelled';
-            txt.innerHTML='按键: <span class="event-id">已取消</span>';
-        }else{
-            dot.className='trigger-dot idle';
-            txt.textContent='按键: 待机';
+    var url = '/api/trigger_status';
+    if (triggerSince) { url += '?since=' + encodeURIComponent(triggerSince); }
+    fetch(url).then(function(r){return r.json();}).then(function(d){
+        var lastEl=document.getElementById('trigger-last');
+
+        /* 首轮：用 server_now 建立会话水位线。
+           注意不能用"最新事件的 created_at"当水位线，否则历史事件永远
+           晚于水位线，会被反复当成新事件（2026-12-15 踩过这个坑）。
+           首轮返回的旧事件只作为"上次"参考，不进主状态。 */
+        if(!triggerSince && d.server_now){
+            triggerSince = d.server_now;
+            if(d.has_event && lastEl){
+                lastEl.textContent = '上次: ' + labelOf(d.status) + ' ' + shortTime(d.created_at);
+            }
+            renderTrigger(null);
+            return;
         }
+
+        /* 水位线之后出现新事件 → 这是本会话的"本次结果"，记下来持续展示。
+           注意：拿到之后仍要推进水位线，否则同一条会被反复当新事件。 */
+        if(d.has_event){
+            if(d.watermark && d.watermark > triggerSince){ triggerSince = d.watermark; }
+            triggerCurrent = d;
+            if(lastEl) lastEl.textContent = '本次: ' + shortTime(d.created_at);
+        }
+        /* 没有新事件时不清空 triggerCurrent：
+           已确认过的事实不会因为"暂时没新事件"而变成没发生。
+           这正是之前写错的地方——把"检测新事件"和"保持展示"混成一个状态。 */
+        renderTrigger(triggerCurrent);
     }).catch(function(e){console.error('Trigger status error:',e);});
 }
+function labelOf(s){
+    if(s==='REMOTE_ACKED') return '远端已确认';
+    if(s==='CANCELLED') return '已取消';
+    if(s==='LOCAL_TRIGGERED') return '本地触发';
+    return '待机';
+}
+function shortTime(t){ return t ? String(t).slice(-8) : '--'; }
 setInterval(pollTriggerStatus,500);
 
 function loadHistory(){fetch('/api/history?count=100').then(function(r){return r.json();}).then(function(d){if(!d.records||d.records.length===0)return;for(var i=0;i<d.records.length;i++){var r=d.records[i];timeline.push(r.server_time?r.server_time.slice(-8):'');dataX.push(r.ax);dataY.push(r.ay);dataZ.push(r.az);}while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';hasData=true;document.getElementById('no-data-overlay').style.display='none';}).catch(function(e){console.error('History error:',e);});}

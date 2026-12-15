@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-15T12:09:55.000Z",
+  "A_no_evidence": {
+    "text": "按键: 待机（无远端证据）",
+    "last": "上次: 远端已确认 19:39:12"
+  },
+  "B_new_event": {
+    "eid": "UITEST336589811",
+    "post": {
+      "ack": true,
+      "event_id": "UITEST336589811"
+    },
+    "text": "按键: 远端已确认",
+    "last": "本次: 20:09:49"
+  },
+  "C_settled": "按键: 远端已确认",
+  "D_db_row": {
+    "event_id": "UITEST336589811",
+    "status": "REMOTE_ACKED",
+    "created_at": "2026-12-15 20:09:49"
+  },
+  "E_api": {
+    "no_since": {
+      "acknowledged_at": "2026-12-15 20:09:49",
+      "cancelled_at": null,
+      "created_at": "2026-12-15 20:09:49",
+      "device_id": "group01_esp32s3eye",
+      "event_id": "UITEST336589811",
+      "has_event": true,
+      "is_history": true,
+      "server_now": "2026-12-15 20:09:54",
+      "since": "",
+      "status": "REMOTE_ACKED",
+      "watermark": "2026-12-15 20:09:49"
+    },
+    "future_since": {
+      "acknowledged_at": "",
+      "cancelled_at": "",
+      "created_at": "",
+      "device_id": "",
+      "event_id": "",
+      "has_event": false,
+      "server_now": "2026-12-15 20:09:54",
+      "since": "2099-01-01 00:00:00",
+      "status": "IDLE",
+      "watermark": ""
+    }
+  },
+  "note": "本用例用 HTTP POST 造事件验证渲染逻辑，不冒充真按键；真按键证据见 evidence/week3/。"
+}

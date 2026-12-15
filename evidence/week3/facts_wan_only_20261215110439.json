@@ -1,0 +1,60 @@
+{
+  "round": "wan_only",
+  "base": "http://127.0.0.1:5000",
+  "net_before": {
+    "error": "SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON"
+  },
+  "before": {
+    "page": {
+      "text": "按键: 已取消",
+      "dot_class": "trigger-dot cancelled",
+      "sync_text": ""
+    },
+    "remote": {
+      "at": "2026-12-15T11:04:41.157Z",
+      "has_event": true,
+      "event_id": "20261102_140447_F991",
+      "status": "CANCELLED",
+      "created_at": "2026-11-02 14:04:48",
+      "acknowledged_at": "2026-11-02 14:04:48"
+    }
+  },
+  "page_changed": true,
+  "after": {
+    "page": {
+      "text": "按键: 远端已确认",
+      "dot_class": "trigger-dot acked",
+      "sync_text": ""
+    },
+    "remote": {
+      "at": "2026-12-15T11:06:21.360Z",
+      "has_event": true,
+      "event_id": "20261215_190451_3C91",
+      "status": "REMOTE_ACKED",
+      "created_at": "2026-12-15 19:04:52",
+      "acknowledged_at": "2026-12-15 19:04:52"
+    }
+  },
+  "detected": {
+    "event_is_new": true,
+    "received_grew": false,
+    "text_changed": true,
+    "pressed": true
+  },
+  "verdict": {
+    "round": "wan_only",
+    "pressed_detected": true,
+    "event_is_new": true,
+    "received_grew": false,
+    "new_event_id": "20261215_190451_3C91",
+    "old_event_id": "20261102_140447_F991",
+    "lcd_expected": true,
+    "remote_acked": true,
+    "local_confirmed": true,
+    "valid": true,
+    "note": "本轮只断外网。远端仍 REMOTE_ACKED 是正确现象——触发目标是本机 Flask（局域网内），与外网无关。本条证明：外网不可达时，本地确认与远端（局域网内）确认都照常工作。"
+  },
+  "net_after": {
+    "error": "SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON"
+  }
+}

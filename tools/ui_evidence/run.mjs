@@ -28,6 +28,8 @@ const CASE_FILES = [
   'week13_dashboard.mjs',
   'week13_dev_infer_capability.mjs',
   'week14_offline.mjs',
+  // 2026-12-15：第3周按键反馈回归（修了「拿旧事件冒充本次已收到」的真实缺陷）
+  'week03_trigger_feedback.mjs',
   'week02_request.mjs',
   'week06_latency.mjs',
   'week06_clarify.mjs',
