@@ -18,6 +18,22 @@
  *   - 记录按下前的状态基线（page 上的 trigger-text / DB 里的最新事件）
  *   - 等操作者按按钮后，抓页面状态变化
  *   - 把「按下前 / 按下后」两组事实落盘，供与串口日志对齐
+ *
+ * 2026-12-15 修（原脚本的一个真实缺陷）：
+ *   原来只记录 page_changed，并且在**没有新事件**时仍然把
+ *   remote_acked 写成 true —— 因为 /api/trigger_status 返回的是
+ *   "最新一条事件"，那条是 14:02 的旧事件，状态本来就是 REMOTE_ACKED。
+ *   结果：人根本没按按钮，归档里却写着 remote_acked=true，
+ *   读的人会以为"这一轮验证通过了"。
+ *   实测证据：14:09 那轮 facts 里 page_changed=false、
+ *   event_id 前后都是 20261215_140245_DADE、server_received 1939→1939。
+ *
+ *   改法：
+ *     1) 加 pressed 判定：event_id 变了 或 server_received 涨了 或 页面文案变了，
+ *        任一成立才算"检测到按键"；
+ *     2) 没检测到按键时，remote_acked 强制为 false，并在 verdict 里写清
+ *        "本轮无效：未观察到按键"；
+ *     3) 把"旧事件"与"本轮事件"分开写进 verdict，不再混为一谈。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +61,7 @@ const getJson = (p) => fetch(BASE + p).then((r) => r.json()).catch((e) => ({ err
 /** 远端视角：服务端到底有没有收到这条事件 */
 async function remoteView() {
   const st = await getJson('/api/trigger_status');
+  const os = await getJson('/api/offline_status');
   return {
     at: new Date().toISOString(),
     has_event: st.has_event,
@@ -52,6 +69,7 @@ async function remoteView() {
     status: st.status,               // REMOTE_ACKED 表示远端确实收到了
     created_at: st.created_at,
     acknowledged_at: st.acknowledged_at,
+    server_received: os.server_received,   // 累计接收数，是"链路是否通"的独立指标
   };
 }
 
@@ -115,21 +133,44 @@ try {
   const p = facts.after.page.text;
   const r = facts.after.remote;
   const b = facts.before.remote;
+
   const event_is_new = r.event_id !== b.event_id;
+  const received_grew = Number(r.server_received) > Number(b.server_received);
+  const text_changed = facts.page_changed;
+  // 「检测到按键」的三条独立判据，任一成立即可（不同轮次链路状态不同，可用信号不同）
+  const pressed = event_is_new || received_grew || text_changed;
+  facts.detected = { event_is_new, received_grew, text_changed, pressed };
+
   facts.verdict = {
+    round: ROUND,
+    pressed_detected: pressed,
     event_is_new,
+    received_grew,
     new_event_id: event_is_new ? r.event_id : null,
-    lcd_expected: /本地触发|远端已确认/.test(p),
-    remote_acked: r.status === 'REMOTE_ACKED' && event_is_new,
+    old_event_id: event_is_new ? b.event_id : r.event_id,
+    server_received_before: b.server_received,
+    server_received_after: r.server_received,
+    lcd_expected: /本地触发|远端已确认|已发送|未送达/.test(p),
+    // 只有"确实发生了新按键"且"状态是 REMOTE_ACKED"才算远端确认。
+    // 没按键却报 remote_acked=true 是原脚本的缺陷，会把无效轮次伪装成有效。
+    remote_acked: pressed && r.status === 'REMOTE_ACKED',
+    local_confirmed: pressed && /本地触发|远端已确认/.test(p),
+    valid: pressed,
     note: '',
   };
-  if (!event_is_new) {
-    facts.verdict.note = '窗口内没有新事件产生（按键未被捕获，或按键未生效）。' +
-      '远端显示的 REMOTE_ACKED 来自旧事件 ' + b.event_id + '（' + b.created_at + '），不能当本轮结果。';
+
+  if (!pressed) {
+    facts.verdict.note = '本轮无效：窗口 ' + WAIT_S + 's 内没有观察到按键。'
+      + '（event_id 未变=' + b.event_id + '，server_received 未增=' + b.server_received
+      + '，页面文案未变）。远端显示的 REMOTE_ACKED 来自旧事件 ' + b.created_at
+      + '，不能当本轮结果。请确认按键已按下（KEY/GPIO0）后重跑。';
   } else if (ROUND === 'wan_only') {
-    facts.verdict.note = '本轮只断外网。远端仍 REMOTE_ACKED 是正确现象——远端在本机局域网内，与外网无关。';
+    facts.verdict.note = '本轮只断外网。远端仍 REMOTE_ACKED 是正确现象——'
+      + '触发目标是本机 Flask（局域网内），与外网无关。'
+      + '本条证明：外网不可达时，本地确认与远端（局域网内）确认都照常工作。';
   } else {
-    facts.verdict.note = '本轮断「板子→本机 Flask」链路。期望：本地触发可见、远端不 ACK。';
+    facts.verdict.note = '本轮断「板子→本机 Flask」链路（停服务）。'
+      + '期望：本地确认可见、远端不 ACK（页面不得显示"对方已收到"）。';
   }
   console.log('\n本轮结论: ' + JSON.stringify(facts.verdict, null, 2));
 

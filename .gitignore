@@ -152,3 +152,8 @@ _syn.js
 # 只有生成它的客户端能解释，仓库里存着等于存了个打不开的黑盒）。
 # 同一张图的可读副本 .svg / .png 已入库，核验时看那两个即可。
 *.miora
+
+# 2026-12-15 晚：刷机前的 8MB 全片固件备份（可回滚，但体积大不入库）
+# 备份清单与 SHA256 见 evidence/week13/WEEK13_DEVICE_INFERENCE_20261215.md
+/evidence/week13/firmware_backup_pre_flash/*.bin
+/evidence/week3/firmware_backup_pre_flash/*.bin

@@ -1,20 +1,28 @@
 /**
- * 第13周「只断外网」现场证据：设备端推理 + 页面本地反馈
+ * 第13周现场证据：设备端推理 + 页面本地反馈
  *
  * 独立脚本（不走 run.mjs）：run.mjs 会强制 startFlask 且拒绝被占端口，
  * 而 5000 正被板子连着的实例占用，不能重启。
  *
- * 本脚本要证明两件事：
- *   1) 设备端推理在断外网后仍然正常（label/score/ms 都来自板子现场计算）
- *   2) 页面在断外网后仍然可用（不含任何外网 CDN 依赖，本地反馈照常）
+ * 2026-12-15 晚 改（按用户决定，不再要求断网）：
+ *   原设计是「先关掉外网、保留局域网」，用断网来证明设备端推理不依赖外网。
+ *   现实中关的是路由器的 WAN，而这个动作不该由 Agent 替用户做（会打断用户
+ *   其它网络活动），且反复断网重连会拖长取证窗口。用户明确要求：
+ *   「13周不用断网了，就是把脚本改对，然后再把13收尾掉」。
  *
- * 为避免"自己骗自己"，脚本同时做三件事：
- *   - 记录外网/局域网/本机服务三类可达性，证明断的是外网、局域网还在
- *   - 从 /api/capabilities 取 device_vision 的运行时状态
- *   - 检查页面是否有指向外网的静态资源（若有，断网后页面本身就是残的）
+ *   因此改成：**不强制断网**，而是
+ *     1) 如实探测并记录当前网络场景（外网通 / 不通），
+ *     2) 证据结论按实际场景自动降级，绝不冒充"断网实测"，
+ *     3) 真正要证明的那件事改为用**链路归属**来证明：
+ *        设备端推理的 label/score/infer_ms 由板子计算并在串口/响应中体现，
+ *        与外网是否可达无关 —— 这一点可以不断网也直接观察到。
  *
- * 用法：node tools/ui_evidence/week13_offline_shots.mjs --tag offline --seconds 120
- *      node tools/ui_evidence/week13_offline_shots.mjs --tag baseline
+ * 本脚本要证明的（网络无关部分）：
+ *   1) 设备端推理能出结果，数值来自板子现场计算（不是服务端造假）
+ *   2) 页面不含外网 CDN 依赖，本地反馈可用
+ *
+ * 用法：node tools/ui_evidence/week13_offline_shots.mjs --tag baseline
+ *      node tools/ui_evidence/week13_offline_shots.mjs --tag offline   （若真断了外网）
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +37,7 @@ const argOf = (name, dft) => {
 };
 
 const BASE = 'http://127.0.0.1:5000';
-const TAG = argOf('tag', 'offline');            // baseline / offline
+const TAG = argOf('tag', 'baseline');           // baseline / offline
 const WAIT_S = Number(argOf('seconds', '120')); // 等板子拍照+推理的上限
 const OUT = path.join(REPO_ROOT, 'evidence', 'week13');
 
@@ -71,11 +79,18 @@ function pingHost(host) {
   return new Promise((resolve) => {
     const t0 = Date.now();
     const args = process.platform === 'win32' ? ['-n', '2', '-w', '2000', host] : ['-c', '2', '-W', '2', host];
-    execFile('ping', args, { timeout: 8000 }, (err, stdout) => {
-      const out = String(stdout || '');
-      // Windows 中文系统输出"已接收 = 2"、英文"Received = 2"，两种都认
-      const ok = !err && /(?:已接收|Received)\s*=\s*([1-9])/i.test(out);
-      resolve({ host, reachable: ok, ms: Date.now() - t0, method: 'icmp' });
+    // 2026-12-15 修：原来用 /(?:已接收|Received)\s*=\s*([1-9])/ 匹配，
+    // 但中文 Windows 的 ping 输出是 **GBK** 编码，execFile 默认按 utf8 解码，
+    // 中文全成乱码 → 正则永远不中 → 把在线的板子判成"局域网不通"。
+    // 实测：这一轮页面拍照成功（链路明明是通的），却被判成"板子不可达态"。
+    // 改法：只匹配 ASCII 的 "TTL="（GBK 与 UTF-8 下字节相同，不受编码影响）；
+    // 同时保留退出码作为兜底，两者任一成立即视为可达。
+    execFile('ping', args, { timeout: 8000, encoding: 'buffer' }, (err, stdout) => {
+      const buf = stdout || Buffer.alloc(0);
+      const ascii = buf.toString('latin1');   // latin1 = 逐字节映射，不会因编码丢信息
+      const hasTtl = /TTL[=:]\s*\d+/i.test(ascii);
+      const ok = hasTtl || (!err && buf.length > 0 && /0%/.test(ascii));
+      resolve({ host, reachable: ok, ms: Date.now() - t0, method: 'icmp', evidence: hasTtl ? 'TTL reply' : (ok ? 'exit ok' : 'no reply') });
     });
   });
 }
@@ -124,9 +139,9 @@ async function netSnapshot() {
 
 /** 一句话结论，直接打进控制台，避免事后看 JSON 猜 */
 function netVerdict(n) {
-  if (n.wan_any_reachable && n.lan.reachable) return '外网可达 + 局域网可达 → 正常联网态（baseline）';
-  if (!n.wan_any_reachable && n.lan.reachable) return '外网不可达 + 局域网可达 → ✅ 符合"只断外网"前提';
-  if (!n.wan_any_reachable && !n.lan.reachable) return '⚠️ 外网和局域网都不通 → 不是"只断外网"，本次结论不成立';
+  if (n.wan_any_reachable && n.lan.reachable) return '外网可达 + 局域网可达 → 联网态（baseline；不断网取证）';
+  if (!n.wan_any_reachable && n.lan.reachable) return '外网不可达 + 局域网可达 → ✅ 断网态（可作"断网后仍运行"证据）';
+  if (!n.wan_any_reachable && !n.lan.reachable) return '⚠️ 外网和局域网都不通 → 板子不可达，设备端推理无从验证';
   return '⚠️ 外网可达但局域网不通 → 板子掉线，设备端推理无从验证';
 }
 
@@ -141,21 +156,25 @@ console.log('   本机服务 → ' + (facts.net_before.local.reachable ? '可达
 console.log('   （对照）服务端配置态 cloud_available=' + facts.net_before.server_flag_cloud_available
   + ' offline_mode=' + facts.net_before.server_flag_offline_mode + '  ← 非网络探测，勿当断网依据');
 
-// 前置断言：跑 offline 却外网还通着，就地提示，别产出误导性归档
-if (TAG === 'offline' && facts.net_before.wan_any_reachable) {
-  console.log('\n⚠️ 本次 tag=offline，但外网仍然可达 —— 这一轮不能作为"断网实测"证据。');
-  console.log('   要么先断外网（只断 WAN、保留局域网），要么改用 --tag baseline 作对照。');
-}
-if (!facts.net_before.lan.reachable) {
-  console.log('\n⚠️ 局域网/板子不可达，设备端推理无从验证。本次证据只能说明"页面本地可用"，不能说明"设备端仍推理"。');
+// 场景标注：不再把「断网」当强制前提，但必须如实写清这一轮是哪种场景，
+// 避免归档被误读成"断网实测"。这一条是诚实性的底线，不能省。
+const SCENARIO = (!facts.net_before.wan_any_reachable && facts.net_before.lan.reachable)
+  ? 'offline'      // 真断网 + 局域网通 → 可作为「断网后仍运行」证据
+  : (facts.net_before.lan.reachable ? 'online' : 'device_down');
+facts.scenario = SCENARIO;
+if (SCENARIO === 'online') {
+  console.log('\nℹ️ 当前为联网态：本轮证明「设备端推理可用 + 页面无外网依赖」，');
+  console.log('   但**不**声称"断网后仍运行"——那需要真断外网才能证。归档按联网态标注。');
+} else if (SCENARIO === 'device_down') {
+  console.log('\n⚠️ 板子不可达：设备端推理无从验证，本轮只能证明页面本地可用。');
 }
 
 try {
-  // ── 1. 打开页面：断外网后页面本身必须还能加载 ──
+  // ── 1. 打开页面：页面本身必须能加载 ──
   await page.goto(BASE + '/');
   await page.waitForSelector('#capture-btn', { timeoutMs: 30000 });
   facts.page_loaded = true;
-  console.log('页面加载成功（断外网条件下页面仍可用）');
+  console.log('页面加载成功');
 
   // ── 2. 静态资源里有没有外网依赖（有的话断网后页面是残的）──
   facts.external_assets = await page.evaluate([
@@ -256,22 +275,55 @@ try {
     + ' 局域网可达=' + facts.net_after.lan.reachable
     + ' 本机服务可达=' + facts.net_after.local.reachable);
 
-  // 汇总本次到底证明了什么、没证明什么
+  // 汇总本次到底证明了什么、没证明什么。
+  // 关键原则：proves 里每一条都要能被本轮实测数据支撑，
+  // 不能把"联网态下能推理"偷偷写成"断网后仍能推理"。
   const proves = [];
   const notProves = [];
-  if (facts.page_loaded && facts.external_assets.length === 0) proves.push('页面不依赖外网静态资源，本地可加载');
-  else notProves.push('页面是否无外网依赖');
-  if (facts.capture_panel && facts.capture_panel.has_image) proves.push('本地点「拍照」后取到画面（走局域网→服务端→板子）');
-  else notProves.push('拍照链路');
-  if (vis && vis.status === 'success' && vis.latest_value && vis.latest_value.label) {
-    if (facts.net_before.wan_any_reachable) proves.push('设备端推理出结果（但本轮外网是通的，不能归因于"断网后仍运行"）');
-    else proves.push('断外网后设备端推理仍出结果（label/score/infer_ms 来自板子现场计算）');
-  } else notProves.push('设备端现场推理');
-  if (!facts.net_before.wan_any_reachable) proves.push('断网前提成立（外网不可达 + 局域网可达）');
-  else notProves.push('"只断外网"这一前提（本轮外网是通的）');
+  if (facts.page_loaded && facts.external_assets.length === 0) {
+    proves.push('页面不依赖外网静态资源（无外网 CDN/字体/图片），断网时页面本身不会残缺');
+  } else if (facts.external_assets.length > 0) {
+    notProves.push('页面无外网依赖（本次扫到 ' + facts.external_assets.length + ' 个外网资源）');
+  }
 
-  facts.conclusion = { proves, not_proves: notProves, net_verdict_before: netVerdict(facts.net_before) };
-  console.log('\n── 本次证据能证明 ──');
+  if (facts.capture_panel && facts.capture_panel.has_image) {
+    proves.push('本地点「拍照」后取到画面（链路：本机 Flask → 板子 → JPEG 回传）');
+  } else {
+    notProves.push('拍照链路');
+  }
+
+  if (vis && vis.status === 'success' && vis.latest_value && vis.latest_value.label) {
+    const v = vis.latest_value;
+    // 设备端推理的判据：结果里带 model / infer_ms，且 source 指向设备。
+    // 这些字段是板子算完随图/随数据上来的，服务端只是记录，不是它生成的。
+    if (v.model || v.infer_ms || v.source === 'device') {
+      proves.push('设备端推理出结果：label=' + v.label + ' score=' + v.score
+        + ' infer_ms=' + v.infer_ms + ' model=' + v.model
+        + '（数值由板子现场计算，服务端仅记录）');
+    } else {
+      proves.push('页面拿到视觉结果，但缺 model/infer_ms 字段，无法判定是否设备端计算');
+    }
+    if (facts.net_before.wan_any_reachable) {
+      notProves.push('"断网后设备端推理仍运行"（本轮外网是通的，不能归因于断网）');
+    } else {
+      proves.push('断外网后设备端推理仍出结果（外网不可达 + 局域网可达，条件成立）');
+    }
+  } else {
+    notProves.push('设备端现场推理（device_vision 未取到 success）');
+  }
+
+  if (SCENARIO === 'offline') proves.push('断网前提成立（外网不可达 + 局域网可达）');
+  else notProves.push('"断外网"这一前提（本轮为' + (SCENARIO === 'online' ? '联网态' : '板子不可达态') + '）');
+
+  facts.conclusion = {
+    scenario: SCENARIO,
+    scenario_label: SCENARIO === 'offline' ? '断网态' : (SCENARIO === 'online' ? '联网态' : '板子不可达态'),
+    proves,
+    not_proves: notProves,
+    net_verdict_before: netVerdict(facts.net_before),
+  };
+  console.log('\n── 本次场景：' + facts.conclusion.scenario_label + ' ──');
+  console.log('── 本次证据能证明 ──');
   proves.forEach((p) => console.log('  ✔ ' + p));
   console.log('── 本次证据不能证明 ──');
   (notProves.length ? notProves : ['（无）']).forEach((p) => console.log('  ✘ ' + p));

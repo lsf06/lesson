@@ -1,0 +1,383 @@
+{
+  "tag": "baseline",
+  "base": "http://127.0.0.1:5000",
+  "net_before": {
+    "at": "2026-12-15T10:15:37.265Z",
+    "wan": [
+      {
+        "url": "https://www.baidu.com",
+        "reachable": true,
+        "http": 200,
+        "ms": 355
+      },
+      {
+        "url": "https://api.github.com",
+        "reachable": true,
+        "http": 200,
+        "ms": 1480
+      },
+      {
+        "url": "http://connect.rom.miui.com/generate_204",
+        "reachable": true,
+        "http": 204,
+        "ms": 497
+      }
+    ],
+    "wan_any_reachable": true,
+    "lan": {
+      "host": "192.168.31.137",
+      "reachable": true,
+      "ms": 3642,
+      "method": "icmp",
+      "evidence": "TTL reply"
+    },
+    "local": {
+      "url": "http://127.0.0.1:5000/api/offline_status",
+      "reachable": true,
+      "http": 200,
+      "ms": 4
+    },
+    "server_flag_cloud_available": true,
+    "server_flag_offline_mode": false,
+    "server_received": 2051,
+    "device_cache": {
+      "capacity": 90,
+      "count": 0,
+      "device_id": "group01_esp32s3eye",
+      "drops": 0,
+      "full": false,
+      "receive_time": "2026-12-15T18:15:36.814923"
+    }
+  },
+  "scenario": "online",
+  "page_loaded": true,
+  "external_assets": [],
+  "capture_elapsed_s": 13.9,
+  "capture_panel": {
+    "status": "✅ 摄像头实时拍摄",
+    "badge": "📷 实时拍摄",
+    "source_badge": "📷 实时拍摄（ESP32-CAM）",
+    "has_image": true,
+    "image_is_data_uri": true,
+    "image_bytes_approx": 5387
+  },
+  "source_cards": [
+    {
+      "name": "📷 摄像头",
+      "badge": "✅ 正常"
+    },
+    {
+      "name": "❓ device_cache",
+      "badge": "✅ 正常"
+    },
+    {
+      "name": "🧮 设备端加速度规则推理",
+      "badge": "🟡 过期"
+    },
+    {
+      "name": "🧠 设备端视觉推理（ESP-DL）",
+      "badge": "✅ 正常"
+    },
+    {
+      "name": "📍 位置（GPS）",
+      "badge": "🔵 无有效解（非故障）"
+    },
+    {
+      "name": "🌐 网络连接",
+      "badge": "✅ 正常"
+    },
+    {
+      "name": "📡 加速度传感器",
+      "badge": "🟡 过期"
+    }
+  ],
+  "source_states": {
+    "sources": [
+      {
+        "age_seconds": 4.2,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": {
+          "bytes": 5369,
+          "filename": "capture_20261215_181551.jpg"
+        },
+        "observation_time": "2026-12-15T18:15:51.372794",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE OV2640 @ COM4",
+        "source_name": "camera",
+        "status": "success",
+        "transmission_status": "live"
+      },
+      {
+        "age_seconds": 2.6,
+        "delay_seconds": 0.3,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": {
+          "capacity": 90,
+          "count": 0,
+          "device_id": "group01_esp32s3eye",
+          "drops": 0,
+          "full": false
+        },
+        "observation_time": "2026-12-15T18:15:53",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "",
+        "source_name": "device_cache",
+        "status": "success",
+        "transmission_status": "live"
+      },
+      {
+        "age_seconds": 3667.6,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": {
+          "computed_at": "2026-12-15 17:14:48",
+          "label": "still",
+          "source": "device"
+        },
+        "observation_time": "2026-12-15T17:14:48",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE @ COM4",
+        "source_name": "device_inference",
+        "status": "stale",
+        "transmission_status": "live"
+      },
+      {
+        "age_seconds": 4.6,
+        "delay_seconds": 0.4,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": {
+          "framework": "ESP-DL (esp32-s3, on-device)",
+          "image": "capture_20261215_181551.jpg",
+          "infer_ms": 3302,
+          "label": "cat",
+          "label_scope": "cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据",
+          "model": "catdog_mobilenet_v2",
+          "score": 0.6188
+        },
+        "observation_time": "2026-12-15T18:15:51",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE @ COM4 (ESP-DL)",
+        "source_name": "device_vision",
+        "status": "success",
+        "transmission_status": "live"
+      },
+      {
+        "age_seconds": 4075759.5,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": "无有效解，非故障",
+        "observation_time": "2026-10-29T14:06:36.112891",
+        "previous_age": 4747744.8,
+        "previous_value": {
+          "lat": 31.2304,
+          "lng": 121.4737,
+          "note": "回放数据-仅供演示"
+        },
+        "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
+        "source_name": "gps",
+        "status": "no_fix",
+        "transmission_status": "live"
+      },
+      {
+        "age_seconds": 2.3,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": "WiFi connected",
+        "observation_time": "2026-12-15T18:15:53.340925",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE WiFi @ COM4",
+        "source_name": "network",
+        "status": "success",
+        "transmission_status": "live"
+      },
+      {
+        "age_seconds": 3667.6,
+        "delay_seconds": 0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": {
+          "ax": 0.05,
+          "ay": -0.02,
+          "az": 9.79
+        },
+        "observation_time": "2026-12-15T17:14:48",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "status": "stale",
+        "transmission_status": "live"
+      }
+    ],
+    "success": true
+  },
+  "device_vision": {
+    "framework": "ESP-DL (esp32-s3, on-device)",
+    "image": "capture_20261215_181551.jpg",
+    "infer_ms": 3302,
+    "label": "cat",
+    "label_scope": "cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据",
+    "model": "catdog_mobilenet_v2",
+    "score": 0.6188
+  },
+  "capabilities": {
+    "capabilities": [
+      {
+        "location": "device",
+        "name": "传感器采集",
+        "note": "ESP32-S3-EYE QMA6100P @ COM4",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "near_edge",
+        "name": "视觉推理",
+        "note": "本周指「画面可用性判定」：由近端边缘规则/云端模型完成；设备端视觉模型（ESP-DL cat/dog）已接入但标签非课程场景标签，见下一行",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "device",
+        "name": "设备端加速度规则推理",
+        "note": "ESP32-S3-EYE QMA6100P 直接计算",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "device",
+        "name": "目标端视觉推理（ESP-DL）",
+        "note": "ESP32-S3 上跑 ESP-DL 量化模型 catdog_mobilenet_v2（2.37MB，嵌入 flash）；最近一次：{\"label\": \"cat\", \"score\": 0.6188, \"infer_ms\": 3302, \"model\": \"catdog_mobilenet_v2\", \"framework\": \"ESP-DL (esp32-s3, on-d（2026-12-15T18:15:51）；标签集 cat/dog，非本课程场景标签，仅作「目标端真实推理已接入」证据",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "device",
+        "name": "离线缓存补传",
+        "note": "ESP32-S3-EYE 断网时缓存≤20条，恢复后按采集顺序补传",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "near_edge",
+        "name": "NLP意图解析",
+        "note": "本地规则引擎",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "near_edge",
+        "name": "语音识别",
+        "note": "本机 Vosk 离线识别，不联网；模型 D:\\lesson\\models\\vosk-model-small-cn-0.22",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "near_edge",
+        "name": "语音播报",
+        "note": "Web Speech API",
+        "offline_available": true,
+        "status": "available"
+      },
+      {
+        "location": "cloud",
+        "name": "云端大模型推理",
+        "note": "需外网，未配置时回退本地",
+        "offline_available": false,
+        "status": "available"
+      }
+    ],
+    "offline_mode": false,
+    "runtime_locations": [
+      {
+        "detail": "ESP32-S3-EYE（Wi-Fi 上传；在线状态见多源状态）",
+        "icon": "📟",
+        "name": "设备端"
+      },
+      {
+        "detail": "Flask 127.0.0.1:5000（本机运行，识别引擎同机）",
+        "icon": "🖥️",
+        "name": "本机服务"
+      },
+      {
+        "detail": "在线模型（若配置）",
+        "icon": "☁️",
+        "name": "云端模型"
+      }
+    ],
+    "success": true
+  },
+  "net_after": {
+    "at": "2026-12-15T10:16:01.415Z",
+    "wan": [
+      {
+        "url": "https://www.baidu.com",
+        "reachable": true,
+        "http": 200,
+        "ms": 632
+      },
+      {
+        "url": "https://api.github.com",
+        "reachable": true,
+        "http": 200,
+        "ms": 1056
+      },
+      {
+        "url": "http://connect.rom.miui.com/generate_204",
+        "reachable": true,
+        "http": 204,
+        "ms": 718
+      }
+    ],
+    "wan_any_reachable": true,
+    "lan": {
+      "host": "192.168.31.137",
+      "reachable": true,
+      "ms": 3384,
+      "method": "icmp",
+      "evidence": "TTL reply"
+    },
+    "local": {
+      "url": "http://127.0.0.1:5000/api/offline_status",
+      "reachable": true,
+      "http": 200,
+      "ms": 12
+    },
+    "server_flag_cloud_available": true,
+    "server_flag_offline_mode": false,
+    "server_received": 2051,
+    "device_cache": {
+      "capacity": 90,
+      "count": 0,
+      "device_id": "group01_esp32s3eye",
+      "drops": 0,
+      "full": false,
+      "receive_time": "2026-12-15T18:16:01.405295"
+    }
+  },
+  "conclusion": {
+    "scenario": "online",
+    "scenario_label": "联网态",
+    "proves": [
+      "页面不依赖外网静态资源（无外网 CDN/字体/图片），断网时页面本身不会残缺",
+      "本地点「拍照」后取到画面（链路：本机 Flask → 板子 → JPEG 回传）",
+      "设备端推理出结果：label=cat score=0.6188 infer_ms=3302 model=catdog_mobilenet_v2（数值由板子现场计算，服务端仅记录）"
+    ],
+    "not_proves": [
+      "\"断网后设备端推理仍运行\"（本轮外网是通的，不能归因于断网）",
+      "\"断外网\"这一前提（本轮为联网态）"
+    ],
+    "net_verdict_before": "外网可达 + 局域网可达 → 联网态（baseline；不断网取证）"
+  }
+}
