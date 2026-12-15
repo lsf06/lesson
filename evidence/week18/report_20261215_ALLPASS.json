@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-15T13:25:07",
+  "git_head": "1dc07cd",
+  "server": "http://127.0.0.1:5000",
+  "all_pass": true,
+  "cases": [
+    {
+      "case": "A 正常任务（真机采集）",
+      "request_id": "20261215_132417_E0D071",
+      "expected": "设备接收并完成，产生带原始时间的新观测",
+      "actual": {
+        "status": "COMPLETED",
+        "device_time": "2026-12-15 13:24:18",
+        "ax": -0.74
+      },
+      "elapsed_s": 2.5,
+      "pass": true
+    },
+    {
+      "case": "B 失败任务（设备不可达）",
+      "request_id": "20261215_132420_C735BA",
+      "expected": "TIMEOUT；该请求上不写任何观测值（旧值不被标成本次完成）",
+      "actual": {
+        "status": "TIMEOUT",
+        "completed_at": "2026-12-15 13:25:01",
+        "request_row_values": {
+          "device_time": null,
+          "ax": null,
+          "ay": null,
+          "az": null
+        },
+        "background_new_rows": 0,
+        "background_note": "总行数变化来自设备自身周期/补传上行，与本次请求无关，不作判据",
+        "elapsed_s": 40.9
+      },
+      "pass": true
+    },
+    {
+      "case": "C 异常恢复（重复/过期后继续可用）",
+      "request_id": "20261215_132501_8F83A0",
+      "expected": "重复上传幂等；过期命令 EXPIRED；随后正常请求仍可完成",
+      "actual": {
+        "second_upload": {
+          "duplicate": true,
+          "server_time": "2026-12-15 13:25:01",
+          "status": "ok"
+        },
+        "expired_status": "EXPIRED",
+        "recovery_request": "20261215_132501_A8FDBB",
+        "recovery_status": "COMPLETED",
+        "elapsed_s": 6.0
+      },
+      "pass": true
+    }
+  ],
+  "notes": "B 用未知设备模拟\"设备不可达\"；C 中 duplicate/expired 为 HTTP 注入（data_origin=acceptance_runner），其余为真机。B 的判据已改为「该请求行不写任何观测值」，不再用 accelerometer 总行数不变（设备周期/补传上行会污染该计数）。"
+}
