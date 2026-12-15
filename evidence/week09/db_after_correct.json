@@ -2,15 +2,15 @@
   "db": "week9",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-15T16:23:29",
-  "sql": "SELECT id, model_label, model_score, human_corrected_label, corrected_at FROM vision_results WHERE id=44",
+  "at": "2026-12-15T17:19:00",
+  "sql": "SELECT id, model_label, model_score, human_corrected_label, corrected_at FROM vision_results WHERE id=47",
   "rows": [
     {
-      "id": 44,
-      "model_label": "环境正常",
-      "model_score": 0.72,
+      "id": 47,
+      "model_label": "画面不可用",
+      "model_score": 0.99,
       "human_corrected_label": "画面可用（人工纠正）",
-      "corrected_at": "2026-12-15T16:23:29.126152"
+      "corrected_at": "2026-12-15T17:19:00.174978"
     }
   ],
   "row_count": 1

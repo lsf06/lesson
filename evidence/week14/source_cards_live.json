@@ -3,36 +3,36 @@
     "name": "📷 摄像头",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "131分8秒前 [已过期]",
-    "text": "📷 摄像头 🟡 过期 📊 值: bytes=7462 filename=capture_20261215_140732.jpg ⏱ 131分8秒前 [已过期] ✅ 已接收（实时） 来源: ESP32-S3-EYE OV2640 @ COM4"
+    "age": "187分16秒前 [已过期]",
+    "text": "📷 摄像头 🟡 过期 📊 值: bytes=7462 filename=capture_20261215_140732.jpg ⏱ 187分16秒前 [已过期] ✅ 已接收（实时） 来源: ESP32-S3-EYE OV2640 @ COM4"
   },
   {
     "name": "❓ device_cache",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "100分6秒前 [已过期]",
-    "text": "❓ device_cache 🟡 过期 📊 值: capacity=90 count=27 device_id=group01_esp32s3eye drops=124 full=false ⏱ 100分6秒前 [已过期] ✅ 已接收（实时） 来源: --"
+    "age": "156分14秒前 [已过期]",
+    "text": "❓ device_cache 🟡 过期 📊 值: capacity=90 count=27 device_id=group01_esp32s3eye drops=124 full=false ⏱ 156分14秒前 [已过期] ✅ 已接收（实时） 来源: --"
   },
   {
     "name": "🧮 设备端加速度规则推理",
     "badge": "✅ 正常",
     "delay": "",
     "age": "刚刚",
-    "text": "🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-15 16:18:40 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4"
+    "text": "🧮 设备端加速度规则推理 ✅ 正常 📊 值: computed_at=2026-12-15 17:14:48 label=still source=device ⏱ 刚刚 ✅ 已接收（实时） 来源: ESP32-S3-EYE @ COM4"
   },
   {
     "name": "🧠 设备端视觉推理（ESP-DL）",
     "badge": "🟡 过期",
     "delay": "",
-    "age": "131分9秒前 [已过期]",
-    "text": "🧠 设备端视觉推理（ESP-DL） 🟡 过期 📊 值: framework=ESP-DL (esp32-s3, on-device) image=capture_20261215_140732.jpg infer_ms=3344 label=cat label_scope=cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据 model=catdog_mobilenet_v2 score=0.5234 ⏱ 131分9秒前 [已过期] ✅ 已接收（实"
+    "age": "187分17秒前 [已过期]",
+    "text": "🧠 设备端视觉推理（ESP-DL） 🟡 过期 📊 值: framework=ESP-DL (esp32-s3, on-device) image=capture_20261215_140732.jpg infer_ms=3344 label=cat label_scope=cat/dog —— 非本课程场景标签，仅作\"目标端真实推理已接入\"的证据 model=catdog_mobilenet_v2 score=0.5234 ⏱ 187分17秒前 [已过期] ✅ 已接收（"
   },
   {
     "name": "📍 位置（GPS）",
     "badge": "🔵 无有效解（非故障）",
     "delay": "",
-    "age": "67812分4秒前 [已过期]",
-    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 67812分4秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [79011分50秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
+    "age": "67868分13秒前 [已过期]",
+    "text": "📍 位置（GPS） 🔵 无有效解（非故障） 📊 值: 无有效解，非故障 ⏱ 67868分13秒前 [已过期] 陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [79067分58秒前] 来源: 回放数据-仅供演示（无真实GNSS硬件）"
   },
   {
     "name": "🌐 网络连接",
