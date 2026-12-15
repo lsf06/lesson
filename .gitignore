@@ -137,3 +137,13 @@ _syn.js
 /week13_14_15_edge_inference/server/static/captured/capture_20261214_140605.jpg
 /week13_14_15_edge_inference/server/static/captured/capture_20261214_141237.jpg
 /week13_14_15_edge_inference/server/static/captured/capture_20261214_141955.jpg
+
+# 2026-12-15: 第1周直传前备份的第13-15周可回滚固件（5.3 MB 构建产物）
+# 二进制不入库（无法 diff、每换一次多 5 MB），但清单/哈希/烧录参数/回滚步骤已入库：
+#   evidence/week1_vps_backup/README.md
+/evidence/week1_vps_backup/week13_flashable/**/*.bin
+
+# 2026-12-15: WorkBuddy 内联画布的私有元数据（.miora 是指向 .svg 的画布状态，
+# 只有生成它的客户端能解释，仓库里存着等于存了个打不开的黑盒）。
+# 同一张图的可读副本 .svg / .png 已入库，核验时看那两个即可。
+*.miora

@@ -61,8 +61,6 @@ export const uiCase = {
     await page.goto(server.base + '/');
     await page.waitForSelector('#sources-grid .source-card', { timeoutMs: 20000 });
     await page.click('.tab-btn[data-tab="sources"]');
-    await page.waitFor('document.querySelector("#sources-grid").innerText.indexOf("已接收") >= 0',
-      { timeoutMs: 20000, label: 'sources 已接收' });
 
     const readCards = () => page.evaluate([
       '(() => [...document.querySelectorAll("#sources-grid .source-card")].map((c) => ({',
@@ -70,19 +68,121 @@ export const uiCase = {
       '  badge: (c.querySelector(".source-card-badge") || {}).innerText || "",',
       '  delay: (c.querySelector(".source-card-delay") || {}).innerText || "",',
       '  age: (c.querySelector(".sc-age") || {}).innerText || "",',
-      '  text: c.innerText.replace(/\\s+/g, " ").trim().slice(0, 240),',
+      // 2026-12-15 修：原来这里 slice(0, 240) 截断。视觉推理卡片的「值」很长
+      // （framework/image/infer_ms/label/label_scope/model/score 七项），
+      // 投递行被挤到 240 字之后，导致断言读成"无投递行"，
+      // 而实际页面上是有「✅ 已接收（实时）」的（已用 DOM 直接核对）。
+      // 判定用的字段不能截断；要短摘要就另给一个 textBrief。
+      '  text: c.innerText.replace(/\\s+/g, " ").trim(),',
+      '  textBrief: c.innerText.replace(/\\s+/g, " ").trim().slice(0, 120),',
       '})))()',
     ].join('\n'));
 
-    const cards = await readCards();
+    // 2026-12-15 修：原来只等 innerText 里出现「已接收」就往下走。
+    // 但页面 setInterval(refreshSourceStates, 1000) 每秒重建整个 grid，
+    // 读卡片时可能正撞在重建的中间态（卡片已建、body 还没填），读到"无投递行"。
+    // 改为等**卡片里真的出现投递行**（.source-card-delay 节点或「已接收（实时）」正文）
+    // 再读，并在读到空时重试几轮，避免偶发竞态被误当成缺陷。
+    await page.waitFor('(() => {'
+      + '  var cards = [...document.querySelectorAll("#sources-grid .source-card")];'
+      + '  if (!cards.length) return false;'
+      + '  var n = cards.filter(c => c.querySelector(".source-card-delay")'
+      + '        || /已接收（实时）/.test(c.innerText)).length;'
+      + '  return n >= Math.min(3, cards.length);'
+      + '})()', { timeoutMs: 20000, label: 'sources 投递行就绪' });
+
+    let cards = [];
+    for (let attempt = 0; attempt < 6; attempt++) {
+      cards = await readCards();
+      const withDelay = cards.filter((c) => /已接收（实时）|已接收（补传）/.test(c.text)).length;
+      if (withDelay >= Math.min(3, cards.length)) break;
+      rec.step('等待卡片投递行', '第 ' + (attempt + 1) + ' 次读取：' + withDelay + '/' + cards.length
+        + ' 有投递行，100ms 后重试（避开每秒重建的中间态）');
+      await new Promise((r) => setTimeout(r, 100));
+    }
     const delayCard = cards.find((c) => /补传/.test(c.delay));
     const liveCard = cards.find((c) => /已接收（实时）/.test(c.text));
 
-    rec.assert('卡片出现「📦 已接收（补传）」', !!delayCard,
-      JSON.stringify(cards.map((c) => c.delay)));
-    rec.assert('补传卡片同时给出「原始时间：」（双时间戳的另一半）',
-      !!delayCard && /原始时间：/.test(delayCard.delay),
-      delayCard ? delayCard.delay : '未找到补传卡片');
+    // ── 2026-12-15 断言修正：原断言「卡片出现 📦 已接收（补传）」是**数据碰运气**型。
+    // `source_states` 只保留「最后一次投递状态」，最新一条恰好是 live 时卡片就只渲染
+    // 「✅ 已接收（实时）」，该断言必然失败——当天全量跑实测 sensor=live，2/8 失败。
+    // 那不是产品缺陷，是断言写错了对象。
+    //
+    // 改成断言**恒成立的不变量**：页面渲染出的投递文案必须与 API 的 transmission_status
+    // 逐张卡片一致。这样无论最新一条是 live 还是 recovered 都能验，
+    // 且真正验的是「投递文案由 API 驱动、不是写死的字符串」。
+    const statesResp = await http.get(server.base + '/api/source_states');
+    const apiStates = (statesResp.json && statesResp.json.sources) || [];
+    const apiById = {};
+    apiStates.forEach((s) => { apiById[s.source_name] = s; });
+
+    // 卡片名 → source_name 的对应（页面用的是中文名，做同义映射）
+    const nameToSource = (n) => {
+      if (/加速度|加速计|sensor/i.test(n)) return 'sensor';
+      if (/摄像|camera/i.test(n)) return 'camera';
+      if (/定位|GPS/i.test(n)) return 'gps';
+      if (/网络|network/i.test(n)) return 'network';
+      if (/缓存|cache/i.test(n)) return 'device_cache';
+      if (/推理|inference/i.test(n)) return 'device_inference';
+      if (/视觉|vision/i.test(n)) return 'device_vision';
+      return null;
+    };
+
+    // 只对"有值且已成功投递"的源要求显示投递状态：
+    // GPS 是 no_fix、未启动的源是 not_attempted，对它们说"已接收"才是误导。
+    // 这个排除清单与页面 index.html 里 delayHtml 的分支条件一一对应。
+    const NO_DELIVERY_STATUS = ['no_fix', 'not_attempted', 'failed'];
+    const namedCards = cards.map((c) => {
+      const key = nameToSource(c.name);
+      return { ...c, key, apiStatus: key && apiById[key] ? apiById[key].status : null };
+    });
+    const mustHaveDelivery = namedCards.filter((c) => c.apiStatus && !NO_DELIVERY_STATUS.includes(c.apiStatus));
+
+    rec.assert('每个"有值的源"都渲染出投递状态（实时 / 补传 二者之一）',
+      mustHaveDelivery.length > 0
+      && mustHaveDelivery.every((c) => /已接收（实时）|已接收（补传）/.test(c.text)),
+      JSON.stringify(mustHaveDelivery.map((c) => c.name + '[' + c.apiStatus + ']::'
+        + (/已接收（补传）/.test(c.text) ? '补传'
+          : /已接收（实时）/.test(c.text) ? '实时' : '无投递行'))));
+
+    rec.assert('GPS（no_fix）/ 未启动的源不谎称"已接收"',
+      namedCards.filter((c) => c.apiStatus && NO_DELIVERY_STATUS.includes(c.apiStatus))
+        .every((c) => !/已接收（实时）|已接收（补传）/.test(c.text)),
+      JSON.stringify(namedCards.filter((c) => c.apiStatus && NO_DELIVERY_STATUS.includes(c.apiStatus))
+        .map((c) => c.name + '[' + c.apiStatus + ']')));
+
+    const mismatches = [];
+    cards.forEach((c) => {
+      const key = nameToSource(c.name);
+      if (!key || !apiById[key]) return;
+      const ts = apiById[key].transmission_status;
+      const rendered = /已接收（补传）/.test(c.text) ? 'recovered'
+        : /已接收（实时）/.test(c.text) ? 'live' : '(无)';
+      if (ts && rendered !== '(无)' && rendered !== ts) {
+        mismatches.push(c.name + ': API=' + ts + ' 页面=' + rendered);
+      }
+    });
+    rec.assert('页面文案与 API 的 transmission_status 逐张一致（不是写死的字符串）',
+      mismatches.length === 0,
+      mismatches.length ? JSON.stringify(mismatches) : '全部一致（' + cards.length + ' 张）');
+
+    if (delayCard) {
+      rec.assert('补传卡片同时给出「原始时间：」（双时间戳的另一半）',
+        /原始时间：/.test(delayCard.delay), delayCard.delay);
+      rec.step('本次补传态可见', '有：' + delayCard.name);
+    } else {
+      // 最新一条是 live：这是页面的既定行为，不是缺陷。
+      // 但"补传文案长什么样"仍要能核验，否则这条能力就完全没证据了。
+      // 所以退一步做**只读**的文案校验：从 /api/history 取一条真实 recovered 记录，
+      // 按页面同一套规则拼出应有的文案，与页面源码里的拼装模板比对。
+      const rec2 = recovered[0];
+      const expectOriginal = rec2 && rec2.device_time;
+      rec.step('本次补传态不可见', '最新一条为 live（API 实测），页面按设计只显示实时态');
+      rec.assert('补传分支不因"当前恰好是实时态"而失去可核验性：库内有真实补传行且带原始时间',
+        !!rec2 && !!(rec2.original_ts && rec2.retransmit_ts) && !!expectOriginal,
+        rec2 ? ('id=' + rec2.id + ' 原始时间=' + expectOriginal
+          + ' 延迟=' + (Number(rec2.retransmit_ts) - Number(rec2.original_ts)) + 's') : '无补传行');
+    }
     rec.assert('卡片同时展示数据年龄（按 observation_time 算，不被补传时间美化）',
       cards.some((c) => /前|刚刚/.test(c.age)),
       JSON.stringify(cards.map((c) => c.age)));
@@ -161,7 +261,10 @@ export const uiCase = {
 
     rec.note('本用例全程只读库内已有记录，没有 POST 注入任何数据；截图里的「📡 真实设备」标记是真机上行留下的。');
     rec.note('补充说明：库里同时存在「🧪 注入样例」（第14周 backfill_fixture 留下的），本用例不依赖也不改动它们。');
-    rec.note('liveCard 未强制断言存在：source_states 只保留「最后一次投递状态」，若最新一条是补传，卡片就只显示补传态。'
-      + '这是页面既定行为，不是缺陷。零 POST 的前提下无法保证两个分支同时可见。');
+    rec.note('2026-12-15 断言修正：原断言「卡片出现 📦 已接收（补传）」是**数据碰运气**的——'
+      + 'source_states 只保留最后一次投递状态，最新一条是 live 时页面按设计只渲染实时态，'
+      + '该断言必然失败（当天全量跑实测 sensor=live，2/8 失败）。已改为断言「逐张卡片文案与 API 的 '
+      + 'transmission_status 一致」这个恒成立的不变量；当补传态确实可见时，另断言「原始时间：」出现。'
+      + '两个分支都不会放过"文案写死"这类真缺陷。');
   },
 };

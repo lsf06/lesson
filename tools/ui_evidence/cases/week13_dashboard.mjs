@@ -95,10 +95,32 @@ export const uiCase = {
     rec.assert('无数据遮罩已隐藏（页面已进入有数据状态）', overlay === 'none' || overlay === null, 'no-data-overlay display=' + overlay);
 
     // ── DOM 与后端 API 对齐（证明不是写死的假文本）──
-    const api = await http.get(server.base + '/api/latest');
-    rec.step('/api/latest', 'status=' + api.status + ' body=' + JSON.stringify(api.json).slice(0, 200));
+    // 2026-12-15 修：原来这里请求不带参数的 /api/latest，但页面自己请求的是
+    // /api/latest?origin=device（index.html 的 refresh()）。
+    // 两者取的不是同一行：不带参数时按 id DESC 取最新，命中的常常是回归测试/
+    // 补传演示注入的 data_origin='simulated' 行（id 更大但 device_time 是旧的）；
+    // 而页面只认真机行。于是 DOM 显示 id=2052 的真机值(-0.90/0.36)、
+    // API 返回 id=2055 的注入值(0.05/-0.02)，断言判 FAIL —— 这是用例口径错，
+    // 不是页面出错。正确做法：与页面同源比较，并把「为什么必须带 origin」
+    // 这条 2026-12-14 的产品行为单独断言出来。
+    const api = await http.get(server.base + '/api/latest?origin=device');
+    rec.step('/api/latest?origin=device', 'status=' + api.status + ' body=' + JSON.stringify(api.json).slice(0, 200));
     const same = !!(api.json && Math.abs(Number(api.json.ax) - Number(ax)) < 0.006 && Math.abs(Number(api.json.ay) - Number(ay)) < 0.006);
-    rec.assert('卡片数值与 /api/latest 返回一致（±0.006 四舍五入误差）', same, 'API ax=' + (api.json && api.json.ax) + ' ay=' + (api.json && api.json.ay) + ' vs DOM ' + ax + ' / ' + ay);
+    rec.assert('卡片数值与 /api/latest?origin=device 返回一致（±0.006 四舍五入误差）', same, 'API ax=' + (api.json && api.json.ax) + ' ay=' + (api.json && api.json.ay) + ' vs DOM ' + ax + ' / ' + ay);
+
+    // 反向验证「必须过滤」这条产品行为：不带 origin 的最新行若存在且是注入行，
+    // 则它**不应**与页面显示一致（否则说明过滤没生效，注入数据正在冒充真机数据）。
+    const apiAll = await http.get(server.base + '/api/latest');
+    const allIsSim = !!(apiAll.json && apiAll.json.data_origin === 'simulated');
+    if (allIsSim) {
+      const sameAsAll = Math.abs(Number(apiAll.json.ax) - Number(ax)) < 0.006;
+      rec.assert('未过滤的最新行是注入数据时，页面不拿它冒充真机值（?origin=device 生效）', !sameAsAll,
+        '未过滤最新行 id/ax=' + apiAll.json.ax + ' origin=' + apiAll.json.data_origin + '，页面显示 ' + ax);
+    } else {
+      rec.assert('未过滤的最新行本身就是真机行（此时两者应一致）',
+        !apiAll.json || Math.abs(Number(apiAll.json.ax) - Number(ax)) < 0.006,
+        '未过滤最新行 origin=' + (apiAll.json && apiAll.json.data_origin) + ' ax=' + (apiAll.json && apiAll.json.ax) + '，页面显示 ' + ax);
+    }
 
     // ── 截图 + 页面快照 ──
     const shot = await page.screenshot(path.join(rec.outDir, '01_dashboard_full.png'), { fullPage: true });

@@ -1,6 +1,7 @@
 ﻿<#
 .SYNOPSIS
-  一键切换"本周服务"到 5000 端口（板端固件写死 10.1.41.43:5000）；
+  一键切换"本周服务"到 5000 端口（板端固件 SERVER_URL 必须指向本机同一地址；
+  2026-12-14 起固件写的是 192.168.31.214:5000，旧文档里的 10.1.41.43 已作废）；
   第16/17/18周没有 Web 服务，改为直接运行对应的工具脚本。
 
 .EXAMPLE
@@ -113,11 +114,26 @@ if (-not $NoKill) {
   Start-Sleep -Milliseconds 500
 }
 
+# 2026-12-15 改：原来这里把 10.1.41.43 写死在提示里。本机 IP 随网络环境变
+# （2026-12-14 起 WLAN 是 192.168.31.214），写死的地址会直接误导人。
+# 改为运行时取本机非回环 IPv4，取不到就只说 localhost。
+$lanIp = $null
+try {
+  $lanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction Stop |
+            Where-Object { $_.IPAddress -notlike '127.*' -and
+                           $_.IPAddress -notlike '169.254.*' -and
+                           $_.InterfaceAlias -notlike '*Loopback*' } |
+            Select-Object -First 1 -ExpandProperty IPAddress)
+} catch { }
+
+$hostHint = if ($lanIp) { $lanIp } else { '127.0.0.1' }
+
 Write-Host ""
 Write-Host ("启动：第 {0} 周  ->  {1}" -f $Week, $dir)
 Write-Host ("目录：{0}" -f $srv)
-Write-Host "浏览器：http://10.1.41.43:5000/    （板端固件写死这个地址）"
-Write-Host "提示：板子要在线（ping 10.1.41.175）；第4/8/9/13周需要 server/.env 里的模型 Key。"
+Write-Host ("浏览器：http://{0}:5000/    （本机网卡地址；固件 main.c 的 SERVER_URL 必须指向同一地址）" -f $hostHint)
+Write-Host "提示：板子要在线（串口 'Got IP' 看板端 IP）；第4/8/9/13周需要 server/.env 里的模型 Key。"
+Write-Host "      固件里的 Wi-Fi 与服务地址见各周 esp32_firmware/main/main.c 顶部宏（当前 Xiaomi_037C / 192.168.31.214）。"
 Write-Host ""
 
 Set-Location $srv

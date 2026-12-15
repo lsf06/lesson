@@ -35,8 +35,35 @@ VPS = os.environ.get('VPS_BASE', 'http://123.58.43.162/groups/linsufan')
 VPS_USER = os.environ.get('VPS_USER', 'linsufan')
 VPS_PASS = os.environ.get('VPS_PASS', 'bGbGECpQIvIhoGsMCMWY7efp')
 
-# 这台机器上固件写死的地址（week13_14_15_edge_inference/esp32_firmware/main/main.c:47）
-FIRMWARE_TARGET = 'http://10.1.41.43:5000'
+# 固件写死的地址 —— 2026-12-15 改：不再写死在这里。
+# 本机 IP 会随网络环境变（2026-12-14 起 WLAN 是 192.168.31.214，
+# 旧的 10.1.41.43 已不可达），把地址抄进诊断脚本等于制造第二个谎话。
+# 改为直接从 week13 固件的 main.c 里读，读不到才退回提示。
+def _read_firmware_cfg():
+    """从 week13_14_15 固件 main.c 读 SSID / SERVER_URL。只读，不改。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.dirname(here)
+    cand = os.path.join(root, 'week13_14_15_edge_inference',
+                        'esp32_firmware', 'main', 'main.c')
+    ssid = server_url = None
+    try:
+        with open(cand, 'r', encoding='utf-8', errors='replace') as f:
+            for line in f:
+                s = line.strip()
+                if s.startswith('#define WIFI_SSID') and '"' in s:
+                    ssid = s.split('"')[1]
+                elif s.startswith('#define SERVER_URL') and '"' in s:
+                    server_url = s.split('"')[1]
+                if ssid and server_url:
+                    break
+    except OSError:
+        pass
+    return ssid, server_url
+
+
+_FW_SSID, _FW_URL = _read_firmware_cfg()
+FIRMWARE_TARGET = _FW_URL or '（未能从 main.c 读到 SERVER_URL）'
+FIRMWARE_SSID = _FW_SSID or '（未能从 main.c 读到 WIFI_SSID）'
 
 OK = '[ OK ]'
 BAD = '[FAIL]'
@@ -131,9 +158,9 @@ def main():
             problems.append('开发板离线（最后一次 %s）' % _human(age))
             print('         常见原因，按顺序查：')
             print('           · 板子通电了吗？串口有没有打印 "WiFi connected"')
-            print('           · 固件里的 Wi-Fi 是 SSID "431" / 密码 "88888888"，')
+            print('           · 固件里的 Wi-Fi 是 SSID "%s"，' % FIRMWARE_SSID)
             print('             现在这台机器连的是这个 Wi-Fi 吗？')
-            print('           · 固件写死要连 %s，本机 IP 还是这个吗？' % FIRMWARE_TARGET)
+            print('           · 固件要连 %s，本机 IP 还是这个吗？' % FIRMWARE_TARGET)
 
     # ── 第 3 段：本地 → 公网 转发 ───────────────────────────
     print('\n[3] 本地 → 公网 转发')
