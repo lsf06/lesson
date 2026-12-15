@@ -30,10 +30,20 @@
 #include "esp_random.h"
 
 /* ====== CONFIGURATION ====== */
-#define WIFI_SSID           "431"
-#define WIFI_PASSWORD       "88888888"
-#define SERVER_URL          "http://10.1.41.43:5000/api/upload"
-#define SERVER_POLL_URL     "http://10.1.41.43:5000/api/pending_request?device_id=group01_esp32s3eye"
+/* 2026-12-15 改（两处都是实机跑不通的原因）：
+ *   1) WIFI_SSID 原为 "431"，现场周围没有这个 SSID，串口持续 reason=201
+ *      NO_AP_FOUND，板子连不上网。周围可见的是 413 / Xiaomi_037C 等。
+ *      改用与 week13/14/15 固件一致、已长期验证可用的 "Xiaomi_037C"。
+ *   2) 服务地址原为 10.1.41.43，属旧网络环境；当前板子与开发机同在
+ *      192.168.31.x 网段，10.1.41.43 不可达。改为与 week13 一致的
+ *      192.168.31.214（本机 Flask）。
+ *   注：这里刻意用局域网地址。第3周要验证的正是「断网时本地仍确认、
+ *       远端不显示已收到」，远端必须真实存在且可控，不能指向公网平台。
+ */
+#define WIFI_SSID           "Xiaomi_037C"
+#define WIFI_PASSWORD       "12345678"
+#define SERVER_URL          "http://192.168.31.214:5000/api/upload"
+#define SERVER_POLL_URL     "http://192.168.31.214:5000/api/pending_request?device_id=group01_esp32s3eye"
 #define DEVICE_ID           "group01_esp32s3eye"
 
 #define POLL_INTERVAL_MS    1000    /* poll server every 1 s for pending requests */
@@ -42,8 +52,8 @@
 /* ====== Week3: Button + LCD Status + ACK ====== */
 #define BUTTON_GPIO         GPIO_NUM_0
 #define DEBOUNCE_MS         20
-#define SERVER_TRIGGER_URL  "http://10.1.41.43:5000/api/trigger"
-#define SERVER_CANCEL_URL   "http://10.1.41.43:5000/api/cancel"
+#define SERVER_TRIGGER_URL  "http://192.168.31.214:5000/api/trigger"
+#define SERVER_CANCEL_URL   "http://192.168.31.214:5000/api/cancel"
 #define TRIGGER_TIMEOUT_MS  5000
 
 static const char *TAG = "MAIN";
