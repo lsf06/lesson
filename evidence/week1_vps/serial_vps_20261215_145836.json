@@ -1,0 +1,15 @@
+{
+ "port": "COM4",
+ "baud": 115200,
+ "seconds": 60.6,
+ "started_at": "2026-12-15 14:58:36",
+ "lines": 81,
+ "local_addr_hits": 0,
+ "vps_addr_hits": 0,
+ "upload_printf": 0,
+ "http_200": 0,
+ "http_non200": 0,
+ "upload_failed": 0,
+ "wifi_got_ip": false,
+ "sntp_synced": false
+}

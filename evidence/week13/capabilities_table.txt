@@ -1,4 +1,4 @@
-URL: http://127.0.0.1:5015/api/capabilities
+URL: http://127.0.0.1:5014/api/capabilities
 
 【阶段1 未尝试 · API 条目】
 {

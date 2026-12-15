@@ -1,0 +1,27 @@
+{
+  "url": "http://123.58.43.162/groups/linsufan/",
+  "at": "2026-12-15T07:06:48.433Z",
+  "title": "group01_esp32s3eye | QMA6100P EgoLink DevBench",
+  "read1": {
+    "header_right": "SERVER: 15:06:57\nDEVICE: 15:06:57\n⚡ 3.7 条/s\n🔬 采集一次最新数据\n未发起\n按键: 远端已确认",
+    "sync_text": "✅ 本地已保存记录均已送达：远端累计接收 2993 条（设备本地缓存 0/90）",
+    "ax_like": [
+      "AX",
+      "AX",
+      "AX"
+    ]
+  },
+  "read2": {
+    "header_right": "SERVER: 15:07:03\nDEVICE: 15:07:03\n⚡ 3.6 条/s\n🔬 采集一次最新数据\n未发起\n按键: 远端已确认",
+    "sync_text": "✅ 本地已保存记录均已送达：远端累计接收 2993 条（设备本地缓存 0/90）",
+    "ax_like": [
+      "AX",
+      "AX",
+      "AX"
+    ]
+  },
+  "page_changed": true,
+  "api_count": {
+    "total": 3033
+  }
+}

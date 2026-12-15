@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-14T02:30:11.653Z",
-  "result_id": 47,
+  "at": "2026-12-15T08:23:25.500Z",
+  "result_id": 49,
   "input": {
     "image_path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week8_vision_feedback\\server\\static\\captured\\latest.jpg",
     "exists": true,
-    "created_at": "2026-12-14T10:30:10.939180"
+    "created_at": "2026-12-15T16:23:24.768105"
   },
   "model_result": {
     "label": "画面不可用",
@@ -14,7 +14,7 @@
   },
   "human_feedback": {
     "label": "画面模糊",
-    "corrected_at": "2026-12-14T10:30:11.317913"
+    "corrected_at": "2026-12-15T16:23:25.151642"
   },
   "dialog": {
     "type": "prompt",

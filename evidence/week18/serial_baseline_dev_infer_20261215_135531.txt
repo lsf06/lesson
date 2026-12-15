@@ -1,0 +1,51 @@
+I (39318) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (40378) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (41498) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (42628) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (44628) MAIN: Poll response (101 bytes): {"action":"capture","expire_at":1797314256,"has_request":true,"request_id":"20261215_135536_F508E2"}
+
+I (44628) MAIN: Poll: received request_id=20261215_135536_F508E2
+I (44638) MAIN: Action = capture, taking photo...
+I (44638) MAIN: Captured JPEG: 6810 bytes (320x240)
+I (47918) MAIN: DEV_INFER: label=cat score=0.5737 ms=3273 decoded=320x240 (ESP-DL catdog_mobilenet_v2)
+E (48628) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (48628) task_wdt:  - poll_svc (CPU 1)
+E (48628) task_wdt: Tasks currently running:
+E (48628) task_wdt: CPU 0: IDLE0
+E (48628) task_wdt: CPU 1: IDLE1
+E (48628) task_wdt: Print CPU 1 backtrace
+
+
+Backtrace: 0x4037A13E:0x3FCA58A0 0x40378A9D:0x3FCA58C0 0x40380F03:0x3FCD41E0 0x42004086:0x3FCD4200 0x403860E5:0x3FCD4220 0x40384B65:0x3FCD4240
+
+E (53628) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (53628) task_wdt:  - poll_svc (CPU 1)
+E (53628) task_wdt: Tasks currently running:
+E (53628) task_wdt: CPU 0: IDLE0
+E (53628) task_wdt: CPU 1: IDLE1
+E (53628) task_wdt: Print CPU 1 backtrace
+
+
+Backtrace: 0x4037A13E:0x3FCA58A0 0x40378A9D:0x3FCA58C0 0x40380F03:0x3FCD41E0 0x42004086:0x3FCD4200 0x403860E5:0x3FCD4220 0x40384B65:0x3FCD4240
+
+I (56098) MAIN: CAPTURE: HTTP 200 (infer=1 label=cat score=0.574 ms=3273)
+I (58768) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (61318) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (63058) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (66868) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (69668) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (72998) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (74418) MAIN: Poll response (22 bytes): {"has_request":false}
+
+I (77978) MAIN: Poll response (22 bytes): {"has_request":false}
+

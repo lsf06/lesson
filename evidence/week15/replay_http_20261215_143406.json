@@ -1,0 +1,38 @@
+{
+ "at": "2026-12-15 14:34:06",
+ "payload_file": "evidence/week15/replay_payloads/payload_group01_esp32s3eye_1797315484.json",
+ "device_id": "group01_esp32s3eye",
+ "original_ts": 1797315484,
+ "times": 3,
+ "delivered_ok": 3,
+ "delivered_failed": 0,
+ "before": {
+  "total_rows": 1998,
+  "duplicate_groups": 31
+ },
+ "after": {
+  "total_rows": 1998,
+  "duplicate_groups": 31
+ },
+ "delta_rows": 0,
+ "delta_groups": 0,
+ "rows_for_replayed_ts": 1,
+ "verdict": "PASS",
+ "responses": [
+  {
+   "n": 1,
+   "http": 200,
+   "body": "{\"kept_row_id\":1985,\"replay\":true,\"server_time\":\"2026-12-15 14:34:05\",\"status\":\"ok\"}\n"
+  },
+  {
+   "n": 2,
+   "http": 200,
+   "body": "{\"kept_row_id\":1985,\"replay\":true,\"server_time\":\"2026-12-15 14:34:05\",\"status\":\"ok\"}\n"
+  },
+  {
+   "n": 3,
+   "http": 200,
+   "body": "{\"kept_row_id\":1985,\"replay\":true,\"server_time\":\"2026-12-15 14:34:06\",\"status\":\"ok\"}\n"
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+  "phase": "baseline",
+  "note": "通网基线：用于与断外网后对照",
+  "port": "COM4",
+  "baud": 115200,
+  "started_at": "2026-12-15 13:54:27",
+  "seconds": 25.6,
+  "bytes": 1020,
+  "markers": {
+    "DEV_INFER_ok": 0,
+    "DEV_INFER_failed": 0,
+    "LOCAL_TRIGGERED": 0,
+    "CANCEL_TRIGGERED": 0,
+    "REMOTE_ACKED": 0,
+    "server_unreachable": 0,
+    "poll_http_fail": 0,
+    "retransmit_ok": 0,
+    "upload_ok": 0,
+    "esp_tls_timeout": 0
+  },
+  "net_before": {
+    "at": "2026-12-15 13:54:27",
+    "wan_baidu_443": {
+      "ok": true,
+      "ms": 174
+    },
+    "wan_aliyun_443": {
+      "ok": true,
+      "ms": 16
+    },
+    "lan_router_80": {
+      "ok": true,
+      "ms": 14
+    },
+    "lan_service_5000": {
+      "ok": true,
+      "ms": 14
+    },
+    "local_service_5000": {
+      "ok": true,
+      "code": "200"
+    }
+  },
+  "net_mid": {
+    "at": "2026-12-15 13:54:41",
+    "wan_baidu_443": {
+      "ok": true,
+      "ms": 252
+    },
+    "wan_aliyun_443": {
+      "ok": true,
+      "ms": 22
+    },
+    "lan_router_80": {
+      "ok": true,
+      "ms": 18
+    },
+    "lan_service_5000": {
+      "ok": true,
+      "ms": 15
+    },
+    "local_service_5000": {
+      "ok": true,
+      "code": "200"
+    }
+  },
+  "net_after": {
+    "at": "2026-12-15 13:54:53",
+    "wan_baidu_443": {
+      "ok": true,
+      "ms": 46
+    },
+    "wan_aliyun_443": {
+      "ok": true,
+      "ms": 30
+    },
+    "lan_router_80": {
+      "ok": true,
+      "ms": 2
+    },
+    "lan_service_5000": {
+      "ok": true,
+      "ms": 13
+    },
+    "local_service_5000": {
+      "ok": true,
+      "code": "200"
+    }
+  },
+  "txt_file": "evidence/week18/serial_baseline_20261215_135427.txt"
+}

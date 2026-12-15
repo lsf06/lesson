@@ -1,0 +1,68 @@
+{
+  "round": "wan_only",
+  "base": "http://127.0.0.1:5000",
+  "net_before": {
+    "banner_text": "",
+    "cloud_available": true,
+    "device_cache": {
+      "capacity": 90,
+      "count": 0,
+      "device_id": "group01_esp32s3eye",
+      "drops": 0,
+      "full": false,
+      "receive_time": "2026-12-15T14:09:29.617401"
+    },
+    "offline_mode": false,
+    "server_received": 1939
+  },
+  "before": {
+    "page": {
+      "text": "按键: 远端已确认",
+      "dot_class": "trigger-dot acked",
+      "sync_text": "✅ 本地已保存记录均已送达：远端累计接收 1939 条（设备本地缓存 0/90）"
+    },
+    "remote": {
+      "at": "2026-12-15T06:09:34.513Z",
+      "has_event": true,
+      "event_id": "20261215_140245_DADE",
+      "status": "REMOTE_ACKED",
+      "created_at": "2026-12-15 14:02:47",
+      "acknowledged_at": "2026-12-15 14:02:47"
+    }
+  },
+  "page_changed": false,
+  "after": {
+    "page": {
+      "text": "按键: 远端已确认",
+      "dot_class": "trigger-dot acked",
+      "sync_text": "✅ 本地已保存记录均已送达：远端累计接收 1939 条（设备本地缓存 0/90）"
+    },
+    "remote": {
+      "at": "2026-12-15T06:09:46.901Z",
+      "has_event": true,
+      "event_id": "20261215_140245_DADE",
+      "status": "REMOTE_ACKED",
+      "created_at": "2026-12-15 14:02:47",
+      "acknowledged_at": "2026-12-15 14:02:47"
+    }
+  },
+  "verdict": {
+    "lcd_expected": true,
+    "remote_acked": true,
+    "note": "本轮只断外网。若远端仍 REMOTE_ACKED，是正确现象——远端在本机局域网内，与外网无关。"
+  },
+  "net_after": {
+    "banner_text": "",
+    "cloud_available": true,
+    "device_cache": {
+      "capacity": 90,
+      "count": 0,
+      "device_id": "group01_esp32s3eye",
+      "drops": 0,
+      "full": false,
+      "receive_time": "2026-12-15T14:09:42.865436"
+    },
+    "offline_mode": false,
+    "server_received": 1939
+  }
+}

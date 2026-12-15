@@ -1,0 +1,256 @@
+{
+ "db": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week13_14_15_edge_inference\\server\\sensor_data.db",
+ "total_rows": 1990,
+ "duplicate_groups": [
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797225823,
+   "n": 3,
+   "ids": "1459,1460,1461",
+   "origins": "device,device,device",
+   "axs": "-0.69,-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797225543,
+   "n": 3,
+   "ids": "1440,1441,1442",
+   "origins": "device,device,device",
+   "axs": "-0.69,-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951652,
+   "n": 3,
+   "ids": "981,982,983",
+   "origins": "device,device,device",
+   "axs": "-0.71,-0.71,-0.71"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951360,
+   "n": 3,
+   "ids": "954,955,956",
+   "origins": "device,device,device",
+   "axs": "-0.71,-0.71,-0.71"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951245,
+   "n": 3,
+   "ids": "948,949,950",
+   "origins": "device,device,device",
+   "axs": "-0.71,-0.71,-0.71"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950565,
+   "n": 3,
+   "ids": "936,937,938",
+   "origins": "device,device,device",
+   "axs": "-0.74,-0.74,-0.74"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950426,
+   "n": 3,
+   "ids": "905,906,908",
+   "origins": "device,device,device",
+   "axs": "-0.75,-0.75,-0.75"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797231537,
+   "n": 2,
+   "ids": "1484,1485",
+   "origins": "device,device",
+   "axs": "-0.74,-0.74"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797229215,
+   "n": 2,
+   "ids": "1476,1477",
+   "origins": "device,device",
+   "axs": "-0.75,-0.75"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797225028,
+   "n": 2,
+   "ids": "1371,1374",
+   "origins": "device,device",
+   "axs": "-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797225020,
+   "n": 2,
+   "ids": "1369,1375",
+   "origins": "device,device",
+   "axs": "-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1797224999,
+   "n": 2,
+   "ids": "1363,1364",
+   "origins": "device,device",
+   "axs": "-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796953361,
+   "n": 2,
+   "ids": "1036,1038",
+   "origins": "device,simulated",
+   "axs": "-0.76,0.11"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796952741,
+   "n": 2,
+   "ids": "1023,1024",
+   "origins": "device,device",
+   "axs": "-0.71,-0.71"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951981,
+   "n": 2,
+   "ids": "996,997",
+   "origins": "device,device",
+   "axs": "-0.71,-0.71"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951613,
+   "n": 2,
+   "ids": "978,979",
+   "origins": "device,device",
+   "axs": "-0.72,-0.72"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951494,
+   "n": 2,
+   "ids": "969,970",
+   "origins": "device,device",
+   "axs": "-0.72,-0.72"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796951408,
+   "n": 2,
+   "ids": "965,966",
+   "origins": "device,device",
+   "axs": "-0.71,-0.71"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950495,
+   "n": 2,
+   "ids": "925,926",
+   "origins": "device,device",
+   "axs": "-0.75,-0.75"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950361,
+   "n": 2,
+   "ids": "888,889",
+   "origins": "device,device",
+   "axs": "-0.75,-0.75"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950325,
+   "n": 2,
+   "ids": "878,879",
+   "origins": "device,device",
+   "axs": "-0.75,-0.75"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950260,
+   "n": 2,
+   "ids": "861,862",
+   "origins": "device,device",
+   "axs": "-0.68,-0.68"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950236,
+   "n": 2,
+   "ids": "854,855",
+   "origins": "device,device",
+   "axs": "-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796950187,
+   "n": 2,
+   "ids": "841,842",
+   "origins": "device,device",
+   "axs": "-0.69,-0.69"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796889597,
+   "n": 2,
+   "ids": "761,764",
+   "origins": "device,simulated",
+   "axs": "-0.86,0.1"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796889452,
+   "n": 2,
+   "ids": "752,753",
+   "origins": "device,device",
+   "axs": "-0.87,-0.87"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796889210,
+   "n": 2,
+   "ids": "736,737",
+   "origins": "device,device",
+   "axs": "-0.87,-0.87"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796888707,
+   "n": 2,
+   "ids": "717,719",
+   "origins": "device,device",
+   "axs": "-0.87,-0.87"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1796888452,
+   "n": 2,
+   "ids": "705,706",
+   "origins": "device,device",
+   "axs": "-0.87,-0.87"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1793589132,
+   "n": 2,
+   "ids": "54,55",
+   "origins": "device,device",
+   "axs": "-0.74,-0.74"
+  },
+  {
+   "device_id": "group01_esp32s3eye",
+   "original_ts": 1793588728,
+   "n": 2,
+   "ids": "48,51",
+   "origins": "device,device",
+   "axs": "-0.75,-0.75"
+  }
+ ],
+ "extra_rows": 38,
+ "mode": "dry-run"
+}

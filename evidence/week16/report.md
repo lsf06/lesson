@@ -2,9 +2,9 @@
 
 - 用例 ID：`week16_modal_copy`
 - 结论：**PASS**（断言 17 条，失败 0 条）
-- 运行开始：2026-12-15T02:17:57.770Z（耗时 2.5 s）
+- 运行开始：2026-12-15T08:23:40.284Z（耗时 2.6 s）
 - 被测地址：http://127.0.0.1:5016/
-- 服务进程：python -u -c "import app; app.app.run(...port=5016)" (PID 18968)
+- 服务进程：python -u -c "import app; app.app.run(...port=5016)" (PID 42212)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 改动内容：_showProactiveModal() 的标题/正文/按钮文案；未改逻辑、未改冷却时长
@@ -35,14 +35,14 @@
 
 ## 截图
 
-- `evidence/week16/01_modal_new_copy.png`（77406 B）
+- `evidence/week16/01_modal_new_copy.png`（78731 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +1 ms | 2026-12-15T02:17:57.771Z | 本次使用的 result_id（每次唯一） | 987771 |
-| +2415 ms | 2026-12-15T02:18:00.185Z | /api/preferences（含 expires_at） | [{"config_version":4,"created_at":"2026-12-15T10:18:00.176461","expires_at":null,"key":"event_ignore_987771","value":"ignore"},{"config_version":3,"created_at":"2026-12-15T10:18:00.164786","expires_at":"2026-12-15T10:18:30.164786","key":"event_snooze_987771","value":"snooze"},{"config_version":2,"created_at":"2026-11-30T14:32:07.220755","expires_at":null,"key":"label_correct_9","value":"环境正常"},{"config_version":1,"created_at":"2026-11-30T14:29:21.486063","expires_at":null,"key":"_RESET_","value":"reset"}] |
+| +1 ms | 2026-12-15T08:23:40.285Z | 本次使用的 result_id（每次唯一） | 970285 |
+| +2454 ms | 2026-12-15T08:23:42.738Z | /api/preferences（含 expires_at） | [{"config_version":7,"created_at":"2026-12-15T16:23:42.728229","expires_at":null,"key":"event_ignore_970285","value":"ignore"},{"config_version":6,"created_at":"2026-12-15T16:23:42.691049","expires_at":"2026-12-15T16:24:12.691049","key":"event_snooze_970285","value":"snooze"},{"config_version":5,"created_at":"2026-12-15T15:53:45.308512","expires_at":null,"key":"_RESET_","value":"reset"}] |
 
 ## 说明 / 数据来源标注
 

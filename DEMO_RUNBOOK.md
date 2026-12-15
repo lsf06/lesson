@@ -5,9 +5,14 @@
 
 ## 0. 先记住三条硬约束
 
-1. **板端固件把服务端地址写死为 `http://10.1.41.43:5000`**（`main.c` 的 `SERVER_URL`/`CAPTURE_SERVER_URL`）。
+1. **板端固件的服务地址必须与本机地址一致**：固件 `main.c` 里的 `SERVER_URL` 等 5 个 URL
+   （2026-12-14 起是 `http://192.168.31.214:5000`；旧文档里的 `10.1.41.43` 已作废）。
    所以**同一时间只能有一个周的服务监听 5000**；换周演示 = 先杀旧服务，再起新服务。
-2. **板子要在线**：`ping 10.1.41.175`（IP 以串口 `Got IP` 为准）、COM4 可打开、WiFi 是 `431`。
+   > 本机地址会变：开工前跑 `powershell -File tools\run_week.ps1 -List` 之外，
+   > 直接用 `run_week.ps1` 起服务，它会打印**当前网卡真实 IP**；若与 `main.c` 不符，
+   > 要么改本机连到同一网段，要么按 `main.c` 顶部宏重新编译烧录（只改宏，逻辑不动）。
+2. **板子要在线**：串口 `Got IP` 看板端地址、COM4 可打开、WiFi 是 `Xiaomi_037C`（密码 `12345678`）。
+   `ping` 不通先别怀疑板子坏了，先看串口有没有 `reason=201 NO_AP_FOUND`（=该 SSID 不在范围内）。
 3. **时间有 12 s 偏差**：本机 PC 比互联网时间快约 12 s，板端 SNTP 是准的；对时间敏感时先校时（`w32tm /resync`，需管理员）。
 
 ## 1. 每次开工前的 5 项检查
@@ -15,15 +20,15 @@
 | # | 检查 | 命令 / 判据 |
 |:--:|---|---|
 | 1 | 工具链 | `. .\env_setup.ps1` 后 `Invoke-IdfPy --version` 有输出 |
-| 2 | 板子 | 设备管理器有 COM4；`ping 10.1.41.175` 通 |
+| 2 | 板子 | 设备管理器有 COM4；串口打印 `Got IP` 且与固件网段一致（`192.168.31.x`） |
 | 3 | 端口 | `Get-NetTCPConnection -LocalPort 5000` 无监听（有就先停掉） |
 | 4 | 模型 Key | 对应周 `server/.env` 里 `DEEPSEEK_API_KEY` 非空（第4/8/9/13周）；本机 Ollama 备用 `ollama list` |
 | 5 | 浏览器 | 打开页面后强制刷新（Ctrl+F5），避免旧 JS 缓存 |
 
 ## 2. 逐周最小演示
 
-> 统一入口：`cd weekXX...\server ; python app.py`，然后浏览器开 `http://10.1.41.43:5000/`。
-> 也可以用快捷脚本：`powershell -File tools\run_week.ps1 -Week 4`（会自动杀掉 5000 上旧进程再启动）。
+> 统一入口：`cd weekXX...\server ; python app.py`，然后浏览器开终端提示的 `http://<本机IP>:5000/`。
+> 也可以用快捷脚本：`powershell -File tools\run_week.ps1 -Week 4`（会自动杀掉 5000 上旧进程再启动，并打印当前本机 IP）。
 
 | 周 | 启动 | 怎么操作 | 应该看到什么（判据） | 证据 |
 |:--:|---|---|---|---|
@@ -65,12 +70,12 @@
    | 核对项 | 怎么看 |
    |---|---|
    | 模型运行位置 | 第8/9/13页面的 `model_version`（`qwen3.8-max`=云端；`qwen2.5vl:3b`=本机） |
-   | 数据来源 | `device_id=group01_esp32s3eye` + 板端 IP `10.1.41.175` |
+   | 数据来源 | `device_id=group01_esp32s3eye` + 板端 IP（串口 `Got IP` 的实时值；历史记录里是 `10.1.41.175`，当前网段是 `192.168.31.x`） |
    | 设备/服务进程 | 串口有 `Poll/REQUEST/STATS`；Flask 日志有对应 request_id |
-   | 版本 | `VERSION` 文件 + `git tag -l`（当前 `v2.0.2`） |
+   | 版本 | `VERSION` 文件 + `git tag -l`（当前 `v2.1.2`） |
    | **公网控制台** | 浏览器开 `http://123.58.43.162/groups/linsufan/`（Basic 认证：`linsufan` / 课程给的密码）—— 线上是**第13–15周完整控制台**（8 个面板、34 路由、`/api/count → 670`、759 行真实数据）。自检：`curl -u linsufan:*** .../api/_env` 会如实回 `web_framework: miniweb`、`shimmed:[requests,dotenv]`、`egress: blocked-by-platform` |
-   | **浏览器取证一把过** | `node tools\ui_evidence\run.mjs all` → 12 用例 / 196 断言全 PASS（本机需装 Chrome）；<br>公网控制台另有一把：`node tools\vps_deploy\check_console.mjs` → 15 断言全 PASS |
-   | 未完成能力 | 主动说出：**教师授权模型端点未接**（现用商用网关）、端侧模型标签是 cat/dog 不是场景标签、无 GNSS/心率器件、n<8、物理拔网未做、模型对错未校验 |
+   | **浏览器取证一把过** | `node tools\ui_evidence\run.mjs all` → 14 用例 / 224 断言全 PASS（本机需装 Chrome）；<br>公网控制台另有一把：`node tools\vps_deploy\check_console.mjs` → 15 断言全 PASS |
+   | 未完成能力 | 主动说出：**教师授权模型端点未接**（现用商用网关）、端侧模型标签是 cat/dog 不是场景标签、无 GNSS/心率器件、**第16周缺 Round 2 对照（已有 4 人 16 条，大纲未规定人数）**、物理拔网未做、模型对错未校验 |
 
 > **不要再说「VPS 只有数据面 / 网页未上公网」**——那是 2026-12-10 之前的结论，已被推翻。
 > **准确说法（2026-12-10 当天更正过两次，以这一版为准）**：
@@ -94,7 +99,7 @@
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 页面打不开 / 500 | 端口被旧进程占用、或 app 报错 | `Get-NetTCPConnection -LocalPort 5000` → 杀 PID；看服务端窗口 traceback |
-| 页面一直"未更新"/STALE | 板子离线或没在轮询 | `ping 10.1.41.175`；看串口是否 `Got IP`/`Poll`；必要时复位 |
+| 页面一直"未更新"/STALE | 板子离线或没在轮询 | 先看串口有无 `Got IP`/`Poll`；`ping` **板端实时 IP**（不是历史 IP）；必要时复位 |
 | 采集一直超时 | 板固件与服务端不匹配（如板跑第1周固件） | 烧对应周固件；第2周起用 `week13_14_15` 合并固件 |
 | 模型 401 | Key 无效（本仓库已踩过：115 位 vs 116 位） | 重新完整复制 Key |
 | 模型 429 | 额度耗尽 | 换 Key / 充值；或用本机 Ollama（`.env` 指向 `127.0.0.1:11434/v1`） |

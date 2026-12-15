@@ -1,0 +1,32 @@
+{
+ "at": "2026-12-15 14:30:53",
+ "payload_file": "evidence/week15/replay_payloads/payload_group01_esp32s3eye_1797315488.json",
+ "device_id": "group01_esp32s3eye",
+ "original_ts": 1797315488,
+ "times": 3,
+ "before": {
+  "total_rows": 1975,
+  "duplicate_groups": 31
+ },
+ "after": {
+  "total_rows": 1975,
+  "duplicate_groups": 31
+ },
+ "delta_rows": 0,
+ "delta_groups": 0,
+ "verdict": "PASS",
+ "responses": [
+  {
+   "n": 1,
+   "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+  },
+  {
+   "n": 2,
+   "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+  },
+  {
+   "n": 3,
+   "error": "<urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+  }
+ ]
+}

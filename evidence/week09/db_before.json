@@ -2,7 +2,7 @@
   "db": "week9",
   "path": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week9_proactive_inquiry\\server\\sensor_data.db",
   "exists": true,
-  "at": "2026-12-14T18:52:01",
+  "at": "2026-12-15T16:23:27",
   "sql": "SELECT id, event_key, model_label, model_score, user_action, human_corrected_label FROM vision_results ORDER BY id DESC LIMIT 5",
   "rows": [
     {
@@ -10,24 +10,24 @@
       "event_key": "evt_804d5dcd9e5f52ef",
       "model_label": "画面不可用",
       "model_score": 0.99,
-      "user_action": null,
-      "human_corrected_label": null
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
     },
     {
       "id": 46,
       "event_key": "evt_804d5dcd9e5f52ef",
       "model_label": "画面不可用",
       "model_score": 0.99,
-      "user_action": null,
-      "human_corrected_label": null
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
     },
     {
       "id": 45,
       "event_key": "evt_939ce0869132ef2f",
       "model_label": "设备异常",
       "model_score": 0.7,
-      "user_action": null,
-      "human_corrected_label": null
+      "user_action": "ignore",
+      "human_corrected_label": "画面可用（人工纠正）"
     },
     {
       "id": 44,

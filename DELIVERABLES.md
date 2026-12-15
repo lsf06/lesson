@@ -1,6 +1,6 @@
 # 18 周交付物清单（提交与迁移对照）
 
-> 版本：**v2.0.2**（2026-12-10）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
+> 版本：**v2.1.2**（以根目录 `VERSION` 为准；本文正文若出现更早的版本号，是那一批改动的历史标注，不是当前版本）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
 > 用途：老师/AI 按周核对「当堂验证点 → 代码 → 证据 → 复跑命令」。**未完成项如实列出，不编造**。
 >
 > **一条命令复跑全部浏览器取证**（12 个用例 / 196 条断言，零 npm 依赖，只需本机 Chrome）：
@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 9    # 起第9
 
 | 周 | 当堂验证点（大纲） | 代码入口 | 证据文件 | 状态 |
 |:--:|---|---|---|:--:|
-| 1 | IMU 采集值 = VPS 原始记录 = 页面变化；停采保留旧时间 | `week1_periodic_upload/`（server+firmware）、`deploy/` | `evidence/week01/`、README 第1周 | ✅ |
+| 1 | IMU 采集值 = VPS 原始记录 = 页面变化；停采保留旧时间；**板子须独立联网上传（不能靠 USB 桥接）** | `week1_periodic_upload/`（server+firmware，含 `UPLOAD_TARGET_VPS` 直传分支）、`deploy/` | `evidence/week01/`、**`evidence/week1_vps/WEEK1_VPS_DIRECT_20261215.md`（2026-12-15 直传实测：平台 total 1946→2524、串口 ok=331 fail=0、本机 5000 全程未运行）** | ✅ |
 | 2 | 点击采集产生**新**观测并关联 request_id；关机→TIMEOUT 不冒充完成 | `week2_request_collection/` | `evidence/week02/TIMEOUT_FIX_20261130.md` | ✅ |
 | 3 | 按键触发→本地确认→远端显示→回应/取消；无远端证据不显示"已收到" | `week3_key_feedback/` | `evidence/week3/`（81 文件） | ✅ |
 | 4 | "查看上次数据"保留旧时间；"重新采集"等新结果；越界/含糊有处理 | `week4_nlp_agent/` | `evidence/week04/LLM_REAL_DEVICE_20261130.md` | ✅（非教师端点） |
@@ -39,7 +39,7 @@ powershell -ExecutionPolicy Bypass -File tools\run_week.ps1 -Week 9    # 起第9
 | 12 | 同一事件重放不重复提醒；关闭后不打扰；可查看/清除偏好 | `week12_feedback_preferences/` | `evidence/week12/`、`static/w12_event_dedupe.*` | ✅（无真人） |
 | 13 | 运行位置清单；目标端真实推理记录；本地/联网能力表；断外网本地仍可用 | `week13_14_15_edge_inference/`（ESP-DL 固件 + `device_inference` + `/api/capabilities`） | `static/w13_capabilities.png`、`w13_edge_infer.png` | ✅（物理拔网未做） |
 | 14 | 本地缓存不显示为远端已收；缓存满不静默；补传不冒充实时 | `week13_14_15_edge_inference/`（`delivery_status`、`device_cache`、双状态条） | `evidence/week14/`、`static/w14_dual_state.*`、`w14_cache_banner.png` | ✅ |
-| 15 | 重复不重复提醒；取消/过期不复活；故障可定位 | `week13_14_15_edge_inference/`（幂等、EXPIRED、`tools/anomaly_replay.py`） | `static/w15_anomaly_report.json`（4/4 PASS） | ✅（注入非抓包） |
+| 15 | 重复不重复提醒；取消/过期不复活；故障可定位 | `week13_14_15_edge_inference/`（幂等、EXPIRED、`tools/anomaly_replay.py`、`tools/replay_capture.py`、`tools/pcap_extract_uploads.py`） | `static/w15_anomaly_report.json`（4/4 PASS）；**`evidence/week15/REPLAY_CAPTURE_20261215.md`（pktmon 87 包 → 4 条真实上行 → 重放 12 次，4 个 original_ts 各保持 1 行、重复组 31→31 逐组相同）** | ✅（抓包已做；`tcpreplay` 原包重放因 TCP 短连接不适用，理由见该文件 §1） |
 
 ## 2. 第16–18 周
 
@@ -87,12 +87,17 @@ python week18_acceptance/acceptance_runner.py
 | 目录 | 内容 |
 |---|---|
 | `evidence/week01…week15/` | 各周真机/真实模型/浏览器原始记录（md/json/png/txt） |
-| `evidence/ui_evidence/` | Chrome CDP 真实 DOM 断言与截图；`summary.md` 是最近一次全量结果（12 用例 / 196 断言） |
+| `evidence/ui_evidence/` | Chrome CDP 真实 DOM 断言与截图；`summary.md` 是最近一次全量结果（14 用例 / 224 断言，2026-12-15 全绿） |
 | 各周 `server/static/w*.json/png` | 2026-11-30 新增证据（w7–w15） |
 | `evidence/week01/VPS_LIVE_20261210.md` | 第1周网页真上线的完整现场（含三份文件 SHA256、12/12 断言、两个残留问题） |
 | `evidence/week01/COLLECT_NOT_WORKING_20261210.md` | **用户报「采集不了数据」的完整排查**：板子健康证据、三处页面误报（STALE/伪造速率/5s 超时）、公网探针数据清理、以及我自己写错的两条断言 |
 | `evidence/week01/BRIDGE_E2E_20261210.md` | **公网点采集能驱动板子的闭环取证**：链路断在哪（两侧库不通）、`vps_bridge` 代领设计、14/14 断言、5 次采集读数逐次不同、单位 `m/s²`→`g` 的修正 |
 | `evidence/week01/bridge_click_check_20261210.json` / `.png` | 上述闭环的机器可读记录与页面截图 |
+| **`evidence/week1_vps/WEEK1_VPS_DIRECT_20261215.md`** | **2026-12-15 板端直传公网 VPS 的完整实录（10 节）**：切换宏、编译产物字符串自证、COM4 烧录、串口 `ok=331 fail=0`、平台 `total` 1946→2524、页面两张间隔 6 s 对比、「本机 5000 全程未运行」这一决定性排除项；含两处操作失误的如实记录（含往生产库写入 1 条删不掉的测试数据 `id=2065`） |
+| **`evidence/week1_vps_backup/week13_flashable/`** | 烧录前的可回滚备份（`qma6100_wifi_upload.bin` 5,365,792 B + bootloader + partition-table + `flash_args`，含 sha256），回滚不必重新编译 |
+| **`evidence/week15/REPLAY_CAPTURE_20261215.md`** | **2026-12-15 真实抓包重放（8 节）**：`pktmon` 87 包 / 0 丢弃 → 自写 802.11→LLC→IP→TCP 解析器提取 4 条真实 HTTP 上行 → 重放 12 次全部 200 且 `replay:true`、4 个 `original_ts` 各保持 1 行、重复组 31→31 逐组相同；第 1 节写明**为何不用 `tcpreplay`**（TCP 短连接下证明不了去重）、第 2 节记录第一次抓包作废的真因、第 7 节列 6 条未做到项 |
+| `evidence/week15/replay_capture2.pcapng` / `replay_payloads/` | 抓包原始文件与从包中提取的真实 payload（一字节未改，改了就不是"真实抓包"） |
+| `evidence/week15/_invalid_runs/` | 4 份**假 PASS** 记录留档（服务已挂、请求全失败但旧脚本报 PASS），作为方法学纠错的反面证据 |
 | `week16_usability_test/data/sessions.jsonl` + `report.json` | 第16周真实记录（**P01–P04 × T1–T4，4 人 16 条**，2026-12-14）与统计结果；已入库便于批改核对 |
 | `week18_acceptance/report.json` | 现场验收报告（3 用例） |
 
@@ -104,7 +109,11 @@ python week18_acceptance/acceptance_runner.py
    - **同一观测重复入库**：`accelerometer` id 1484/1485 `original_ts` 相同（1797231537）、三轴相同，写成两行。`/api/upload` 的幂等只对带 `request_id` 的上传生效，无 `request_id` 的重复到达不去重；提醒层有事件指纹去重，**存储层没有**。影响 `/api/count` 偏大与页面相邻重复点。建议按 `(device_id, original_ts)` 唯一约束，需评估表结构与存量数据，故本轮只登记。
    - **超时窗口 40 s**：设备不可达要等 **40.7 s** 才显示 TIMEOUT。这是为不冤枉"慢但成功"的采集而做的有依据权衡（实测最坏 25 s），非 bug，但体验上偏长，页面需有明确"投递中"提示。
 3. 第13周物理拔网线（现有为配置注入）；第14周 4G 切换（无双链路设备）；
-4. 第15周真实抓包重放（现为 HTTP 注入，已标注）；
+4. ~~第15周真实抓包重放（原为 HTTP 注入）~~ **→ 2026-12-15 已补真实抓包**：
+   > **2026-12-15 更新**：真实抓包已做（`pktmon` 87 包 → 4 条真实上行 → 重放 12 次去重成立），
+   > 见 `evidence/week15/REPLAY_CAPTURE_20261215.md`。
+   > **仍缺**：`tcpreplay` 原包重放（TCP 短连接场景下它证明不了去重，理由见该文件 §1）、空口 WiFi 帧（需 Npcap/monitor 模式）。
+   > 另：服务中断期间板子 `cache_drops=124` 条最旧观测已永久丢失（我的操作失误，非设计缺陷）。
 5. 硬件未到货：GNSS、MAX30102、板载 I2S 麦克风、守护星雷达/门磁 → 相关指标"未测"；
 6. ~~VPS 公网托管（平台无 SSH/静态托管）~~ **→ 2026-12-10 已解决**：
    **线上跑的是第13–15周的完整控制台 + 真实数据**——`http://123.58.43.162/groups/linsufan/`
@@ -122,7 +131,7 @@ python week18_acceptance/acceptance_runner.py
    > 当时在公网页面上点「采集一次」必然 `TIMEOUT`（实测：创建请求 → 6s 后 `status=TIMEOUT, ax=null`，
    > `/api/count` 一条不涨），那 600 条是 15:34 导入的真实数据快照。
    >
-   > **v2.0.2 已打通**：新增 `server/vps_bridge.py`，本机每 0.5s 去公网代领采集任务，
+   > **v2.0.2 那批已打通**：新增 `server/vps_bridge.py`，本机每 0.5s 去公网代领采集任务，
    > 用原 `request_id` 投给板子，板子采完经 `vps_forward` 回传公网。实测公网页点按钮
    > **1.2~2.5s 完成**，页面显示真实读数，公网记录数同步 +1。
    > 端到端验收 `check_bridge.mjs` **14/14 PASS**，见 `evidence/week01/BRIDGE_E2E_20261210.md`。

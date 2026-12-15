@@ -1,0 +1,91 @@
+{
+  "phase": "baseline_dev_infer",
+  "note": "通网基线：页面触发拍照，抓 DEV_INFER",
+  "port": "COM4",
+  "baud": 115200,
+  "started_at": "2026-12-15 13:55:32",
+  "seconds": 40.6,
+  "bytes": 2220,
+  "markers": {
+    "DEV_INFER_ok": 1,
+    "DEV_INFER_failed": 0,
+    "LOCAL_TRIGGERED": 0,
+    "CANCEL_TRIGGERED": 0,
+    "REMOTE_ACKED": 0,
+    "server_unreachable": 0,
+    "poll_http_fail": 0,
+    "retransmit_ok": 0,
+    "upload_ok": 0,
+    "esp_tls_timeout": 0
+  },
+  "net_before": {
+    "at": "2026-12-15 13:55:31",
+    "wan_baidu_443": {
+      "ok": true,
+      "ms": 37
+    },
+    "wan_aliyun_443": {
+      "ok": true,
+      "ms": 17
+    },
+    "lan_router_80": {
+      "ok": true,
+      "ms": 15
+    },
+    "lan_service_5000": {
+      "ok": true,
+      "ms": 15
+    },
+    "local_service_5000": {
+      "ok": true,
+      "code": "200"
+    }
+  },
+  "net_mid": {
+    "at": "2026-12-15 13:55:52",
+    "wan_baidu_443": {
+      "ok": true,
+      "ms": 768
+    },
+    "wan_aliyun_443": {
+      "ok": true,
+      "ms": 58
+    },
+    "lan_router_80": {
+      "ok": true,
+      "ms": 15
+    },
+    "lan_service_5000": {
+      "ok": true,
+      "ms": 15
+    },
+    "local_service_5000": {
+      "ok": true,
+      "code": "200"
+    }
+  },
+  "net_after": {
+    "at": "2026-12-15 13:56:12",
+    "wan_baidu_443": {
+      "ok": true,
+      "ms": 168
+    },
+    "wan_aliyun_443": {
+      "ok": true,
+      "ms": 50
+    },
+    "lan_router_80": {
+      "ok": true,
+      "ms": 20
+    },
+    "lan_service_5000": {
+      "ok": true,
+      "ms": 11
+    },
+    "local_service_5000": {
+      "ok": true,
+      "code": "200"
+    }
+  },
+  "txt_file": "evidence/week18/serial_baseline_dev_infer_20261215_135531.txt"
+}
