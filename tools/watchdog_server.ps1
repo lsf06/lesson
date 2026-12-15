@@ -1,4 +1,4 @@
-# watchdog_server.ps1 -- keep the EgoLink server on port 5000 alive.
+﻿# watchdog_server.ps1 -- keep the EgoLink server on port 5000 alive.
 #
 # WHY THIS EXISTS:
 #   The server has died 4 times on 2026-12-14 with no traceback and no

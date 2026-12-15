@@ -1,4 +1,4 @@
-# env_setup.ps1 — ESP-IDF 环境变量（本机绝对路径，2026-10-29 批1）
+﻿# env_setup.ps1 — ESP-IDF 环境变量（本机绝对路径，2026-10-29 批1）
 #
 # 背景：本机 `idf.py` 不在 PATH，必须先设置 IDF_PATH / IDF_PYTHON_ENV_PATH / IDF_TOOLS_PATH，
 #       再用 IDF 自带 python 调用 tools\idf.py。

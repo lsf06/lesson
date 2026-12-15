@@ -143,6 +143,11 @@ _syn.js
 #   evidence/week1_vps_backup/README.md
 /evidence/week1_vps_backup/week13_flashable/**/*.bin
 
+# 2026-12-15: 第13周调试抓拍中另一张含人帧（横条长袖衣物，人的手臂/躯干，
+# 画面占比大）。依据 evidence/week13/CAPTURED_MANIFEST_20261214_LATE.csv 的 archive=no。
+# 同批 46 张在后补清单里逐张目视过，只有这一张含人。
+/week13_14_15_edge_inference/server/static/captured/capture_20261214_201849.jpg
+
 # 2026-12-15: WorkBuddy 内联画布的私有元数据（.miora 是指向 .svg 的画布状态，
 # 只有生成它的客户端能解释，仓库里存着等于存了个打不开的黑盒）。
 # 同一张图的可读副本 .svg / .png 已入库，核验时看那两个即可。
