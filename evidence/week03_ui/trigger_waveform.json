@@ -1,37 +1,37 @@
 {
-  "at": "2026-12-15T12:09:55.000Z",
+  "at": "2026-12-15T12:46:03.389Z",
   "A_no_evidence": {
     "text": "按键: 待机（无远端证据）",
-    "last": "上次: 远端已确认 19:39:12"
+    "last": "上次: 远端已确认 20:31:59"
   },
   "B_new_event": {
-    "eid": "UITEST336589811",
+    "eid": "UITEST338758194",
     "post": {
       "ack": true,
-      "event_id": "UITEST336589811"
+      "event_id": "UITEST338758194"
     },
     "text": "按键: 远端已确认",
-    "last": "本次: 20:09:49"
+    "last": "本次: 20:45:58"
   },
   "C_settled": "按键: 远端已确认",
   "D_db_row": {
-    "event_id": "UITEST336589811",
+    "event_id": "UITEST338758194",
     "status": "REMOTE_ACKED",
-    "created_at": "2026-12-15 20:09:49"
+    "created_at": "2026-12-15 20:45:58"
   },
   "E_api": {
     "no_since": {
-      "acknowledged_at": "2026-12-15 20:09:49",
+      "acknowledged_at": "2026-12-15 20:45:58",
       "cancelled_at": null,
-      "created_at": "2026-12-15 20:09:49",
+      "created_at": "2026-12-15 20:45:58",
       "device_id": "group01_esp32s3eye",
-      "event_id": "UITEST336589811",
+      "event_id": "UITEST338758194",
       "has_event": true,
       "is_history": true,
-      "server_now": "2026-12-15 20:09:54",
+      "server_now": "2026-12-15 20:46:03",
       "since": "",
       "status": "REMOTE_ACKED",
-      "watermark": "2026-12-15 20:09:49"
+      "watermark": "2026-12-15 20:45:58"
     },
     "future_since": {
       "acknowledged_at": "",
@@ -40,7 +40,7 @@
       "device_id": "",
       "event_id": "",
       "has_event": false,
-      "server_now": "2026-12-15 20:09:54",
+      "server_now": "2026-12-15 20:46:03",
       "since": "2099-01-01 00:00:00",
       "status": "IDLE",
       "watermark": ""

@@ -2,11 +2,11 @@
   "case": "week03_trigger_feedback",
   "title": "第3周 按键反馈（无远端证据不得宣称已收到 + 有证据才显示已确认）",
   "status": "PASS",
-  "startedAt": "2026-12-15T12:09:47.056Z",
-  "durationMs": 7945,
+  "startedAt": "2026-12-15T12:45:55.414Z",
+  "durationMs": 7975,
   "meta": {
     "被测地址": "http://127.0.0.1:5003/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5003)\" (PID 32756)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5003)\" (PID 52212)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "被测能力": "大纲第3周当堂验证「无远端接收证据时不得显示\"对方已收到\"」",
@@ -18,21 +18,21 @@
   "steps": [
     {
       "name": "A 页面初始状态",
-      "detail": "{\"text\":\"按键: 待机（无远端证据）\",\"last\":\"上次: 远端已确认 19:39:12\",\"db_latest\":{\"event_id\":\"UITEST334752877\",\"status\":\"REMOTE_ACKED\",\"created_at\":\"2026-12-15 19:39:12\"}}",
-      "at": "2026-12-15T12:09:49.811Z",
-      "tRelMs": 2755
+      "detail": "{\"text\":\"按键: 待机（无远端证据）\",\"last\":\"上次: 远端已确认 20:31:59\",\"db_latest\":{\"event_id\":\"UITEST337919146\",\"status\":\"REMOTE_ACKED\",\"created_at\":\"2026-12-15 20:31:59\"}}",
+      "at": "2026-12-15T12:45:58.194Z",
+      "tRelMs": 2780
     },
     {
       "name": "B 新事件到达",
-      "detail": "{\"eid\":\"UITEST336589811\",\"post\":{\"ack\":true,\"event_id\":\"UITEST336589811\"},\"text\":\"按键: 远端已确认\",\"last\":\"本次: 20:09:49\"}",
-      "at": "2026-12-15T12:09:51.825Z",
-      "tRelMs": 4769
+      "detail": "{\"eid\":\"UITEST338758194\",\"post\":{\"ack\":true,\"event_id\":\"UITEST338758194\"},\"text\":\"按键: 远端已确认\",\"last\":\"本次: 20:45:58\"}",
+      "at": "2026-12-15T12:46:00.216Z",
+      "tRelMs": 4802
     },
     {
       "name": "C 静止 3s 后",
       "detail": "按键: 远端已确认",
-      "at": "2026-12-15T12:09:54.831Z",
-      "tRelMs": 7775
+      "at": "2026-12-15T12:46:03.217Z",
+      "tRelMs": 7803
     }
   ],
   "assertions": [
@@ -40,75 +40,75 @@
       "name": "A 页面打开时不显示「远端已确认」（历史事件不能冒充本次结果）",
       "ok": true,
       "detail": "按键: 待机（无远端证据）",
-      "at": "2026-12-15T12:09:49.811Z"
+      "at": "2026-12-15T12:45:58.194Z"
     },
     {
       "name": "A 页面显示「待机（无远端证据）」",
       "ok": true,
       "detail": "按键: 待机（无远端证据）",
-      "at": "2026-12-15T12:09:49.811Z"
+      "at": "2026-12-15T12:45:58.194Z"
     },
     {
       "name": "A 历史事件被降级为「上次」小字，且带时间戳（能与本次区分）",
       "ok": true,
-      "detail": "上次: 远端已确认 19:39:12",
-      "at": "2026-12-15T12:09:49.811Z"
+      "detail": "上次: 远端已确认 20:31:59",
+      "at": "2026-12-15T12:45:58.194Z"
     },
     {
       "name": "B 新事件入库成功（POST /api/trigger 回了 ack）",
       "ok": true,
-      "detail": "{\"ack\":true,\"event_id\":\"UITEST336589811\"}",
-      "at": "2026-12-15T12:09:51.825Z"
+      "detail": "{\"ack\":true,\"event_id\":\"UITEST338758194\"}",
+      "at": "2026-12-15T12:46:00.216Z"
     },
     {
       "name": "B 页面转为「远端已确认」（有证据时才宣称已收到）",
       "ok": true,
       "detail": "按键: 远端已确认",
-      "at": "2026-12-15T12:09:51.825Z"
+      "at": "2026-12-15T12:46:00.216Z"
     },
     {
       "name": "B 标注改为「本次」并带时间戳",
       "ok": true,
-      "detail": "本次: 20:09:49",
-      "at": "2026-12-15T12:09:51.825Z"
+      "detail": "本次: 20:45:58",
+      "at": "2026-12-15T12:46:00.217Z"
     },
     {
       "name": "C 静止后仍保持该事件的确认态（不因暂时无新事件而回退成待机）",
       "ok": true,
       "detail": "按键: 远端已确认",
-      "at": "2026-12-15T12:09:54.831Z"
+      "at": "2026-12-15T12:46:03.217Z"
     },
     {
       "name": "D 页面显示的新事件确实在库中（不是前端凭空造的）",
       "ok": true,
-      "detail": "{\"event_id\":\"UITEST336589811\",\"status\":\"REMOTE_ACKED\",\"created_at\":\"2026-12-15 20:09:49\"}",
-      "at": "2026-12-15T12:09:54.886Z"
+      "detail": "{\"event_id\":\"UITEST338758194\",\"status\":\"REMOTE_ACKED\",\"created_at\":\"2026-12-15 20:45:58\"}",
+      "at": "2026-12-15T12:46:03.273Z"
     },
     {
       "name": "E 首轮（不带 since）返回 server_now，供前端建立会话水位线",
       "ok": true,
-      "detail": "server_now=2026-12-15 20:09:54",
-      "at": "2026-12-15T12:09:54.891Z"
+      "detail": "server_now=2026-12-15 20:46:03",
+      "at": "2026-12-15T12:46:03.277Z"
     },
     {
       "name": "E since 指向未来时 has_event=false（水位线生效，不会返回旧事件）",
       "ok": true,
-      "detail": "{\"acknowledged_at\":\"\",\"cancelled_at\":\"\",\"created_at\":\"\",\"device_id\":\"\",\"event_id\":\"\",\"has_event\":false,\"server_now\":\"2026-12-15 20:09:54\",\"since\":\"2099-01-01 00:00:00\",\"status\":\"IDLE\",\"watermark\":\"\"}",
-      "at": "2026-12-15T12:09:54.895Z"
+      "detail": "{\"acknowledged_at\":\"\",\"cancelled_at\":\"\",\"created_at\":\"\",\"device_id\":\"\",\"event_id\":\"\",\"has_event\":false,\"server_now\":\"2026-12-15 20:46:03\",\"since\":\"2099-01-01 00:00:00\",\"status\":\"IDLE\",\"watermark\":\"\"}",
+      "at": "2026-12-15T12:46:03.280Z"
     },
     {
       "name": "E since 等于该事件自身时间时不再返回它（严格大于，避免同一条反复触发）",
       "ok": true,
-      "detail": "since=2026-12-15 20:09:49 has_event=false",
-      "at": "2026-12-15T12:09:54.898Z"
+      "detail": "since=2026-12-15 20:45:58 has_event=false",
+      "at": "2026-12-15T12:46:03.283Z"
     }
   ],
   "metrics": [],
   "screenshots": [
     {
       "file": "evidence/week03_ui/01_trigger_feedback.png",
-      "bytes": 60960,
-      "at": "2026-12-15T12:09:55.000Z"
+      "bytes": 61039,
+      "at": "2026-12-15T12:46:03.389Z"
     }
   ],
   "notes": [

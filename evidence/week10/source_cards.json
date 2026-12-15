@@ -4,39 +4,39 @@
     "badge": "🟡 过期",
     "badgeClass": "source-card-badge stale",
     "cls": "source-card stale",
-    "age": "96848分40秒前 [已过期]",
+    "age": "97059分42秒前 [已过期]",
     "ageClass": "sc-age stale",
     "previous": "",
-    "text": "📷 摄像头\n🟡 过期\n📊 值: byte =6712 filename=capture_20261009_111022.jpg\n⏱ 96848分40秒前 [已过期]\n来源: ESP32-S3-EYE OV2640 @ COM4"
+    "text": "📷 摄像头\n🟡 过期\n📊 值: byte =6712 filename=capture_20261009_111022.jpg\n⏱ 97059分42秒前 [已过期]\n来源: ESP32-S3-EYE OV2640 @ COM4"
   },
   {
     "name": "📍 位置（GPS）",
     "badge": "🔵 无有效解（非故障）",
     "badgeClass": "source-card-badge no_fix",
     "cls": "source-card no_fix",
-    "age": "67869分31秒前 [已过期]",
+    "age": "68080分33秒前 [已过期]",
     "ageClass": "sc-age stale",
-    "previous": "陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [96924分16秒前]",
-    "text": "📍 位置（GPS）\n🔵 无有效解（非故障）\n📊 值: 无有效解，非故障\n⏱ 67869分31秒前 [已过期]\n陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [96924分16秒前]\n来源: 回放数据-仅供演示（无真实GNSS硬件）"
+    "previous": "陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [97135分18秒前]",
+    "text": "📍 位置（GPS）\n🔵 无有效解（非故障）\n📊 值: 无有效解，非故障\n⏱ 68080分33秒前 [已过期]\n陈旧数据：lat=31.2304 lng=121.4737 note=回放数据-仅供演示 [97135分18秒前]\n来源: 回放数据-仅供演示（无真实GNSS硬件）"
   },
   {
     "name": "🌐 网络连接",
     "badge": "🟡 过期",
     "badgeClass": "source-card-badge stale",
     "cls": "source-card stale",
-    "age": "21873分36秒前 [已过期]",
+    "age": "22084分38秒前 [已过期]",
     "ageClass": "sc-age stale",
     "previous": "",
-    "text": "🌐 网络连接\n🟡 过期\n📊 值: WiFi connected\n⏱ 21873分36秒前 [已过期]\n来源: ESP32-S3-EYE WiFi @ COM4"
+    "text": "🌐 网络连接\n🟡 过期\n📊 值: WiFi connected\n⏱ 22084分38秒前 [已过期]\n来源: ESP32-S3-EYE WiFi @ COM4"
   },
   {
     "name": "📡 加速度传感器",
     "badge": "🟡 过期",
     "badgeClass": "source-card-badge stale",
     "cls": "source-card stale",
-    "age": "21874分29秒前 [已过期]",
+    "age": "22085分31秒前 [已过期]",
     "ageClass": "sc-age stale",
     "previous": "",
-    "text": "📡 加速度传感器\n🟡 过期\n📊 值: ax=-0.65 ay=0.18 az=-1\n⏱ 21874分29秒前 [已过期]\n📦 补传（原始观测时间：2026-11-30T12:44:33，延迟 14.0秒）\n来源: ESP32-S3-EYE QMA6100P @ COM4"
+    "text": "📡 加速度传感器\n🟡 过期\n📊 值: ax=-0.65 ay=0.18 az=-1\n⏱ 22085分31秒前 [已过期]\n📦 补传（原始观测时间：2026-11-30T12:44:33，延迟 14.0秒）\n来源: ESP32-S3-EYE QMA6100P @ COM4"
   }
 ]
