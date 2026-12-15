@@ -408,10 +408,14 @@
                             <button id="recapture-btn" onclick="recapture()">📷 重新采集</button>
                         </div>
                         <!-- 第9周：运行位置标注 -->
+                        <!-- 2026-12-15 改：原来这里写死「Flask @ 10.1.41.43:5000」。
+                             本机 IP 随 DHCP 变（2026-12-14 起已是 192.168.31.214），
+                             写死的值一旦变了就成了假话。改为运行时按当前地址填充，
+                             见本文件 JS 的 fillRuntimeLocation()。 -->
                         <div class="location-note">
                             🖥️ 模型：Web 后端 Flask（模拟推理 MOCK-V1）<br>
                             📷 设备：ESP32-S3-EYE 摄像头（COM4）<br>
-                            🌐 服务：Flask @ 10.1.41.43:5000
+                            🌐 服务：<span id="loc-service">读取中…</span>
                         </div>
                         <!-- 第9周：冷却提示 -->
                         <div class="cooldown-hint" id="cooldown-hint">已忽略本次询问，冷却中（剩余 <span id="cooldown-sec">60</span> 秒）</div>
@@ -631,6 +635,18 @@ function updateDisplay(d){
 function refresh(){fetch('/api/latest').then(function(r){return r.json();}).then(function(d){if(d.device_id==='waiting'&&!hasData){loadHistory();return;}if(!hasData){hasData=true;document.getElementById('no-data-overlay').style.display='none';}updateDisplay(d);timeline.push(d.server_time?d.server_time.slice(-8):'');dataX.push(d.ax);dataY.push(d.ay);dataZ.push(d.az);while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';var pitch=Math.atan2(d.ay,Math.sqrt(d.ax*d.ax+d.az*d.az))*180/Math.PI;var roll=Math.atan2(-d.ax,d.az)*180/Math.PI;document.getElementById('pitch').textContent=pitch.toFixed(1)+'\u00b0';document.getElementById('roll').textContent=roll.toFixed(1)+'\u00b0';updateCube(pitch,roll);fetch('/api/count').then(function(r){return r.json();}).then(function(cd){document.getElementById('total-records').textContent=cd.total;}).catch(function(){});}).catch(function(e){console.error('Fetch error:',e);document.getElementById('status-dot').className='status-dot off';document.getElementById('connection-state').textContent='\u25cf OFFLINE';document.getElementById('connection-state').style.color='var(--red)';});}
 
 loadHistory();refresh();setInterval(refresh,200);
+
+/* ─── 运行位置自证（2026-12-15 新增）────────────────────────────────
+ * 原来「服务：Flask @ 10.1.41.43:5000」是写死的字符串：本机跑着是对的，
+ * 一旦换网段就成了假话。这里改成按页面实际地址填充，不猜、不编。 */
+function fillRuntimeLocation(){
+    var el = document.getElementById('loc-service');
+    if(!el) return;
+    var host = (location && location.host) ? location.host : '当前地址';
+    el.textContent = 'Flask @ ' + host;
+}
+fillRuntimeLocation();
+
 window.addEventListener('resize',function(){chart.resize();});
 
 /* ─── Week 5: NLP Chat + Voice ─── */

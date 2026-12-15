@@ -2587,11 +2587,16 @@ function refreshSourceStates() {
                 }
 
                 // Delay badge (Week14: 基于 transmission_status)
+                // 2026-12-15 修（与 server/templates/index.html 同步）：live 分支原来多一个
+                // `src.status === 'success'` 条件，数据一过期（success→stale）整行投递状态就消失，
+                // 违背第14周「投递状态与数据新鲜度是两件事」的表达。
+                // 放开到 stale，仍排除 failed / no_fix / not_attempted（那三种说"已接收"会误导）。
                 var delayHtml = '';
                 if (src.transmission_status === 'recovered') {
                     delayHtml = '<div class="source-card-delay">📦 已接收（补传）'
                         + ' 原始时间：' + (src.observation_time || '--') + '</div>';
-                } else if (src.transmission_status === 'live' && src.status === 'success') {
+                } else if (src.transmission_status === 'live'
+                           && (src.status === 'success' || src.status === 'stale')) {
                     delayHtml = '<div style="color:var(--green);font-size:13px;margin-top:4px;">✅ 已接收（实时）</div>';
                 }
 

@@ -2595,11 +2595,20 @@ function refreshSourceStates() {
                 }
 
                 // Delay badge (Week14: 基于 transmission_status)
+                // 2026-12-15 修：原来 live 分支多了一个 `src.status === 'success'` 条件，
+                // 于是数据一过期（success → stale），「已接收（实时）」整行就消失了。
+                // 这违背第14周的核心表达：**投递状态（远端有没有收到）与数据新鲜度是两件事**，
+                // 「本地已保存 / 远端已接收」必须始终可见，不能因为数据变陈旧就丢失。
+                // 实测现场：sensor 的 transmission_status=live、status=stale，卡片上无任何投递行，
+                // 用户完全看不出"这条是实时收到的还是补传的"。
+                // 改法：live 分支放开到 stale，仍排除 failed / no_fix / not_attempted
+                // （那三种情况下说"已接收"会误导）。
                 var delayHtml = '';
                 if (src.transmission_status === 'recovered') {
                     delayHtml = '<div class="source-card-delay">📦 已接收（补传）'
                         + ' 原始时间：' + (src.observation_time || '--') + '</div>';
-                } else if (src.transmission_status === 'live' && src.status === 'success') {
+                } else if (src.transmission_status === 'live'
+                           && (src.status === 'success' || src.status === 'stale')) {
                     delayHtml = '<div style="color:var(--green);font-size:13px;margin-top:4px;">✅ 已接收（实时）</div>';
                 }
 
