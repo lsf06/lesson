@@ -1,0 +1,32 @@
+=== 该输出来自 compare_threshold_20261215.py（缺省加载 Guardian-Star 当前 delivery.py） ===
+=== 判定阈值已由 30 改为 20，用于与 before 基线对照 ===
+
+==================================================================
+改动前后对照：补传判定阈值 30s → 20s
+==================================================================
+被测模块：已加载 D:\lesson\xiaolin\Guardian-Star\src\delivery.py（RECOVERED_DELAY_S=20）
+读取方式：real-import
+探测到的实际边界：延迟 ≤ 20 s 判 live
+
+| 样本 | 旧阈值(30s) | 被测模块 | 判定是否变化 |
+|---|---|---|---|
+| 延迟 12s | live | live |  |
+| 延迟 19s（新阈值内） | live | live |  |
+| 延迟 20s（新边界） | live | live |  |
+| 延迟 21s（新阈值外） | live | recovered | **是** |
+| 延迟 25s ★改动区 | live | recovered | **是** |
+| 延迟 29s ★改动区 | live | recovered | **是** |
+| 延迟 30s（旧边界） | live | recovered | **是** |
+| 延迟 31s（旧阈值外） | recovered | recovered |  |
+| 延迟 120s | recovered | recovered |  |
+
+判定发生变化：4 / 9 个样本
+  · 延迟 21s（新阈值外）：live → recovered（延迟 21s 落在 20–30s 之间）
+  · 延迟 25s ★改动区：live → recovered（延迟 25s 落在 20–30s 之间）
+  · 延迟 29s ★改动区：live → recovered（延迟 29s 落在 20–30s 之间）
+  · 延迟 30s（旧边界）：live → recovered（延迟 30s 落在 20–30s 之间）
+
+[OK] 差异严格落在 20–30s 区间，其余区间两版一致
+     即：本次改动只影响"延迟 20–30s 的补传"，未波及其他判定
+
+EXIT=0

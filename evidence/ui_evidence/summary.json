@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-15T02:18:01.237Z",
+  "at": "2026-12-15T05:04:54.569Z",
   "chrome": "Chrome/154.0.8037.58",
   "node": "v22.23.4",
   "totals": {
@@ -10,13 +10,13 @@
   },
   "cases": [
     {
-      "id": "week16_modal_copy",
-      "title": "第16周 改动验证：弹窗文案改版后渲染正常、与后端行为一致",
+      "id": "week17_delivery_status",
+      "title": "第17周 delivery_status：双时间戳判定的线上可见证据（只读，不注入）",
       "status": "PASS",
-      "durationMs": 2525,
-      "assertions": 17,
+      "durationMs": 887,
+      "assertions": 8,
       "failed": 0,
-      "dir": "evidence/week16"
+      "dir": "evidence/week17"
     }
   ]
 }

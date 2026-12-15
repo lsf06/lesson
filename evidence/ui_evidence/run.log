@@ -1,11 +1,11 @@
-[2026-12-15T02:17:56.156Z] 用例选择: week16_modal_copy
-[2026-12-15T02:17:56.412Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
-[2026-12-15T02:17:56.412Z] Node: v22.23.4
-[2026-12-15T02:17:56.412Z] 启动 week16 服务: week13_14_15_edge_inference (端口 5016)
-[2026-12-15T02:17:57.745Z] 服务就绪: http://127.0.0.1:5016
-[2026-12-15T02:17:57.770Z] --- 用例开始: week16_modal_copy
-[2026-12-15T02:18:00.297Z] --- 用例结束: week16_modal_copy => PASS (2.5s, 断言 17)
-[2026-12-15T02:18:00.457Z] 已停止 week16 服务 (端口 5016)
-[2026-12-15T02:18:01.239Z] 
-[2026-12-15T02:18:01.239Z] ==== 汇总: 1 个用例, PASS 1, FAIL 0, ERROR 0 ====
-[2026-12-15T02:18:01.239Z]   PASS  week16_modal_copy  (0/17 失败)
+[2026-12-15T05:04:51.206Z] 用例选择: week17_delivery_status
+[2026-12-15T05:04:51.499Z] Chrome: Chrome/154.0.8037.58 @ C:\Program Files\Google\Chrome\Application\chrome.exe (CDP 端口 9333)
+[2026-12-15T05:04:51.499Z] Node: v22.23.4
+[2026-12-15T05:04:51.499Z] 启动 week1314 服务: week13_14_15_edge_inference (端口 5017)
+[2026-12-15T05:04:52.830Z] 服务就绪: http://127.0.0.1:5017
+[2026-12-15T05:04:52.856Z] --- 用例开始: week17_delivery_status
+[2026-12-15T05:04:53.745Z] --- 用例结束: week17_delivery_status => PASS (0.9s, 断言 8)
+[2026-12-15T05:04:53.903Z] 已停止 week1314 服务 (端口 5017)
+[2026-12-15T05:04:54.570Z] 
+[2026-12-15T05:04:54.571Z] ==== 汇总: 1 个用例, PASS 1, FAIL 0, ERROR 0 ====
+[2026-12-15T05:04:54.571Z]   PASS  week17_delivery_status  (0/8 失败)
