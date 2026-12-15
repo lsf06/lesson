@@ -1,0 +1,17 @@
+sessions.jsonl 共 24 行，其中真人 16 行、synthetic 8 行
+  round=1 synthetic=False    16
+  round=1 synthetic=True     4
+  round=2 synthetic=True     4
+  synthetic 来源：DEMO1/round1, DEMO2/round2
+
+真人各轮：
+  round_1 n=16 success=0.9375 understood=1.0 mis_trigger=0.0 recovered=None
+失败任务（保留不删）：[('P04', 'T3')]
+
+两轮对照状态：
+  round_1 真人记录 16 条 ✅
+  round_2 真人记录 0 条 ❌ 未做
+  ⚠️ 缺 round_2 的真人记录 → 两轮对照**尚未成立**，不要写成"已完成两轮"。
+
+[OK] report.json 与 sessions.jsonl 一致
+     ↑ 这里只校验"报告与原始记录是否对得上"，**不代表两周对照已完成**；是否缺轮次看上面「两轮对照状态」。

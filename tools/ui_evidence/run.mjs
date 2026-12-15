@@ -37,6 +37,7 @@ const CASE_FILES = [
   'week10_sources.mjs',
   'week11_context.mjs',
   'week12_prefs.mjs',
+  'week16_modal_copy.mjs',
 ];
 
 let logFd = null;

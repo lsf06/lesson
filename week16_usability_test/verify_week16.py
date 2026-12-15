@@ -99,6 +99,23 @@ def main():
             exp['mis_trigger_rate'], exp['recovered_rate']))
     print('失败任务（保留不删）：%s' % (exp_fail or '无'))
 
+    # 2026-12-15 新增：把「哪一轮还没做」显式打出来。
+    # 背景：Round 1 有 16 条、Round 2 一条真人记录都没有，但 JSON 里还残留 4 条
+    # DEMO2/round=2 的 synthetic 样例。只打印 round_1 会让人误以为两轮都在跑，
+    # 而 [OK] 又容易被读成"两轮对照已完成"。这里把缺失的轮次直接点名。
+    real_rounds = set(rounds.keys())
+    want_rounds = {1, 2}
+    missing_rounds = sorted(want_rounds - real_rounds)
+    print('\n两轮对照状态：')
+    for rd in sorted(want_rounds):
+        if rd in real_rounds:
+            print('  round_%d 真人记录 %d 条 ✅' % (rd, len(rounds[rd])))
+        else:
+            print('  round_%d 真人记录 0 条 ❌ 未做' % rd)
+    if missing_rounds:
+        print('  ⚠️ 缺 round_%s 的真人记录 → 两轮对照**尚未成立**，不要写成"已完成两轮"。'
+              % ','.join(str(x) for x in missing_rounds))
+
     if problems:
         print('\n[FAIL] report.json 与 sessions.jsonl 不一致：')
         for p in problems:
@@ -106,6 +123,8 @@ def main():
         rc = 1
     else:
         print('\n[OK] report.json 与 sessions.jsonl 一致')
+        print('     ↑ 这里只校验"报告与原始记录是否对得上"，**不代表两周对照已完成**；'
+              '是否缺轮次看上面「两轮对照状态」。')
         rc = 0
 
     if args.json:

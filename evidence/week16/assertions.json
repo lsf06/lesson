@@ -1,0 +1,259 @@
+{
+  "case": "week16_modal_copy",
+  "title": "第16周 改动验证：弹窗文案改版后渲染正常、与后端行为一致",
+  "status": "PASS",
+  "startedAt": "2026-12-15T02:17:57.770Z",
+  "durationMs": 2525,
+  "meta": {
+    "被测地址": "http://127.0.0.1:5016/",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5016)\" (PID 18968)",
+    "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
+    "窗口": "1440x1000",
+    "改动内容": "_showProactiveModal() 的标题/正文/按钮文案；未改逻辑、未改冷却时长",
+    "弹窗来源": "调用页面 showProactiveInquiry(resultId) 渲染，非真实低置信度推理触发",
+    "会改库": "会写 user_preferences 与 vision_results.user_action（仅临时库）"
+  },
+  "steps": [
+    {
+      "name": "本次使用的 result_id（每次唯一）",
+      "detail": "987771",
+      "at": "2026-12-15T02:17:57.771Z",
+      "tRelMs": 1
+    },
+    {
+      "name": "/api/preferences（含 expires_at）",
+      "detail": "[{\"config_version\":4,\"created_at\":\"2026-12-15T10:18:00.176461\",\"expires_at\":null,\"key\":\"event_ignore_987771\",\"value\":\"ignore\"},{\"config_version\":3,\"created_at\":\"2026-12-15T10:18:00.164786\",\"expires_at\":\"2026-12-15T10:18:30.164786\",\"key\":\"event_snooze_987771\",\"value\":\"snooze\"},{\"config_version\":2,\"created_at\":\"2026-11-30T14:32:07.220755\",\"expires_at\":null,\"key\":\"label_correct_9\",\"value\":\"环境正常\"},{\"config_version\":1,\"created_at\":\"2026-11-30T14:29:21.486063\",\"expires_at\":null,\"key\":\"_RESET_\",\"value\":\"reset\"}]",
+      "at": "2026-12-15T02:18:00.185Z",
+      "tRelMs": 2415
+    }
+  ],
+  "assertions": [
+    {
+      "name": "页面存在 showProactiveInquiry()",
+      "ok": true,
+      "detail": {
+        "hasFn": true
+      },
+      "at": "2026-12-15T02:17:59.255Z"
+    },
+    {
+      "name": "弹窗正常渲染",
+      "ok": true,
+      "detail": {
+        "exists": true,
+        "title": "⚠️ 这张画面看不清"
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "标题改为「这张画面看不清」",
+      "ok": true,
+      "detail": {
+        "title": "⚠️ 这张画面看不清"
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "4 个按钮 id 未变（未破坏既有选择器）",
+      "ok": true,
+      "detail": {
+        "ids": [
+          "btn-pro-retake",
+          "btn-pro-snooze30",
+          "btn-pro-snooze300",
+          "btn-pro-ignore"
+        ]
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "「重拍」改为「重新拍一张」",
+      "ok": true,
+      "detail": {
+        "texts": [
+          "🔄 重新拍一张",
+          "⏰ 稍后提醒(30秒)",
+          "⏰ 稍后提醒(5分钟)",
+          "❌ 这张以后不用问了"
+        ]
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "「忽略」改为「这张以后不用问了」",
+      "ok": true,
+      "detail": {
+        "texts": [
+          "🔄 重新拍一张",
+          "⏰ 稍后提醒(30秒)",
+          "⏰ 稍后提醒(5分钟)",
+          "❌ 这张以后不用问了"
+        ]
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "两个「稍后」写明时长",
+      "ok": true,
+      "detail": {
+        "texts": [
+          "🔄 重新拍一张",
+          "⏰ 稍后提醒(30秒)",
+          "⏰ 稍后提醒(5分钟)",
+          "❌ 这张以后不用问了"
+        ]
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "说明了「这张以后不用问了」是永久、 「稍后」有时限",
+      "ok": true,
+      "detail": {
+        "body": "模型对这张图给不出可靠的判断（可能被遮挡、太暗或太糊）。\n你可以重新拍一张，或先跳过这次提醒。 「这张以后不用问了」＝ 这张画面不再问你；\n「稍后提醒」＝ 到点后如果还是这张画面，会再问一次。"
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "正文按钮用词一致（无「这次先跳过」残留）",
+      "ok": true,
+      "detail": {
+        "body": "模型对这张图给不出可靠的判断（可能被遮挡、太暗或太糊）。\n你可以重新拍一张，或先跳过这次提醒。 「这张以后不用问了」＝ 这张画面不再问你；\n「稍后提醒」＝ 到点后如果还是这张画面，会再问一次。"
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "弹窗未超出视口",
+      "ok": true,
+      "detail": {
+        "rect": {
+          "w": 420,
+          "h": 307,
+          "top": 347,
+          "left": 510
+        },
+        "viewport": {
+          "w": 1440,
+          "h": 1000
+        }
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "弹窗内部无滚动条（文案未撑破容器）",
+      "ok": true,
+      "detail": {
+        "innerOverflow": false
+      },
+      "at": "2026-12-15T02:18:00.160Z"
+    },
+    {
+      "name": "4 个按钮排成整齐两行（2×2）",
+      "ok": true,
+      "detail": {
+        "count": 4,
+        "tops": [
+          535,
+          535,
+          585,
+          585
+        ],
+        "rows": 2,
+        "widths": [
+          176,
+          176,
+          176,
+          176
+        ],
+        "sameWidth": true
+      },
+      "at": "2026-12-15T02:18:00.162Z"
+    },
+    {
+      "name": "同列按钮等宽（未出现长短不齐）",
+      "ok": true,
+      "detail": {
+        "count": 4,
+        "tops": [
+          535,
+          535,
+          585,
+          585
+        ],
+        "rows": 2,
+        "widths": [
+          176,
+          176,
+          176,
+          176
+        ],
+        "sameWidth": true
+      },
+      "at": "2026-12-15T02:18:00.162Z"
+    },
+    {
+      "name": "「稍后」写入后当下有效（有期限）",
+      "ok": true,
+      "detail": {
+        "write": {
+          "config_version": 3,
+          "key": "event_snooze_987771",
+          "success": true,
+          "value": "snooze"
+        },
+        "check": {
+          "preference_exists": true,
+          "preference_value": "snooze"
+        }
+      },
+      "at": "2026-12-15T02:18:00.173Z"
+    },
+    {
+      "name": "「这张以后不用问了」写入后永久有效",
+      "ok": true,
+      "detail": {
+        "write": {
+          "action": "ignore",
+          "result_id": 987771,
+          "success": true
+        },
+        "check": {
+          "preference_exists": true,
+          "preference_value": "ignore"
+        }
+      },
+      "at": "2026-12-15T02:18:00.183Z"
+    },
+    {
+      "name": "已截图留证",
+      "ok": true,
+      "detail": {
+        "file": "evidence/week16/01_modal_new_copy.png"
+      },
+      "at": "2026-12-15T02:18:00.288Z"
+    },
+    {
+      "name": "已清理本次写入的偏好（不污染主库历史）",
+      "ok": true,
+      "detail": {
+        "reset": {
+          "config_version": 5,
+          "message": "已恢复默认",
+          "success": true
+        }
+      },
+      "at": "2026-12-15T02:18:00.295Z"
+    }
+  ],
+  "metrics": [],
+  "screenshots": [
+    {
+      "file": "evidence/week16/01_modal_new_copy.png",
+      "bytes": 77406,
+      "at": "2026-12-15T02:18:00.288Z"
+    }
+  ],
+  "notes": [
+    "本次只改前端弹窗文案；未改后端逻辑、未改冷却时长（仍是前端 localStorage 60s）"
+  ],
+  "error": null
+}

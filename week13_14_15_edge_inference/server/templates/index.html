@@ -200,6 +200,10 @@
         .proactive-modal h3{color:var(--orange);margin:0 0 10px;font-size:1.05em}
         .proactive-modal p{color:var(--dim);font-size:.85em;margin:0 0 20px;line-height:1.5}
         .proactive-btns{display:flex;gap:10px;justify-content:center}
+        /* 2026-12-15：按钮文案加长后 4 个挤不进一行，改为等宽两行（2×2），
+           避免出现"重拍独占一行、其余三个歪斜换行"的错乱布局 */
+        .proactive-btns.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .proactive-btns.grid2 button{padding:10px 8px;white-space:nowrap}
         .proactive-btns button{padding:10px 24px;border-radius:6px;border:none;cursor:pointer;font-size:.9em;font-family:inherit;transition:all .2s}
         .proactive-btns .btn-retake{background:var(--accent);color:#fff}
         .proactive-btns .btn-retake:hover{opacity:.85}
@@ -2400,13 +2404,17 @@ function _showProactiveModal(resultId) {
     overlay.id = 'proactive-overlay';
     overlay.innerHTML =
         '<div class="proactive-modal">' +
-        '<h3>⚠️ 画面不可用/无法确定</h3>' +
-        '<p>置信度过低，模型无法确定画面内容。<br>是否重新拍照？</p>' +
-        '<div class="proactive-btns" style="flex-wrap:wrap;gap:6px;">' +
-        '<button class="btn-retake" id="btn-pro-retake">🔄 重拍</button>' +
-        '<button class="btn-ignore" id="btn-pro-snooze30">⏰ 稍后(30s)</button>' +
-        '<button class="btn-ignore" id="btn-pro-snooze300">⏰ 稍后(5分)</button>' +
-        '<button class="btn-ignore" id="btn-pro-ignore">❌ 忽略</button>' +
+        '<h3>⚠️ 这张画面看不清</h3>' +
+        '<p>模型对这张图给不出可靠的判断（可能被遮挡、太暗或太糊）。<br>' +
+        '你可以重新拍一张，或先跳过这次提醒。</p>' +
+        '<p style="font-size:.78em;opacity:.8;margin-top:-8px">' +
+        '「这张以后不用问了」＝ 这张画面不再问你；<br>' +
+        '「稍后提醒」＝ 到点后如果还是这张画面，会再问一次。</p>' +
+        '<div class="proactive-btns grid2">' +
+        '<button class="btn-retake" id="btn-pro-retake">🔄 重新拍一张</button>' +
+        '<button class="btn-ignore" id="btn-pro-snooze30">⏰ 稍后提醒(30秒)</button>' +
+        '<button class="btn-ignore" id="btn-pro-snooze300">⏰ 稍后提醒(5分钟)</button>' +
+        '<button class="btn-ignore" id="btn-pro-ignore">❌ 这张以后不用问了</button>' +
         '</div></div>';
     document.body.appendChild(overlay);
     document.getElementById('btn-pro-retake').onclick = function() {

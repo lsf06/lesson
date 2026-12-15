@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T10:52:04.600Z",
+  "at": "2026-12-15T02:18:01.237Z",
   "chrome": "Chrome/154.0.8037.58",
   "node": "v22.23.4",
   "totals": {
@@ -10,13 +10,13 @@
   },
   "cases": [
     {
-      "id": "week09_proactive_modal",
-      "title": "第9周 主动询问：弹窗三选一 / 忽略后冷却 / 误判可纠正",
+      "id": "week16_modal_copy",
+      "title": "第16周 改动验证：弹窗文案改版后渲染正常、与后端行为一致",
       "status": "PASS",
-      "durationMs": 2564,
+      "durationMs": 2525,
       "assertions": 17,
       "failed": 0,
-      "dir": "evidence/week09"
+      "dir": "evidence/week16"
     }
   ]
 }
