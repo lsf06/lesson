@@ -24,8 +24,11 @@
 #include "qma6100p.h"
 
 /* ====== CONFIGURATION ====== */
-#define WIFI_SSID           "431"
-#define WIFI_PASSWORD       "88888888"
+/* 2026-12-15 改：原来写的是 "431"，但现场周围没有这个 SSID（reason=201 NO_AP_FOUND），
+ * 板子连不上 WiFi，一条数据都发不出去。改用与 week13 固件相同的 "Xiaomi_037C"，
+ * 这是板子一直在连、已验证可用的网络。 */
+#define WIFI_SSID           "Xiaomi_037C"
+#define WIFI_PASSWORD       "12345678"
 
 /* ---------------- 目标服务地址（两个都保留，改这个宏切换） ----------------
  * UPLOAD_TARGET_LOCAL：局域网直连本机 Flask（课堂联调用，无需认证）
@@ -38,7 +41,7 @@
  */
 #define UPLOAD_TARGET_LOCAL 1
 #define UPLOAD_TARGET_VPS   2
-#define UPLOAD_TARGET       UPLOAD_TARGET_LOCAL
+#define UPLOAD_TARGET       UPLOAD_TARGET_VPS
 
 #if UPLOAD_TARGET == UPLOAD_TARGET_VPS
 #define SERVER_URL          "http://123.58.43.162/groups/linsufan/api/upload"
