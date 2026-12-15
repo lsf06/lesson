@@ -222,7 +222,7 @@ if (c && c.count > 0) {
 
 ## 5. 独立改动：阈值 30s → 20s（60 秒）
 
-改动落在 **Guardian-Star 仓库**（个人项目），提交 `7ae1707`，diff 见 `CHANGE.diff`。
+改动落在 **Guardian-Star 仓库**（个人项目），提交 `1f39b78`，diff 见 `CHANGE.diff`。
 
 **为什么改这个数？** 30s 的容忍窗口对"环境监护"场景太宽——用户看到的是 30 秒前的温湿度，却以为"现在"。20s 更贴合"打开页面就看当前"的预期。
 
@@ -266,7 +266,7 @@ def old_rule(original_ts, retransmit_ts):
 
 | 文件 | 被测模块 | 结果 |
 |---|---|---|
-| `compare_threshold_before.txt` | 改动前模块（阈值 30，用 `git show e2ba184` 从 Guardian-Star 取出，放在 `_local_scratch/gs_before/`） | 探测边界 = 30s，**0/9 变化**，`[OK]` 基线 |
+| `compare_threshold_before.txt` | 改动前模块（阈值 30，用 `git show b8d03b3` 从 Guardian-Star 取出，放在 `_local_scratch/gs_before/`） | 探测边界 = 30s，**0/9 变化**，`[OK]` 基线 |
 | `compare_threshold_after.txt` | Guardian-Star 当前（`RECOVERED_DELAY_S=20`） | 探测边界 = 20s，**4/9 变化**，`[OK]` |
 
 4 处变化全部落在 `(20, 30]`：**21s / 25s / 29s / 30s**，全部 `live → recovered`。区间外 0 处变化。
@@ -310,7 +310,7 @@ def old_rule(original_ts, retransmit_ts):
 
 | 文件 | 证明什么 | 怎么读 |
 |---|---|---|
-| `CHANGE.diff` | Guardian-Star 里真的只改了这一处（含连带单测） | `git format-patch -1 HEAD --stdout`，73 行，提交 `7ae1707` |
+| `CHANGE.diff` | Guardian-Star 里真的只改了这一处（含连带单测） | `git format-patch -1 HEAD --stdout`，73 行，提交 `1f39b78` |
 | `regression_before.txt` | `regression.py` 改动前的输出 | 8 个测试 OK，`2/5` 样本变化——它测的是**迁移前规则 vs 迁移后模块** |
 | `regression_after.txt` | `regression.py` 改动后的输出 | **与 before 逐字相同**。原因见 6.1，不是"改动无副作用"的证明 |
 | `compare_threshold_before.txt` | 改动前模块（阈值 30）的基线 | 探测边界 30s → `0/9` 变化，`[OK]` |
@@ -350,7 +350,7 @@ id=1819  original_ts=1797249997  retransmit_ts=1797250124
 
 **做到的：**
 - 讲稿四要素齐全，每个结论都能指到具体文件行号
-- Guardian-Star 阈值 30→20 已提交（`7ae1707`），diff 已导出
+- Guardian-Star 阈值 30→20 已提交（`1f39b78`），diff 已导出
 - `regression.py` 前后各存一份（如实保留"两份相同"这个事实，并解释了原因）
 - 另建 `compare_threshold` 给出真正能测到阈值变化的 before/after 对照（0/9 vs 4/9）
 - 4 张运行截图，文件来源和生成方式均已标注
