@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-16T01:23:12.595Z",
+  "A_online_verified": {
+    "conn": "● ONLINE",
+    "verify": "✓ 本组设备",
+    "srvTime": "09:22:50"
+  },
+  "B_foreign_device": {
+    "verify": "⚠ 非本组来源（预期 group01_esp32s3eye）",
+    "db": {
+      "device_id": "group02_esp32s3eye",
+      "verified": 0,
+      "ax": 0.01,
+      "ay": -0.02,
+      "az": 9.79
+    }
+  },
+  "C_after_silence": {
+    "conn": "● 未更新（18s 无新数据，显示为最后一次值）",
+    "srv_before": "09:22:51",
+    "srv_after": "09:22:51"
+  },
+  "D_same_values_still_posting": "● ONLINE",
+  "E_recovered_verify": "✓ 本组设备",
+  "note": "停采是\"停手不发帖\"造出来的，不是拔电源；真机物理停采需人到板子旁。"
+}

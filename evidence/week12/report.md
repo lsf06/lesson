@@ -2,9 +2,9 @@
 
 - 用例 ID：`week12_preferences`
 - 结论：**PASS**（断言 12 条，失败 0 条）
-- 运行开始：2026-12-15T12:50:07.043Z（耗时 3.7 s）
+- 运行开始：2026-12-16T01:27:41.106Z（耗时 4.7 s）
 - 被测地址：http://127.0.0.1:5012/
-- 服务进程：python -u -c "import app; app.app.run(...port=5012)" (PID 20608)
+- 服务进程：python -u -c "import app; app.app.run(...port=5012)" (PID 38208)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 弹窗来源：用页面自身的 _showProactiveModal(resultId, eventId) 打开（未接真实低置信度推理链路），按钮点击是真实的
@@ -16,35 +16,35 @@
 
 | # | 断言 | 结果 | 证据 / 详情 |
 | :-- | :-- | :-- | :-- |
-| 1 | 偏好面板可见并显示配置版本（v数字） | PASS | prefs-version=v82 |
+| 1 | 偏好面板可见并显示配置版本（v数字） | PASS | prefs-version=v84 |
 | 2 | 点击后出现「本次偏好已记录（30秒）」提示 | PASS | 本次偏好已记录（30秒），同类事件不会再打扰 |
-| 3 | 偏好列表出现新键 event_snooze_900001 | PASS | ⏰ event_snooze_900001 = snooze (过期:20:50:37) / ⚙️ _RESET_ = reset |
-| 4 | 列表显示该偏好的过期时间（30 秒后过期） | PASS | ⏰ event_snooze_900001 = snooze (过期:20:50:37) / ⚙️ _RESET_ = reset |
-| 5 | 配置版本号递增（写偏好会 +1） | PASS | v82 -> v83 |
-| 6 | 后端 /api/preferences 与 DOM 版本一致 | PASS | API=83 DOM=83 |
+| 3 | 偏好列表出现新键 event_snooze_900001 | PASS | ⏰ event_snooze_900001 = snooze (过期:09:28:12) / ⚙️ _RESET_ = reset |
+| 4 | 列表显示该偏好的过期时间（30 秒后过期） | PASS | ⏰ event_snooze_900001 = snooze (过期:09:28:12) / ⚙️ _RESET_ = reset |
+| 5 | 配置版本号递增（写偏好会 +1） | PASS | v84 -> v85 |
+| 6 | 后端 /api/preferences 与 DOM 版本一致 | PASS | API=85 DOM=85 |
 | 7 | 点击「恢复默认」后提示「已恢复默认」 | PASS | 已恢复默认 |
 | 8 | 恢复默认后该偏好被清除（列表不再含 event_snooze_900001） | PASS | ⚙️ _RESET_ = reset |
 | 9 | 列表只剩 _RESET_ 标记行（后端 reset 会写一条内部标记，页面把它也显示成一条偏好；不是缺陷但不美观） | PASS | ⚙️ _RESET_ = reset |
-| 10 | 恢复默认后版本号继续递增 | PASS | v83 -> v84 |
+| 10 | 恢复默认后版本号继续递增 | PASS | v85 -> v86 |
 | 11 | 库内只剩 _RESET_ 标记行（偏好已清空） | PASS | ["_RESET_"] |
 | 12 | 全程无 JS 控制台错误 | PASS | 0 条 |
 
 ## 截图
 
-- `evidence/week12/01_prefs_initial.png`（106899 B）
-- `evidence/week12/02_prefs_after_set.png`（52894 B）
-- `evidence/week12/03_prefs_after_reset.png`（48329 B）
+- `evidence/week12/01_prefs_initial.png`（106337 B）
+- `evidence/week12/02_prefs_after_set.png`（52671 B）
+- `evidence/week12/03_prefs_after_reset.png`（48324 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +3 ms | 2026-12-15T12:50:07.046Z | /api/preferences（初始） | version=82 条数=1 |
-| +351 ms | 2026-12-15T12:50:07.394Z | 偏好面板初始状态 | 版本=v82 \| 列表=⚙️ _RESET_ = reset |
-| +476 ms | 2026-12-15T12:50:07.519Z | 打开主动询问弹窗 | #proactive-overlay 出现 |
-| +521 ms | 2026-12-15T12:50:07.564Z | 点击「⏰ 稍后(30s)」 | toast=本次偏好已记录（30秒），同类事件不会再打扰 |
-| +3328 ms | 2026-12-15T12:50:10.371Z | 偏好写入后的面板 | 版本=v83 \| 列表=⏰ event_snooze_900001 = snooze (过期:20:50:37) / ⚙️ _RESET_ = reset |
-| +3545 ms | 2026-12-15T12:50:10.588Z | 点击「🔄 恢复默认」 | toast=已恢复默认 版本=v84 列表=⚙️ _RESET_ = reset |
+| +3 ms | 2026-12-16T01:27:41.109Z | /api/preferences（初始） | version=84 条数=1 |
+| +1295 ms | 2026-12-16T01:27:42.401Z | 偏好面板初始状态 | 版本=v84 \| 列表=⚙️ _RESET_ = reset |
+| +1422 ms | 2026-12-16T01:27:42.528Z | 打开主动询问弹窗 | #proactive-overlay 出现 |
+| +1473 ms | 2026-12-16T01:27:42.579Z | 点击「⏰ 稍后(30s)」 | toast=本次偏好已记录（30秒），同类事件不会再打扰 |
+| +4317 ms | 2026-12-16T01:27:45.423Z | 偏好写入后的面板 | 版本=v85 \| 列表=⏰ event_snooze_900001 = snooze (过期:09:28:12) / ⚙️ _RESET_ = reset |
+| +4542 ms | 2026-12-16T01:27:45.648Z | 点击「🔄 恢复默认」 | toast=已恢复默认 版本=v86 列表=⚙️ _RESET_ = reset |
 
 ## 说明 / 数据来源标注
 

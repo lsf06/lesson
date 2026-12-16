@@ -1,37 +1,39 @@
 {
-  "at": "2026-12-15T12:46:03.389Z",
+  "at": "2026-12-16T01:22:47.977Z",
   "A_no_evidence": {
     "text": "按键: 待机（无远端证据）",
-    "last": "上次: 远端已确认 20:31:59"
+    "last": "上次: 已取消 09:20:10"
   },
   "B_new_event": {
-    "eid": "UITEST338758194",
+    "eid": "UITEST384159755",
     "post": {
       "ack": true,
-      "event_id": "UITEST338758194"
+      "event_id": "UITEST384159755"
     },
     "text": "按键: 远端已确认",
-    "last": "本次: 20:45:58"
+    "last": "本次: 09:22:39"
   },
   "C_settled": "按键: 远端已确认",
   "D_db_row": {
-    "event_id": "UITEST338758194",
+    "event_id": "UITEST384159755",
     "status": "REMOTE_ACKED",
-    "created_at": "2026-12-15 20:45:58"
+    "created_at": "2026-12-16 09:22:39"
   },
   "E_api": {
     "no_since": {
-      "acknowledged_at": "2026-12-15 20:45:58",
+      "acknowledged_at": "2026-12-16 09:22:39",
       "cancelled_at": null,
-      "created_at": "2026-12-15 20:45:58",
+      "created_at": "2026-12-16 09:22:39",
       "device_id": "group01_esp32s3eye",
-      "event_id": "UITEST338758194",
+      "event_id": "UITEST384159755",
       "has_event": true,
       "is_history": true,
-      "server_now": "2026-12-15 20:46:03",
+      "responded_at": null,
+      "server_now": "2026-12-16 09:22:44",
       "since": "",
       "status": "REMOTE_ACKED",
-      "watermark": "2026-12-15 20:45:58"
+      "viewer_action": null,
+      "watermark": "2026-12-16 09:22:39"
     },
     "future_since": {
       "acknowledged_at": "",
@@ -40,10 +42,91 @@
       "device_id": "",
       "event_id": "",
       "has_event": false,
-      "server_now": "2026-12-15 20:46:03",
+      "responded_at": "",
+      "server_now": "2026-12-16 09:22:44",
       "since": "2099-01-01 00:00:00",
       "status": "IDLE",
+      "viewer_action": "",
       "watermark": ""
+    }
+  },
+  "F_viewer_respond": {
+    "buttons_available": {
+      "ack": {
+        "disabled": false
+      },
+      "ignore": {
+        "disabled": false
+      },
+      "cancel": {
+        "disabled": false
+      }
+    },
+    "after_ack": {
+      "text": "按键: 对方已回应 09:22:44",
+      "note": "已处理：对方已回应 09:22:44",
+      "db": {
+        "event_id": "UITEST384159755",
+        "status": "RESPONDED",
+        "responded_at": "2026-12-16 09:22:44",
+        "viewer_action": "viewer_acknowledged"
+      }
+    },
+    "idempotent": {
+      "before": "2026-12-16 09:22:44",
+      "after": "2026-12-16 09:22:44"
+    },
+    "cancel": {
+      "code": 200,
+      "body": {
+        "changed": true,
+        "event_id": "UITESTV84166334",
+        "ok": true,
+        "prev_status": "REMOTE_ACKED",
+        "responded_at": "2026-12-16 09:22:47",
+        "status": "CANCELLED",
+        "viewer_action": "viewer_cancelled"
+      }
+    },
+    "revive_blocked": {
+      "code": 409,
+      "body": {
+        "cancelled_at": null,
+        "error": "already_cancelled",
+        "event_id": "UITESTV84166334",
+        "ok": false,
+        "status": "CANCELLED"
+      }
+    },
+    "bad_action": {
+      "code": 400,
+      "body": {
+        "allowed": [
+          "ACK_BY_VIEWER",
+          "CANCEL_BY_VIEWER",
+          "IGNORE"
+        ],
+        "error": "unsupported action",
+        "ok": false
+      }
+    },
+    "not_found": {
+      "code": 404,
+      "body": {
+        "error": "event_not_found",
+        "event_id": "definitely_not_exist_zzz",
+        "ok": false
+      }
+    },
+    "history_hit": {
+      "acknowledged_at": "2026-12-16 09:22:39",
+      "cancelled_at": null,
+      "created_at": "2026-12-16 09:22:39",
+      "device_id": "group01_esp32s3eye",
+      "event_id": "UITEST384159755",
+      "responded_at": "2026-12-16 09:22:44",
+      "status": "RESPONDED",
+      "viewer_action": "viewer_acknowledged"
     }
   },
   "note": "本用例用 HTTP POST 造事件验证渲染逻辑，不冒充真按键；真按键证据见 evidence/week3/。"

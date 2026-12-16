@@ -3,7 +3,11 @@
 > 版本：**v2.1.2**（以根目录 `VERSION` 为准；本文正文若出现更早的版本号，是那一批改动的历史标注，不是当前版本）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
 > 用途：老师/AI 按周核对「当堂验证点 → 代码 → 证据 → 复跑命令」。**未完成项如实列出，不编造**。
 >
-> **一条命令复跑全部浏览器取证**（12 个用例 / 196 条断言，零 npm 依赖，只需本机 Chrome）：
+> **一条命令复跑全部浏览器取证**（16 个用例 / 255 条断言，零 npm 依赖，只需本机 Chrome）：
+>
+> 用例数变化留痕：原写「12 个用例 / 196 条断言」，此后陆续新增
+> `week03_trigger_feedback`（21 断言）、`week01_stale_and_device`（10 断言）等，
+> 现为 **16 用例 / 255 断言**。以 `evidence/ui_evidence/summary.json` 的实测值为准。
 > ```powershell
 > node tools\ui_evidence\run.mjs all          # 全量
 > node tools\ui_evidence\run.mjs week8        # 只跑某周
@@ -71,7 +75,9 @@ python session_tool.py --analyze            # 两轮对照表 + data/report.json
 python week18_acceptance/acceptance_runner.py
 ```
 
-- 结果：`week18_acceptance/report.json` —— **3/3 PASS**，**2026-12-14T15:09:24 / `git_head=81196b6`**（此前那份是 11-30 / `326913a`，固件与 IP 已变，已作废并被本份取代）：
+- 结果：`week18_acceptance/report.json` —— **3/3 PASS**，**`git_head=1dc07cd`**（`ACCEPTANCE_20261215.md` 记录现场运行时段 13:19–13:31）。更早那份 `81196b6`/2026-12-14 与 `326913a`/11-30 均已作废，固件与 IP 变过：
+  > 版本留痕：此处原写 `git_head=81196b6`，但 `report.json` 实际是 `1dc07cd`。已按文件实际值改正。
+  > 教训与前文统计表同源：**报告里的版本号必须等于产物文件里的值**，不能凭记忆写。
   - A 正常任务：真机采集 **COMPLETED**，`device_time=2026-12-14 15:08:38`，`ax=-0.65`，3.8 s；
   - B 设备不可达：**TIMEOUT @40.7 s**，`new_rows=0`（旧值未被标成本次完成）；
   - C 重复/过期后：`duplicate=true`、`EXPIRED`，随后恢复正常任务 **COMPLETED**。

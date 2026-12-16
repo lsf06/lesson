@@ -57,8 +57,18 @@ def init_db():
                     status TEXT DEFAULT 'LOCAL_TRIGGERED',
                     created_at TEXT,
                     acknowledged_at TEXT,
-                    cancelled_at TEXT
+                    cancelled_at TEXT,
+                    responded_at TEXT,
+                    viewer_action TEXT
                 )''')
+    # 2026-12-16 迁移：老库没有查看者回应两列，补上。
+    # 大纲第3周后2学时要求「触发—本地反馈—远端显示—回应/取消」四段，
+    # 此前只做到「远端显示」，缺查看者侧的回应落点。
+    _cols = {r[1] for r in c.execute('PRAGMA table_info(trigger_events)').fetchall()}
+    for _col, _typ in (('responded_at', 'TEXT'), ('viewer_action', 'TEXT')):
+        if _col not in _cols:
+            c.execute('ALTER TABLE trigger_events ADD COLUMN %s %s' % (_col, _typ))
+            log.info('Migrated trigger_events: added column %s', _col)
     conn.commit()
     conn.close()
     log.info('Database initialized: %s', DB_PATH)
@@ -358,6 +368,147 @@ def cancel():
     log.info('Cancel: event_id=%s rows_affected=%d', event_id, affected)
     return jsonify({'ack': True, 'event_id': event_id})
 
+
+# ─── 查看者回应（2026-12-16 新增）──────────────────────────────
+# 大纲第3周后2学时原文：「实现 触发—本地反馈—远端显示—回应/取消」四段。
+# 此前仓库只做了前三段：板子按键 → 板子 LCD/蜂鸣 → 网页显示状态。
+# 「回应/取消」的主语是**查看信息的人**（本周问题原文：「佩戴者按下按键，
+# 自己和查看信息的人分别应获得什么反馈？」），但 /api/cancel 的注释写的是
+# 「ESP32 button cancel」，那是设备侧取消，不是查看者取消。
+# 本段补上查看者侧的「我来处理 / 忽略 / 取消求助」三个动作。
+#
+# 设计取舍：
+#   1. 只允许从 REMOTE_ACKED（有远端证据）或 LOCAL_TRIGGERED 转出，
+#      不覆盖已 CANCELLED 的事件 —— 否则板子按了取消还能被网页改回来，
+#      违反「取消/过期任务不复活」（第15周同一条原则）。
+#   2. 幂等：同一 event_id 重复点「我来处理」不报错，返回当前状态，
+#      前端可安全重试。这是「同一事件重放不重复提醒」（第12/15周）的同源要求。
+#   3. 回应动作本身也要留时间戳（responded_at），因为页面要显示
+#      「对方已于 xx:xx:xx 回应」，不能只给一个状态词。
+_VIEWER_ACTIONS = {
+    'ACK_BY_VIEWER': ('RESPONDED',  'viewer_acknowledged'),  # 查看者：我来处理
+    'IGNORE':        ('IGNORED',    'viewer_ignored'),       # 查看者：本次忽略
+    'CANCEL_BY_VIEWER': ('CANCELLED', 'viewer_cancelled'),   # 查看者：取消这次求助
+}
+# 允许被查看者改写的源状态；CANCELLED 不在其中（不可复活）
+_VIEWER_SOURCE_STATUSES = ('REMOTE_ACKED', 'LOCAL_TRIGGERED', 'RESPONDED', 'IGNORED')
+
+
+@app.route('/api/respond', methods=['POST'])
+def respond():
+    """查看者回应一次按键求助。
+
+    请求体：{"event_id": "...", "action": "ACK_BY_VIEWER"|"IGNORE"|"CANCEL_BY_VIEWER",
+             "viewer": "可选，操作人标识"}
+    返回：  {"ok": true, "event_id": ..., "status": ..., "responded_at": ..., "changed": bool}
+    """
+    try:
+        data = request.get_json()
+    except Exception:
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+    if not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+
+    event_id = (data.get('event_id') or '').strip()
+    action = (data.get('action') or '').strip()
+    viewer = (data.get('viewer') or 'viewer').strip()[:64]
+
+    if not event_id:
+        return jsonify({'ok': False, 'error': 'missing event_id'}), 400
+    if action not in _VIEWER_ACTIONS:
+        return jsonify({
+            'ok': False,
+            'error': 'unsupported action',
+            'allowed': sorted(_VIEWER_ACTIONS.keys()),
+        }), 400
+
+    new_status, action_tag = _VIEWER_ACTIONS[action]
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
+    conn = get_db()
+    row = conn.execute(
+        'SELECT event_id, status, responded_at, viewer_action '
+        'FROM trigger_events WHERE event_id=?', (event_id,)
+    ).fetchone()
+
+    if not row:
+        conn.close()
+        # 明确区分「没有这个事件」和「有这个事件但状态不允许」，
+        # 便于前端和排错脚本判断到底卡在哪一环。
+        return jsonify({'ok': False, 'error': 'event_not_found', 'event_id': event_id}), 404
+
+    cur = row['status'] or ''
+    if cur == 'CANCELLED' and new_status != 'CANCELLED':
+        conn.close()
+        # 已取消的事件不允许被查看者复活
+        return jsonify({
+            'ok': False, 'error': 'already_cancelled', 'event_id': event_id,
+            'status': cur, 'cancelled_at': None,
+        }), 409
+    if cur not in _VIEWER_SOURCE_STATUSES and new_status not in (cur,):
+        conn.close()
+        return jsonify({
+            'ok': False, 'error': 'status_not_respondable',
+            'event_id': event_id, 'status': cur,
+        }), 409
+
+    # 幂等：同一动作重复提交，只更新时间戳，不让状态抖动
+    changed = (cur != new_status) or (row['viewer_action'] != action_tag)
+    if changed:
+        conn.execute(
+            'UPDATE trigger_events SET status=?, responded_at=?, viewer_action=? '
+            'WHERE event_id=?',
+            (new_status, now_str, action_tag, event_id)
+        )
+        conn.commit()
+    resp_at = now_str if changed else (row['responded_at'] or now_str)
+    conn.close()
+
+    log.info('Viewer respond: event_id=%s action=%s viewer=%s %s -> %s changed=%s',
+             event_id, action, viewer, cur, new_status, changed)
+    return jsonify({
+        'ok': True,
+        'event_id': event_id,
+        'status': new_status,
+        'viewer_action': action_tag,
+        'responded_at': resp_at,
+        'prev_status': cur,
+        'changed': changed,
+    })
+
+
+@app.route('/api/trigger_history', methods=['GET'])
+def trigger_history():
+    """查看者侧的事件列表（最近的在前），供网页展示历史求助与回应记录。
+
+    与 /api/trigger_status 的分工：
+      - trigger_status 面向「本次会话有没有新证据」，带 since 水位线，防冒充；
+      - trigger_history 面向「历史上发生过什么」，纯只读列表，不做本次判定。
+    两者分开，是为了避免"给历史列表加个 since 就算修好了冒充缺陷"这种偷懒改法。
+    """
+    count = request.args.get('count', 20, type=int)
+    count = max(1, min(count, 200))
+    conn = get_db()
+    rows = conn.execute(
+        'SELECT event_id, device_id, status, created_at, acknowledged_at, '
+        '       cancelled_at, responded_at, viewer_action '
+        'FROM trigger_events ORDER BY created_at DESC LIMIT ?', (count,)
+    ).fetchall()
+    conn.close()
+    return jsonify({
+        'count': len(rows),
+        'events': [{
+            'event_id': r['event_id'],
+            'device_id': r['device_id'],
+            'status': r['status'],
+            'created_at': r['created_at'],
+            'acknowledged_at': r['acknowledged_at'],
+            'cancelled_at': r['cancelled_at'],
+            'responded_at': r['responded_at'],
+            'viewer_action': r['viewer_action'],
+        } for r in rows],
+    })
+
 @app.route('/api/trigger_status', methods=['GET'])
 def trigger_status():
     """Return the latest trigger event for frontend display.
@@ -385,14 +536,16 @@ def trigger_status():
     conn = get_db()
     if since:
         row = conn.execute(
-            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
             'FROM trigger_events WHERE created_at > ? '
             'ORDER BY created_at DESC LIMIT 1',
             (since,)
         ).fetchone()
     else:
         row = conn.execute(
-            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
             'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
         ).fetchone()
     conn.close()
@@ -408,6 +561,8 @@ def trigger_status():
             'created_at': '',
             'acknowledged_at': '',
             'cancelled_at': '',
+            'responded_at': '',
+            'viewer_action': '',
             'since': since,
             'watermark': '',
             'server_now': now_str
@@ -421,6 +576,8 @@ def trigger_status():
         'created_at': row['created_at'],
         'acknowledged_at': row['acknowledged_at'],
         'cancelled_at': row['cancelled_at'],
+        'responded_at': row['responded_at'],
+        'viewer_action': row['viewer_action'],
         'since': since,
         # server_now 只在首次轮询（since 为空）时用作会话水位线起点
         'server_now': now_str,

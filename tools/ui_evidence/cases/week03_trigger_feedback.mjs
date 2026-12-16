@@ -138,6 +138,113 @@ export const uiCase = {
       at: new Date().toISOString(),
     });
 
+    // ── F. 查看者回应（2026-12-16 新增）──────────────────────────
+    // 大纲第3周后2学时原文：「实现 触发—本地反馈—远端显示—回应/取消」。
+    // 此前仓库只做到「远端显示」，查看者只能看不能回，属于四段链路缺一段。
+    // 本段验证：查看者点按钮 → 接口落库 → 页面文案变 → 已取消不可复活。
+    const readStatus = () => page.evaluate(
+      '(()=>{const e=document.querySelector("#vw-note");return e?e.innerText.trim():"";})()');
+    const readBtns = () => page.evaluate(`(()=>{
+      const g=id=>{const b=document.querySelector(id);return b?{disabled:b.disabled}:null;};
+      return {ack:g('#vw-ack'),ignore:g('#vw-ignore'),cancel:g('#vw-cancel')};
+    })()`);
+
+    const btnsB = await readBtns();
+    rec.assert('F 有本次事件时查看者三个按钮都可用（我来处理/本次忽略/取消求助）',
+      btnsB.ack && btnsB.ack.disabled === false
+      && btnsB.ignore && btnsB.ignore.disabled === false
+      && btnsB.cancel && btnsB.cancel.disabled === false,
+      JSON.stringify(btnsB));
+
+    // F1：点「我来处理」→ RESPONDED
+    await page.click('#vw-ack');
+    await new Promise((r) => setTimeout(r, 1200));
+    const textF1 = await readText();
+    const noteF1 = await readStatus();
+    const rowF1 = (await q(
+      `SELECT event_id, status, responded_at, viewer_action FROM trigger_events WHERE event_id='${eid}'`))[0] || {};
+    rec.step('F1 查看者点「我来处理」', JSON.stringify({ text: textF1, note: noteF1, db: rowF1 }));
+    rec.assert('F1 页面显示「对方已回应」（查看者的回应能回到佩戴者那一侧）',
+      /对方已回应/.test(textF1), textF1);
+    rec.assert('F1 库中状态变为 RESPONDED 且留了回应时间戳（不是只在页面上改字）',
+      rowF1.status === 'RESPONDED' && !!rowF1.responded_at,
+      JSON.stringify(rowF1));
+    rec.assert('F1 回应动作被记录（viewer_acknowledged）',
+      rowF1.viewer_action === 'viewer_acknowledged', String(rowF1.viewer_action));
+
+    // F2：幂等 —— 重复点不改变状态、不刷新时间戳
+    const beforeTs = rowF1.responded_at;
+    await page.evaluate(`(async()=>{
+      await fetch('api/respond',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:'${eid}',action:'ACK_BY_VIEWER'})});
+    })()`);
+    const rowF2 = (await q(
+      `SELECT status, responded_at FROM trigger_events WHERE event_id='${eid}'`))[0] || {};
+    rec.assert('F2 重复回应是幂等的（状态不变、时间戳不被刷新）',
+      rowF2.status === 'RESPONDED' && rowF2.responded_at === beforeTs,
+      JSON.stringify({ before: beforeTs, after: rowF2.responded_at }));
+
+    // F3：整条「我要取消」链路 —— 新造一条事件，查看者取消，然后试图复活
+    const eid2 = 'UITESTV' + Date.now().toString().slice(-8);
+    await fetch(server.base + '/api/trigger', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_id: 'group01_esp32s3eye', event_id: eid2 }),
+    }).then((r) => r.json());
+    await new Promise((r) => setTimeout(r, 1500));
+
+    const cancelRes = await page.evaluate(`(async()=>{
+      const r = await fetch('api/respond',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:'${eid2}',action:'CANCEL_BY_VIEWER'})});
+      return {code:r.status, body:await r.json()};
+    })()`);
+    rec.assert('F3 查看者能取消这次求助（status→CANCELLED）',
+      cancelRes.body && cancelRes.body.ok === true && cancelRes.body.status === 'CANCELLED',
+      JSON.stringify(cancelRes));
+
+    const revive = await page.evaluate(`(async()=>{
+      const r = await fetch('api/respond',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:'${eid2}',action:'ACK_BY_VIEWER'})});
+      return {code:r.status, body:await r.json()};
+    })()`);
+    rec.assert('F3 已取消的事件不能被查看者复活（409 already_cancelled）',
+      revive.code === 409 && revive.body && revive.body.error === 'already_cancelled',
+      JSON.stringify(revive));
+
+    // F4：非法动作与不存在的事件，接口要给可分辨的错误码
+    const badAction = await page.evaluate(`(async()=>{
+      const r = await fetch('api/respond',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:'${eid}',action:'NOT_A_REAL_ACTION'})});
+      return {code:r.status, body:await r.json()};
+    })()`);
+    rec.assert('F4 非法动作返回 400 并列出允许值（便于前端/排错定位）',
+      badAction.code === 400 && Array.isArray(badAction.body.allowed)
+      && badAction.body.allowed.length === 3, JSON.stringify(badAction));
+
+    const noEvent = await page.evaluate(`(async()=>{
+      const r = await fetch('api/respond',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:'definitely_not_exist_zzz',action:'ACK_BY_VIEWER'})});
+      return {code:r.status, body:await r.json()};
+    })()`);
+    rec.assert('F4 不存在的事件返回 404 event_not_found（与状态冲突 409 区分开）',
+      noEvent.code === 404 && noEvent.body && noEvent.body.error === 'event_not_found',
+      JSON.stringify(noEvent));
+
+    // F5：查看者历史接口能查到刚才的回应记录
+    const hist = await page.evaluate(`(async()=>{
+      const r = await fetch('api/trigger_history?count=10'); return await r.json();
+    })()`);
+    const histHit = (hist.events || []).find((e) => e.event_id === eid);
+    rec.assert('F5 查看者历史列表能查到该事件及其回应时间（可核对，不是只靠页面文案）',
+      !!histHit && histHit.status === 'RESPONDED' && !!histHit.responded_at,
+      JSON.stringify(histHit || {}));
+
+    await page.screenshot(path.join(rec.outDir, '02_viewer_respond.png'));
+    rec.screenshots.push({
+      file: 'evidence/week03_ui/02_viewer_respond.png',
+      bytes: fs.statSync(path.join(rec.outDir, '02_viewer_respond.png')).size,
+      at: new Date().toISOString(),
+    });
+
     fs.writeFileSync(path.join(rec.outDir, 'trigger_waveform.json'), JSON.stringify({
       at: new Date().toISOString(),
       A_no_evidence: { text: textA, last: lastA },
@@ -145,6 +252,13 @@ export const uiCase = {
       C_settled: textC,
       D_db_row: row,
       E_api: { no_since: noSince, future_since: noNew },
+      F_viewer_respond: {
+        buttons_available: btnsB,
+        after_ack: { text: textF1, note: noteF1, db: rowF1 },
+        idempotent: { before: beforeTs, after: rowF2.responded_at },
+        cancel: cancelRes, revive_blocked: revive,
+        bad_action: badAction, not_found: noEvent, history_hit: histHit,
+      },
       note: '本用例用 HTTP POST 造事件验证渲染逻辑，不冒充真按键；真按键证据见 evidence/week3/。',
     }, null, 2), 'utf8');
 
@@ -154,5 +268,7 @@ export const uiCase = {
       + '见 evidence/week3/facts_linkdown_*.json 与 WEEK03_*.md。');
     rec.note('这条用例是为 2026-12-15 修的真实缺陷立的回归：修复前 A 段必然 FAIL'
       + '（页面会拿旧事件的「远端已确认」冒充本次结果）。');
+    rec.note('F 段是 2026-12-16 补的：大纲第3周要求四段链路「触发—本地反馈—远端显示—回应/取消」，'
+      + '此前缺最后一段。F 段验证查看者能回应、能取消、已取消不可复活、重复点击幂等。');
   },
 };

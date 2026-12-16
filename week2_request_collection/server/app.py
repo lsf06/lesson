@@ -56,10 +56,17 @@ def init_db():
     log.info('Database initialized: %s', DB_PATH)
 
 # ─── Helpers ────────────────────────────────────────────────
-REQUEST_TIMEOUT_S = 5
+# 2026-12-16：与第13/14/15周统一为 40s。
+# 改前是 5s，而第13–15周的服务按实测（43 次轮询间隔统计 + 25s 成功样本）
+# 早已改为 40s。两套标准差 8 倍，同一块板子在第2周会被判「超时失败」、
+# 在第18周却判「还在等」——老师第2周当堂验证「关闭设备后请求等待/超时」时，
+# 5s 对 ESP32 的轮询周期偏紧，真机上很容易出现"刚关设备就报超时"的假阳性。
+# 40s = 实测最坏 25s + 余量，和第13–15周同一口径，避免同一现象两种结论。
+# 想让课堂上更快看到超时，可临时用环境变量覆盖，不必改代码。
+REQUEST_TIMEOUT_S = int(os.environ.get('REQUEST_TIMEOUT_S', '40'))
 
 def _check_timeouts():
-    """Mark any PENDING/RECEIVED requests older than 5s as TIMEOUT."""
+    """Mark any PENDING/RECEIVED requests older than REQUEST_TIMEOUT_S (默认 40s) as TIMEOUT."""
     now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
     conn = get_db()
     c = conn.cursor()

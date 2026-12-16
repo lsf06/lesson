@@ -30,6 +30,8 @@ const CASE_FILES = [
   'week14_offline.mjs',
   // 2026-12-15：第3周按键反馈回归（修了「拿旧事件冒充本次已收到」的真实缺陷）
   'week03_trigger_feedback.mjs',
+  // 2026-12-16：第1周停采判据 + 设备归属（修了「数值不变当停采」的误报）
+  'week01_stale_and_device.mjs',
   'week02_request.mjs',
   'week06_latency.mjs',
   'week06_clarify.mjs',

@@ -141,6 +141,7 @@
                     <div class="att-item">
                         <div class="att-label">Device ID</div>
                         <div class="att-val" id="dev-id" style="color:var(--cyan); font-size:0.85em;">--</div>
+                        <div class="att-val" id="dev-verify" style="font-size:0.78em;"></div>
                     </div>
                     <div class="att-item">
                         <div class="att-label">Records</div>
@@ -173,6 +174,12 @@ chart.setOption({
     ]
 });
 var staleCount=0,hasData=false,updateCount=0,rateStart=Date.now();
+/* 2026-12-16：停采判定改为看 server_time 是否推进（详见 updateDisplay 内注释）。
+   板子周期上报按 2s 一次，取 15s（约 7 个周期无新数据）才提示「未更新」，
+   避免单次网络抖动就报警；同时足够快，能在课堂上等得到。 */
+var STALE_AFTER_MS = 15000;
+var lastServerTime = '';
+var lastSeenAt = 0;
 
 function updateCube(pitchDeg,rollDeg){document.getElementById('cube').style.transform='rotateX('+(-pitchDeg)+'deg) rotateY('+rollDeg+'deg)'}
 function flashCard(id){var el=document.getElementById(id);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
@@ -185,15 +192,58 @@ function updateDisplay(d){
     document.getElementById('az').textContent=az.toFixed(2);
     document.getElementById('dev-id').textContent=d.device_id||'--';
     document.getElementById('dev-id-short').textContent=(d.device_id&&d.device_id!=='waiting')?d.device_id:'N/A';
+    /* 2026-12-16：设备归属显示（对齐第1周当堂验证「核对数据来自本组设备」）。
+       改前页面只显示 device_id 字符串，看不出"是不是本组设备"——
+       别人分组发来的数据也一样显示，无法用于核对。
+       现在把服务端的 verified 判定直接呈现，分三种情形。 */
+    (function(){
+        var el=document.getElementById('dev-verify');
+        if(!el) return;
+        if(!d.device_id || d.device_id==='waiting'){
+            el.textContent='';
+            return;
+        }
+        if(d.verified){
+            el.textContent='✓ 本组设备';
+            el.style.color='var(--green)';
+        }else{
+            el.textContent='⚠ 非本组来源（预期 '+ (d.expected_device_id||'--') +'）';
+            el.style.color='var(--orange)';
+        }
+    })();
     if(d.server_time)document.getElementById('srv-time').textContent=d.server_time.slice(-8);
     if(d.device_time)document.getElementById('dev-time').textContent=d.device_time.slice(-8);
     if(lastAx!==null&&ax!==lastAx)flashCard('card-ax');
     if(lastAy!==null&&ay!==lastAy)flashCard('card-ay');
     if(lastAz!==null&&az!==lastAz)flashCard('card-az');
-    if(ax===lastAx&&ay===lastAy&&az===lastAz)staleCount++;else staleCount=0;
-    if(staleCount>=15){
+
+    /* ─── 2026-12-16 停采判定修正（对齐第1周当堂验证）───────────────
+     * 大纲原文：「停采后保留旧时间、提示未更新」。
+     * "停采"的语义是「没有新数据到达」，判据应当是 server_time 不再推进。
+     *
+     * 改前（错误）：ax/ay/az 三个值连续 15 次完全相同就当停采。
+     * 为什么错：板子搁在桌上不动，加速度读数本来就几乎不变；
+     *   固件还会取整，噪声被抹掉后读数可以连续几十次一模一样。
+     *   结果是「板子在线、页面却报 STALE」，静态场景下必现误报。
+     *   反过来，板子重启后旧值不动、但 server_time 也不动，
+     *   改前却也报 ONLINE——两个方向都判错。
+     *
+     * 改后：以"最后一次看到 server_time 变化的时刻"为锚点，
+     *   静默超过 STALE_AFTER_MS 才判定停采，并按大纲要求
+     *   ① 保留旧时间戳（不清空显示）② 明确写「未更新」而不是只说 STALE。
+     */
+    if(d.server_time && d.server_time !== lastServerTime){
+        lastServerTime = d.server_time;
+        lastSeenAt = Date.now();
+    }
+    var silentMs = lastSeenAt ? (Date.now() - lastSeenAt) : 0;
+    if(lastSeenAt && silentMs >= STALE_AFTER_MS){
+        var secs = Math.round(silentMs / 1000);
         document.getElementById('status-dot').className='status-dot off';
-        document.getElementById('connection-state').textContent='\u25cf STALE';
+        /* 大纲要求保留旧时间 + 提示未更新：旧时间在上面 srv-time/dev-time 里没被清空，
+           这里补上"多久没更新"，两者合起来才是完整表达。 */
+        document.getElementById('connection-state').textContent =
+            '\u25cf 未更新（' + secs + 's 无新数据，显示为最后一次值）';
         document.getElementById('connection-state').style.color='var(--orange)';
     }else{
         document.getElementById('status-dot').className='status-dot on';

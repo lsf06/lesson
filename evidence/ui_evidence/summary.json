@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-15T12:50:15.419Z",
+  "at": "2026-12-16T01:27:50.541Z",
   "chrome": "Chrome/154.0.8037.58",
   "node": "v22.23.4",
   "totals": {
-    "cases": 15,
-    "pass": 15,
+    "cases": 16,
+    "pass": 16,
     "fail": 0,
     "error": 0
   },
@@ -13,7 +13,7 @@
       "id": "week13_dashboard",
       "title": "第13周仪表盘真实渲染（ECharts canvas / 数值卡片 / 无 JS 错误）",
       "status": "PASS",
-      "durationMs": 634,
+      "durationMs": 1647,
       "assertions": 14,
       "failed": 0,
       "dir": "evidence/week13"
@@ -22,7 +22,7 @@
       "id": "week13_dev_infer_capability",
       "title": "第13周能力表「目标端视觉推理（ESP-DL）」双状态（未尝试 / 可用）真实渲染",
       "status": "PASS",
-      "durationMs": 653,
+      "durationMs": 607,
       "assertions": 14,
       "failed": 0,
       "dir": "evidence/week13"
@@ -31,7 +31,7 @@
       "id": "week14_offline",
       "title": "第14周断网态：离线横幅 + 本地缓存后补传的双状态渲染",
       "status": "PASS",
-      "durationMs": 1267,
+      "durationMs": 1321,
       "assertions": 18,
       "failed": 0,
       "dir": "evidence/week14"
@@ -40,7 +40,7 @@
       "id": "week17_delivery_status",
       "title": "第17周 delivery_status：双时间戳判定的线上可见证据（只读，不注入）",
       "status": "PASS",
-      "durationMs": 612,
+      "durationMs": 678,
       "assertions": 10,
       "failed": 0,
       "dir": "evidence/week17"
@@ -49,16 +49,25 @@
       "id": "week03_trigger_feedback",
       "title": "第3周 按键反馈（无远端证据不得宣称已收到 + 有证据才显示已确认）",
       "status": "PASS",
-      "durationMs": 7975,
-      "assertions": 11,
+      "durationMs": 10978,
+      "assertions": 21,
       "failed": 0,
       "dir": "evidence/week03_ui"
+    },
+    {
+      "id": "week01_stale_and_device",
+      "title": "第1周 停采提示「未更新」+ 保留旧时间 + 本组设备归属判定",
+      "status": "PASS",
+      "durationMs": 23907,
+      "assertions": 10,
+      "failed": 0,
+      "dir": "evidence/week01"
     },
     {
       "id": "week02_request_collection",
       "title": "第2周 采集请求状态链（已提交 / 设备接收 / 完成 或 超时）",
       "status": "PASS",
-      "durationMs": 5551,
+      "durationMs": 42352,
       "assertions": 11,
       "failed": 0,
       "dir": "evidence/week02"
@@ -67,7 +76,7 @@
       "id": "week06_voice_latency",
       "title": "第6周 文字入口时延实测（>=5 次）+ 取消后迟到结果隔离",
       "status": "PASS",
-      "durationMs": 70634,
+      "durationMs": 63128,
       "assertions": 22,
       "failed": 0,
       "dir": "evidence/week06"
@@ -76,7 +85,7 @@
       "id": "week06_clarify",
       "title": "第6周 有限多轮澄清：补槽位后真的执行、答不上来会放弃、不困住用户",
       "status": "PASS",
-      "durationMs": 42503,
+      "durationMs": 36538,
       "assertions": 18,
       "failed": 0,
       "dir": "evidence/week06"
@@ -85,7 +94,7 @@
       "id": "week07_image_capture",
       "title": "第7周 图像采集：采集时间 / 本次 vs 历史区分 / 失败态文案",
       "status": "PASS",
-      "durationMs": 96772,
+      "durationMs": 97501,
       "assertions": 16,
       "failed": 0,
       "dir": "evidence/week07"
@@ -94,7 +103,7 @@
       "id": "week08_correction",
       "title": "第8周 人工纠正入口（浏览器真实点击 + 原生 prompt 应答 + 库内三方对应）",
       "status": "PASS",
-      "durationMs": 16465,
+      "durationMs": 12950,
       "assertions": 18,
       "failed": 0,
       "dir": "evidence/week08"
@@ -103,7 +112,7 @@
       "id": "week09_proactive_modal",
       "title": "第9周 主动询问：弹窗三选一 / 忽略后冷却 / 误判可纠正",
       "status": "PASS",
-      "durationMs": 2363,
+      "durationMs": 3457,
       "assertions": 17,
       "failed": 0,
       "dir": "evidence/week09"
@@ -112,7 +121,7 @@
       "id": "week10_multi_source_states",
       "title": "第10周 多源卡片：数据年龄/陈旧态 + no_fix 不写成故障",
       "status": "PASS",
-      "durationMs": 517,
+      "durationMs": 1465,
       "assertions": 12,
       "failed": 0,
       "dir": "evidence/week10"
@@ -121,7 +130,7 @@
       "id": "week11_context_layers",
       "title": "第11周 三层上下文：原始/派生/决策 + 证据来源 + 规则版本",
       "status": "PASS",
-      "durationMs": 502,
+      "durationMs": 1539,
       "assertions": 25,
       "failed": 0,
       "dir": "evidence/week11"
@@ -130,7 +139,7 @@
       "id": "week12_preferences",
       "title": "第12周 偏好设置：可修改 / 可恢复默认 / 版本与状态可见",
       "status": "PASS",
-      "durationMs": 3661,
+      "durationMs": 4688,
       "assertions": 12,
       "failed": 0,
       "dir": "evidence/week12"
@@ -139,7 +148,7 @@
       "id": "week16_modal_copy",
       "title": "第16周 改动验证：弹窗文案改版后渲染正常、与后端行为一致",
       "status": "PASS",
-      "durationMs": 2492,
+      "durationMs": 2520,
       "assertions": 17,
       "failed": 0,
       "dir": "evidence/week16"

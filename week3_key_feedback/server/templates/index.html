@@ -77,6 +77,22 @@
         .trigger-dot.cancelled{background:var(--red)}
         .trigger-text{color:var(--dim);font-size:.85em}
         .trigger-last{color:var(--dim);font-size:.72em;opacity:.7;margin-left:6px}
+        /* 2026-12-16：查看者回应区。大纲第3周要求「触发—本地反馈—远端显示—回应/取消」，
+           此前只做到「远端显示」，查看者只能看不能回。此区补上回应动作。 */
+        .viewer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+                    padding:6px 10px;border-radius:6px;border:1px solid var(--border);
+                    background:rgba(255,255,255,.03);font-size:.76em}
+        .viewer-bar .vw-label{color:var(--dim);margin-right:2px}
+        .vw-btn{cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.05);
+                color:inherit;border-radius:5px;padding:3px 9px;font-size:.95em;line-height:1.3}
+        .vw-btn:hover:not(:disabled){background:rgba(255,255,255,.13)}
+        .vw-btn:disabled{opacity:.35;cursor:not-allowed}
+        .vw-btn.primary{border-color:var(--green);color:var(--green)}
+        .vw-btn.warn{border-color:var(--orange);color:var(--orange)}
+        .vw-btn.danger{border-color:var(--red);color:var(--red)}
+        .vw-note{color:var(--dim);font-size:.9em;margin-left:4px}
+        .vw-note.ok{color:var(--green)}
+        .vw-note.err{color:var(--red)}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
     </style>
 </head>
@@ -99,6 +115,15 @@
             </div>
             <!-- Week 3: 历史事件单独展示，避免与"本次"混淆（见 2026-12-15 缺陷修复） -->
             <span class="trigger-last" id="trigger-last"></span>
+            <!-- Week 3: 查看者回应（2026-12-16 新增）。这些按钮代表「查看信息的人」，
+                 不是板子。板子侧的取消走 /api/cancel，两者主体不同。 -->
+            <div class="viewer-bar" id="viewer-bar">
+                <span class="vw-label">查看者:</span>
+                <button class="vw-btn primary" id="vw-ack"    onclick="viewerRespond('ACK_BY_VIEWER')" disabled>我来处理</button>
+                <button class="vw-btn warn"    id="vw-ignore" onclick="viewerRespond('IGNORE')"        disabled>本次忽略</button>
+                <button class="vw-btn danger"  id="vw-cancel" onclick="viewerRespond('CANCEL_BY_VIEWER')" disabled>取消求助</button>
+                <span class="vw-note" id="vw-note">暂无可用事件</span>
+            </div>
         </div>
     </div>
 
@@ -304,10 +329,121 @@ function renderTrigger(d){
     }else if(status==='CANCELLED'){
         dot.className='trigger-dot cancelled';
         txt.innerHTML='按键: <span class="event-id">已取消</span>';
+    }else if(status==='RESPONDED'){
+        /* 查看者已回应（2026-12-16 新增）。这是四段链路的最后一段落地证据：
+           板子那边轮询到这个状态后，LCD 可以显示「对方已回应」。 */
+        dot.className='trigger-dot acked';
+        var who=(d.responded_at?shortTime(d.responded_at):'--');
+        txt.innerHTML='按键: <span class="event-id">对方已回应</span> '+who;
+    }else if(status==='IGNORED'){
+        dot.className='trigger-dot cancelled';
+        var wt=(d.responded_at?shortTime(d.responded_at):'--');
+        txt.innerHTML='按键: <span class="event-id">查看者已忽略</span> '+wt;
     }else{
         dot.className='trigger-dot idle';
         txt.textContent='按键: 待机（无远端证据）';
     }
+}
+
+/* ─── 查看者回应（2026-12-16）──────────────────────────────
+ * 大纲第3周后2学时：「实现 触发—本地反馈—远端显示—回应/取消」。
+ * 前三段此前已达成，缺口在「查看者只能看不能回」。本函数补这一段。
+ *
+ * 三个动作的语义边界（必须分清，否则会做成"重放即重复提醒"的反面）：
+ *   ACK_BY_VIEWER     查看者说"我来处理" → RESPONDED
+ *   IGNORE            查看者说"这次不用管" → IGNORED（对应第12周"用户关闭后不继续打扰"）
+ *   CANCEL_BY_VIEWER  查看者说"这次求助取消" → CANCELLED（不可复活）
+ *
+ * 已 CANCELLED 的事件，服务端返回 409 already_cancelled，前端只提示不重试——
+ * 这就是「取消/过期任务不复活」（第15周同一条原则）在第3周的落实。
+ */
+var vwBusy=false;
+
+function viewerRespond(action){
+    if(vwBusy) return;
+    var ev=triggerCurrent;
+    if(!ev || !ev.event_id){
+        setViewerNote('没有可用事件：先让板子按键产生一次触发', 'err');
+        return;
+    }
+    vwBusy=true;
+    setViewerButtons(false);
+
+    fetch('/api/respond',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:ev.event_id, action:action, viewer:'web-viewer'})
+    }).then(function(r){return r.json().then(function(j){return {code:r.status, body:j};});})
+      .then(function(res){
+        var b=res.body||{};
+        if(b.ok){
+            /* 本地立即反映，避免等下一轮 500ms 轮询才变。
+               同时把 responded_at 写回 triggerCurrent，让"持续展示"带上时间。 */
+            triggerCurrent.status=b.status;
+            triggerCurrent.responded_at=b.responded_at;
+            triggerCurrent.viewer_action=b.viewer_action;
+            renderTrigger(triggerCurrent);
+            setViewerNote(b.changed
+                ? ('已回应：'+labelOf(b.status)+' '+shortTime(b.responded_at))
+                : ('状态未变（幂等）：'+labelOf(b.status)), 'ok');
+            refreshTriggerHistory();
+        }else if(res.code===409 && b.error==='already_cancelled'){
+            setViewerNote('该事件已取消，不能复活（这是设计要求）', 'err');
+        }else if(res.code===404){
+            setViewerNote('事件不存在：可能已被清理', 'err');
+        }else{
+            setViewerNote('回应失败：'+(b.error||res.code), 'err');
+        }
+      })
+      .catch(function(e){ setViewerNote('网络错误：'+e, 'err'); })
+      .then(function(){ vwBusy=false; syncViewerButtons(); });
+}
+
+function setViewerNote(msg, kind){
+    var el=document.getElementById('vw-note');
+    if(!el) return;
+    el.textContent=msg;
+    el.className='vw-note'+(kind?(' '+kind):'');
+}
+function setViewerButtons(enabled){
+    ['vw-ack','vw-ignore','vw-cancel'].forEach(function(id){
+        var b=document.getElementById(id);
+        if(b) b.disabled=!enabled;
+    });
+}
+
+/* 按钮可用性由当前事件状态决定，不无条件开放：
+   - 没有本次事件 → 全禁用（不能凭空回应一条不存在的事件）
+   - 已 CANCELLED  → 全禁用（不可复活）
+   - 其余状态      → 可点，幂等重放由服务端兜住 */
+function syncViewerButtons(){
+    var ev=triggerCurrent;
+    var any=!!(ev && ev.event_id);
+    var st=any?(ev.status||''):'';
+    var dead=(st==='CANCELLED');
+    setViewerButtons(any && !dead && !vwBusy);
+    if(!any){
+        setViewerNote('暂无可用事件', '');
+    }else if(dead){
+        setViewerNote('该事件已取消', '');
+    }else if(st==='RESPONDED' || st==='IGNORED'){
+        setViewerNote('已处理：'+labelOf(st)+(ev.responded_at?(' '+shortTime(ev.responded_at)):''), 'ok');
+    }else{
+        setViewerNote('待回应', '');
+    }
+}
+
+/* 查看者侧历史列表：只读，用来证明"回应确实写进了库"，
+   与 /api/trigger_status 的"本次会话判定"分开，互不干扰。 */
+function refreshTriggerHistory(){
+    fetch('/api/trigger_history?count=5').then(function(r){return r.json();}).then(function(d){
+        var el=document.getElementById('trigger-last');
+        if(!el || !d.events || !d.events.length) return;
+        var parts=d.events.slice(0,3).map(function(e){
+            return labelOf(e.status)+' '+shortTime(e.created_at);
+        });
+        el.textContent='最近: '+parts.join(' / ');
+    }).catch(function(){});
 }
 
 function pollTriggerStatus(){
@@ -340,12 +476,15 @@ function pollTriggerStatus(){
            已确认过的事实不会因为"暂时没新事件"而变成没发生。
            这正是之前写错的地方——把"检测新事件"和"保持展示"混成一个状态。 */
         renderTrigger(triggerCurrent);
+        syncViewerButtons();
     }).catch(function(e){console.error('Trigger status error:',e);});
 }
 function labelOf(s){
     if(s==='REMOTE_ACKED') return '远端已确认';
     if(s==='CANCELLED') return '已取消';
     if(s==='LOCAL_TRIGGERED') return '本地触发';
+    if(s==='RESPONDED') return '对方已回应';
+    if(s==='IGNORED') return '查看者已忽略';
     return '待机';
 }
 function shortTime(t){ return t ? String(t).slice(-8) : '--'; }

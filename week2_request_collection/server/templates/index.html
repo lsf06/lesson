@@ -212,10 +212,14 @@ function requestCollection(){
 }
 function pollRequestStatus(){
     if(!currentRequestId)return;
-    // Client-side 5-second timeout
-    if(reqStartTime && (Date.now()-reqStartTime)>5000){
+    // 2026-12-16：前端硬超时与服务端统一为 40s（原 5s）。
+    // 改前前端 5s 就先判超时，服务端还没到判定窗口，页面已显示"超时(5s)"——
+    // 一个是前端计数、一个是服务端状态，两者不一致时页面上说的"超时"
+    // 并不代表服务端也认为超时，老师核对时会看出矛盾。
+    // 现在前端只做兜底（服务端应先在 REQUEST_TIMEOUT_S 判定），留 55s 余量。
+    if(reqStartTime && (Date.now()-reqStartTime)>55000){
         var statusEl=document.getElementById('req-status'),btn=document.getElementById('req-btn');
-        statusEl.textContent='⏰ 超时 (5s)';
+        statusEl.textContent='⏰ 超时（>55s 无响应）';
         statusEl.className='req-status timeout';
         btn.disabled=false;btn.textContent='🔬 采集一次最新数据';
         currentRequestId=null;reqStartTime=null;clearInterval(reqPollTimer);reqPollTimer=null;

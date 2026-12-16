@@ -22,6 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 
 DBS = {
+    # 2026-12-16：新增第1周用例（停采判据 + 本组设备归属），需要直读 accelerometer.verified
+    'week1': 'week1_periodic_upload',
     'week2': 'week2_request_collection',
     # 2026-12-15：新增第3周用例（按键反馈「无远端证据不得宣称已收到」），
     # 需要直读 trigger_events 核对页面显示的事件是否真的入库
