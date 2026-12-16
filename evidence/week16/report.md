@@ -2,9 +2,9 @@
 
 - 用例 ID：`week16_modal_copy`
 - 结论：**PASS**（断言 17 条，失败 0 条）
-- 运行开始：2026-12-16T01:27:47.065Z（耗时 2.5 s）
+- 运行开始：2026-12-16T06:13:59.568Z（耗时 3.3 s）
 - 被测地址：http://127.0.0.1:5016/
-- 服务进程：python -u -c "import app; app.app.run(...port=5016)" (PID 37940)
+- 服务进程：python -u -c "import app; app.app.run(...port=5016)" (PID 44496)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 改动内容：_showProactiveModal() 的标题/正文/按钮文案；未改逻辑、未改冷却时长
@@ -28,21 +28,21 @@
 | 11 | 弹窗内部无滚动条（文案未撑破容器） | PASS | [object Object] |
 | 12 | 4 个按钮排成整齐两行（2×2） | PASS | [object Object] |
 | 13 | 同列按钮等宽（未出现长短不齐） | PASS | [object Object] |
-| 14 | 「稍后」写入后当下有效（有期限） | PASS | [object Object] |
-| 15 | 「这张以后不用问了」写入后永久有效 | PASS | [object Object] |
-| 16 | 已截图留证 | PASS | [object Object] |
+| 14 | 已截图留证（弹窗仍打开时） | PASS | [object Object] |
+| 15 | 「稍后」写入后当下有效（有期限） | PASS | [object Object] |
+| 16 | 点「这张以后不用问了」后写入永久偏好且弹窗关闭 | PASS | [object Object] |
 | 17 | 已清理本次写入的偏好（不污染主库历史） | PASS | [object Object] |
 
 ## 截图
 
-- `evidence/week16/01_modal_new_copy.png`（78160 B）
+- `evidence/week16/01_modal_new_copy.png`（84202 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +1 ms | 2026-12-16T01:27:47.066Z | 本次使用的 result_id（每次唯一） | 947066 |
-| +2394 ms | 2026-12-16T01:27:49.459Z | /api/preferences（含 expires_at） | [{"config_version":37,"created_at":"2026-12-16T09:27:49.451120","expires_at":null,"key":"event_ignore_947066","value":"ignore"},{"config_version":36,"created_at":"2026-12-16T09:27:49.438116","expires_at":"2026-12-16T09:28:19.438116","key":"event_snooze_947066","value":"snooze"},{"config_version":35,"created_at":"2026-12-15T20:50:14.455040","expires_at":null,"key":"_RESET_","value":"reset"}] |
+| +1 ms | 2026-12-16T06:13:59.569Z | 本次使用的 result_id（每次唯一） | 929569 |
+| +3297 ms | 2026-12-16T06:14:02.865Z | /api/preferences（含 expires_at） | [{"config_version":45,"created_at":"2026-12-16T14:14:02.046425","expires_at":null,"key":"event_ignore_929569","value":"ignore"},{"config_version":44,"created_at":"2026-12-16T14:14:02.033919","expires_at":"2026-12-16T14:14:32.032919","key":"event_snooze_929569","value":"snooze"},{"config_version":43,"created_at":"2026-12-16T14:07:19.711973","expires_at":null,"key":"_RESET_","value":"reset"}] |
 
 ## 说明 / 数据来源标注
 

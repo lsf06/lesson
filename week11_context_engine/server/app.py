@@ -40,7 +40,7 @@ try:
     api_key = os.environ.get('DEEPSEEK_API_KEY', '').strip()
     base_url = os.environ.get('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip()
     if api_key:
-        _openai_client = OpenAI(api_key=api_key, base_url=base_url)
+        _openai_client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
         _OPENAI_AVAILABLE = True
         log.info('LLM client initialized | base_url=%s model=%s', base_url, LLM_MODEL)
     else:
@@ -101,8 +101,15 @@ def init_db():
                     status TEXT DEFAULT 'LOCAL_TRIGGERED',
                     created_at TEXT,
                     acknowledged_at TEXT,
-                    cancelled_at TEXT
+                    cancelled_at TEXT,
+                    responded_at TEXT,
+                    viewer_action TEXT
                 )''')
+    # C10（对齐第3周）：老库补查看者回应两列
+    _cols = {r[1] for r in c.execute('PRAGMA table_info(trigger_events)').fetchall()}
+    for _col, _typ in (('responded_at', 'TEXT'), ('viewer_action', 'TEXT')):
+        if _col not in _cols:
+            c.execute('ALTER TABLE trigger_events ADD COLUMN %s %s' % (_col, _typ))
     c.execute('''CREATE TABLE IF NOT EXISTS captured_images (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     filename TEXT NOT NULL,
@@ -545,36 +552,140 @@ def cancel():
     log.info('Cancel: event_id=%s rows_affected=%d', event_id, affected)
     return jsonify({'ack': True, 'event_id': event_id})
 
-@app.route('/api/trigger_status', methods=['GET'])
-def trigger_status():
-    """Return the latest trigger event for frontend display."""
+_VIEWER_ACTIONS = {
+    'ACK_BY_VIEWER': ('RESPONDED', 'viewer_acknowledged'),
+    'IGNORE': ('IGNORED', 'viewer_ignored'),
+    'CANCEL_BY_VIEWER': ('CANCELLED', 'viewer_cancelled'),
+}
+_VIEWER_SOURCE_STATUSES = ('REMOTE_ACKED', 'LOCAL_TRIGGERED', 'RESPONDED', 'IGNORED')
+
+
+@app.route('/api/respond', methods=['POST'])
+def respond():
+    """查看者回应一次按键求助（对齐第3周：ACK_BY_VIEWER/IGNORE/CANCEL_BY_VIEWER）。"""
+    try:
+        data = request.get_json()
+    except Exception:
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+    if not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+
+    event_id = (data.get('event_id') or '').strip()
+    action = (data.get('action') or '').strip()
+    viewer = (data.get('viewer') or 'viewer').strip()[:64]
+
+    if not event_id:
+        return jsonify({'ok': False, 'error': 'missing event_id'}), 400
+    if action not in _VIEWER_ACTIONS:
+        return jsonify({'ok': False, 'error': 'unsupported action',
+                        'allowed': sorted(_VIEWER_ACTIONS.keys())}), 400
+
+    new_status, action_tag = _VIEWER_ACTIONS[action]
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
     conn = get_db()
     row = conn.execute(
-        'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
-        'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        'SELECT event_id, status, responded_at, viewer_action '
+        'FROM trigger_events WHERE event_id=?', (event_id,)
     ).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({'ok': False, 'error': 'event_not_found', 'event_id': event_id}), 404
+
+    cur = row['status'] or ''
+    if cur == 'CANCELLED' and new_status != 'CANCELLED':
+        conn.close()
+        return jsonify({'ok': False, 'error': 'already_cancelled', 'event_id': event_id,
+                        'status': cur, 'cancelled_at': None}), 409
+    if cur not in _VIEWER_SOURCE_STATUSES and new_status not in (cur,):
+        conn.close()
+        return jsonify({'ok': False, 'error': 'status_not_respondable',
+                        'event_id': event_id, 'status': cur}), 409
+
+    changed = (cur != new_status) or (row['viewer_action'] != action_tag)
+    if changed:
+        conn.execute(
+            'UPDATE trigger_events SET status=?, responded_at=?, viewer_action=? WHERE event_id=?',
+            (new_status, now_str, action_tag, event_id)
+        )
+        conn.commit()
+    resp_at = now_str if changed else (row['responded_at'] or now_str)
+    conn.close()
+    log.info('Viewer respond: event_id=%s action=%s viewer=%s %s -> %s changed=%s',
+             event_id, action, viewer, cur, new_status, changed)
+    return jsonify({'ok': True, 'event_id': event_id, 'status': new_status,
+                    'viewer_action': action_tag, 'responded_at': resp_at,
+                    'prev_status': cur, 'changed': changed})
+
+
+@app.route('/api/trigger_history', methods=['GET'])
+def trigger_history():
+    """查看者侧历史事件列表（只读，最近的在前）。"""
+    count = request.args.get('count', 20, type=int)
+    count = max(1, min(count, 200))
+    conn = get_db()
+    rows = conn.execute(
+        'SELECT event_id, device_id, status, created_at, acknowledged_at, '
+        '       cancelled_at, responded_at, viewer_action '
+        'FROM trigger_events ORDER BY created_at DESC LIMIT ?', (count,)
+    ).fetchall()
+    conn.close()
+    return jsonify({
+        'count': len(rows),
+        'events': [{
+            'event_id': r['event_id'], 'device_id': r['device_id'], 'status': r['status'],
+            'created_at': r['created_at'], 'acknowledged_at': r['acknowledged_at'],
+            'cancelled_at': r['cancelled_at'], 'responded_at': r['responded_at'],
+            'viewer_action': r['viewer_action'],
+        } for r in rows],
+    })
+
+
+@app.route('/api/trigger_status', methods=['GET'])
+def trigger_status():
+    """最新触发事件（对齐第3周水位线语义）。
+
+    带 since 时只返回 created_at 严格晚于水位线的事件；不带 since 时返回全表最新一条
+    并标记 is_history=True，前端只用它显示「上次」，不得把旧证据当成本次结果。
+    """
+    since = (request.args.get('since') or '').strip()
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
+    conn = get_db()
+    if since:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
+            'FROM trigger_events WHERE created_at > ? '
+            'ORDER BY created_at DESC LIMIT 1',
+            (since,)
+        ).fetchone()
+    else:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
+            'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        ).fetchone()
     conn.close()
 
     if not row:
         return jsonify({
-            'has_event': False,
-            'event_id': '',
-            'device_id': '',
-            'status': 'IDLE',
-            'created_at': '',
-            'acknowledged_at': '',
-            'cancelled_at': ''
+            'has_event': False, 'event_id': '', 'device_id': '', 'status': 'IDLE',
+            'created_at': '', 'acknowledged_at': '', 'cancelled_at': '',
+            'responded_at': '', 'viewer_action': '',
+            'since': since, 'watermark': '', 'server_now': now_str,
+            'is_history': False
         })
 
     return jsonify({
-        'has_event': True,
-        'event_id': row['event_id'],
-        'device_id': row['device_id'],
-        'status': row['status'],
-        'created_at': row['created_at'],
-        'acknowledged_at': row['acknowledged_at'],
-        'cancelled_at': row['cancelled_at']
+        'has_event': True, 'event_id': row['event_id'], 'device_id': row['device_id'],
+        'status': row['status'], 'created_at': row['created_at'],
+        'acknowledged_at': row['acknowledged_at'], 'cancelled_at': row['cancelled_at'],
+        'responded_at': row['responded_at'], 'viewer_action': row['viewer_action'],
+        'since': since, 'server_now': now_str, 'watermark': row['created_at'],
+        'is_history': (not since)
     })
+
 
 # ─── Week 4: NLP Agent ─────────────────────────────────────
 
@@ -1210,18 +1321,34 @@ def _real_infer(image_path):
     # 调用真实视觉模型做单帧判断；失败抛异常，由调用方记为 failed，不伪造结果
     img_b64, size, orig_bytes, sent_bytes = _prepare_image_b64(image_path)
     t0 = time.time()
-    resp = _openai_client.chat.completions.create(
-        model=VLM_MODEL,
-        messages=[
-            {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
-            {'role': 'user', 'content': [
-                {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
-                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
-            ]},
-        ],
-        max_tokens=200, temperature=0,
-        timeout=VLM_TIMEOUT,
-    )
+
+    def _do_call():
+        return _openai_client.chat.completions.create(
+            model=VLM_MODEL,
+            messages=[
+                {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
+                {'role': 'user', 'content': [
+                    {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
+                    {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
+                ]},
+            ],
+            max_tokens=200, temperature=0,
+            timeout=VLM_TIMEOUT,
+        )
+
+    # C2 硬截止：SDK 默认 max_retries=2 会把 45s 超时放大到 ~198s；客户端已设 max_retries=0，
+    # 这里再用墙钟 future.result(timeout=VLM_TIMEOUT) 兜底，保证超过 VLM_TIMEOUT 立即失败。
+    import concurrent.futures as _cf
+    _ex = _cf.ThreadPoolExecutor(max_workers=1)
+    try:
+        _fut = _ex.submit(_do_call)
+        try:
+            resp = _fut.result(timeout=VLM_TIMEOUT)
+        except _cf.TimeoutError:
+            log.error('VLM hard deadline exceeded: %.1fs (VLM_TIMEOUT)', VLM_TIMEOUT)
+            raise TimeoutError('VLM 调用超过硬截止 %.1fs（未重试）' % VLM_TIMEOUT)
+    finally:
+        _ex.shutdown(wait=False)
     elapsed = round(time.time() - t0, 2)
     text = (resp.choices[0].message.content or '').strip()
     obj = _parse_json_block(text)
@@ -1502,6 +1629,45 @@ def api_simulate_no_fix():
 RULES_VERSION = "v1.0"
 MOVING_THRESHOLD = 0.5          # |accel_magnitude(g) - 1.0| > 0.5 → 可能在移动（设备单位为 g）
 STALE_THRESHOLD_SECONDS = 60    # 源数据超过此时间视为过期
+# 2026-12-16 修 C12：camera 源 status=success 只说明"收到图"，不说明"画面能看"。
+# 全黑/纯色帧（镜头被遮挡）过去会被判 camera_usable=True；现在检查实际帧的亮度均值与标准差。
+FRAME_MIN_MEAN_LUMA = 8.0       # 0-255 灰度均值；全黑≈0
+FRAME_MIN_STDDEV = 2.0          # 灰度标准差；纯色/全黑≈0
+CAMERA_STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
+
+
+def _camera_frame_quality(cam_val):
+    """检查 camera 源指向的帧是否真的可用。返回 (usable, info)。"""
+    fname = None
+    if isinstance(cam_val, dict):
+        fname = cam_val.get('filename')
+    if not fname:
+        return False, {'reason': 'no_filename'}
+    safe = os.path.basename(str(fname))
+    candidates = [
+        os.path.join(CAMERA_STATIC_DIR, 'captured', safe),
+        os.path.join(CAMERA_STATIC_DIR, 'precaptured_images', safe),
+    ]
+    path = next((p for p in candidates if os.path.isfile(p)), None)
+    if not path:
+        return False, {'reason': 'file_missing', 'filename': safe}
+    try:
+        from PIL import Image, ImageStat
+        with Image.open(path) as img:
+            gray = img.convert('L')
+            stat = ImageStat.Stat(gray)
+            mean = float(stat.mean[0])
+            std = float(stat.stddev[0])
+    except Exception as e:
+        return False, {'reason': 'unreadable', 'filename': safe, 'error': str(e)[:80]}
+    usable = (mean >= FRAME_MIN_MEAN_LUMA) and (std >= FRAME_MIN_STDDEV)
+    return usable, {
+        'filename': safe,
+        'mean_luma': round(mean, 2),
+        'std_luma': round(std, 2),
+        'thresholds': {'min_mean': FRAME_MIN_MEAN_LUMA, 'min_std': FRAME_MIN_STDDEV},
+        'reason': 'ok' if usable else 'too_dark_or_flat',
+    }
 
 
 @app.route('/api/context', methods=['GET'])
@@ -1561,11 +1727,16 @@ def api_context():
         gps.get('age_seconds') < STALE_THRESHOLD_SECONDS
     )
     cam = raw.get('camera', {})
-    derived['camera_usable'] = (
+    cam_val = cam.get('value') or {}
+    cam_fresh = (
         cam.get('status') == 'success' and
         cam.get('age_seconds') is not None and
         cam.get('age_seconds') < STALE_THRESHOLD_SECONDS
     )
+    frame_ok, frame_info = _camera_frame_quality(cam_val) if cam_fresh else (False, None)
+    if frame_info is not None:
+        derived['camera_frame'] = frame_info
+    derived['camera_usable'] = bool(cam_fresh and frame_ok)
 
     # ── 第三层：交互决策 (interaction) ──
     def t_fmt(dt_obj):
@@ -1643,12 +1814,23 @@ def api_context():
         uncertain_items.append({'item': '当前位置', 'reason': '位置不可用'})
 
     # -- 摄像头处理（遮挡时绝不出危险/紧急）--
-    cam_val = cam.get('value') or {}
     if derived.get('camera_usable'):
         fname = cam_val.get('filename', 'unknown') if isinstance(cam_val, dict) else 'unknown'
         known_facts.append({'fact': f'摄像头可用，最后采集 {fname}', 'source': '摄像头', 'observed_at': src_time(cam)})
     elif cam.get('status') == 'not_attempted':
         uncertain_items.append({'item': '画面内容', 'reason': '摄像头未启动'})
+    elif cam_fresh and not frame_ok:
+        _fi = frame_info or {}
+        _r = _fi.get('reason')
+        if _r == 'too_dark_or_flat':
+            _reason = f'画面过暗或无纹理（亮度均值 {_fi.get("mean_luma")}、标准差 {_fi.get("std_luma")}），疑似遮挡，不能当作可用画面'
+        elif _r == 'file_missing':
+            _reason = f'图像文件 {_fi.get("filename", "")} 不存在，无法确认画面'
+        elif _r == 'unreadable':
+            _reason = f'图像文件无法读取（{_fi.get("error", "")}），不能当作可用画面'
+        else:
+            _reason = '画面不可用'
+        uncertain_items.append({'item': '画面内容', 'reason': _reason})
     else:
         uncertain_items.append({'item': '画面内容', 'reason': '画面不可用'})
 

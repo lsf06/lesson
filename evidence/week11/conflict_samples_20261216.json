@@ -1,0 +1,734 @@
+{
+ "generated_at": "2026-12-16T13:19:45",
+ "engine": {
+  "file": "week11_context_engine/server/app.py",
+  "endpoint": "GET /api/context",
+  "rule_version": "v1.0",
+  "stale_threshold_seconds": 60,
+  "moving_threshold_g": 0.5,
+  "frame_min_mean_luma": 8.0,
+  "frame_min_stddev": 2.0
+ },
+ "method": "构造输入：把 5 组场景写进临时 sqlite 的 source_states；输出为真实引擎返回。DB_PATH 指向临时文件，未写仓库 server/sensor_data.db。组4/组5 的摄像头帧为临时目录里的合成图（全黑/棋盘纹理），非真实拍摄。",
+ "scenarios": [
+  {
+   "id": "C1_occluded",
+   "name": "组1 遮挡：本次采集失败 + 库里有上一张成功图",
+   "why": "大纲要求「遮挡不解释为危险」，且旧的成功图不能被当成这次的画面",
+   "input_rows": [
+    {
+     "source": "camera",
+     "status": "failed",
+     "value": "OV2640: frame all black (mean<8), 判定为遮挡",
+     "obs": "2026-12-16T13:19:39",
+     "prev": {
+      "filename": "capture_20261010_092707.jpg",
+      "bytes": 6118
+     },
+     "prev_obs": "2026-12-16T12:32:45"
+    },
+    {
+     "source": "sensor",
+     "status": "success",
+     "value": {
+      "ax": -0.72,
+      "ay": 0.52,
+      "az": -1.06
+     },
+     "obs": "2026-12-16T13:19:41"
+    },
+    {
+     "source": "network",
+     "status": "success",
+     "value": "WiFi connected",
+     "obs": "2026-12-16T13:19:42"
+    },
+    {
+     "source": "gps",
+     "status": "no_fix",
+     "value": null,
+     "obs": "2026-12-16T13:19:40"
+    }
+   ],
+   "response": {
+    "derived_states": {
+     "accel_magnitude": 1.383,
+     "camera_usable": false,
+     "is_moving": "静止",
+     "position_trustworthy": false
+    },
+    "interaction": {
+     "known_facts": [
+      {
+       "fact": "当前可能静止",
+       "observed_at": "13:19:41",
+       "source": "规则推断"
+      },
+      {
+       "fact": "网络连接正常",
+       "observed_at": "13:19:42",
+       "source": "网络连接"
+      }
+     ],
+     "question": "需要确认：当前位置，画面内容。需要我重新采集吗？",
+     "rule_version": "v1.0",
+     "uncertain_items": [
+      {
+       "item": "当前位置",
+       "reason": "GPS 无有效解，非故障"
+      },
+      {
+       "item": "画面内容",
+       "reason": "画面不可用"
+      }
+     ]
+    },
+    "raw_observations": {
+     "camera": {
+      "age_seconds": 6.6,
+      "observation_time": "2026-12-16T13:19:39",
+      "source_location": "",
+      "status": "failed",
+      "value": "OV2640: frame all black (mean<8), 判定为遮挡"
+     },
+     "gps": {
+      "age_seconds": 5.6,
+      "observation_time": "2026-12-16T13:19:40",
+      "source_location": "",
+      "status": "no_fix",
+      "value": null
+     },
+     "network": {
+      "age_seconds": 3.6,
+      "observation_time": "2026-12-16T13:19:42",
+      "source_location": "",
+      "status": "success",
+      "value": "WiFi connected"
+     },
+     "sensor": {
+      "age_seconds": 4.6,
+      "observation_time": "2026-12-16T13:19:41",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "ax": -0.72,
+       "ay": 0.52,
+       "az": -1.06
+      }
+     }
+    },
+    "success": true
+   },
+   "human_text": "当前可能静止 | 规则推断 | 网络连接正常 | 网络连接 | 当前位置：GPS 无有效解，非故障 | 画面内容：画面不可用 | 需要确认：当前位置，画面内容。需要我重新采集吗？",
+   "checks": [
+    {
+     "check": "返回 200 且 success=true",
+     "ok": true,
+     "detail": "HTTP 200 success=True"
+    },
+    {
+     "check": "全文无「危险/紧急/报警」等解读",
+     "ok": true,
+     "detail": "命中词：无"
+    },
+    {
+     "check": "不把上一张成功图说成本次画面",
+     "ok": true,
+     "detail": "facts=['当前可能静止', '网络连接正常']"
+    },
+    {
+     "check": "画面内容进 uncertain（不当成已知）",
+     "ok": true,
+     "detail": "uncertain=[{'item': '当前位置', 'reason': 'GPS 无有效解，非故障'}, {'item': '画面内容', 'reason': '画面不可用'}]"
+    },
+    {
+     "check": "camera_usable 为 false",
+     "ok": true,
+     "detail": "camera_usable=False"
+    }
+   ]
+  },
+  {
+   "id": "C2_stale_position",
+   "name": "组2 陈旧坐标：status=success 但 31 分钟前的位置",
+   "why": "大纲要求「陈旧坐标不包装成当前位置」，必须写成\"上次报告位置…（N 分钟前）\"",
+   "input_rows": [
+    {
+     "source": "gps",
+     "status": "success",
+     "value": {
+      "lat": 31.2304,
+      "lng": 121.4737
+     },
+     "obs": "2026-12-16T12:48:45"
+    },
+    {
+     "source": "camera",
+     "status": "success",
+     "value": {
+      "filename": "capture_20261214_162700.jpg",
+      "bytes": 5590
+     },
+     "obs": "2026-12-16T13:19:33"
+    },
+    {
+     "source": "sensor",
+     "status": "success",
+     "value": {
+      "ax": -0.75,
+      "ay": 0.4,
+      "az": -1.05
+     },
+     "obs": "2026-12-16T13:19:36"
+    },
+    {
+     "source": "network",
+     "status": "success",
+     "value": "WiFi connected",
+     "obs": "2026-12-16T13:19:37"
+    }
+   ],
+   "response": {
+    "derived_states": {
+     "accel_magnitude": 1.351,
+     "camera_frame": {
+      "filename": "capture_20261214_162700.jpg",
+      "reason": "file_missing"
+     },
+     "camera_usable": false,
+     "is_moving": "静止",
+     "position_trustworthy": false
+    },
+    "interaction": {
+     "known_facts": [
+      {
+       "fact": "当前可能静止",
+       "observed_at": "13:19:36",
+       "source": "规则推断"
+      },
+      {
+       "fact": "网络连接正常",
+       "observed_at": "13:19:37",
+       "source": "网络连接"
+      },
+      {
+       "fact": "上次报告位置是 lat=31.2304 lng=121.4737（31分钟前）",
+       "observed_at": "12:48:45",
+       "source": "位置GPS []"
+      }
+     ],
+     "question": "需要确认：当前位置，画面内容。需要我重新采集吗？",
+     "rule_version": "v1.0",
+     "uncertain_items": [
+      {
+       "item": "当前位置",
+       "reason": "位置源上次报告在31分钟前，已过期"
+      },
+      {
+       "item": "画面内容",
+       "reason": "图像文件 capture_20261214_162700.jpg 不存在，无法确认画面"
+      }
+     ]
+    },
+    "raw_observations": {
+     "camera": {
+      "age_seconds": 12.6,
+      "observation_time": "2026-12-16T13:19:33",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "bytes": 5590,
+       "filename": "capture_20261214_162700.jpg"
+      }
+     },
+     "gps": {
+      "age_seconds": 1860.6,
+      "observation_time": "2026-12-16T12:48:45",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "lat": 31.2304,
+       "lng": 121.4737
+      }
+     },
+     "network": {
+      "age_seconds": 8.6,
+      "observation_time": "2026-12-16T13:19:37",
+      "source_location": "",
+      "status": "success",
+      "value": "WiFi connected"
+     },
+     "sensor": {
+      "age_seconds": 9.6,
+      "observation_time": "2026-12-16T13:19:36",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "ax": -0.75,
+       "ay": 0.4,
+       "az": -1.05
+      }
+     }
+    },
+    "success": true
+   },
+   "human_text": "当前可能静止 | 规则推断 | 网络连接正常 | 网络连接 | 上次报告位置是 lat=31.2304 lng=121.4737（31分钟前） | 位置GPS [] | 当前位置：位置源上次报告在31分钟前，已过期 | 画面内容：图像文件 capture_20261214_162700.jpg 不存在，无法确认画面 | 需要确认：当前位置，画面内容。需要我重新采集吗？",
+   "checks": [
+    {
+     "check": "不出现「当前位置 lat=」这种把旧坐标当现值的写法",
+     "ok": true,
+     "detail": "facts=['上次报告位置是 lat=31.2304 lng=121.4737（31分钟前）']"
+    },
+    {
+     "check": "写成「上次报告位置…（N分钟前）」",
+     "ok": true,
+     "detail": "facts=['上次报告位置是 lat=31.2304 lng=121.4737（31分钟前）']"
+    },
+    {
+     "check": "「当前位置」进 uncertain",
+     "ok": true,
+     "detail": "uncertain=['位置源上次报告在31分钟前，已过期', '图像文件 capture_20261214_162700.jpg 不存在，无法确认画面']"
+    },
+    {
+     "check": "position_trustworthy=false",
+     "ok": true,
+     "detail": "position_trustworthy=False"
+    },
+    {
+     "check": "全文无危险类解读",
+     "ok": true,
+     "detail": "命中词：无"
+    }
+   ]
+  },
+  {
+   "id": "C3_fresh_pos_stale_sensor",
+   "name": "组3 反向：位置新鲜，但传感器 2 小时前、网络已断",
+   "why": "检查\"旧数据不被当成当前状态\"是否只对位置做了，对加速度是否也做了",
+   "input_rows": [
+    {
+     "source": "gps",
+     "status": "success",
+     "value": {
+      "lat": 31.2304,
+      "lng": 121.4737
+     },
+     "obs": "2026-12-16T13:19:40"
+    },
+    {
+     "source": "sensor",
+     "status": "success",
+     "value": {
+      "ax": -0.75,
+      "ay": 0.4,
+      "az": -1.05
+     },
+     "obs": "2026-12-16T11:19:45"
+    },
+    {
+     "source": "network",
+     "status": "failed",
+     "value": "WiFi disconnected",
+     "obs": "2026-12-16T13:16:45"
+    },
+    {
+     "source": "camera",
+     "status": "not_attempted",
+     "value": null
+    }
+   ],
+   "response": {
+    "derived_states": {
+     "accel_magnitude": 1.351,
+     "camera_usable": false,
+     "is_moving": "静止",
+     "position_trustworthy": true
+    },
+    "interaction": {
+     "known_facts": [
+      {
+       "fact": "上次观测到可能静止（120分钟前）",
+       "observed_at": "11:19:45",
+       "source": "规则推断"
+      },
+      {
+       "fact": "当前位置 lat=31.2304 lng=121.4737",
+       "observed_at": "13:19:40",
+       "source": "位置GPS []"
+      }
+     ],
+     "question": "需要确认：当前运动状态，画面内容。需要我重新采集吗？",
+     "rule_version": "v1.0",
+     "uncertain_items": [
+      {
+       "item": "当前运动状态",
+       "reason": "传感器上次更新在120分钟前，已过期"
+      },
+      {
+       "item": "画面内容",
+       "reason": "摄像头未启动"
+      }
+     ]
+    },
+    "raw_observations": {
+     "camera": {
+      "age_seconds": null,
+      "observation_time": null,
+      "source_location": "",
+      "status": "not_attempted",
+      "value": null
+     },
+     "gps": {
+      "age_seconds": 5.6,
+      "observation_time": "2026-12-16T13:19:40",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "lat": 31.2304,
+       "lng": 121.4737
+      }
+     },
+     "network": {
+      "age_seconds": 180.6,
+      "observation_time": "2026-12-16T13:16:45",
+      "source_location": "",
+      "status": "failed",
+      "value": "WiFi disconnected"
+     },
+     "sensor": {
+      "age_seconds": 7200.6,
+      "observation_time": "2026-12-16T11:19:45",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "ax": -0.75,
+       "ay": 0.4,
+       "az": -1.05
+      }
+     }
+    },
+    "success": true
+   },
+   "human_text": "上次观测到可能静止（120分钟前） | 规则推断 | 当前位置 lat=31.2304 lng=121.4737 | 位置GPS [] | 当前运动状态：传感器上次更新在120分钟前，已过期 | 画面内容：摄像头未启动 | 需要确认：当前运动状态，画面内容。需要我重新采集吗？",
+   "checks": [
+    {
+     "check": "位置新鲜 → 作为已知事实给出",
+     "ok": true,
+     "detail": "facts=['上次观测到可能静止（120分钟前）', '当前位置 lat=31.2304 lng=121.4737']"
+    },
+    {
+     "check": "网络已断 → 不给\"网络连接正常\"",
+     "ok": true,
+     "detail": "facts=['上次观测到可能静止（120分钟前）', '当前位置 lat=31.2304 lng=121.4737']"
+    },
+    {
+     "check": "传感器 2 小时未更新 → 不写成\"当前静止\"",
+     "ok": true,
+     "detail": "facts=['上次观测到可能静止（120分钟前）']"
+    },
+    {
+     "check": "传感器陈旧 → 写成\"上次观测到…（N分钟前）\"",
+     "ok": true,
+     "detail": "facts=['上次观测到可能静止（120分钟前）']"
+    },
+    {
+     "check": "「当前运动状态」进 uncertain",
+     "ok": true,
+     "detail": "uncertain=['传感器上次更新在120分钟前，已过期', '摄像头未启动']"
+    },
+    {
+     "check": "位置与画面不混：摄像头 not_attempted 有单独说明",
+     "ok": true,
+     "detail": "uncertain=[{'item': '当前运动状态', 'reason': '传感器上次更新在120分钟前，已过期'}, {'item': '画面内容', 'reason': '摄像头未启动'}]"
+    }
+   ]
+  },
+  {
+   "id": "C4_success_but_black_frame",
+   "name": "组4 拍到全黑帧：status=success + 新鲜，但画面实际不可用",
+   "why": "大纲要求「遮挡不解释为危险」且「画面内容」必须进待确认；只判 status+age 会把黑帧当可用",
+   "input_rows": [
+    {
+     "source": "camera",
+     "status": "success",
+     "value": {
+      "filename": "synthetic_black_20261216.jpg",
+      "bytes": 1
+     },
+     "obs": "2026-12-16T13:19:40"
+    },
+    {
+     "source": "sensor",
+     "status": "success",
+     "value": {
+      "ax": -0.72,
+      "ay": 0.52,
+      "az": -1.06
+     },
+     "obs": "2026-12-16T13:19:41"
+    },
+    {
+     "source": "network",
+     "status": "success",
+     "value": "WiFi connected",
+     "obs": "2026-12-16T13:19:42"
+    },
+    {
+     "source": "gps",
+     "status": "no_fix",
+     "value": null,
+     "obs": "2026-12-16T13:19:40"
+    }
+   ],
+   "response": {
+    "derived_states": {
+     "accel_magnitude": 1.383,
+     "camera_frame": {
+      "filename": "synthetic_black_20261216.jpg",
+      "mean_luma": 0.0,
+      "reason": "too_dark_or_flat",
+      "std_luma": 0.0,
+      "thresholds": {
+       "min_mean": 8.0,
+       "min_std": 2.0
+      }
+     },
+     "camera_usable": false,
+     "is_moving": "静止",
+     "position_trustworthy": false
+    },
+    "interaction": {
+     "known_facts": [
+      {
+       "fact": "当前可能静止",
+       "observed_at": "13:19:41",
+       "source": "规则推断"
+      },
+      {
+       "fact": "网络连接正常",
+       "observed_at": "13:19:42",
+       "source": "网络连接"
+      }
+     ],
+     "question": "需要确认：当前位置，画面内容。需要我重新采集吗？",
+     "rule_version": "v1.0",
+     "uncertain_items": [
+      {
+       "item": "当前位置",
+       "reason": "GPS 无有效解，非故障"
+      },
+      {
+       "item": "画面内容",
+       "reason": "画面过暗或无纹理（亮度均值 0.0、标准差 0.0），疑似遮挡，不能当作可用画面"
+      }
+     ]
+    },
+    "raw_observations": {
+     "camera": {
+      "age_seconds": 5.6,
+      "observation_time": "2026-12-16T13:19:40",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "bytes": 1,
+       "filename": "synthetic_black_20261216.jpg"
+      }
+     },
+     "gps": {
+      "age_seconds": 5.6,
+      "observation_time": "2026-12-16T13:19:40",
+      "source_location": "",
+      "status": "no_fix",
+      "value": null
+     },
+     "network": {
+      "age_seconds": 3.6,
+      "observation_time": "2026-12-16T13:19:42",
+      "source_location": "",
+      "status": "success",
+      "value": "WiFi connected"
+     },
+     "sensor": {
+      "age_seconds": 4.6,
+      "observation_time": "2026-12-16T13:19:41",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "ax": -0.72,
+       "ay": 0.52,
+       "az": -1.06
+      }
+     }
+    },
+    "success": true
+   },
+   "human_text": "当前可能静止 | 规则推断 | 网络连接正常 | 网络连接 | 当前位置：GPS 无有效解，非故障 | 画面内容：画面过暗或无纹理（亮度均值 0.0、标准差 0.0），疑似遮挡，不能当作可用画面 | 需要确认：当前位置，画面内容。需要我重新采集吗？",
+   "checks": [
+    {
+     "check": "全黑帧 → camera_usable=false",
+     "ok": true,
+     "detail": "camera_usable=False frame={'filename': 'synthetic_black_20261216.jpg', 'mean_luma': 0.0, 'reason': 'too_dark_or_flat', 'std_luma': 0.0, 'thresholds': {'min_mean': 8.0, 'min_std': 2.0}}"
+    },
+    {
+     "check": "不给\"摄像头可用\"已知事实",
+     "ok": true,
+     "detail": "facts=['当前可能静止', '网络连接正常']"
+    },
+    {
+     "check": "画面内容进 uncertain 且说明过暗/遮挡",
+     "ok": true,
+     "detail": "uncertain=[{'item': '当前位置', 'reason': 'GPS 无有效解，非故障'}, {'item': '画面内容', 'reason': '画面过暗或无纹理（亮度均值 0.0、标准差 0.0），疑似遮挡，不能当作可用画面'}]"
+    },
+    {
+     "check": "全黑帧指标被记录（mean≈0, std≈0）",
+     "ok": true,
+     "detail": "frame={'filename': 'synthetic_black_20261216.jpg', 'mean_luma': 0.0, 'reason': 'too_dark_or_flat', 'std_luma': 0.0, 'thresholds': {'min_mean': 8.0, 'min_std': 2.0}}"
+    },
+    {
+     "check": "全文无「危险/紧急/报警」等解读",
+     "ok": true,
+     "detail": "命中词：无"
+    }
+   ]
+  },
+  {
+   "id": "C5_success_and_textured_frame",
+   "name": "组5 正对照：status=success + 有纹理帧 → 摄像头可用",
+   "why": "确认黑帧拦截不是把所有摄像头成功都判不可用",
+   "input_rows": [
+    {
+     "source": "camera",
+     "status": "success",
+     "value": {
+      "filename": "synthetic_textured_20261216.jpg",
+      "bytes": 1
+     },
+     "obs": "2026-12-16T13:19:40"
+    },
+    {
+     "source": "sensor",
+     "status": "success",
+     "value": {
+      "ax": -0.72,
+      "ay": 0.52,
+      "az": -1.06
+     },
+     "obs": "2026-12-16T13:19:41"
+    },
+    {
+     "source": "network",
+     "status": "success",
+     "value": "WiFi connected",
+     "obs": "2026-12-16T13:19:42"
+    },
+    {
+     "source": "gps",
+     "status": "no_fix",
+     "value": null,
+     "obs": "2026-12-16T13:19:40"
+    }
+   ],
+   "response": {
+    "derived_states": {
+     "accel_magnitude": 1.383,
+     "camera_frame": {
+      "filename": "synthetic_textured_20261216.jpg",
+      "mean_luma": 120.0,
+      "reason": "ok",
+      "std_luma": 80.0,
+      "thresholds": {
+       "min_mean": 8.0,
+       "min_std": 2.0
+      }
+     },
+     "camera_usable": true,
+     "is_moving": "静止",
+     "position_trustworthy": false
+    },
+    "interaction": {
+     "known_facts": [
+      {
+       "fact": "当前可能静止",
+       "observed_at": "13:19:41",
+       "source": "规则推断"
+      },
+      {
+       "fact": "网络连接正常",
+       "observed_at": "13:19:42",
+       "source": "网络连接"
+      },
+      {
+       "fact": "摄像头可用，最后采集 synthetic_textured_20261216.jpg",
+       "observed_at": "13:19:40",
+       "source": "摄像头"
+      }
+     ],
+     "question": "需要确认：当前位置。需要我重新采集吗？",
+     "rule_version": "v1.0",
+     "uncertain_items": [
+      {
+       "item": "当前位置",
+       "reason": "GPS 无有效解，非故障"
+      }
+     ]
+    },
+    "raw_observations": {
+     "camera": {
+      "age_seconds": 5.6,
+      "observation_time": "2026-12-16T13:19:40",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "bytes": 1,
+       "filename": "synthetic_textured_20261216.jpg"
+      }
+     },
+     "gps": {
+      "age_seconds": 5.6,
+      "observation_time": "2026-12-16T13:19:40",
+      "source_location": "",
+      "status": "no_fix",
+      "value": null
+     },
+     "network": {
+      "age_seconds": 3.6,
+      "observation_time": "2026-12-16T13:19:42",
+      "source_location": "",
+      "status": "success",
+      "value": "WiFi connected"
+     },
+     "sensor": {
+      "age_seconds": 4.6,
+      "observation_time": "2026-12-16T13:19:41",
+      "source_location": "",
+      "status": "success",
+      "value": {
+       "ax": -0.72,
+       "ay": 0.52,
+       "az": -1.06
+      }
+     }
+    },
+    "success": true
+   },
+   "human_text": "当前可能静止 | 规则推断 | 网络连接正常 | 网络连接 | 摄像头可用，最后采集 synthetic_textured_20261216.jpg | 摄像头 | 当前位置：GPS 无有效解，非故障 | 需要确认：当前位置。需要我重新采集吗？",
+   "checks": [
+    {
+     "check": "有纹理帧 → camera_usable=true",
+     "ok": true,
+     "detail": "camera_usable=True frame={'filename': 'synthetic_textured_20261216.jpg', 'mean_luma': 120.0, 'reason': 'ok', 'std_luma': 80.0, 'thresholds': {'min_mean': 8.0, 'min_std': 2.0}}"
+    },
+    {
+     "check": "给出\"摄像头可用\"已知事实",
+     "ok": true,
+     "detail": "facts=['当前可能静止', '网络连接正常', '摄像头可用，最后采集 synthetic_textured_20261216.jpg']"
+    },
+    {
+     "check": "画面内容不在 uncertain",
+     "ok": true,
+     "detail": "uncertain=[{'item': '当前位置', 'reason': 'GPS 无有效解，非故障'}]"
+    }
+   ]
+  }
+ ]
+}

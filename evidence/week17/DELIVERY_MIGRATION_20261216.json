@@ -1,0 +1,116 @@
+{
+ "generated_at": "2026-12-16T13:39:50",
+ "subject": "C11 week17 迁移模块在 week13-15 主服务的 5 个子项",
+ "method": "临时 sqlite + Flask test_client；未写入仓库 sensor_data.db，未触碰 5000 端口服务",
+ "checks": [
+  {
+   "check": "① app.py 使用 week17 模块 classify_delivery（同一函数对象/文件）",
+   "ok": true,
+   "detail": {
+    "module_file": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\week17_migration\\module\\delivery_status.py",
+    "same_object": true
+   }
+  },
+  {
+   "check": "上传 20s 延迟判 live、40s 延迟判 recovered（默认阈值 30s）",
+   "ok": true,
+   "detail": {
+    "statuses": [
+     "live",
+     "recovered"
+    ],
+    "rows": [
+     [
+      1700000000,
+      1700000020,
+      "live"
+     ],
+     [
+      1700000100,
+      1700000140,
+      "recovered"
+     ]
+    ]
+   }
+  },
+  {
+   "check": "③ RECOVERED_DELAY_S=60 环境变量生效：45s→live，61s→recovered",
+   "ok": true,
+   "detail": {
+    "env": "60",
+    "threshold": 60.0,
+    "delta45": "live",
+    "delta61": "recovered",
+    "module_file": "delivery_status"
+   }
+  },
+  {
+   "check": "⑤ 时钟倒退（补传时间早于原始时间 60s）判 unknown，不判 live",
+   "ok": true,
+   "detail": {
+    "stored": "unknown",
+    "module_result": "unknown"
+   }
+  },
+  {
+   "check": "④ unknown 写 ALERT 告警日志（不再静默）",
+   "ok": true,
+   "detail": {
+    "level": "WARNING",
+    "msg": "Upload: ALERT delivery_status=unknown (original_ts=1700000200 retransmit_ts=1700000140 device=c11_test)"
+   }
+  },
+  {
+   "check": "④ /api/offline_status 返回 unknown_delivery_count=1 且 banner 含时间戳异常警告",
+   "ok": true,
+   "detail": {
+    "unknown_delivery_count": 1,
+    "banner_text": "云端大模型不可用：已切换至本地安全推理 | ⚠️ 有 1 条上传时间戳异常（delivery_status=unknown，补传时间早于原始时间或类型非法），无法判定实时/补传，请检查设备时钟"
+   }
+  },
+  {
+   "check": "② 缓存 3/90 时 /api/offline_status.dual_state 与模块输出一致",
+   "ok": true,
+   "detail": {
+    "api": {
+     "capacity": 90,
+     "count": 3,
+     "drops": 0,
+     "state": "pending",
+     "text": "设备本地已保存 3 条，远端尚未接收（联网后自动补传）；远端已接收累计 3 条"
+    },
+    "expected": {
+     "state": "pending",
+     "count": 3,
+     "capacity": 90,
+     "drops": 0,
+     "text": "设备本地已保存 3 条，远端尚未接收（联网后自动补传）；远端已接收累计 3 条"
+    }
+   }
+  },
+  {
+   "check": "② 缓存 0/90 时 dual_state 为 synced，且文本来自模块词句",
+   "ok": true,
+   "detail": {
+    "api": {
+     "capacity": 90,
+     "count": 0,
+     "drops": 2,
+     "state": "synced",
+     "text": "本地已保存记录均已送达：远端累计接收 3 条（设备本地缓存 0/90）"
+    },
+    "expected": {
+     "state": "synced",
+     "count": 0,
+     "capacity": 90,
+     "drops": 2,
+     "text": "本地已保存记录均已送达：远端累计接收 3 条（设备本地缓存 0/90）"
+    }
+   }
+  }
+ ],
+ "summary": {
+  "pass": 8,
+  "total": 8
+ }
+}

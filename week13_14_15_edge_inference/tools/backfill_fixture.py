@@ -48,9 +48,23 @@ def main():
         return 2
 
     now = int(time.time())
+    # 避免与库里已有的 simulated 行 original_ts 撞车：服务端按 (device_id, original_ts, data_origin)
+    # 判重，同一秒重放会被当成重放丢弃，随后校验会读到旧行的 live 状态而误报注入失败
+    # （实测：45s 内连跑两次 week14_offline 必然撞上上一轮注入的实时行）。
+    used = set()
+    try:
+        hist0 = get_json(args.url + '/api/history?count=200')
+        for r in hist0.get('records', []):
+            if r.get('data_origin') == 'simulated' and r.get('original_ts'):
+                used.add(int(r['original_ts']))
+    except Exception:
+        pass
     sent = []
     for i in range(args.count):
         orig = now - args.delay - i
+        while orig in used:
+            orig -= 1
+        used.add(orig)
         payload = {
             'device_id': args.device,
             'ax': round(0.10 + i * 0.01, 3),

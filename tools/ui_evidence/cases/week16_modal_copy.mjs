@@ -102,6 +102,10 @@ export const uiCase = {
     rec.assert('同列按钮等宽（未出现长短不齐）', layout.sameWidth === true, layout);
 
     // ── 4. 文案与后端行为一致 ──
+    // 先截图：等一下点「忽略」会关掉弹窗，之后拍不到文案
+    const rel = await rec.shot(page, '01_modal_new_copy.png');
+    rec.assert('已截图留证（弹窗仍打开时）', !!rel, { file: rel });
+
     const sn = await http.post(server.base + '/api/preference', {
       key: 'event_snooze_' + RID, value: 'snooze', duration: 30,
     });
@@ -110,24 +114,26 @@ export const uiCase = {
       sn.json?.success === true && snChk.json?.preference_exists === true,
       { write: sn.json, check: snChk.json });
 
-    const ig = await http.post(server.base + '/api/record_user_action', {
-      result_id: RID, action: 'ignore',
-    });
+    // 2026-12-16 改：原断言直接 POST /api/record_user_action 再查 event_ignore_<result_id>。
+    // 第12周修 D1 后，record_user_action 只写 vision_results 不再写偏好，
+    // 偏好统一由前端点按钮时 POST /api/preference 写 event_ignore_<event_key>。
+    // 所以这里改为**点真实按钮**，验证用户操作后的实际落库结果（不再绕过 UI 直调内部接口）。
+    // event_key 默认取 resultId（showProactiveInquiry 内 `eventKey || resultId`）。
+    await page.evaluate(`document.getElementById('btn-pro-ignore').click()`);
+    await new Promise(r => setTimeout(r, 800));
+
     const igChk = await http.get(server.base + '/api/check_preference?key=event_ignore_' + RID);
-    rec.assert('「这张以后不用问了」写入后永久有效',
-      ig.json?.success === true && igChk.json?.preference_exists === true,
-      { write: ig.json, check: igChk.json });
+    const ovGone = await page.evaluate('!document.getElementById("proactive-overlay")');
+    rec.assert('点「这张以后不用问了」后写入永久偏好且弹窗关闭',
+      igChk.json?.preference_exists === true && ovGone === true,
+      { check: igChk.json, overlayClosed: ovGone });
 
     // 证据：库内 expires_at（永久应为 null，限时应为时间串）
     const rows = await http.get(server.base + '/api/preferences');
     const prefs = (rows.json?.preferences || rows.json || []);
     rec.step('/api/preferences（含 expires_at）', JSON.stringify(prefs).slice(0, 800));
 
-    // ── 5. 截图 ──
-    const rel = await rec.shot(page, '01_modal_new_copy.png');
-    rec.assert('已截图留证', !!rel, { file: rel });
-
-    // ── 6. 清理本次写入的偏好，不污染库 ──
+    // ── 5. 清理本次写入的偏好，不污染库 ──
     const reset = await http.post(server.base + '/api/preferences/reset', {});
     rec.assert('已清理本次写入的偏好（不污染主库历史）', reset.json?.success === true, { reset: reset.json });
 

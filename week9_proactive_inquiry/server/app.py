@@ -40,7 +40,7 @@ try:
     api_key = os.environ.get('DEEPSEEK_API_KEY', '').strip()
     base_url = os.environ.get('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip()
     if api_key:
-        _openai_client = OpenAI(api_key=api_key, base_url=base_url)
+        _openai_client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
         _OPENAI_AVAILABLE = True
         log.info('LLM client initialized | base_url=%s model=%s', base_url, LLM_MODEL)
     else:
@@ -1201,18 +1201,34 @@ def _real_infer(image_path):
     # 调用真实视觉模型做单帧判断；失败抛异常，由调用方记为 failed，不伪造结果
     img_b64, size, orig_bytes, sent_bytes = _prepare_image_b64(image_path)
     t0 = time.time()
-    resp = _openai_client.chat.completions.create(
-        model=VLM_MODEL,
-        messages=[
-            {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
-            {'role': 'user', 'content': [
-                {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
-                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
-            ]},
-        ],
-        max_tokens=200, temperature=0,
-        timeout=VLM_TIMEOUT,
-    )
+
+    def _do_call():
+        return _openai_client.chat.completions.create(
+            model=VLM_MODEL,
+            messages=[
+                {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
+                {'role': 'user', 'content': [
+                    {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
+                    {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
+                ]},
+            ],
+            max_tokens=200, temperature=0,
+            timeout=VLM_TIMEOUT,
+        )
+
+    # C2 硬截止：SDK 默认 max_retries=2 会把 45s 超时放大到 ~198s；客户端已设 max_retries=0，
+    # 这里再用墙钟 future.result(timeout=VLM_TIMEOUT) 兜底，保证超过 VLM_TIMEOUT 立即失败。
+    import concurrent.futures as _cf
+    _ex = _cf.ThreadPoolExecutor(max_workers=1)
+    try:
+        _fut = _ex.submit(_do_call)
+        try:
+            resp = _fut.result(timeout=VLM_TIMEOUT)
+        except _cf.TimeoutError:
+            log.error('VLM hard deadline exceeded: %.1fs (VLM_TIMEOUT)', VLM_TIMEOUT)
+            raise TimeoutError('VLM 调用超过硬截止 %.1fs（未重试）' % VLM_TIMEOUT)
+    finally:
+        _ex.shutdown(wait=False)
     elapsed = round(time.time() - t0, 2)
     text = (resp.choices[0].message.content or '').strip()
     obj = _parse_json_block(text)

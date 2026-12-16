@@ -59,6 +59,20 @@ except Exception as _e:      # pragma: no cover
     vps_bridge = None
     log.warning('[VPS] vps_bridge 未加载，公网点采集无法驱动板子: %s', _e)
 
+# ── 第17周迁移模块：主服务直接复用 week17_migration/module/delivery_status.py ──
+# 2026-12-16 修 C11①：原先 upload() 里手写 `if delay_s > 30`，与迁移模块是两份实现。
+_DELIVERY_MODULE_DIR = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), '..', '..', 'week17_migration', 'module'))
+if _DELIVERY_MODULE_DIR not in _sys.path:
+    _sys.path.insert(0, _DELIVERY_MODULE_DIR)
+from delivery_status import classify_delivery, dual_state  # noqa: E402
+
+# C11③：阈值不再写死，环境变量 RECOVERED_DELAY_S 可配（默认 30s，与模块默认一致）
+try:
+    RECOVERED_DELAY_S = float((os.environ.get('RECOVERED_DELAY_S', '30') or '30').strip() or 30)
+except (TypeError, ValueError):
+    RECOVERED_DELAY_S = 30.0
+
 # LLM 模型名：可由环境变量覆盖。阿里百炼/DashScope 兼容模式没有 deepseek-chat，
 # 需填其自有模型名（如 qwen-plus），并同时把 DEEPSEEK_BASE_URL 指向
 # https://dashscope.aliyuncs.com/compatible-mode/v1
@@ -75,7 +89,7 @@ try:
     api_key = os.environ.get('DEEPSEEK_API_KEY', '').strip()
     base_url = os.environ.get('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip()
     if api_key:
-        _openai_client = OpenAI(api_key=api_key, base_url=base_url)
+        _openai_client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
         _OPENAI_AVAILABLE = True
         log.info('LLM client initialized | base_url=%s model=%s', base_url, LLM_MODEL)
     else:
@@ -85,6 +99,8 @@ except Exception as e:
 
 app = Flask(__name__)
 DB_PATH = os.path.join(os.path.dirname(__file__), 'sensor_data.db')
+# C1 测试可注入截图目录（默认仍是 server/static/captured，不影响线上）
+CAPTURED_DIR = os.environ.get('W13_CAPTURED_DIR') or os.path.join(os.path.dirname(__file__), 'static', 'captured')
 
 # ─── Slow Injection (测试用) ─────────────────────────────────
 # 手动改为 True 来模拟慢响应（10秒延迟），测试中途取消后结果隔离
@@ -145,8 +161,15 @@ def init_db():
                     status TEXT DEFAULT 'LOCAL_TRIGGERED',
                     created_at TEXT,
                     acknowledged_at TEXT,
-                    cancelled_at TEXT
+                    cancelled_at TEXT,
+                    responded_at TEXT,
+                    viewer_action TEXT
                 )''')
+    # C10（对齐第3周）：老库补查看者回应两列
+    _cols = {r[1] for r in c.execute('PRAGMA table_info(trigger_events)').fetchall()}
+    for _col, _typ in (('responded_at', 'TEXT'), ('viewer_action', 'TEXT')):
+        if _col not in _cols:
+            c.execute('ALTER TABLE trigger_events ADD COLUMN %s %s' % (_col, _typ))
     c.execute('''CREATE TABLE IF NOT EXISTS captured_images (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     filename TEXT NOT NULL,
@@ -182,14 +205,35 @@ def init_user_preferences_db():
     conn.close()
     log.info('User preferences table initialized')
 
-def _get_next_config_version():
-    """Return (current max config_version) + 1, or 1 if empty."""
-    conn = get_db()
-    cur_max = conn.execute(
-        'SELECT COALESCE(MAX(config_version),0) FROM user_preferences'
-    ).fetchone()[0]
-    conn.close()
-    return cur_max + 1
+def _pref_connect():
+    """独立连接 + 手动事务控制（偏好写入需要 BEGIN IMMEDIATE 串行化）。"""
+    conn = sqlite3.connect(DB_PATH, timeout=15, isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def _write_preference(key, value, expires_at=None):
+    """原子写入一条偏好，返回新分配的 config_version（同第12周：BEGIN IMMEDIATE 串行化）。"""
+    conn = _pref_connect()
+    try:
+        conn.execute('BEGIN IMMEDIATE')
+        ver = conn.execute(
+            'SELECT COALESCE(MAX(config_version),0)+1 FROM user_preferences'
+        ).fetchone()[0]
+        conn.execute(
+            'INSERT OR REPLACE INTO user_preferences '
+            '(preference_key,preference_value,created_at,expires_at,config_version) '
+            'VALUES (?,?,?,?,?)',
+            (key, value, datetime.now().isoformat(), expires_at, ver))
+        conn.execute('COMMIT')
+        return ver
+    except Exception:
+        try:
+            conn.execute('ROLLBACK')
+        except Exception:
+            pass
+        raise
+    finally:
+        conn.close()
 
 
 def init_vision_db():
@@ -214,9 +258,72 @@ def init_vision_db():
             c.execute(f'ALTER TABLE vision_results ADD COLUMN {col} {col_type}')
         except Exception:
             pass  # 列已存在
+    # 第13-15周 C1：提醒侧事件去重状态表（同一 event_key 窗口内只主动询问一次）
+    c.execute("""CREATE TABLE IF NOT EXISTS proactive_state (
+                    key TEXT PRIMARY KEY,
+                    value TEXT,
+                    updated_at TEXT
+                )""")
     conn.commit()
     conn.close()
     log.info('Vision database initialized')
+
+# ─── 第13-15周 C1：提醒侧按 event_key 去重 ─────────────────────
+# 第9周的"同一画面窗口内只问一次"在第13-15周被漏掉了：同一张 latest.jpg 重新推理
+# 会拿到新的 result_id，前端按 result_id 建偏好键，于是同一事件重复弹窗。
+# 这里把事件级去重落回服务端（proactive_state 表），不依赖浏览器 localStorage。
+PROACTIVE_EVENT_WINDOW_S = int(os.environ.get('PROACTIVE_EVENT_WINDOW_S', '300'))
+
+
+def _event_asked_recently(event_key):
+    """同一事件（event_key）在窗口期内是否已经主动询问过。"""
+    if not event_key:
+        return False
+    try:
+        conn = get_db()
+        row = conn.execute("SELECT value FROM proactive_state WHERE key=?",
+                           ('asked_' + event_key,)).fetchone()
+        conn.close()
+        if not row or not row['value']:
+            return False
+        return (time.time() - float(row['value'])) < PROACTIVE_EVENT_WINDOW_S
+    except Exception as e:
+        log.warning('event asked read failed: %s', e)
+        return False
+
+
+def _mark_event_asked(event_key):
+    """记录"该事件已询问过"（供重放/重复推理时抑制提醒）。"""
+    if not event_key:
+        return
+    try:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO proactive_state(key, value, updated_at) VALUES(?,?,?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
+            ('asked_' + event_key, str(int(time.time())), datetime.now().isoformat()))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        log.warning('event asked write failed: %s', e)
+
+
+def _apply_proactive_gate(result, event_key):
+    """给推理结果补 event_key / proactive_allowed / already_asked，首次需询问则登记。"""
+    need_ask = (result.get('status') == 'uncertain') or \
+               (result.get('label') == '画面不可用') or \
+               (float(result.get('score') or 1) < 0.7)
+    already_asked = _event_asked_recently(event_key) if need_ask else False
+    result['event_key'] = event_key
+    result['proactive_allowed'] = bool(need_ask and not already_asked)
+    result['already_asked'] = bool(need_ask and already_asked)
+    if need_ask and not already_asked:
+        _mark_event_asked(event_key)
+        log.info('proactive: 首次询问 event_key=%s label=%s', event_key, result.get('label'))
+    elif already_asked:
+        log.info('proactive: 同一事件已在窗口内询问过，跳过 event_key=%s', event_key)
+    return result
+
 
 # ─── 第10周：多源状态追踪 ──────────────────────────────────────
 
@@ -226,6 +333,28 @@ SOURCE_STALE_THRESHOLDS = {
     'camera': 60,     # 摄像头 >60s 过期
     'gps': 60,        # 位置 >60s 过期
 }
+
+# ─── 第18周 §8.3：按需采样空闲口径 ──────────────────────────
+# 固件 poll_service（main.c:1125-1141）只在「有待办请求 / 服务器连续不可达」时读传感器，
+# 在线且无请求时 should_collect=false 直接 continue。因此「数据年龄变大」不等于故障：
+#   network 源由 /api/pending_request 约每秒刷新一次，是「板子还在轮询」的唯一信号。
+# 用它把 stale 拆成两种语义：
+#   idle_online   —— 设备在线、按需采样空闲（正常，不应显示 [已过期]）
+#   device_offline—— 轮询断了，数据才是真的陈旧/失联
+DEVICE_POLL_ALIVE_S = 15
+ON_DEMAND_SOURCES = ('sensor', 'camera', 'device_inference', 'device_vision')
+
+
+def _parse_dt(s):
+    if not s:
+        return None
+    try:
+        return datetime.fromisoformat(s)
+    except Exception:
+        try:
+            return datetime.strptime(s, '%Y-%m-%d %H:%M:%S')
+        except Exception:
+            return None
 
 SOURCE_LOCATIONS = {
     'sensor':  'ESP32-S3-EYE QMA6100P @ COM4',
@@ -477,18 +606,20 @@ def upload():
     server_time = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
     print(f"[DBG-UPLOAD] device_time={repr(device_time)} server_time={server_time} orig_ts={original_ts} retrans_ts={retransmit_ts}")
 
-    # Week14: Determine delivery_status
-    delivery_status = 'live'
-    if retransmit_ts and retransmit_ts > 0:
-        if original_ts and original_ts > 0:
-            delay_s = retransmit_ts - original_ts
-            if delay_s > 30:
-                delivery_status = 'recovered'
-                log.info('Upload: detected RECOVERED delivery (delay=%ds)', delay_s)
-            else:
-                delivery_status = 'live'
-        else:
-            delivery_status = 'recovered'
+    # Week14 / 第17周迁移：delivery_status 判定走 module/delivery_status.py，阈值可用 RECOVERED_DELAY_S 配置
+    delivery_status = classify_delivery(original_ts, retransmit_ts,
+                                        recovered_delay_s=RECOVERED_DELAY_S)
+    if delivery_status == 'recovered':
+        try:
+            _delay_s = float(retransmit_ts or 0) - float(original_ts or 0)
+        except Exception:
+            _delay_s = None
+        log.info('Upload: detected RECOVERED delivery (delay=%ss, threshold=%ss)',
+                 _delay_s, RECOVERED_DELAY_S)
+    elif delivery_status == 'unknown':
+        # C11④：unknown 不再是静默状态——写告警日志，并在 /api/offline_status 里暴露计数
+        log.warning('Upload: ALERT delivery_status=unknown (original_ts=%r retransmit_ts=%r device=%s)',
+                    original_ts, retransmit_ts, device_id)
 
     # ── Week15: 幂等 / 过期 / 取消（同一事务内判定，抗并发） ──
     conn = get_db()
@@ -958,36 +1089,140 @@ def cancel():
     log.info('Cancel: event_id=%s rows_affected=%d', event_id, affected)
     return jsonify({'ack': True, 'event_id': event_id})
 
-@app.route('/api/trigger_status', methods=['GET'])
-def trigger_status():
-    """Return the latest trigger event for frontend display."""
+_VIEWER_ACTIONS = {
+    'ACK_BY_VIEWER': ('RESPONDED', 'viewer_acknowledged'),
+    'IGNORE': ('IGNORED', 'viewer_ignored'),
+    'CANCEL_BY_VIEWER': ('CANCELLED', 'viewer_cancelled'),
+}
+_VIEWER_SOURCE_STATUSES = ('REMOTE_ACKED', 'LOCAL_TRIGGERED', 'RESPONDED', 'IGNORED')
+
+
+@app.route('/api/respond', methods=['POST'])
+def respond():
+    """查看者回应一次按键求助（对齐第3周：ACK_BY_VIEWER/IGNORE/CANCEL_BY_VIEWER）。"""
+    try:
+        data = request.get_json()
+    except Exception:
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+    if not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+
+    event_id = (data.get('event_id') or '').strip()
+    action = (data.get('action') or '').strip()
+    viewer = (data.get('viewer') or 'viewer').strip()[:64]
+
+    if not event_id:
+        return jsonify({'ok': False, 'error': 'missing event_id'}), 400
+    if action not in _VIEWER_ACTIONS:
+        return jsonify({'ok': False, 'error': 'unsupported action',
+                        'allowed': sorted(_VIEWER_ACTIONS.keys())}), 400
+
+    new_status, action_tag = _VIEWER_ACTIONS[action]
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
     conn = get_db()
     row = conn.execute(
-        'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
-        'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        'SELECT event_id, status, responded_at, viewer_action '
+        'FROM trigger_events WHERE event_id=?', (event_id,)
     ).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({'ok': False, 'error': 'event_not_found', 'event_id': event_id}), 404
+
+    cur = row['status'] or ''
+    if cur == 'CANCELLED' and new_status != 'CANCELLED':
+        conn.close()
+        return jsonify({'ok': False, 'error': 'already_cancelled', 'event_id': event_id,
+                        'status': cur, 'cancelled_at': None}), 409
+    if cur not in _VIEWER_SOURCE_STATUSES and new_status not in (cur,):
+        conn.close()
+        return jsonify({'ok': False, 'error': 'status_not_respondable',
+                        'event_id': event_id, 'status': cur}), 409
+
+    changed = (cur != new_status) or (row['viewer_action'] != action_tag)
+    if changed:
+        conn.execute(
+            'UPDATE trigger_events SET status=?, responded_at=?, viewer_action=? WHERE event_id=?',
+            (new_status, now_str, action_tag, event_id)
+        )
+        conn.commit()
+    resp_at = now_str if changed else (row['responded_at'] or now_str)
+    conn.close()
+    log.info('Viewer respond: event_id=%s action=%s viewer=%s %s -> %s changed=%s',
+             event_id, action, viewer, cur, new_status, changed)
+    return jsonify({'ok': True, 'event_id': event_id, 'status': new_status,
+                    'viewer_action': action_tag, 'responded_at': resp_at,
+                    'prev_status': cur, 'changed': changed})
+
+
+@app.route('/api/trigger_history', methods=['GET'])
+def trigger_history():
+    """查看者侧历史事件列表（只读，最近的在前）。"""
+    count = request.args.get('count', 20, type=int)
+    count = max(1, min(count, 200))
+    conn = get_db()
+    rows = conn.execute(
+        'SELECT event_id, device_id, status, created_at, acknowledged_at, '
+        '       cancelled_at, responded_at, viewer_action '
+        'FROM trigger_events ORDER BY created_at DESC LIMIT ?', (count,)
+    ).fetchall()
+    conn.close()
+    return jsonify({
+        'count': len(rows),
+        'events': [{
+            'event_id': r['event_id'], 'device_id': r['device_id'], 'status': r['status'],
+            'created_at': r['created_at'], 'acknowledged_at': r['acknowledged_at'],
+            'cancelled_at': r['cancelled_at'], 'responded_at': r['responded_at'],
+            'viewer_action': r['viewer_action'],
+        } for r in rows],
+    })
+
+
+@app.route('/api/trigger_status', methods=['GET'])
+def trigger_status():
+    """最新触发事件（对齐第3周水位线语义）。
+
+    带 since 时只返回 created_at 严格晚于水位线的事件；不带 since 时返回全表最新一条
+    并标记 is_history=True，前端只用它显示「上次」，不得把旧证据当成本次结果。
+    """
+    since = (request.args.get('since') or '').strip()
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
+    conn = get_db()
+    if since:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
+            'FROM trigger_events WHERE created_at > ? '
+            'ORDER BY created_at DESC LIMIT 1',
+            (since,)
+        ).fetchone()
+    else:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
+            'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        ).fetchone()
     conn.close()
 
     if not row:
         return jsonify({
-            'has_event': False,
-            'event_id': '',
-            'device_id': '',
-            'status': 'IDLE',
-            'created_at': '',
-            'acknowledged_at': '',
-            'cancelled_at': ''
+            'has_event': False, 'event_id': '', 'device_id': '', 'status': 'IDLE',
+            'created_at': '', 'acknowledged_at': '', 'cancelled_at': '',
+            'responded_at': '', 'viewer_action': '',
+            'since': since, 'watermark': '', 'server_now': now_str,
+            'is_history': False
         })
 
     return jsonify({
-        'has_event': True,
-        'event_id': row['event_id'],
-        'device_id': row['device_id'],
-        'status': row['status'],
-        'created_at': row['created_at'],
-        'acknowledged_at': row['acknowledged_at'],
-        'cancelled_at': row['cancelled_at']
+        'has_event': True, 'event_id': row['event_id'], 'device_id': row['device_id'],
+        'status': row['status'], 'created_at': row['created_at'],
+        'acknowledged_at': row['acknowledged_at'], 'cancelled_at': row['cancelled_at'],
+        'responded_at': row['responded_at'], 'viewer_action': row['viewer_action'],
+        'since': since, 'server_now': now_str, 'watermark': row['created_at'],
+        'is_history': (not since)
     })
+
 
 # ─── Week 4: NLP Agent ─────────────────────────────────────
 
@@ -1793,7 +2028,7 @@ def api_capture_image():
     from datetime import datetime
     log.info('>>> 收到拍照请求！')
 
-    captured_dir = os.path.join(os.path.dirname(__file__), 'static', 'captured')
+    captured_dir = CAPTURED_DIR
     os.makedirs(captured_dir, exist_ok=True)
     latest_path = os.path.join(captured_dir, 'latest.jpg')
 
@@ -2202,18 +2437,34 @@ def _real_infer(image_path):
     # 调用真实视觉模型做单帧判断；失败抛异常，由调用方记为 failed，不伪造结果
     img_b64, size, orig_bytes, sent_bytes = _prepare_image_b64(image_path)
     t0 = time.time()
-    resp = _openai_client.chat.completions.create(
-        model=VLM_MODEL,
-        messages=[
-            {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
-            {'role': 'user', 'content': [
-                {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
-                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
-            ]},
-        ],
-        max_tokens=200, temperature=0,
-        timeout=VLM_TIMEOUT,
-    )
+
+    def _do_call():
+        return _openai_client.chat.completions.create(
+            model=VLM_MODEL,
+            messages=[
+                {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
+                {'role': 'user', 'content': [
+                    {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
+                    {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
+                ]},
+            ],
+            max_tokens=200, temperature=0,
+            timeout=VLM_TIMEOUT,
+        )
+
+    # C2 硬截止：SDK 默认 max_retries=2 会把 45s 超时放大到 ~198s；客户端已设 max_retries=0，
+    # 这里再用墙钟 future.result(timeout=VLM_TIMEOUT) 兜底，保证超过 VLM_TIMEOUT 立即失败。
+    import concurrent.futures as _cf
+    _ex = _cf.ThreadPoolExecutor(max_workers=1)
+    try:
+        _fut = _ex.submit(_do_call)
+        try:
+            resp = _fut.result(timeout=VLM_TIMEOUT)
+        except _cf.TimeoutError:
+            log.error('VLM hard deadline exceeded: %.1fs (VLM_TIMEOUT)', VLM_TIMEOUT)
+            raise TimeoutError('VLM 调用超过硬截止 %.1fs（未重试）' % VLM_TIMEOUT)
+    finally:
+        _ex.shutdown(wait=False)
     elapsed = round(time.time() - t0, 2)
     text = (resp.choices[0].message.content or '').strip()
     obj = _parse_json_block(text)
@@ -2245,7 +2496,7 @@ def api_infer_image():
     log.info('收到推理请求，image_id=%s', image_id)
 
     # 与 api_capture_image 保持一致的路径：server/static/captured/latest.jpg
-    captured_dir = os.path.join(os.path.dirname(__file__), 'static', 'captured')
+    captured_dir = CAPTURED_DIR
     latest_path = os.path.join(captured_dir, 'latest.jpg')
     log.info('推理目标图片路径: %s (exists=%s)', latest_path, os.path.isfile(latest_path))
 
@@ -2253,6 +2504,14 @@ def api_infer_image():
         return jsonify({'success': False, 'error': 'no image available for inference'}), 404
 
     image_path = latest_path
+
+    # C1：事件指纹 = 图片内容哈希（同一画面重放 → 同一个 event_key）
+    event_key = None
+    try:
+        with open(image_path, 'rb') as _f:
+            event_key = 'evt_' + hashlib.sha256(_f.read()).hexdigest()[:16]
+    except Exception as e:
+        log.warning('event_key 计算失败: %s', e)
 
     # 2026-12-14：浏览器端传真实像素指标时用它判定。只在本来要退回 mock 时生效，
     # 配了真 VLM 的部署（本机）仍走真模型，不会退化成像素统计。
@@ -2297,12 +2556,15 @@ def api_infer_image():
             return jsonify({'success': False, 'error': 'model_infer_failed',
                             'detail': str(e)[:300], 'model_version': VLM_MODEL}), 502
 
+    # C1：服务端事件级去重裁决（同一 event_key 在窗口内只主动询问一次）
+    _apply_proactive_gate(result, event_key)
+
     # 写入 vision_results 表
     try:
         conn = get_db()
         cursor = conn.execute(
-            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, created_at) VALUES (?,?,?,?,?,?)',
-            (image_path, result['label'], result['score'], result['model_version'], result['status'], datetime.now().isoformat())
+            'INSERT INTO vision_results (image_path, model_label, model_score, model_version, status, event_key, created_at) VALUES (?,?,?,?,?,?,?)',
+            (image_path, result['label'], result['score'], result['model_version'], result['status'], event_key, datetime.now().isoformat())
         )
         result_id = cursor.lastrowid
         conn.commit()
@@ -2333,20 +2595,8 @@ def api_record_user_action():
         conn.commit()
         conn.close()
         log.info('User action recorded | result_id=%s action=%s', result_id, action)
-        # ── 第12周：写入偏好表 ──
-        try:
-            pconn = get_db()
-            pkey = 'event_' + action + '_' + str(result_id)
-            pver = _get_next_config_version()
-            pconn.execute(
-                'INSERT OR REPLACE INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
-                (pkey, action, datetime.now().isoformat(), pver))
-            pconn.commit()
-            pconn.close()
-            log.info('Preference recorded: %s=%s ver=%d', pkey, action, pver)
-        except Exception as pe:
-            log.warning('Preference write failed: %s', pe)
-        # ─────────────────────────────
+        # 偏好写入只保留前端 /api/preference 那一条（按 event_key 建键），这里不再另写
+        # event_<action>_<result_id>，否则一次 ignore 会落两条偏好（同第12周 D1 修法）。
         return jsonify({'success': True, 'action': action, 'result_id': result_id})
     except Exception as e:
         log.error('Failed to record user action: %s', e)
@@ -2375,20 +2625,12 @@ def api_correct_label():
         conn.commit()
         conn.close()
         log.info('Label corrected | result_id=%s corrected_label=%s', result_id, corrected_label)
-        # ── 第12周：写入偏好表 ──
         try:
-            pconn = get_db()
             pkey = 'label_correct_' + str(result_id)
-            pver = _get_next_config_version()
-            pconn.execute(
-                'INSERT OR REPLACE INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
-                (pkey, corrected_label, datetime.now().isoformat(), pver))
-            pconn.commit()
-            pconn.close()
+            pver = _write_preference(pkey, corrected_label)
             log.info('Preference recorded: %s=%s ver=%d', pkey, corrected_label, pver)
         except Exception as pe:
             log.warning('Preference write failed: %s', pe)
-        # ─────────────────────────────
         return jsonify({'success': True, 'message': 'label corrected', 'result_id': result_id})
     except Exception as e:
         log.error('Failed to correct label: %s', e)
@@ -2436,10 +2678,21 @@ def api_source_states():
         rows = conn.execute('SELECT * FROM source_states ORDER BY source_name').fetchall()
         conn.close()
         now = datetime.now()
+        # 先判断设备是否仍在轮询（network 源年龄），供各源拆分「在线空闲」与「掉线」
+        poll_age_s = None
+        for r in rows:
+            if r['source_name'] == 'network':
+                net_dt = _parse_dt(r['last_observation_time'] or r['last_receive_time'])
+                if net_dt is not None:
+                    poll_age_s = (now - net_dt).total_seconds()
+                break
+        device_online = (poll_age_s is not None and poll_age_s < DEVICE_POLL_ALIVE_S)
+
         sources = []
         for row in rows:
             name = row['source_name']
-            status = row['status'] or 'not_attempted'
+            raw_status = row['status'] or 'not_attempted'
+            status = raw_status
             obs_str = row['last_observation_time']
             recv_str = row['last_receive_time']
             latest_val = row['latest_value']
@@ -2474,6 +2727,18 @@ def api_source_states():
             if is_stale and status == 'success':
                 status = 'stale'
 
+            # 按需采样源在「设备在线 + 无新观测」时是空闲，不是故障/过期
+            is_idle = bool(
+                is_stale and device_online
+                and name in ON_DEMAND_SOURCES
+                and raw_status in ('success', 'stale')
+            )
+            stale_reason = ''
+            if is_idle:
+                stale_reason = 'idle_online'
+            elif is_stale and raw_status in ('success', 'stale'):
+                stale_reason = 'device_offline' if not device_online else 'not_sampling'
+
             # Parse latest_value as JSON if possible
             val_parsed = latest_val
             if latest_val:
@@ -2505,6 +2770,9 @@ def api_source_states():
                 'age_seconds': round(age_seconds, 1) if age_seconds is not None else None,
                 'delay_seconds': round(delay_seconds, 1) if delay_seconds is not None else None,
                 'is_stale': is_stale,
+                'is_idle': is_idle,
+                'stale_reason': stale_reason,
+                'device_online': device_online,
                 # Week14: is_delayed now derived from transmission_status, not raw delay
                 'is_delayed': (transmission_status == 'recovered'),
                 'transmission_status': transmission_status,
@@ -2513,7 +2781,12 @@ def api_source_states():
                 'previous_age': round(prev_age, 1) if prev_age is not None else None,
             })
 
-        return jsonify({'success': True, 'sources': sources})
+        return jsonify({
+            'success': True,
+            'device_online': device_online,
+            'device_poll_age_s': round(poll_age_s, 1) if poll_age_s is not None else None,
+            'sources': sources,
+        })
     except Exception as e:
         log.error('api_source_states failed: %s', e)
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -2735,15 +3008,9 @@ def api_preference():
                 expires_at = (datetime.now() + timedelta(seconds=secs)).isoformat()
             except Exception:
                 pass
-        conn = get_db()
-        ver = _get_next_config_version()
-        conn.execute(
-            'INSERT OR REPLACE INTO user_preferences (preference_key,preference_value,created_at,expires_at,config_version) VALUES (?,?,?,?,?)',
-            (key, value, now, expires_at, ver))
-        conn.commit()
-        conn.close()
+        ver = _write_preference(key, value, expires_at)
         log.info('Preference set: %s=%s expires=%s ver=%d', key, value, expires_at, ver)
-        return jsonify({'success': True, 'key': key, 'value': value, 'config_version': ver})
+        return jsonify({'success': True, 'key': key, 'value': value, 'expires_at': expires_at, 'config_version': ver})
     except Exception as e:
         log.error('Failed to set preference: %s', e)
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -2761,7 +3028,7 @@ def api_preferences():
         prefs = [{'key': r['preference_key'], 'value': r['preference_value'],
                   'created_at': r['created_at'], 'expires_at': r['expires_at'],
                   'config_version': r['config_version']} for r in rows]
-        ver = prefs[0]['config_version'] if prefs else 1
+        ver = max((p['config_version'] or 0) for p in prefs) if prefs else 1
         return jsonify({'success': True, 'preferences': prefs, 'config_version': ver})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -2771,15 +3038,24 @@ def api_preferences():
 def api_preferences_reset():
     """一键恢复默认：删除所有偏好，config_version+1."""
     try:
-        conn = get_db()
-        old_ver = conn.execute('SELECT COALESCE(MAX(config_version),0) FROM user_preferences').fetchone()[0]
-        conn.execute('DELETE FROM user_preferences')
-        new_ver = old_ver + 1
-        conn.execute(
-            'INSERT INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
-            ('_RESET_', 'reset', datetime.now().isoformat(), new_ver))
-        conn.commit()
-        conn.close()
+        conn = _pref_connect()
+        try:
+            conn.execute('BEGIN IMMEDIATE')
+            old_ver = conn.execute('SELECT COALESCE(MAX(config_version),0) FROM user_preferences').fetchone()[0]
+            new_ver = old_ver + 1
+            conn.execute('DELETE FROM user_preferences')
+            conn.execute(
+                'INSERT INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
+                ('_RESET_', 'reset', datetime.now().isoformat(), new_ver))
+            conn.execute('COMMIT')
+        except Exception:
+            try:
+                conn.execute('ROLLBACK')
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
         log.info('Preferences reset: old_ver=%d new_ver=%d', old_ver, new_ver)
         return jsonify({'success': True, 'config_version': new_ver, 'message': '已恢复默认'})
     except Exception as e:
@@ -3036,7 +3312,7 @@ def api_local_infer():
 def _latest_event_key():
     """第9/13周：事件指纹（图片内容哈希），同一画面重放用于去重。"""
     try:
-        p = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        p = os.path.join(CAPTURED_DIR, 'latest.jpg')
         if os.path.isfile(p):
             with open(p, 'rb') as f:
                 return 'evt_' + hashlib.sha256(f.read()).hexdigest()[:16]
@@ -3050,7 +3326,7 @@ def _record_vision_result(label, score, model_version, status, source=None):
     修复（2026-11-30）：/api/infer 原实现不写库、不返回 result_id，
     导致页面"推理成功"后点"人工纠正"提示"请先执行推理"。"""
     try:
-        image_path = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        image_path = os.path.join(CAPTURED_DIR, 'latest.jpg')
         ev = _latest_event_key()
         conn = get_db()
         cur = conn.execute(
@@ -3076,6 +3352,9 @@ def _finalize_infer(payload):
     if rid:
         payload['result_id'] = rid
         payload['event_key'] = ev
+    if 'event_key' not in payload:
+        payload['event_key'] = ev
+    _apply_proactive_gate(payload, ev)
     return jsonify(payload)
 
 
@@ -3110,7 +3389,7 @@ def api_infer():
     # 有 API Key：始终尝试云调用（即使上次失败），成功则自动恢复
     try:
         import base64 as _b64
-        latest_path = os.path.join(os.path.dirname(__file__), 'static', 'captured', 'latest.jpg')
+        latest_path = os.path.join(CAPTURED_DIR, 'latest.jpg')
         if os.path.isfile(latest_path):
             _t0 = time.time()
             img_b64, _sz, _orig, _sent = _prepare_image_b64(latest_path)
@@ -3194,18 +3473,32 @@ def api_offline_status():
         cache = None
     # 第14周：远端已接收累计条数（用于"本地已保存/远端待接收"双重状态）
     server_received = None
+    unknown_delivery_count = 0
     try:
         conn2 = get_db()
         server_received = conn2.execute('SELECT COUNT(*) FROM accelerometer').fetchone()[0]
+        unknown_delivery_count = conn2.execute(
+            "SELECT COUNT(*) FROM accelerometer WHERE delivery_status='unknown'").fetchone()[0]
         conn2.close()
     except Exception:
         server_received = None
+    # C11②：dual_state() 的真实调用点（之前模块里的函数无人调用）
+    if cache is not None:
+        dual = dual_state(cache.get('count', 0), cache.get('capacity', 0),
+                          drops=cache.get('drops', 0), server_received=server_received)
+    else:
+        dual = {'state': 'unknown', 'text': '设备缓存状态未知'}
     if cache and cache.get('drops', 0) > 0:
         warn = "⚠️ 设备缓存已满：已丢弃 %d 条最旧观测（本地缓存 %s/%s）" % (
             cache.get('drops', 0), cache.get('count'), cache.get('capacity'))
         banner = (banner + " | " + warn) if banner else warn
+    if unknown_delivery_count:
+        warn_u = "⚠️ 有 %d 条上传时间戳异常（delivery_status=unknown，补传时间早于原始时间或类型非法），无法判定实时/补传，请检查设备时钟" % unknown_delivery_count
+        banner = (banner + " | " + warn_u) if banner else warn_u
     return jsonify({"offline_mode": OFFLINE_MODE, "cloud_available": not OFFLINE_MODE,
                     "banner_text": banner, "device_cache": cache,
+                    "dual_state": dual,
+                    "unknown_delivery_count": unknown_delivery_count,
                     "server_received": server_received})
 
 

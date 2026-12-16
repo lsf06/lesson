@@ -1,0 +1,207 @@
+{
+  "generated_at": "2026-12-16T13:39:56.641499",
+  "passed": 14,
+  "total": 14,
+  "checks": [
+    {
+      "check": "① 在线空闲：API device_online=true",
+      "ok": true,
+      "detail": "device_online=True poll_age=0.0"
+    },
+    {
+      "check": "① sensor 标为 is_idle=true / stale_reason=idle_online，status 仍为 stale（兼容旧消费方）",
+      "ok": true,
+      "detail": "{\"status\": \"stale\", \"is_stale\": true, \"is_idle\": true, \"stale_reason\": \"idle_online\", \"device_online\": true}"
+    },
+    {
+      "check": "① camera（按需抓拍）同样 is_idle=true",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "check": "① device_cache（轮询驱动，非按需采样）即使旧也不标 idle",
+      "ok": true,
+      "detail": "{\"status\": \"stale\", \"is_idle\": false, \"stale_reason\": \"not_sampling\"}"
+    },
+    {
+      "check": "① gps no_fix 不被 idle 覆盖（无有效解≠故障≠空闲）",
+      "ok": true,
+      "detail": "{\"status\": \"no_fix\", \"is_idle\": false}"
+    },
+    {
+      "check": "② 有新观测：sensor status=success / is_idle=false",
+      "ok": true,
+      "detail": "{\"status\": \"success\", \"is_idle\": false, \"age_seconds\": 1.0}"
+    },
+    {
+      "check": "③ 掉线：device_online=false",
+      "ok": true,
+      "detail": "device_online=False poll_age=300.0"
+    },
+    {
+      "check": "③ 掉线时 sensor 不再标 idle，stale_reason=device_offline",
+      "ok": true,
+      "detail": "{\"status\": \"stale\", \"is_idle\": false, \"stale_reason\": \"device_offline\"}"
+    },
+    {
+      "check": "④ 在线但 sensor 状态 failed：is_idle=false（失败不能被空闲掩盖）",
+      "ok": true,
+      "detail": "{\"status\": \"failed\", \"is_idle\": false, \"stale_reason\": \"\"}"
+    },
+    {
+      "check": "⑤ 页面模板包含空闲口径全部文案分支",
+      "ok": true,
+      "detail": {
+        "空闲（设备在线）徽章文案": true,
+        "上次观测/空闲未采样年龄文案": true,
+        "卡片空闲说明": true,
+        "顶部 DEVICE 年龄空闲态": true,
+        "超时提示区分在线空闲/失联": true
+      }
+    },
+    {
+      "check": "⑥ 固件 poll_service：在线且无请求时 should_collect 保持 false 并在读传感器前 continue",
+      "ok": true,
+      "detail": {
+        "poll_line": 1112,
+        "flush_line": 1095,
+        "request_line": 1125,
+        "unreachable_line": 1128,
+        "should_collect_continue_line": 1137,
+        "sensor_read_line": 1197
+      }
+    },
+    {
+      "check": "⑦ 历史真机数据存在 >=300s 的观测间隔（采样非连续，可量化）",
+      "ok": true,
+      "detail": {
+        "days_with_ge_300s": [
+          "2026-11-02",
+          "2026-11-30",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15"
+        ],
+        "sample_days": [
+          {
+            "day": "2026-12-10",
+            "rows": 104,
+            "max_gap_s": 453.0,
+            "gaps_ge_60s": 23,
+            "gaps_ge_300s": 1
+          },
+          {
+            "day": "2026-12-11",
+            "rows": 510,
+            "max_gap_s": 4350.0,
+            "gaps_ge_60s": 25,
+            "gaps_ge_300s": 11
+          },
+          {
+            "day": "2026-12-14",
+            "rows": 451,
+            "max_gap_s": 7665.0,
+            "gaps_ge_60s": 31,
+            "gaps_ge_300s": 18
+          },
+          {
+            "day": "2026-12-15",
+            "rows": 228,
+            "max_gap_s": 1024.0,
+            "gaps_ge_60s": 7,
+            "gaps_ge_300s": 5
+          }
+        ]
+      }
+    },
+    {
+      "check": "⑦ 本次运行板子在线状态如实记录（在线才可现场观察）",
+      "ok": true,
+      "detail": {
+        "board_online_now": false,
+        "network_age_s_now": 279.9,
+        "note": "开发板离线，本次无法做 ≥10 分钟现场观察；不伪造观察结果"
+      }
+    },
+    {
+      "check": "⑧ 观察器 --self-test 通过（stub 服务器，5s 内完成，不代表真机观察）",
+      "ok": true,
+      "detail": "{\"self_test\": true, \"ok\": true, \"online_samples\": 4, \"new_observation_detected\": true, \"idle_intervals\": [{\"start\": \"2026-12-16T13:39:53\", \"end\": \"2026-12-16T13:39:54\", \"seconds\": 1.0}, {\"start\": \"2026-12-16T13:39:55\", \"end\": \"2026-12-16T13:39:55\", \"seconds\": 1.0}]}"
+    }
+  ],
+  "historical_gap_stats": {
+    "available": true,
+    "real_device_rows": 1880,
+    "first_server_time": "2026-10-21 19:27:54",
+    "last_server_time": "2026-12-15 14:38:10",
+    "per_day": [
+      {
+        "day": "2026-10-21",
+        "rows": 5,
+        "max_gap_s": 45.0,
+        "gaps_ge_60s": 0,
+        "gaps_ge_300s": 0
+      },
+      {
+        "day": "2026-10-23",
+        "rows": 1,
+        "max_gap_s": 0,
+        "gaps_ge_60s": 0,
+        "gaps_ge_300s": 0
+      },
+      {
+        "day": "2026-11-02",
+        "rows": 42,
+        "max_gap_s": 1057.0,
+        "gaps_ge_60s": 6,
+        "gaps_ge_300s": 1
+      },
+      {
+        "day": "2026-11-30",
+        "rows": 513,
+        "max_gap_s": 8842.0,
+        "gaps_ge_60s": 18,
+        "gaps_ge_300s": 12
+      },
+      {
+        "day": "2026-12-09",
+        "rows": 26,
+        "max_gap_s": 47.0,
+        "gaps_ge_60s": 0,
+        "gaps_ge_300s": 0
+      },
+      {
+        "day": "2026-12-10",
+        "rows": 104,
+        "max_gap_s": 453.0,
+        "gaps_ge_60s": 23,
+        "gaps_ge_300s": 1
+      },
+      {
+        "day": "2026-12-11",
+        "rows": 510,
+        "max_gap_s": 4350.0,
+        "gaps_ge_60s": 25,
+        "gaps_ge_300s": 11
+      },
+      {
+        "day": "2026-12-14",
+        "rows": 451,
+        "max_gap_s": 7665.0,
+        "gaps_ge_60s": 31,
+        "gaps_ge_300s": 18
+      },
+      {
+        "day": "2026-12-15",
+        "rows": 228,
+        "max_gap_s": 1024.0,
+        "gaps_ge_60s": 7,
+        "gaps_ge_300s": 5
+      }
+    ],
+    "network_age_s_now": 279.9,
+    "board_online_now": false
+  },
+  "boundary": "真机 ≥10 分钟连续观察未完成（板子当前离线）；本文件证明代码路径、API/页面空闲口径、历史缺口统计与观察器可用性。"
+}

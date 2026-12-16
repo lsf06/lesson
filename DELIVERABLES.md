@@ -3,11 +3,12 @@
 > 版本：**v2.1.2**（以根目录 `VERSION` 为准；本文正文若出现更早的版本号，是那一批改动的历史标注，不是当前版本）｜配套：`README.md` 顶部「完成度总览」、`DEMO_RUNBOOK.md`、`VERSION`
 > 用途：老师/AI 按周核对「当堂验证点 → 代码 → 证据 → 复跑命令」。**未完成项如实列出，不编造**。
 >
-> **一条命令复跑全部浏览器取证**（16 个用例 / 255 条断言，零 npm 依赖，只需本机 Chrome）：
+> **一条命令复跑全部浏览器取证**（21 个用例 / 357 条断言，零 npm 依赖，只需本机 Chrome）：
 >
 > 用例数变化留痕：原写「12 个用例 / 196 条断言」，此后陆续新增
-> `week03_trigger_feedback`（21 断言）、`week01_stale_and_device`（10 断言）等，
-> 现为 **16 用例 / 255 断言**。以 `evidence/ui_evidence/summary.json` 的实测值为准。
+> `week03_trigger_feedback`（21 断言）、`week01_stale_and_device`（10 断言）、
+> `week10/11/12/13_trigger_feedback`（各 21 断言）、`week13_idle_age`（16 断言）等，
+> 现为 **21 用例 / 357 断言**（2026-12-16 06:14 全量实跑：21 PASS / 0 FAIL）。以 `evidence/ui_evidence/summary.json` 的实测值为准。
 > ```powershell
 > node tools\ui_evidence\run.mjs all          # 全量
 > node tools\ui_evidence\run.mjs week8        # 只跑某周

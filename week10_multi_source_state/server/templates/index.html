@@ -76,6 +76,21 @@
         .trigger-dot.acked{background:var(--green);box-shadow:0 0 8px var(--green)}
         .trigger-dot.cancelled{background:var(--red)}
         .trigger-text{color:var(--dim);font-size:.85em}
+        .trigger-last{color:var(--dim);font-size:.72em;opacity:.7;margin-left:6px}
+        .viewer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+                    padding:6px 10px;border-radius:6px;border:1px solid var(--border);
+                    background:rgba(255,255,255,.03);font-size:.76em}
+        .viewer-bar .vw-label{color:var(--dim);margin-right:2px}
+        .vw-btn{cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.05);
+                color:inherit;border-radius:5px;padding:3px 9px;font-size:.95em;line-height:1.3}
+        .vw-btn:hover:not(:disabled){background:rgba(255,255,255,.13)}
+        .vw-btn:disabled{opacity:.35;cursor:not-allowed}
+        .vw-btn.primary{border-color:var(--green);color:var(--green)}
+        .vw-btn.warn{border-color:var(--orange);color:var(--orange)}
+        .vw-btn.danger{border-color:var(--red);color:var(--red)}
+        .vw-note{color:var(--dim);font-size:.9em;margin-left:4px}
+        .vw-note.ok{color:var(--green)}
+        .vw-note.err{color:var(--red)}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
         /* ─── Week 4: NLP Chat Panel ─── */
         #camera-panel{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column}
@@ -239,6 +254,16 @@
             <div class="trigger-badge" id="trigger-badge">
                 <span class="trigger-dot idle" id="trigger-dot"></span>
                 <span class="trigger-text" id="trigger-text">按键: 待机</span>
+            </div>
+            <!-- C10：历史事件单独展示，避免与"本次"混淆 -->
+            <span class="trigger-last" id="trigger-last"></span>
+            <!-- C10：查看者回应（对齐第3周）。主体是查看信息的人，不是板子 -->
+            <div class="viewer-bar" id="viewer-bar">
+                <span class="vw-label">查看者:</span>
+                <button class="vw-btn primary" id="vw-ack"    onclick="viewerRespond('ACK_BY_VIEWER')" disabled>我来处理</button>
+                <button class="vw-btn warn"    id="vw-ignore" onclick="viewerRespond('IGNORE')"        disabled>本次忽略</button>
+                <button class="vw-btn danger"  id="vw-cancel" onclick="viewerRespond('CANCEL_BY_VIEWER')" disabled>取消求助</button>
+                <span class="vw-note" id="vw-note">暂无可用事件</span>
             </div>
         </div>
     </div>
@@ -553,26 +578,161 @@ function pollRequestStatus(){
     });
 }
 /* ─── Week 3: Trigger Status Polling ─── */
-function pollTriggerStatus(){
-    fetch('/api/trigger_status').then(function(r){return r.json();}).then(function(d){
-        var dot=document.getElementById('trigger-dot');
-        var txt=document.getElementById('trigger-text');
-        var status=d.status||'IDLE';
-        if(status==='LOCAL_TRIGGERED'){
-            dot.className='trigger-dot local';
-            txt.innerHTML='按键: <span class="event-id">本地触发</span> /等待确认';
-        }else if(status==='REMOTE_ACKED'){
-            dot.className='trigger-dot acked';
-            txt.innerHTML='按键: <span class="event-id">远端已确认</span>';
-        }else if(status==='CANCELLED'){
-            dot.className='trigger-dot cancelled';
-            txt.innerHTML='按键: <span class="event-id">已取消</span>';
+/* ─── Week 3 / C10: Trigger Status Polling（水位线 + 查看者回应）───
+ * 2026-12-16 迁移：第10-13周此前沿用"无条件返回全表最新一条"的旧实现，
+ * 会把旧事件（REMOTE_ACKED）冒充成本次结果。这里对齐第3周的会话水位线语义：
+ *   - 首轮不带 since，服务端回 server_now 作为水位线起点；
+ *   - 之后带 since，只认严格晚于水位线的新事件；
+ *   - 没有新事件时主状态显示「待机（无远端证据）」，历史只作「上次」小字。
+ * 同时补上查看者回应（ACK_BY_VIEWER / IGNORE / CANCEL_BY_VIEWER）。
+ */
+var triggerSince = '';        // 会话水位线（服务器时间）
+var triggerCurrent = null;    // 本会话已确认到的最新事件（持续展示）
+
+function renderTrigger(d){
+    var dot=document.getElementById('trigger-dot');
+    var txt=document.getElementById('trigger-text');
+    if(!d){
+        dot.className='trigger-dot idle';
+        txt.textContent='按键: 待机（无远端证据）';
+        return;
+    }
+    var status=d.status||'IDLE';
+    if(status==='LOCAL_TRIGGERED'){
+        dot.className='trigger-dot local';
+        txt.innerHTML='按键: <span class="event-id">本地触发</span> /等待确认';
+    }else if(status==='REMOTE_ACKED'){
+        dot.className='trigger-dot acked';
+        txt.innerHTML='按键: <span class="event-id">远端已确认</span>';
+    }else if(status==='CANCELLED'){
+        dot.className='trigger-dot cancelled';
+        txt.innerHTML='按键: <span class="event-id">已取消</span>';
+    }else if(status==='RESPONDED'){
+        dot.className='trigger-dot acked';
+        var who=(d.responded_at?shortTime(d.responded_at):'--');
+        txt.innerHTML='按键: <span class="event-id">对方已回应</span> '+who;
+    }else if(status==='IGNORED'){
+        dot.className='trigger-dot cancelled';
+        var wt=(d.responded_at?shortTime(d.responded_at):'--');
+        txt.innerHTML='按键: <span class="event-id">查看者已忽略</span> '+wt;
+    }else{
+        dot.className='trigger-dot idle';
+        txt.textContent='按键: 待机（无远端证据）';
+    }
+}
+
+var vwBusy=false;
+function viewerRespond(action){
+    if(vwBusy) return;
+    var ev=triggerCurrent;
+    if(!ev || !ev.event_id){
+        setViewerNote('没有可用事件：先让板子按键产生一次触发', 'err');
+        return;
+    }
+    vwBusy=true;
+    setViewerButtons(false);
+    fetch('/api/respond',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:ev.event_id, action:action, viewer:'web-viewer'})
+    }).then(function(r){return r.json().then(function(j){return {code:r.status, body:j};});})
+      .then(function(res){
+        var b=res.body||{};
+        if(b.ok){
+            triggerCurrent.status=b.status;
+            triggerCurrent.responded_at=b.responded_at;
+            triggerCurrent.viewer_action=b.viewer_action;
+            renderTrigger(triggerCurrent);
+            setViewerNote(b.changed
+                ? ('已回应：'+labelOf(b.status)+' '+shortTime(b.responded_at))
+                : ('状态未变（幂等）：'+labelOf(b.status)), 'ok');
+            refreshTriggerHistory();
+        }else if(res.code===409 && b.error==='already_cancelled'){
+            setViewerNote('该事件已取消，不能复活（这是设计要求）', 'err');
+        }else if(res.code===404){
+            setViewerNote('事件不存在：可能已被清理', 'err');
         }else{
-            dot.className='trigger-dot idle';
-            txt.textContent='按键: 待机';
+            setViewerNote('回应失败：'+(b.error||res.code), 'err');
         }
+      })
+      .catch(function(e){ setViewerNote('网络错误：'+e, 'err'); })
+      .then(function(){ vwBusy=false; syncViewerButtons(); });
+}
+
+function setViewerNote(msg, kind){
+    var el=document.getElementById('vw-note');
+    if(!el) return;
+    el.textContent=msg;
+    el.className='vw-note'+(kind?(' '+kind):'');
+}
+function setViewerButtons(enabled){
+    ['vw-ack','vw-ignore','vw-cancel'].forEach(function(id){
+        var b=document.getElementById(id);
+        if(b) b.disabled=!enabled;
+    });
+}
+function syncViewerButtons(){
+    var ev=triggerCurrent;
+    var any=!!(ev && ev.event_id);
+    var st=any?(ev.status||''):'';
+    var dead=(st==='CANCELLED');
+    setViewerButtons(any && !dead && !vwBusy);
+    if(!any){
+        setViewerNote('暂无可用事件', '');
+    }else if(dead){
+        setViewerNote('该事件已取消', '');
+    }else if(st==='RESPONDED' || st==='IGNORED'){
+        setViewerNote('已处理：'+labelOf(st)+(ev.responded_at?(' '+shortTime(ev.responded_at)):''), 'ok');
+    }else{
+        setViewerNote('待回应', '');
+    }
+}
+
+function refreshTriggerHistory(){
+    fetch('/api/trigger_history?count=5').then(function(r){return r.json();}).then(function(d){
+        var el=document.getElementById('trigger-last');
+        if(!el || !d.events || !d.events.length) return;
+        if(!triggerSince){
+            var parts=d.events.slice(0,3).map(function(e){
+                return labelOf(e.status)+' '+shortTime(e.created_at);
+            });
+            el.textContent='最近: '+parts.join(' / ');
+        }
+    }).catch(function(){});
+}
+
+function pollTriggerStatus(){
+    var url = '/api/trigger_status';
+    if (triggerSince) { url += '?since=' + encodeURIComponent(triggerSince); }
+    fetch(url).then(function(r){return r.json();}).then(function(d){
+        var lastEl=document.getElementById('trigger-last');
+        if(!triggerSince && d.server_now){
+            triggerSince = d.server_now;
+            if(d.has_event && lastEl){
+                lastEl.textContent = '上次: ' + labelOf(d.status) + ' ' + shortTime(d.created_at);
+            }
+            renderTrigger(null);
+            syncViewerButtons();
+            return;
+        }
+        if(d.has_event){
+            if(d.watermark && d.watermark > triggerSince){ triggerSince = d.watermark; }
+            triggerCurrent = d;
+            if(lastEl) lastEl.textContent = '本次: ' + shortTime(d.created_at);
+        }
+        renderTrigger(triggerCurrent);
+        syncViewerButtons();
     }).catch(function(e){console.error('Trigger status error:',e);});
 }
+function labelOf(s){
+    if(s==='REMOTE_ACKED') return '远端已确认';
+    if(s==='CANCELLED') return '已取消';
+    if(s==='LOCAL_TRIGGERED') return '本地触发';
+    if(s==='RESPONDED') return '对方已回应';
+    if(s==='IGNORED') return '查看者已忽略';
+    return '待机';
+}
+function shortTime(t){ return t ? String(t).slice(-8) : '--'; }
 setInterval(pollTriggerStatus,500);
 
 function loadHistory(){fetch('/api/history?count=100').then(function(r){return r.json();}).then(function(d){if(!d.records||d.records.length===0)return;for(var i=0;i<d.records.length;i++){var r=d.records[i];timeline.push(r.server_time?r.server_time.slice(-8):'');dataX.push(r.ax);dataY.push(r.ay);dataZ.push(r.az);}while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';hasData=true;document.getElementById('no-data-overlay').style.display='none';}).catch(function(e){console.error('History error:',e);});}

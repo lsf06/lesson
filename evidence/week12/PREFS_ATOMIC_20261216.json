@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-16T13:40:02",
+  "db": "temp copy of week12 server/sensor_data.db",
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "name": "D1 单次 ignore 只写 1 条偏好且键为 event_key",
+      "ok": true,
+      "detail": "keys=['event_ignore_evt_atomic_test_001'] action=ignore"
+    },
+    {
+      "name": "D1 不再出现 event_ignore_<result_id> 残留行",
+      "ok": true,
+      "detail": "result_id=175 keys=['event_ignore_evt_atomic_test_001']"
+    },
+    {
+      "name": "D2 并发 8 次写入 config_version 各不相同",
+      "ok": true,
+      "detail": "response_versions=[93, 94, 95, 96, 97, 98, 99, 100] errors=[None, None, None, None, None, None, None, None]"
+    },
+    {
+      "name": "D2 并发版本连续递增无空洞",
+      "ok": true,
+      "detail": "versions=[93, 94, 95, 96, 97, 98, 99, 100] db_versions=[91, 92, 93, 94, 95, 96, 97, 98, 99, 100]"
+    },
+    {
+      "name": "reset 后只剩 _RESET_ 行且版本=旧MAX+1",
+      "ok": true,
+      "detail": "old_max=100 resp={'config_version': 101, 'message': '已恢复默认', 'success': True} remaining=[('_RESET_', 101)]"
+    },
+    {
+      "name": "snooze duration 秒级过期：窗口内存在、过期后失效",
+      "ok": true,
+      "detail": "expires_at=2026-12-16T13:40:01.688683 in_window={'preference_exists': True, 'preference_value': 'snooze'} after_expiry={'preference_exists': False}"
+    }
+  ]
+}

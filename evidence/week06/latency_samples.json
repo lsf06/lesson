@@ -3,22 +3,22 @@
     {
       "i": 1,
       "intent": "query",
-      "a_firstFeedbackMs": 368.6,
-      "b_taskCompleteMs": 368.6,
-      "submit_offset_ms": 0.2,
-      "httpDurationMs": 366.6,
+      "a_firstFeedbackMs": 303,
+      "b_taskCompleteMs": 303,
+      "submit_offset_ms": 0.1,
+      "httpDurationMs": 300.7,
       "marks": [
         {
           "name": "submit",
-          "t": 1149.2
+          "t": 247.7
         },
         {
           "name": "first_response",
-          "t": 1517.6
+          "t": 550.6
         },
         {
           "name": "task_complete",
-          "t": 1517.6
+          "t": 550.6
         }
       ],
       "chatMsgs": 3,
@@ -27,22 +27,22 @@
     {
       "i": 2,
       "intent": "query",
-      "a_firstFeedbackMs": 115.3,
-      "b_taskCompleteMs": 115.4,
+      "a_firstFeedbackMs": 110.6,
+      "b_taskCompleteMs": 110.7,
       "submit_offset_ms": 0,
-      "httpDurationMs": 114.5,
+      "httpDurationMs": 109.5,
       "marks": [
         {
           "name": "submit",
-          "t": 1583.7
+          "t": 608.6
         },
         {
           "name": "first_response",
-          "t": 1699
+          "t": 719.2
         },
         {
           "name": "task_complete",
-          "t": 1699.1
+          "t": 719.3
         }
       ],
       "chatMsgs": 5,
@@ -51,22 +51,22 @@
     {
       "i": 3,
       "intent": "query",
-      "a_firstFeedbackMs": 114.9,
-      "b_taskCompleteMs": 114.9,
+      "a_firstFeedbackMs": 106.3,
+      "b_taskCompleteMs": 106.3,
       "submit_offset_ms": 0,
-      "httpDurationMs": 113.7,
+      "httpDurationMs": 105,
       "marks": [
         {
           "name": "submit",
-          "t": 1774.1
+          "t": 763.8
         },
         {
           "name": "first_response",
-          "t": 1889
+          "t": 870.1
         },
         {
           "name": "task_complete",
-          "t": 1889
+          "t": 870.1
         }
       ],
       "chatMsgs": 7,
@@ -75,22 +75,22 @@
     {
       "i": 4,
       "intent": "query",
-      "a_firstFeedbackMs": 115.2,
-      "b_taskCompleteMs": 115.2,
+      "a_firstFeedbackMs": 103.1,
+      "b_taskCompleteMs": 103.2,
       "submit_offset_ms": 0,
-      "httpDurationMs": 112.4,
+      "httpDurationMs": 102.2,
       "marks": [
         {
           "name": "submit",
-          "t": 1973.8
+          "t": 932.8
         },
         {
           "name": "first_response",
-          "t": 2089
+          "t": 1035.9
         },
         {
           "name": "task_complete",
-          "t": 2089
+          "t": 1036
         }
       ],
       "chatMsgs": 9,
@@ -99,22 +99,22 @@
     {
       "i": 5,
       "intent": "query",
-      "a_firstFeedbackMs": 115.6,
-      "b_taskCompleteMs": 115.6,
+      "a_firstFeedbackMs": 104.4,
+      "b_taskCompleteMs": 104.5,
       "submit_offset_ms": 0,
-      "httpDurationMs": 114.5,
+      "httpDurationMs": 103.8,
       "marks": [
         {
           "name": "submit",
-          "t": 2157.6
+          "t": 1104.1
         },
         {
           "name": "first_response",
-          "t": 2273.2
+          "t": 1208.5
         },
         {
           "name": "task_complete",
-          "t": 2273.2
+          "t": 1208.6
         }
       ],
       "chatMsgs": 11,
@@ -123,22 +123,22 @@
     {
       "i": 6,
       "intent": "query",
-      "a_firstFeedbackMs": 113.1,
-      "b_taskCompleteMs": 113.1,
+      "a_firstFeedbackMs": 116.9,
+      "b_taskCompleteMs": 117,
       "submit_offset_ms": 0,
-      "httpDurationMs": 112.1,
+      "httpDurationMs": 116,
       "marks": [
         {
           "name": "submit",
-          "t": 2327.6
+          "t": 1255.6
         },
         {
           "name": "first_response",
-          "t": 2440.7
+          "t": 1372.5
         },
         {
           "name": "task_complete",
-          "t": 2440.7
+          "t": 1372.6
         }
       ],
       "chatMsgs": 13,
@@ -149,114 +149,114 @@
     {
       "i": 1,
       "intent": "collection",
-      "a_firstFeedbackMs": 10354.2,
-      "b_taskCompleteMs": 10354.2,
-      "httpDurationMs": 10353,
-      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261216_092359_E3BBAC\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+      "a_firstFeedbackMs": 10388.7,
+      "b_taskCompleteMs": 10388.8,
+      "httpDurationMs": 10387.6,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261216_140918_EC3410\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
     },
     {
       "i": 2,
       "intent": "collection",
-      "a_firstFeedbackMs": 10489.3,
-      "b_taskCompleteMs": 10489.3,
-      "httpDurationMs": 10488.3,
-      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261216_092409_780D38\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+      "a_firstFeedbackMs": 10451.9,
+      "b_taskCompleteMs": 10452,
+      "httpDurationMs": 10450.9,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261216_140928_8D49F6\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
     },
     {
       "i": 3,
       "intent": "collection",
-      "a_firstFeedbackMs": 10376.1,
-      "b_taskCompleteMs": 10376.2,
-      "httpDurationMs": 10375,
-      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261216_092420_853835\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
+      "a_firstFeedbackMs": 10297.8,
+      "b_taskCompleteMs": 10297.8,
+      "httpDurationMs": 10296.7,
+      "lastChat": "chat-msg error | ⏰ 设备无响应，采集失败。\n　request_id=20261216_140939_FA74ED\n　已等待 10 秒，设备 group01_esp32s3eye 未上报新数据。请确认硬件在线。"
     }
   ],
   "stats": {
     "sA": {
       "n": 6,
-      "min": 113.1,
-      "max": 368.6,
-      "median": 115.3,
-      "mean": 157.1,
+      "min": 103.1,
+      "max": 303,
+      "median": 108.5,
+      "mean": 140.7,
       "samples": [
-        113.1,
-        114.9,
-        115.2,
-        115.3,
-        115.6,
-        368.6
+        103.1,
+        104.4,
+        106.3,
+        110.6,
+        116.9,
+        303
       ]
     },
     "sB": {
       "n": 6,
-      "min": 113.1,
-      "max": 368.6,
-      "median": 115.3,
-      "mean": 157.1,
+      "min": 103.2,
+      "max": 303,
+      "median": 108.5,
+      "mean": 140.8,
       "samples": [
-        113.1,
-        114.9,
-        115.2,
-        115.4,
-        115.6,
-        368.6
+        103.2,
+        104.5,
+        106.3,
+        110.7,
+        117,
+        303
       ]
     },
     "sC": {
       "n": 3,
-      "min": 10354.2,
-      "max": 10489.3,
-      "median": 10376.1,
-      "mean": 10406.5,
+      "min": 10297.8,
+      "max": 10451.9,
+      "median": 10388.7,
+      "mean": 10379.5,
       "samples": [
-        10354.2,
-        10376.1,
-        10489.3
+        10297.8,
+        10388.7,
+        10451.9
       ]
     },
     "sD": {
       "n": 3,
-      "min": 10354.2,
-      "max": 10489.3,
-      "median": 10376.2,
-      "mean": 10406.6,
+      "min": 10297.8,
+      "max": 10452,
+      "median": 10388.8,
+      "mean": 10379.5,
       "samples": [
-        10354.2,
-        10376.2,
-        10489.3
+        10297.8,
+        10388.8,
+        10452
       ]
     },
     "sHttp": {
       "n": 6,
-      "min": 112.1,
-      "max": 366.6,
-      "median": 114.1,
-      "mean": 155.6,
+      "min": 102.2,
+      "max": 300.7,
+      "median": 107.3,
+      "mean": 139.5,
       "samples": [
-        112.1,
-        112.4,
-        113.7,
-        114.5,
-        114.5,
-        366.6
+        102.2,
+        103.8,
+        105,
+        109.5,
+        116,
+        300.7
       ]
     },
     "httpStat": {
       "n": 3,
-      "min": 96.8,
-      "max": 102.8,
-      "median": 99.5,
-      "mean": 99.7,
+      "min": 115,
+      "max": 124,
+      "median": 123.2,
+      "mean": 120.8,
       "samples": [
-        96.8,
-        99.5,
-        102.8
+        115,
+        123.2,
+        124
       ]
     }
   },
   "voice": {
-    "a_firstFeedbackMs": 208.6,
-    "b_taskCompleteMs": 208.6,
+    "a_firstFeedbackMs": 222.6,
+    "b_taskCompleteMs": 222.6,
     "marks": [
       "submit",
       "first_response",
@@ -271,7 +271,7 @@
   "httpRoundTrip": [
     {
       "i": 0,
-      "elapsed_ms": 102.78,
+      "elapsed_ms": 115.03,
       "status": 200,
       "task_state": "completed",
       "tool_used": "tool_query_latest",
@@ -280,7 +280,7 @@
     },
     {
       "i": 1,
-      "elapsed_ms": 99.5,
+      "elapsed_ms": 123.24,
       "status": 200,
       "task_state": "completed",
       "tool_used": "tool_query_latest",
@@ -289,7 +289,7 @@
     },
     {
       "i": 2,
-      "elapsed_ms": 96.81,
+      "elapsed_ms": 124.01,
       "status": 200,
       "task_state": "completed",
       "tool_used": "tool_query_latest",

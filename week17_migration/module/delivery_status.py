@@ -12,20 +12,25 @@ RECOVERED_DELAY_S = 30  # 与主服务保持一致：补传延迟 >30s → recov
 def classify_delivery(original_ts, retransmit_ts, recovered_delay_s=RECOVERED_DELAY_S):
     """返回 'live' | 'recovered' | 'unknown'。
     - 无 retransmit_ts：live
-    - 有原始时间且延迟 <= 阈值：live
-    - 延迟 > 阈值：recovered
     - 有补传时间但没有原始时间：recovered（无法证明实时）
+    - 补传时间早于原始时间（负延迟）：unknown（设备时钟异常，不能宣称实时）
+    - 有原始时间且 0 <= 延迟 <= 阈值：live
+    - 延迟 > 阈值：recovered
     """
     try:
         rt = float(retransmit_ts or 0)
         ot = float(original_ts or 0)
+        threshold = float(recovered_delay_s)
     except (TypeError, ValueError):
         return 'unknown'
     if rt <= 0:
         return 'live'
     if ot <= 0:
         return 'recovered'
-    return 'recovered' if (rt - ot) > recovered_delay_s else 'live'
+    delta = rt - ot
+    if delta < 0:
+        return 'unknown'
+    return 'recovered' if delta > threshold else 'live'
 
 
 def dual_state(cache_count, capacity, drops=0, server_received=None):

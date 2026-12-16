@@ -20,6 +20,16 @@ class DeliveryTest(unittest.TestCase):
     def test_invalid(self):
         self.assertEqual(classify_delivery('x', 'y'), 'unknown')
 
+    def test_negative_delay_unknown(self):
+        # C11⑤：设备时钟 +1min 倒退时 retransmit_ts < original_ts，不能判成 live
+        self.assertEqual(classify_delivery(1000, 940), 'unknown')
+        self.assertEqual(classify_delivery(1000, 999), 'unknown')
+
+    def test_custom_threshold(self):
+        # C11③：阈值可注入，RECOVERED_DELAY_S 覆盖后边界随阈值移动
+        self.assertEqual(classify_delivery(1000, 1045, recovered_delay_s=60), 'live')
+        self.assertEqual(classify_delivery(1000, 1061, recovered_delay_s=60), 'recovered')
+
     def test_dual_pending(self):
         d = dual_state(24, 90, drops=0, server_received=421)
         self.assertEqual(d['state'], 'pending')

@@ -1,0 +1,95 @@
+{
+  "at": "2026-12-16T06:07:57.712Z",
+  "injected": {
+    "online_idle": {
+      "network": "2026-12-16T14:07:52",
+      "sensor": "2026-12-16T13:57:52",
+      "device_cache": "2026-12-16T14:07:52"
+    },
+    "offline": {
+      "network": "2026-12-16T14:02:52"
+    }
+  },
+  "A_online_idle": {
+    "api": {
+      "device_online": true,
+      "sensor": {
+        "age_seconds": 601.1,
+        "delay_seconds": 0,
+        "device_online": true,
+        "is_delayed": false,
+        "is_idle": true,
+        "is_stale": true,
+        "latest_value": {
+          "ax": 0.01,
+          "ay": -0.02,
+          "az": 1
+        },
+        "observation_time": "2026-12-16T13:57:52",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "stale_reason": "idle_online",
+        "status": "stale",
+        "transmission_status": "live"
+      }
+    },
+    "card": {
+      "name": "📡 加速度传感器",
+      "badge": "💤 空闲（设备在线）",
+      "age": "上次观测 10分1秒前（设备在线，空闲未采样）",
+      "ageClass": "sc-age idle",
+      "cls": "source-card idle",
+      "text": "📡 加速度传感器 💤 空闲（设备在线） 📊 值: ax=0.01 ay=-0.02 az=1 ⏱ 上次观测 10分1秒前（设备在线，空闲未采样） ✅ 已接收（实时） 设备轮询在线；该源按需采样，空闲时不产生新观测（不是故障） 来源: ESP32-S3-EYE QMA6100P @ COM4"
+    },
+    "top": {
+      "conn": "● READY",
+      "devTime": "14:30:14 (23 小时前) · 空闲",
+      "devTitle": "设备最近一次观测：2026-12-15 14:30:14（23 小时前）。开发板仍在轮询（在线），当前为按需采样，没有采集请求时不会产生新数据；点「采集一次最新数据」可立即采样。"
+    },
+    "hints": {
+      "online": "开发板在线（轮询正常），已 3 小时 没有新观测：本周固件按需采样，没有待办请求时不读取传感器。点「采集一次最新数据」可让它立即采一条。",
+      "offline": "开发板最后一次上报在 3 小时前，现在没有新的上报——它没连到这个服务器（或没通电／没连上 Wi-Fi）。"
+    }
+  },
+  "B_offline": {
+    "api": {
+      "device_online": false,
+      "sensor": {
+        "age_seconds": 605.6,
+        "delay_seconds": 0,
+        "device_online": false,
+        "is_delayed": false,
+        "is_idle": false,
+        "is_stale": true,
+        "latest_value": {
+          "ax": 0.01,
+          "ay": -0.02,
+          "az": 1
+        },
+        "observation_time": "2026-12-16T13:57:52",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "stale_reason": "device_offline",
+        "status": "stale",
+        "transmission_status": "live"
+      }
+    },
+    "card": {
+      "name": "📡 加速度传感器",
+      "badge": "🟡 过期",
+      "age": "10分5秒前 [已过期]",
+      "ageClass": "sc-age stale",
+      "cls": "source-card stale",
+      "text": "📡 加速度传感器 🟡 过期 📊 值: ax=0.01 ay=-0.02 az=1 ⏱ 10分5秒前 [已过期] ✅ 已接收（实时） 来源: ESP32-S3-EYE QMA6100P @ COM4"
+    },
+    "top": {
+      "conn": "● STALE",
+      "devTime": "14:30:14 (23 小时前)"
+    }
+  },
+  "note": "source_states 为合成状态注入（非真机新观测）；真机 ≥10 分钟观察见 tools/observe_week13_idle_gap.py。"
+}

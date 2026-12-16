@@ -41,7 +41,7 @@ try:
     api_key = os.environ.get('DEEPSEEK_API_KEY', '').strip()
     base_url = os.environ.get('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip()
     if api_key:
-        _openai_client = OpenAI(api_key=api_key, base_url=base_url)
+        _openai_client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
         _OPENAI_AVAILABLE = True
         log.info('LLM client initialized | base_url=%s model=%s', base_url, LLM_MODEL)
     else:
@@ -102,8 +102,15 @@ def init_db():
                     status TEXT DEFAULT 'LOCAL_TRIGGERED',
                     created_at TEXT,
                     acknowledged_at TEXT,
-                    cancelled_at TEXT
+                    cancelled_at TEXT,
+                    responded_at TEXT,
+                    viewer_action TEXT
                 )''')
+    # C10（对齐第3周）：老库补查看者回应两列
+    _cols = {r[1] for r in c.execute('PRAGMA table_info(trigger_events)').fetchall()}
+    for _col, _typ in (('responded_at', 'TEXT'), ('viewer_action', 'TEXT')):
+        if _col not in _cols:
+            c.execute('ALTER TABLE trigger_events ADD COLUMN %s %s' % (_col, _typ))
     c.execute('''CREATE TABLE IF NOT EXISTS captured_images (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     filename TEXT NOT NULL,
@@ -131,14 +138,39 @@ def init_user_preferences_db():
     conn.close()
     log.info('User preferences table initialized')
 
-def _get_next_config_version():
-    """Return (current max config_version) + 1, or 1 if empty."""
-    conn = get_db()
-    cur_max = conn.execute(
-        'SELECT COALESCE(MAX(config_version),0) FROM user_preferences'
-    ).fetchone()[0]
-    conn.close()
-    return cur_max + 1
+def _pref_connect():
+    """独立连接 + 手动事务控制（偏好写入需要 BEGIN IMMEDIATE 串行化）。"""
+    conn = sqlite3.connect(DB_PATH, timeout=15, isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def _write_preference(key, value, expires_at=None):
+    """原子写入一条偏好，返回新分配的 config_version。
+
+    2026-12-16 修 D2：原先是独立连接先 SELECT MAX 再 INSERT，并发写会拿到相同版本号。
+    现在把「取 MAX+1」和「写入」放进同一个 BEGIN IMMEDIATE 事务，写锁串行化。
+    """
+    conn = _pref_connect()
+    try:
+        conn.execute('BEGIN IMMEDIATE')
+        ver = conn.execute(
+            'SELECT COALESCE(MAX(config_version),0)+1 FROM user_preferences'
+        ).fetchone()[0]
+        conn.execute(
+            'INSERT OR REPLACE INTO user_preferences '
+            '(preference_key,preference_value,created_at,expires_at,config_version) '
+            'VALUES (?,?,?,?,?)',
+            (key, value, datetime.now().isoformat(), expires_at, ver))
+        conn.execute('COMMIT')
+        return ver
+    except Exception:
+        try:
+            conn.execute('ROLLBACK')
+        except Exception:
+            pass
+        raise
+    finally:
+        conn.close()
 
 
 def init_vision_db():
@@ -574,36 +606,140 @@ def cancel():
     log.info('Cancel: event_id=%s rows_affected=%d', event_id, affected)
     return jsonify({'ack': True, 'event_id': event_id})
 
-@app.route('/api/trigger_status', methods=['GET'])
-def trigger_status():
-    """Return the latest trigger event for frontend display."""
+_VIEWER_ACTIONS = {
+    'ACK_BY_VIEWER': ('RESPONDED', 'viewer_acknowledged'),
+    'IGNORE': ('IGNORED', 'viewer_ignored'),
+    'CANCEL_BY_VIEWER': ('CANCELLED', 'viewer_cancelled'),
+}
+_VIEWER_SOURCE_STATUSES = ('REMOTE_ACKED', 'LOCAL_TRIGGERED', 'RESPONDED', 'IGNORED')
+
+
+@app.route('/api/respond', methods=['POST'])
+def respond():
+    """查看者回应一次按键求助（对齐第3周：ACK_BY_VIEWER/IGNORE/CANCEL_BY_VIEWER）。"""
+    try:
+        data = request.get_json()
+    except Exception:
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+    if not isinstance(data, dict):
+        return jsonify({'ok': False, 'error': 'invalid JSON'}), 400
+
+    event_id = (data.get('event_id') or '').strip()
+    action = (data.get('action') or '').strip()
+    viewer = (data.get('viewer') or 'viewer').strip()[:64]
+
+    if not event_id:
+        return jsonify({'ok': False, 'error': 'missing event_id'}), 400
+    if action not in _VIEWER_ACTIONS:
+        return jsonify({'ok': False, 'error': 'unsupported action',
+                        'allowed': sorted(_VIEWER_ACTIONS.keys())}), 400
+
+    new_status, action_tag = _VIEWER_ACTIONS[action]
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
     conn = get_db()
     row = conn.execute(
-        'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at '
-        'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        'SELECT event_id, status, responded_at, viewer_action '
+        'FROM trigger_events WHERE event_id=?', (event_id,)
     ).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({'ok': False, 'error': 'event_not_found', 'event_id': event_id}), 404
+
+    cur = row['status'] or ''
+    if cur == 'CANCELLED' and new_status != 'CANCELLED':
+        conn.close()
+        return jsonify({'ok': False, 'error': 'already_cancelled', 'event_id': event_id,
+                        'status': cur, 'cancelled_at': None}), 409
+    if cur not in _VIEWER_SOURCE_STATUSES and new_status not in (cur,):
+        conn.close()
+        return jsonify({'ok': False, 'error': 'status_not_respondable',
+                        'event_id': event_id, 'status': cur}), 409
+
+    changed = (cur != new_status) or (row['viewer_action'] != action_tag)
+    if changed:
+        conn.execute(
+            'UPDATE trigger_events SET status=?, responded_at=?, viewer_action=? WHERE event_id=?',
+            (new_status, now_str, action_tag, event_id)
+        )
+        conn.commit()
+    resp_at = now_str if changed else (row['responded_at'] or now_str)
+    conn.close()
+    log.info('Viewer respond: event_id=%s action=%s viewer=%s %s -> %s changed=%s',
+             event_id, action, viewer, cur, new_status, changed)
+    return jsonify({'ok': True, 'event_id': event_id, 'status': new_status,
+                    'viewer_action': action_tag, 'responded_at': resp_at,
+                    'prev_status': cur, 'changed': changed})
+
+
+@app.route('/api/trigger_history', methods=['GET'])
+def trigger_history():
+    """查看者侧历史事件列表（只读，最近的在前）。"""
+    count = request.args.get('count', 20, type=int)
+    count = max(1, min(count, 200))
+    conn = get_db()
+    rows = conn.execute(
+        'SELECT event_id, device_id, status, created_at, acknowledged_at, '
+        '       cancelled_at, responded_at, viewer_action '
+        'FROM trigger_events ORDER BY created_at DESC LIMIT ?', (count,)
+    ).fetchall()
+    conn.close()
+    return jsonify({
+        'count': len(rows),
+        'events': [{
+            'event_id': r['event_id'], 'device_id': r['device_id'], 'status': r['status'],
+            'created_at': r['created_at'], 'acknowledged_at': r['acknowledged_at'],
+            'cancelled_at': r['cancelled_at'], 'responded_at': r['responded_at'],
+            'viewer_action': r['viewer_action'],
+        } for r in rows],
+    })
+
+
+@app.route('/api/trigger_status', methods=['GET'])
+def trigger_status():
+    """最新触发事件（对齐第3周水位线语义）。
+
+    带 since 时只返回 created_at 严格晚于水位线的事件；不带 since 时返回全表最新一条
+    并标记 is_history=True，前端只用它显示「上次」，不得把旧证据当成本次结果。
+    """
+    since = (request.args.get('since') or '').strip()
+    now_str = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
+
+    conn = get_db()
+    if since:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
+            'FROM trigger_events WHERE created_at > ? '
+            'ORDER BY created_at DESC LIMIT 1',
+            (since,)
+        ).fetchone()
+    else:
+        row = conn.execute(
+            'SELECT event_id, device_id, status, created_at, acknowledged_at, cancelled_at, '
+            '       responded_at, viewer_action '
+            'FROM trigger_events ORDER BY created_at DESC LIMIT 1'
+        ).fetchone()
     conn.close()
 
     if not row:
         return jsonify({
-            'has_event': False,
-            'event_id': '',
-            'device_id': '',
-            'status': 'IDLE',
-            'created_at': '',
-            'acknowledged_at': '',
-            'cancelled_at': ''
+            'has_event': False, 'event_id': '', 'device_id': '', 'status': 'IDLE',
+            'created_at': '', 'acknowledged_at': '', 'cancelled_at': '',
+            'responded_at': '', 'viewer_action': '',
+            'since': since, 'watermark': '', 'server_now': now_str,
+            'is_history': False
         })
 
     return jsonify({
-        'has_event': True,
-        'event_id': row['event_id'],
-        'device_id': row['device_id'],
-        'status': row['status'],
-        'created_at': row['created_at'],
-        'acknowledged_at': row['acknowledged_at'],
-        'cancelled_at': row['cancelled_at']
+        'has_event': True, 'event_id': row['event_id'], 'device_id': row['device_id'],
+        'status': row['status'], 'created_at': row['created_at'],
+        'acknowledged_at': row['acknowledged_at'], 'cancelled_at': row['cancelled_at'],
+        'responded_at': row['responded_at'], 'viewer_action': row['viewer_action'],
+        'since': since, 'server_now': now_str, 'watermark': row['created_at'],
+        'is_history': (not since)
     })
+
 
 # ─── Week 4: NLP Agent ─────────────────────────────────────
 
@@ -1239,18 +1375,34 @@ def _real_infer(image_path):
     # 调用真实视觉模型做单帧判断；失败抛异常，由调用方记为 failed，不伪造结果
     img_b64, size, orig_bytes, sent_bytes = _prepare_image_b64(image_path)
     t0 = time.time()
-    resp = _openai_client.chat.completions.create(
-        model=VLM_MODEL,
-        messages=[
-            {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
-            {'role': 'user', 'content': [
-                {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
-                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
-            ]},
-        ],
-        max_tokens=200, temperature=0,
-        timeout=VLM_TIMEOUT,
-    )
+
+    def _do_call():
+        return _openai_client.chat.completions.create(
+            model=VLM_MODEL,
+            messages=[
+                {'role': 'system', 'content': VLM_SYSTEM_PROMPT},
+                {'role': 'user', 'content': [
+                    {'type': 'text', 'text': '判断这一帧画面是否可用，并按 JSON 返回。'},
+                    {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + img_b64}},
+                ]},
+            ],
+            max_tokens=200, temperature=0,
+            timeout=VLM_TIMEOUT,
+        )
+
+    # C2 硬截止：SDK 默认 max_retries=2 会把 45s 超时放大到 ~198s；客户端已设 max_retries=0，
+    # 这里再用墙钟 future.result(timeout=VLM_TIMEOUT) 兜底，保证超过 VLM_TIMEOUT 立即失败。
+    import concurrent.futures as _cf
+    _ex = _cf.ThreadPoolExecutor(max_workers=1)
+    try:
+        _fut = _ex.submit(_do_call)
+        try:
+            resp = _fut.result(timeout=VLM_TIMEOUT)
+        except _cf.TimeoutError:
+            log.error('VLM hard deadline exceeded: %.1fs (VLM_TIMEOUT)', VLM_TIMEOUT)
+            raise TimeoutError('VLM 调用超过硬截止 %.1fs（未重试）' % VLM_TIMEOUT)
+    finally:
+        _ex.shutdown(wait=False)
     elapsed = round(time.time() - t0, 2)
     text = (resp.choices[0].message.content or '').strip()
     obj = _parse_json_block(text)
@@ -1370,20 +1522,8 @@ def api_record_user_action():
         conn.commit()
         conn.close()
         log.info('User action recorded | result_id=%s action=%s', result_id, action)
-        # ── 第12周：写入偏好表 ──
-        try:
-            pconn = get_db()
-            pkey = 'event_' + action + '_' + str(result_id)
-            pver = _get_next_config_version()
-            pconn.execute(
-                'INSERT OR REPLACE INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
-                (pkey, action, datetime.now().isoformat(), pver))
-            pconn.commit()
-            pconn.close()
-            log.info('Preference recorded: %s=%s ver=%d', pkey, action, pver)
-        except Exception as pe:
-            log.warning('Preference write failed: %s', pe)
-        # ─────────────────────────────
+        # 2026-12-16 修 D1：偏好写入只保留前端 /api/preference 那一条（按 event_key 建键），
+        # 这里不再另写 event_<action>_<result_id>，否则一次 ignore 会落两条偏好。
         return jsonify({'success': True, 'action': action, 'result_id': result_id})
     except Exception as e:
         log.error('Failed to record user action: %s', e)
@@ -1414,14 +1554,8 @@ def api_correct_label():
         log.info('Label corrected | result_id=%s corrected_label=%s', result_id, corrected_label)
         # ── 第12周：写入偏好表 ──
         try:
-            pconn = get_db()
             pkey = 'label_correct_' + str(result_id)
-            pver = _get_next_config_version()
-            pconn.execute(
-                'INSERT OR REPLACE INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
-                (pkey, corrected_label, datetime.now().isoformat(), pver))
-            pconn.commit()
-            pconn.close()
+            pver = _write_preference(pkey, corrected_label)
             log.info('Preference recorded: %s=%s ver=%d', pkey, corrected_label, pver)
         except Exception as pe:
             log.warning('Preference write failed: %s', pe)
@@ -1769,15 +1903,9 @@ def api_preference():
                 expires_at = (datetime.now() + timedelta(seconds=secs)).isoformat()
             except Exception:
                 pass
-        conn = get_db()
-        ver = _get_next_config_version()
-        conn.execute(
-            'INSERT OR REPLACE INTO user_preferences (preference_key,preference_value,created_at,expires_at,config_version) VALUES (?,?,?,?,?)',
-            (key, value, now, expires_at, ver))
-        conn.commit()
-        conn.close()
+        ver = _write_preference(key, value, expires_at)
         log.info('Preference set: %s=%s expires=%s ver=%d', key, value, expires_at, ver)
-        return jsonify({'success': True, 'key': key, 'value': value, 'config_version': ver})
+        return jsonify({'success': True, 'key': key, 'value': value, 'expires_at': expires_at, 'config_version': ver})
     except Exception as e:
         log.error('Failed to set preference: %s', e)
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -1795,7 +1923,7 @@ def api_preferences():
         prefs = [{'key': r['preference_key'], 'value': r['preference_value'],
                   'created_at': r['created_at'], 'expires_at': r['expires_at'],
                   'config_version': r['config_version']} for r in rows]
-        ver = prefs[0]['config_version'] if prefs else 1
+        ver = max((p['config_version'] or 0) for p in prefs) if prefs else 1
         return jsonify({'success': True, 'preferences': prefs, 'config_version': ver})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -1805,15 +1933,24 @@ def api_preferences():
 def api_preferences_reset():
     """一键恢复默认：删除所有偏好，config_version+1."""
     try:
-        conn = get_db()
-        old_ver = conn.execute('SELECT COALESCE(MAX(config_version),0) FROM user_preferences').fetchone()[0]
-        conn.execute('DELETE FROM user_preferences')
-        new_ver = old_ver + 1
-        conn.execute(
-            'INSERT INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
-            ('_RESET_', 'reset', datetime.now().isoformat(), new_ver))
-        conn.commit()
-        conn.close()
+        conn = _pref_connect()
+        try:
+            conn.execute('BEGIN IMMEDIATE')
+            old_ver = conn.execute('SELECT COALESCE(MAX(config_version),0) FROM user_preferences').fetchone()[0]
+            new_ver = old_ver + 1
+            conn.execute('DELETE FROM user_preferences')
+            conn.execute(
+                'INSERT INTO user_preferences (preference_key,preference_value,created_at,config_version) VALUES (?,?,?,?)',
+                ('_RESET_', 'reset', datetime.now().isoformat(), new_ver))
+            conn.execute('COMMIT')
+        except Exception:
+            try:
+                conn.execute('ROLLBACK')
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
         log.info('Preferences reset: old_ver=%d new_ver=%d', old_ver, new_ver)
         return jsonify({'success': True, 'config_version': new_ver, 'message': '已恢复默认'})
     except Exception as e:

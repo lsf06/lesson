@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-12-16T13:20:53",
+  "engine": {
+    "file": "week10_multi_source_state/server/app.py",
+    "endpoints": [
+      "GET /api/source_states",
+      "POST /api/simulate_no_fix"
+    ]
+  },
+  "method": "临时 sqlite；GPS 初始为回放演示坐标（14 分钟前）；调用真实 /api/simulate_no_fix 后取真实 /api/source_states 响应",
+  "input_before": {
+    "sources": [
+      {
+        "age_seconds": null,
+        "delay_seconds": null,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": null,
+        "observation_time": null,
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE OV2640 @ COM4",
+        "source_name": "camera",
+        "status": "not_attempted"
+      },
+      {
+        "age_seconds": 840.5,
+        "delay_seconds": 0.0,
+        "is_delayed": false,
+        "is_stale": true,
+        "latest_value": {
+          "lat": 31.2304,
+          "lng": 121.4737,
+          "note": "回放数据-仅供演示"
+        },
+        "observation_time": "2026-12-16T13:06:53",
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
+        "source_name": "gps",
+        "status": "stale"
+      },
+      {
+        "age_seconds": null,
+        "delay_seconds": null,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": null,
+        "observation_time": null,
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE WiFi @ COM4",
+        "source_name": "network",
+        "status": "not_attempted"
+      },
+      {
+        "age_seconds": null,
+        "delay_seconds": null,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": null,
+        "observation_time": null,
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "status": "not_attempted"
+      }
+    ],
+    "success": true
+  },
+  "simulate_response": {
+    "message": "GPS set to no_fix",
+    "success": true
+  },
+  "response_after": {
+    "sources": [
+      {
+        "age_seconds": null,
+        "delay_seconds": null,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": null,
+        "observation_time": null,
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE OV2640 @ COM4",
+        "source_name": "camera",
+        "status": "not_attempted"
+      },
+      {
+        "age_seconds": 0.0,
+        "delay_seconds": 0.0,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": "无有效解，非故障",
+        "observation_time": "2026-12-16T13:20:53.514117",
+        "previous_age": 840.5,
+        "previous_value": {
+          "lat": 31.2304,
+          "lng": 121.4737,
+          "note": "回放数据-仅供演示"
+        },
+        "source_location": "回放数据-仅供演示（无真实GNSS硬件）",
+        "source_name": "gps",
+        "status": "no_fix"
+      },
+      {
+        "age_seconds": null,
+        "delay_seconds": null,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": null,
+        "observation_time": null,
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE WiFi @ COM4",
+        "source_name": "network",
+        "status": "not_attempted"
+      },
+      {
+        "age_seconds": null,
+        "delay_seconds": null,
+        "is_delayed": false,
+        "is_stale": false,
+        "latest_value": null,
+        "observation_time": null,
+        "previous_age": null,
+        "previous_value": null,
+        "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
+        "source_name": "sensor",
+        "status": "not_attempted"
+      }
+    ],
+    "success": true
+  },
+  "checks": [
+    {
+      "check": "no_fix 之前：GPS 为 success 且带演示坐标",
+      "ok": true,
+      "detail": "status=stale value={'lat': 31.2304, 'lng': 121.4737, 'note': '回放数据-仅供演示'}"
+    },
+    {
+      "check": "simulate_no_fix 接口成功",
+      "ok": true,
+      "detail": {
+        "message": "GPS set to no_fix",
+        "success": true
+      }
+    },
+    {
+      "check": "本次状态为 no_fix（不是 failed）",
+      "ok": true,
+      "detail": "status=no_fix"
+    },
+    {
+      "check": "本次值明确写「无有效解，非故障」",
+      "ok": true,
+      "detail": "latest_value='无有效解，非故障'"
+    },
+    {
+      "check": "旧坐标保留在 previous_value（不被丢弃也不冒充当前值）",
+      "ok": true,
+      "detail": "previous_value={'lat': 31.2304, 'lng': 121.4737, 'note': '回放数据-仅供演示'}"
+    },
+    {
+      "check": "旧坐标的观测时间保留，且能算出年龄（previous_age>0）",
+      "ok": true,
+      "detail": "previous_age=840.5"
+    },
+    {
+      "check": "本次 no_fix 时间戳是新的（age_seconds 很小、is_stale=false）",
+      "ok": true,
+      "detail": "age=0.0 is_stale=False"
+    },
+    {
+      "check": "GPS 来源标注明写无真实 GNSS 硬件（回放数据）",
+      "ok": true,
+      "detail": "source_location=回放数据-仅供演示（无真实GNSS硬件）"
+    },
+    {
+      "check": "其他源未被这次 no_fix 影响（sensor/network/camera 仍在）",
+      "ok": true,
+      "detail": [
+        "camera",
+        "gps",
+        "network",
+        "sensor"
+      ]
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}

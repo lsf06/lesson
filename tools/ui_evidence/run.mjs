@@ -41,8 +41,15 @@ const CASE_FILES = [
   'week10_sources.mjs',
   'week11_context.mjs',
   'week12_prefs.mjs',
+  // 2026-12-16：C10 第10-13周按键反馈水位线 + 查看者回应（移植第3周）
+  'week10_trigger_feedback.mjs',
+  'week11_trigger_feedback.mjs',
+  'week12_trigger_feedback.mjs',
+  'week13_trigger_feedback.mjs',
   'week16_modal_copy.mjs',
   'week17_delivery_status.mjs',
+  // 2026-12-16：第18周 §8.3 按需采样空闲口径（在线空闲 ≠ 过期/失联）
+  'week13_idle_age.mjs',
 ];
 
 let logFd = null;

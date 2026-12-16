@@ -1,0 +1,75 @@
+{
+ "generated_at": "2026-12-16T13:39:51",
+ "subject": "C1 第13-15周提醒侧按 event_key 去重",
+ "method": "临时目录合成 latest.jpg + 临时 sqlite，Flask test_client 调 /api/infer_image；quality 指标为浏览器像素指标接口的合成输入，非真实摄像头画面，未触碰 5000 端口服务",
+ "checks": [
+  {
+   "check": "首次 uncertain 画面：返回 event_key 且允许主动询问",
+   "ok": true,
+   "detail": {
+    "result_id": 1,
+    "event_key": "evt_6b5b212afb0c20b1",
+    "status": "uncertain",
+    "proactive_allowed": true,
+    "already_asked": false
+   }
+  },
+  {
+   "check": "同一画面再次推理：result_id 变新，但 event_key 相同且提醒被抑制",
+   "ok": true,
+   "detail": {
+    "result_id": 2,
+    "event_key": "evt_6b5b212afb0c20b1",
+    "status": "uncertain",
+    "proactive_allowed": false,
+    "already_asked": true
+   }
+  },
+  {
+   "check": "两条推理记录都落库（历史不丢），proactive_state 仅登记 1 条事件",
+   "ok": true,
+   "detail": {
+    "vision_results_same_event": 2,
+    "proactive_state_asked_rows": 1
+   }
+  },
+  {
+   "check": "画面内容变化（新 event_key）→ 重新允许询问",
+   "ok": true,
+   "detail": {
+    "result_id": 3,
+    "event_key": "evt_600963479ecd7e8b",
+    "proactive_allowed": true,
+    "already_asked": false
+   }
+  },
+  {
+   "check": "ignore 偏好按 event_key 落 1 条，record_user_action 不再双写",
+   "ok": true,
+   "detail": {
+    "preferences": [
+     {
+      "config_version": 1,
+      "created_at": "2026-12-16T13:39:51.185858",
+      "expires_at": null,
+      "key": "event_ignore_evt_6b5b212afb0c20b1",
+      "value": "ignore"
+     }
+    ],
+    "user_action": "ignore"
+   }
+  },
+  {
+   "check": "同一 event_key 重放时前端可查到已忽略偏好（含 result_id 变化的场景）",
+   "ok": true,
+   "detail": {
+    "preference_exists": true,
+    "preference_value": "ignore"
+   }
+  }
+ ],
+ "summary": {
+  "pass": 6,
+  "total": 6
+ }
+}

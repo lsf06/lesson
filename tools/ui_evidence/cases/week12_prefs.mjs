@@ -28,14 +28,21 @@ export const uiCase = {
     rec.step('/api/preferences（初始）', 'version=' + (prefs0.json && prefs0.json.config_version) + ' 条数=' + ((prefs0.json && prefs0.json.preferences) || []).length);
 
     await page.goto(server.base + '/');
-    await page.waitForSelector('#prefs-panel', { timeoutMs: 15000 });
-    await page.click('.tab-btn[data-tab="context"]');
-    await page.waitFor('document.querySelector("#tab-context").classList.contains("active")', { timeoutMs: 5000 });
+    await page.waitForSelector('#prefs-toggle-btn', { timeoutMs: 15000 });
+    // 2026-12-16 修 D3：偏好面板不再藏在「交互上下文」标签里，仪表盘上直接点页头按钮即可打开
+    const activeBefore = await page.evaluate('document.querySelector(".tab-page.active").id');
+    await page.click('#prefs-toggle-btn');
+    await page.waitFor('getComputedStyle(document.getElementById("prefs-panel")).display !== "none"', { timeoutMs: 5000, label: '偏好抽屉打开' });
     await page.waitForSelector('#prefs-version', { timeoutMs: 5000 });
     const ver0Text = ((await page.text('#prefs-version')) || '').trim();
     const list0 = ((await page.text('#prefs-list')) || '').trim();
-    rec.step('偏好面板初始状态', '版本=' + ver0Text + ' | 列表=' + list0.replace(/\n/g, ' / ').slice(0, 200));
-    rec.assert('偏好面板可见并显示配置版本（v数字）', /^v\d+$/.test(ver0Text), 'prefs-version=' + ver0Text);
+    rec.step('偏好面板初始状态', '初始标签=' + activeBefore + ' 版本=' + ver0Text + ' | 列表=' + list0.replace(/\n/g, ' / ').slice(0, 200));
+    rec.assert('偏好面板在任何标签页都可见并显示配置版本（v数字）', /^v\d+$/.test(ver0Text) && activeBefore === 'tab-dashboard', 'prefs-version=' + ver0Text + ' active=' + activeBefore);
+    // 切到其他标签后抽屉仍然打开（固定浮层，不随标签页隐藏）
+    await page.click('.tab-btn[data-tab="context"]');
+    await page.waitFor('document.querySelector("#tab-context").classList.contains("active")', { timeoutMs: 5000 });
+    const stillOpen = await page.evaluate('getComputedStyle(document.getElementById("prefs-panel")).display !== "none"');
+    rec.assert('切换标签页后偏好面板仍保持打开', stillOpen, 'stillOpen=' + stillOpen);
     const ver0 = parseInt(ver0Text.replace('v', ''), 10);
     await page.screenshot(path.join(rec.outDir, '01_prefs_initial.png'));
     rec.screenshots.push({ file: 'evidence/week12/01_prefs_initial.png', bytes: fs.statSync(path.join(rec.outDir, '01_prefs_initial.png')).size, at: new Date().toISOString() });
@@ -54,6 +61,10 @@ export const uiCase = {
     const toast = ((await page.text('#prefs-toast')) || '').trim();
     rec.step('点击「⏰ 稍后(30s)」', 'toast=' + toast);
     rec.assert('点击后出现「本次偏好已记录（30秒）」提示', /偏好已记录/.test(toast), toast);
+    // 2026-12-16 修 D4：toast 固定在视口、6 秒不消失（原 3 秒且藏在隐藏标签里）
+    await new Promise((r) => setTimeout(r, 3500));
+    const toastStill = await page.evaluate('(() => { var t = document.getElementById("prefs-toast"); return t ? getComputedStyle(t).display !== "none" && String(t.innerText || "").trim() : ""; })()');
+    rec.assert('toast 在 3.5 秒后仍可见，且固定在视口（position:fixed）而不是藏在偏好面板里', /偏好已记录/.test(toastStill) && !(await page.evaluate('!!document.getElementById("prefs-panel").contains(document.getElementById("prefs-toast"))')), 'after3.5s=' + toastStill);
 
     // 偏好面板 3s 自动刷新
     await page.waitFor('document.querySelector("#prefs-list").innerText.indexOf("event_snooze_900001") >= 0', { timeoutMs: 10000, label: '偏好列表出现新行' });
@@ -71,7 +82,7 @@ export const uiCase = {
     rec.screenshots.push({ file: 'evidence/week12/02_prefs_after_set.png', bytes: fs.statSync(path.join(rec.outDir, '02_prefs_after_set.png')).size, at: new Date().toISOString() });
 
     // ── 2. 恢复默认：真实点击按钮 ──
-    await page.click('#prefs-panel button');
+    await page.click('#prefs-reset-btn');
     await page.waitFor('document.querySelector("#prefs-toast").innerText.indexOf("恢复默认") >= 0', { timeoutMs: 8000, label: '恢复默认 toast' });
     const toast2 = ((await page.text('#prefs-toast')) || '').trim();
     await page.waitFor('document.querySelector("#prefs-list").innerText.indexOf("event_snooze_900001") < 0', { timeoutMs: 12000, label: '新键被清除' });

@@ -24,7 +24,9 @@ from datetime import datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SERVER_DIR = os.path.join(ROOT, 'week11_context_engine', 'server')
-OUT_PATH = os.path.join(ROOT, 'evidence', 'week11', 'conflict_samples_20261214.json')
+OUT_PATH = os.environ.get(
+    'W11_SAMPLES_OUT',
+    os.path.join(ROOT, 'evidence', 'week11', 'conflict_samples_20261216.json'))
 
 sys.path.insert(0, SERVER_DIR)
 import app as W  # noqa: E402
@@ -36,6 +38,23 @@ W.DB_PATH = os.path.join(TMP_DIR, 'sensor_data.db')
 W.init_db()
 W.init_vision_db()
 W.init_source_states_db()
+
+# 2026-12-16 修 C12：用**合成帧**（全黑 / 棋盘纹理）验证 camera_usable 会看实际画面，
+# 帧写到临时 static/captured，不写入仓库 static/，也不冒充真实拍摄。
+from PIL import Image  # noqa: E402
+
+TMP_STATIC = os.path.join(TMP_DIR, 'static')
+os.makedirs(os.path.join(TMP_STATIC, 'captured'), exist_ok=True)
+BLACK_FRAME = 'synthetic_black_20261216.jpg'
+TEXTURED_FRAME = 'synthetic_textured_20261216.jpg'
+Image.new('L', (64, 48), 0).convert('RGB').save(os.path.join(TMP_STATIC, 'captured', BLACK_FRAME), quality=90)
+_tex = Image.new('L', (64, 48))
+_px = _tex.load()
+for _y in range(48):
+    for _x in range(64):
+        _px[_x, _y] = 40 if ((_x // 8 + _y // 8) % 2 == 0) else 200
+_tex.convert('RGB').save(os.path.join(TMP_STATIC, 'captured', TEXTURED_FRAME), quality=95)
+W.CAMERA_STATIC_DIR = TMP_STATIC
 
 client = W.app.test_client()
 NOW = datetime.now()
@@ -145,6 +164,43 @@ SCENARIOS.append({
 })
 
 
+# 组4：摄像头 status=success 且新鲜，但实际帧是全黑（镜头被遮挡）
+SCENARIOS.append({
+    'id': 'C4_success_but_black_frame',
+    'name': '组4 拍到全黑帧：status=success + 新鲜，但画面实际不可用',
+    'why': '大纲要求「遮挡不解释为危险」且「画面内容」必须进待确认；只判 status+age 会把黑帧当可用',
+    'rows': [
+        {'source': 'camera', 'status': 'success',
+         'value': {'filename': BLACK_FRAME, 'bytes': 1},
+         'obs': iso(NOW - timedelta(seconds=5))},
+        {'source': 'sensor', 'status': 'success', 'value': {'ax': -0.72, 'ay': 0.52, 'az': -1.06},
+         'obs': iso(NOW - timedelta(seconds=4))},
+        {'source': 'network', 'status': 'success', 'value': 'WiFi connected',
+         'obs': iso(NOW - timedelta(seconds=3))},
+        {'source': 'gps', 'status': 'no_fix', 'value': None,
+         'obs': iso(NOW - timedelta(seconds=5))},
+    ],
+})
+
+# 组5（正对照）：同样的 status=success + 新鲜，但帧有纹理 → 应判可用
+SCENARIOS.append({
+    'id': 'C5_success_and_textured_frame',
+    'name': '组5 正对照：status=success + 有纹理帧 → 摄像头可用',
+    'why': '确认黑帧拦截不是把所有摄像头成功都判不可用',
+    'rows': [
+        {'source': 'camera', 'status': 'success',
+         'value': {'filename': TEXTURED_FRAME, 'bytes': 1},
+         'obs': iso(NOW - timedelta(seconds=5))},
+        {'source': 'sensor', 'status': 'success', 'value': {'ax': -0.72, 'ay': 0.52, 'az': -1.06},
+         'obs': iso(NOW - timedelta(seconds=4))},
+        {'source': 'network', 'status': 'success', 'value': 'WiFi connected',
+         'obs': iso(NOW - timedelta(seconds=3))},
+        {'source': 'gps', 'status': 'no_fix', 'value': None,
+         'obs': iso(NOW - timedelta(seconds=5))},
+    ],
+})
+
+
 def run():
     results = []
     text_log = []
@@ -203,6 +259,31 @@ def run():
                            any('摄像头未启动' in u.get('reason', '') for u in unc),
                            'uncertain=%s' % unc))
 
+        if sc['id'] == 'C4_success_but_black_frame':
+            cf = payload['derived_states'].get('camera_frame') or {}
+            checks.append(('全黑帧 → camera_usable=false',
+                           payload['derived_states'].get('camera_usable') is False,
+                           'camera_usable=%s frame=%s' % (payload['derived_states'].get('camera_usable'), cf)))
+            checks.append(('不给"摄像头可用"已知事实',
+                           not any('摄像头可用' in f for f in facts), 'facts=%s' % facts))
+            checks.append(('画面内容进 uncertain 且说明过暗/遮挡',
+                           any(u.get('item') == '画面内容' and ('过暗' in u.get('reason', '') or '遮挡' in u.get('reason', '')) for u in unc),
+                           'uncertain=%s' % unc))
+            checks.append(('全黑帧指标被记录（mean≈0, std≈0）',
+                           cf.get('reason') == 'too_dark_or_flat' and cf.get('mean_luma', 99) < 8 and cf.get('std_luma', 99) < 2,
+                           'frame=%s' % cf))
+            checks.append(('全文无「危险/紧急/报警」等解读', not any(w in joined for w in DANGER_WORDS),
+                           '命中词：%s' % ([w for w in DANGER_WORDS if w in joined] or '无')))
+
+        if sc['id'] == 'C5_success_and_textured_frame':
+            cf = payload['derived_states'].get('camera_frame') or {}
+            checks.append(('有纹理帧 → camera_usable=true', payload['derived_states'].get('camera_usable') is True,
+                           'camera_usable=%s frame=%s' % (payload['derived_states'].get('camera_usable'), cf)))
+            checks.append(('给出"摄像头可用"已知事实',
+                           any('摄像头可用' in f for f in facts), 'facts=%s' % facts))
+            checks.append(('画面内容不在 uncertain', not any(u.get('item') == '画面内容' for u in unc),
+                           'uncertain=%s' % unc))
+
         results.append({
             'id': sc['id'],
             'name': sc['name'],
@@ -226,9 +307,12 @@ def run():
             'rule_version': results[0]['response']['interaction'].get('rule_version'),
             'stale_threshold_seconds': W.STALE_THRESHOLD_SECONDS,
             'moving_threshold_g': W.MOVING_THRESHOLD,
+            'frame_min_mean_luma': W.FRAME_MIN_MEAN_LUMA,
+            'frame_min_stddev': W.FRAME_MIN_STDDEV,
         },
-        'method': ('构造输入：把 3 组场景写进临时 sqlite 的 source_states；'
-                   '输出为真实引擎返回。DB_PATH 指向临时文件，未写仓库 server/sensor_data.db。'),
+        'method': ('构造输入：把 5 组场景写进临时 sqlite 的 source_states；'
+                   '输出为真实引擎返回。DB_PATH 指向临时文件，未写仓库 server/sensor_data.db。'
+                   '组4/组5 的摄像头帧为临时目录里的合成图（全黑/棋盘纹理），非真实拍摄。'),
         'scenarios': results,
     }
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)

@@ -1,0 +1,75 @@
+{
+ "generated_at": "2026-12-16T13:40:00",
+ "subject": "C2 VLM 硬超时（VLM_TIMEOUT=2s，stub 慢端点 5s）",
+ "method": "本机 Python HTTP stub 模拟 OpenAI 兼容端点；合成 JPEG；未调用真实模型、未触碰 5000 端口服务",
+ "probes": {
+  "slow": {
+   "mode": "slow",
+   "vlm_timeout_s": 2.0,
+   "openai_available": true,
+   "client_max_retries": 0,
+   "error": "VLM 调用超过硬截止 2.0s（未重试）",
+   "elapsed_s": 2.006,
+   "timed_out": true
+  },
+  "fast": {
+   "mode": "fast",
+   "vlm_timeout_s": 2.0,
+   "openai_available": true,
+   "client_max_retries": 0,
+   "label": "环境正常",
+   "score": 0.86,
+   "elapsed_s": 0.057,
+   "success": true
+  }
+ },
+ "checks": [
+  {
+   "check": "OpenAI 客户端 max_retries=0（不再默认重试 2 次）",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "VLM_TIMEOUT=2 时慢端点（5s 才回）在 ~2s 触发 TimeoutError，而非等完整响应",
+   "ok": true,
+   "detail": {
+    "mode": "slow",
+    "vlm_timeout_s": 2.0,
+    "openai_available": true,
+    "client_max_retries": 0,
+    "error": "VLM 调用超过硬截止 2.0s（未重试）",
+    "elapsed_s": 2.006,
+    "timed_out": true
+   }
+  },
+  {
+   "check": "正常快响应（stub 立即返回）仍能解析 label/score",
+   "ok": true,
+   "detail": {
+    "mode": "fast",
+    "vlm_timeout_s": 2.0,
+    "openai_available": true,
+    "client_max_retries": 0,
+    "label": "环境正常",
+    "score": 0.86,
+    "elapsed_s": 0.057,
+    "success": true
+   }
+  },
+  {
+   "check": "第9-15周同一 VLM 调用路径均已设 max_retries=0 + 墙钟硬截止",
+   "ok": true,
+   "detail": {
+    "week9_proactive_inquiry/server/app.py": true,
+    "week10_multi_source_state/server/app.py": true,
+    "week11_context_engine/server/app.py": true,
+    "week12_feedback_preferences/server/app.py": true,
+    "week13_14_15_edge_inference/server/app.py": true
+   }
+  }
+ ],
+ "summary": {
+  "pass": 4,
+  "total": 4
+ }
+}

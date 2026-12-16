@@ -1,0 +1,165 @@
+{
+  "case": "week12_multi_event_snooze",
+  "title": "第12周 多事件互不干扰 / snooze 30s+5min 按钮 / stub uncertain 驱动弹窗",
+  "startedAt": "2026-12-16T05:14:51.937Z",
+  "assertions": [
+    {
+      "name": "snooze30 前弹窗正常出现",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"\"}"
+    },
+    {
+      "name": "snooze30 写入 event_snooze_<event_key> 且有效期≈30s",
+      "pass": true,
+      "detail": "delta=29.999s pref={\"config_version\":2,\"created_at\":\"2026-12-16T13:14:54.391667\",\"expires_at\":\"2026-12-16T13:15:24.390663\",\"key\":\"event_snooze_evt_snooze30_test\",\"value\":\"snooze\"}"
+    },
+    {
+      "name": "snooze30 窗口内同一事件不再弹窗（提示已稍后）",
+      "pass": true,
+      "detail": "{\"shown\":false,\"toast\":\"已稍后（偏好生效中）\"}"
+    },
+    {
+      "name": "C7 稍后事件 A 不压制事件 B（B 仍弹窗）",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"已稍后（偏好生效中）\"}"
+    },
+    {
+      "name": "snooze300 前弹窗正常出现",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"已稍后（偏好生效中）\"}"
+    },
+    {
+      "name": "snooze300 写入偏好且有效期≈300s",
+      "pass": true,
+      "detail": "delta=300s pref={\"config_version\":4,\"created_at\":\"2026-12-16T13:14:57.391415\",\"expires_at\":\"2026-12-16T13:19:57.391415\",\"key\":\"event_snooze_evt_snooze300_test\",\"value\":\"snooze\"}"
+    },
+    {
+      "name": "snooze300 窗口内同一事件不再弹窗",
+      "pass": true,
+      "detail": "{\"shown\":false,\"toast\":\"已稍后（偏好生效中）\"}"
+    },
+    {
+      "name": "ignore 前弹窗正常出现",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"已稍后（偏好生效中）\"}"
+    },
+    {
+      "name": "D1 忽略一次只写 1 条偏好（event_ignore_<event_key>，无 result_id 键）",
+      "pass": true,
+      "detail": "[\"event_ignore_evt_ignore_A\"]"
+    },
+    {
+      "name": "忽略事件 A 后同事件不再弹窗（提示已忽略）",
+      "pass": true,
+      "detail": "{\"shown\":false,\"toast\":\"已忽略（偏好生效中）\"}"
+    },
+    {
+      "name": "C7 忽略事件 A 不压制事件 B（B 仍弹窗）",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"已忽略（偏好生效中）\"}"
+    },
+    {
+      "name": "C7 后端 event_ignore_evt_ignore_B 不存在（键按事件隔离）",
+      "pass": true,
+      "detail": "{\"preference_exists\":false}"
+    },
+    {
+      "name": "过期测试：snooze 前弹窗出现",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"已忽略（偏好生效中）\"}"
+    },
+    {
+      "name": "过期测试：窗口内不弹",
+      "pass": true,
+      "detail": "{\"shown\":false,\"toast\":\"已稍后（偏好生效中）\"}"
+    },
+    {
+      "name": "过期测试：30s 窗口到期后同一事件恢复弹窗",
+      "pass": true,
+      "detail": "{\"shown\":true,\"toast\":\"已稍后（偏好生效中）\"} waitedMs=28761"
+    },
+    {
+      "name": "C9 stub 模型经 /api/infer_image 产出 status=uncertain 并回显在页面",
+      "pass": true,
+      "detail": "{\"label\":\"画面模糊\",\"status\":\"⚠️ 不确定 (uncertain)\",\"version\":\"stub-vlm-uncertain\",\"score\":\"35.0%\",\"lastEventKey\":\"evt_1105485fc3403d73\",\"lastVisionResultId\":1,\"overlay\":true}"
+    },
+    {
+      "name": "C9 页面真实点击「🔍 推理」后自动弹出主动询问（不是直接调 _showProactiveModal）",
+      "pass": true,
+      "detail": "overlay=true lastEventKey=evt_1105485fc3403d73"
+    },
+    {
+      "name": "C9 event_key 来自图片内容哈希并传入弹窗",
+      "pass": true,
+      "detail": "evt_1105485fc3403d73"
+    }
+  ],
+  "steps": [
+    {
+      "step": "click #btn-pro-snooze30",
+      "pref": {
+        "config_version": 2,
+        "created_at": "2026-12-16T13:14:54.391667",
+        "expires_at": "2026-12-16T13:15:24.390663",
+        "key": "event_snooze_evt_snooze30_test",
+        "value": "snooze"
+      }
+    },
+    {
+      "step": "click #btn-pro-snooze300",
+      "pref": {
+        "config_version": 4,
+        "created_at": "2026-12-16T13:14:57.391415",
+        "expires_at": "2026-12-16T13:19:57.391415",
+        "key": "event_snooze_evt_snooze300_test",
+        "value": "snooze"
+      }
+    },
+    {
+      "step": "click #btn-pro-ignore",
+      "prefs": [
+        {
+          "config_version": 6,
+          "created_at": "2026-12-16T13:15:00.184967",
+          "expires_at": null,
+          "key": "event_ignore_evt_ignore_A",
+          "value": "ignore"
+        }
+      ]
+    },
+    {
+      "step": "wait for snooze expiry",
+      "waitMs": 28761
+    },
+    {
+      "step": "click #infer-btn with stub model",
+      "elapsedMs": 154,
+      "uiState": {
+        "label": "画面模糊",
+        "status": "⚠️ 不确定 (uncertain)",
+        "version": "stub-vlm-uncertain",
+        "score": "35.0%",
+        "lastEventKey": "evt_1105485fc3403d73",
+        "lastVisionResultId": 1,
+        "overlay": true
+      }
+    }
+  ],
+  "screenshots": [
+    "evidence/week12/12_multi_event_B_after_snooze_A.png",
+    "evidence/week12/11_uncertain_stub_modal.png"
+  ],
+  "env": {
+    "base": "http://127.0.0.1:5015",
+    "stub_port": 5016,
+    "db": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\_local_scratch\\week12_multi_tmp\\server\\sensor_data.db",
+    "server_log": "D:\\lesson\\xiaolin\\lesson-main (1)\\lesson-main\\evidence\\week12\\server_week12_multi.log"
+  },
+  "summary": {
+    "passed": 18,
+    "total": 18,
+    "stub_note": "C9 的分数来自本地 stub（stub-vlm-uncertain），仅验证 status=uncertain → 弹窗代码路径，不代表真实模型能力"
+  },
+  "status": "PASS",
+  "finishedAt": "2026-12-16T05:15:34.926Z"
+}

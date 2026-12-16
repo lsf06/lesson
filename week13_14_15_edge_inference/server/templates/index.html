@@ -76,6 +76,21 @@
         .trigger-dot.acked{background:var(--green);box-shadow:0 0 8px var(--green)}
         .trigger-dot.cancelled{background:var(--red)}
         .trigger-text{color:var(--dim);font-size:.85em}
+        .trigger-last{color:var(--dim);font-size:.72em;opacity:.7;margin-left:6px}
+        .viewer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+                    padding:6px 10px;border-radius:6px;border:1px solid var(--border);
+                    background:rgba(255,255,255,.03);font-size:.76em}
+        .viewer-bar .vw-label{color:var(--dim);margin-right:2px}
+        .vw-btn{cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.05);
+                color:inherit;border-radius:5px;padding:3px 9px;font-size:.95em;line-height:1.3}
+        .vw-btn:hover:not(:disabled){background:rgba(255,255,255,.13)}
+        .vw-btn:disabled{opacity:.35;cursor:not-allowed}
+        .vw-btn.primary{border-color:var(--green);color:var(--green)}
+        .vw-btn.warn{border-color:var(--orange);color:var(--orange)}
+        .vw-btn.danger{border-color:var(--red);color:var(--red)}
+        .vw-note{color:var(--dim);font-size:.9em;margin-left:4px}
+        .vw-note.ok{color:var(--green)}
+        .vw-note.err{color:var(--red)}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
         /* ─── Week 4: NLP Chat Panel ─── */
         #camera-panel{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column}
@@ -253,11 +268,15 @@
         .source-card-badge.stale{background:rgba(210,153,29,.15);color:var(--orange)}
         .source-card-badge.failed{background:rgba(248,81,73,.15);color:var(--red)}
         .source-card-badge.not_attempted{background:rgba(139,148,158,.1);color:var(--dim)}
+        .source-card.idle{border-left:4px solid var(--accent)}
+        .source-card-badge.idle{background:rgba(88,166,255,.15);color:var(--accent)}
         .source-card-body{font-size:.82em;line-height:1.6;color:var(--dim)}
         .source-card-body .sc-val{color:var(--text);font-family:'Consolas',monospace}
         .source-card-body .sc-age{font-size:.78em}
         .source-card-body .sc-age.stale{color:var(--orange)}
         .source-card-body .sc-age.normal{color:var(--dim)}
+        .source-card-body .sc-age.idle{color:var(--dim)}
+        .source-card-idle-hint{font-size:.75em;color:var(--dim);margin-top:4px;line-height:1.5}
         .source-card-delay{font-size:.75em;color:var(--orange);background:rgba(210,153,29,.1);padding:2px 8px;border-radius:3px;display:inline-block;margin-top:4px}
         .source-card-location{font-size:.7em;color:var(--dim);margin-top:6px;border-top:1px solid rgba(255,255,255,.04);padding-top:6px}
         .source-card-previous{font-size:.75em;color:var(--orange);margin-top:4px;padding:4px 8px;background:rgba(210,153,29,.08);border-radius:3px}
@@ -303,6 +322,16 @@
             <div class="trigger-badge" id="trigger-badge">
                 <span class="trigger-dot idle" id="trigger-dot"></span>
                 <span class="trigger-text" id="trigger-text">按键: 待机</span>
+            </div>
+            <!-- C10：历史事件单独展示，避免与"本次"混淆 -->
+            <span class="trigger-last" id="trigger-last"></span>
+            <!-- C10：查看者回应（对齐第3周）。主体是查看信息的人，不是板子 -->
+            <div class="viewer-bar" id="viewer-bar">
+                <span class="vw-label">查看者:</span>
+                <button class="vw-btn primary" id="vw-ack"    onclick="viewerRespond('ACK_BY_VIEWER')" disabled>我来处理</button>
+                <button class="vw-btn warn"    id="vw-ignore" onclick="viewerRespond('IGNORE')"        disabled>本次忽略</button>
+                <button class="vw-btn danger"  id="vw-cancel" onclick="viewerRespond('CANCEL_BY_VIEWER')" disabled>取消求助</button>
+                <span class="vw-note" id="vw-note">暂无可用事件</span>
             </div>
         </div>
     </div>
@@ -731,26 +760,161 @@ function pollRequestStatus(){
     });
 }
 /* ─── Week 3: Trigger Status Polling ─── */
-function pollTriggerStatus(){
-    fetch('/api/trigger_status').then(function(r){return r.json();}).then(function(d){
-        var dot=document.getElementById('trigger-dot');
-        var txt=document.getElementById('trigger-text');
-        var status=d.status||'IDLE';
-        if(status==='LOCAL_TRIGGERED'){
-            dot.className='trigger-dot local';
-            txt.innerHTML='按键: <span class="event-id">本地触发</span> /等待确认';
-        }else if(status==='REMOTE_ACKED'){
-            dot.className='trigger-dot acked';
-            txt.innerHTML='按键: <span class="event-id">远端已确认</span>';
-        }else if(status==='CANCELLED'){
-            dot.className='trigger-dot cancelled';
-            txt.innerHTML='按键: <span class="event-id">已取消</span>';
+/* ─── Week 3 / C10: Trigger Status Polling（水位线 + 查看者回应）───
+ * 2026-12-16 迁移：第10-13周此前沿用"无条件返回全表最新一条"的旧实现，
+ * 会把旧事件（REMOTE_ACKED）冒充成本次结果。这里对齐第3周的会话水位线语义：
+ *   - 首轮不带 since，服务端回 server_now 作为水位线起点；
+ *   - 之后带 since，只认严格晚于水位线的新事件；
+ *   - 没有新事件时主状态显示「待机（无远端证据）」，历史只作「上次」小字。
+ * 同时补上查看者回应（ACK_BY_VIEWER / IGNORE / CANCEL_BY_VIEWER）。
+ */
+var triggerSince = '';        // 会话水位线（服务器时间）
+var triggerCurrent = null;    // 本会话已确认到的最新事件（持续展示）
+
+function renderTrigger(d){
+    var dot=document.getElementById('trigger-dot');
+    var txt=document.getElementById('trigger-text');
+    if(!d){
+        dot.className='trigger-dot idle';
+        txt.textContent='按键: 待机（无远端证据）';
+        return;
+    }
+    var status=d.status||'IDLE';
+    if(status==='LOCAL_TRIGGERED'){
+        dot.className='trigger-dot local';
+        txt.innerHTML='按键: <span class="event-id">本地触发</span> /等待确认';
+    }else if(status==='REMOTE_ACKED'){
+        dot.className='trigger-dot acked';
+        txt.innerHTML='按键: <span class="event-id">远端已确认</span>';
+    }else if(status==='CANCELLED'){
+        dot.className='trigger-dot cancelled';
+        txt.innerHTML='按键: <span class="event-id">已取消</span>';
+    }else if(status==='RESPONDED'){
+        dot.className='trigger-dot acked';
+        var who=(d.responded_at?shortTime(d.responded_at):'--');
+        txt.innerHTML='按键: <span class="event-id">对方已回应</span> '+who;
+    }else if(status==='IGNORED'){
+        dot.className='trigger-dot cancelled';
+        var wt=(d.responded_at?shortTime(d.responded_at):'--');
+        txt.innerHTML='按键: <span class="event-id">查看者已忽略</span> '+wt;
+    }else{
+        dot.className='trigger-dot idle';
+        txt.textContent='按键: 待机（无远端证据）';
+    }
+}
+
+var vwBusy=false;
+function viewerRespond(action){
+    if(vwBusy) return;
+    var ev=triggerCurrent;
+    if(!ev || !ev.event_id){
+        setViewerNote('没有可用事件：先让板子按键产生一次触发', 'err');
+        return;
+    }
+    vwBusy=true;
+    setViewerButtons(false);
+    fetch('/api/respond',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event_id:ev.event_id, action:action, viewer:'web-viewer'})
+    }).then(function(r){return r.json().then(function(j){return {code:r.status, body:j};});})
+      .then(function(res){
+        var b=res.body||{};
+        if(b.ok){
+            triggerCurrent.status=b.status;
+            triggerCurrent.responded_at=b.responded_at;
+            triggerCurrent.viewer_action=b.viewer_action;
+            renderTrigger(triggerCurrent);
+            setViewerNote(b.changed
+                ? ('已回应：'+labelOf(b.status)+' '+shortTime(b.responded_at))
+                : ('状态未变（幂等）：'+labelOf(b.status)), 'ok');
+            refreshTriggerHistory();
+        }else if(res.code===409 && b.error==='already_cancelled'){
+            setViewerNote('该事件已取消，不能复活（这是设计要求）', 'err');
+        }else if(res.code===404){
+            setViewerNote('事件不存在：可能已被清理', 'err');
         }else{
-            dot.className='trigger-dot idle';
-            txt.textContent='按键: 待机';
+            setViewerNote('回应失败：'+(b.error||res.code), 'err');
         }
+      })
+      .catch(function(e){ setViewerNote('网络错误：'+e, 'err'); })
+      .then(function(){ vwBusy=false; syncViewerButtons(); });
+}
+
+function setViewerNote(msg, kind){
+    var el=document.getElementById('vw-note');
+    if(!el) return;
+    el.textContent=msg;
+    el.className='vw-note'+(kind?(' '+kind):'');
+}
+function setViewerButtons(enabled){
+    ['vw-ack','vw-ignore','vw-cancel'].forEach(function(id){
+        var b=document.getElementById(id);
+        if(b) b.disabled=!enabled;
+    });
+}
+function syncViewerButtons(){
+    var ev=triggerCurrent;
+    var any=!!(ev && ev.event_id);
+    var st=any?(ev.status||''):'';
+    var dead=(st==='CANCELLED');
+    setViewerButtons(any && !dead && !vwBusy);
+    if(!any){
+        setViewerNote('暂无可用事件', '');
+    }else if(dead){
+        setViewerNote('该事件已取消', '');
+    }else if(st==='RESPONDED' || st==='IGNORED'){
+        setViewerNote('已处理：'+labelOf(st)+(ev.responded_at?(' '+shortTime(ev.responded_at)):''), 'ok');
+    }else{
+        setViewerNote('待回应', '');
+    }
+}
+
+function refreshTriggerHistory(){
+    fetch('/api/trigger_history?count=5').then(function(r){return r.json();}).then(function(d){
+        var el=document.getElementById('trigger-last');
+        if(!el || !d.events || !d.events.length) return;
+        if(!triggerSince){
+            var parts=d.events.slice(0,3).map(function(e){
+                return labelOf(e.status)+' '+shortTime(e.created_at);
+            });
+            el.textContent='最近: '+parts.join(' / ');
+        }
+    }).catch(function(){});
+}
+
+function pollTriggerStatus(){
+    var url = '/api/trigger_status';
+    if (triggerSince) { url += '?since=' + encodeURIComponent(triggerSince); }
+    fetch(url).then(function(r){return r.json();}).then(function(d){
+        var lastEl=document.getElementById('trigger-last');
+        if(!triggerSince && d.server_now){
+            triggerSince = d.server_now;
+            if(d.has_event && lastEl){
+                lastEl.textContent = '上次: ' + labelOf(d.status) + ' ' + shortTime(d.created_at);
+            }
+            renderTrigger(null);
+            syncViewerButtons();
+            return;
+        }
+        if(d.has_event){
+            if(d.watermark && d.watermark > triggerSince){ triggerSince = d.watermark; }
+            triggerCurrent = d;
+            if(lastEl) lastEl.textContent = '本次: ' + shortTime(d.created_at);
+        }
+        renderTrigger(triggerCurrent);
+        syncViewerButtons();
     }).catch(function(e){console.error('Trigger status error:',e);});
 }
+function labelOf(s){
+    if(s==='REMOTE_ACKED') return '远端已确认';
+    if(s==='CANCELLED') return '已取消';
+    if(s==='LOCAL_TRIGGERED') return '本地触发';
+    if(s==='RESPONDED') return '对方已回应';
+    if(s==='IGNORED') return '查看者已忽略';
+    return '待机';
+}
+function shortTime(t){ return t ? String(t).slice(-8) : '--'; }
 setInterval(pollTriggerStatus,500);
 
 function loadHistory(){fetch('/api/history?count=100').then(function(r){return r.json();}).then(function(d){if(!d.records||d.records.length===0)return;for(var i=0;i<d.records.length;i++){var r=d.records[i];timeline.push(r.server_time?r.server_time.slice(-8):'');dataX.push(r.ax);dataY.push(r.ay);dataZ.push(r.az);}while(timeline.length>MAX_POINTS){timeline.shift();dataX.shift();dataY.shift();dataZ.shift();}chart.setOption({xAxis:{data:timeline},series:[{data:dataX},{data:dataY},{data:dataZ}]});document.getElementById('buffer-badge').textContent='BUFFER: '+timeline.length+' pts';hasData=true;document.getElementById('no-data-overlay').style.display='none';}).catch(function(e){console.error('History error:',e);});}
@@ -783,6 +947,11 @@ function devSilentHint(){
     if(s===null)return '尚未收到过开发板的任何数据。';
     if(s<30)return '开发板 '+s+' 秒前还有上报，可能是这一条命令没轮到它。';
     var human=s<3600?Math.floor(s/60)+' 分钟':(s<86400?Math.floor(s/3600)+' 小时':Math.floor(s/86400)+' 天');
+    if(devicePollAlive){
+        /* 第18周 §8.3：轮询还在（network 源每秒刷新），数据旧只是按需采样空闲，不能说"没连上/没通电" */
+        return '开发板在线（轮询正常），已 '+human+' 没有新观测：本周固件按需采样，没有待办请求时不读取传感器。'
+             + '点「采集一次最新数据」可让它立即采一条。';
+    }
     return '开发板最后一次上报在 '+human+'前，现在没有新的上报——它没连到这个服务器（或没通电／没连上 Wi-Fi）。';
 }
 function updateDisplay(d){
@@ -794,16 +963,22 @@ function updateDisplay(d){
     document.getElementById('dev-id-short').textContent=(d.device_id&&d.device_id!=='waiting')?d.device_id:'N/A';
     if(d.server_time)document.getElementById('srv-time').textContent=d.server_time.slice(-8);
     if(d.device_time){
-        /* 光显示 13:45:20 会让三天前的数据看起来像"刚刚"。带上年龄与颜色。 */
+        /* 光显示 13:45:20 会让三天前的数据看起来像"刚刚"。带上年龄与颜色。
+         * 第18周 §8.3：在线但按需采样空闲时，年龄大是正常状态，不能和"失联"一样标红吓人。 */
         lastDeviceTimeStr=d.device_time;
         var elDT=document.getElementById('dev-time');
-        elDT.textContent=d.device_time.slice(-8)+devAgeText(true);
         var ageS=devAgeSeconds();
-        elDT.style.color = (ageS!==null&&ageS>3600) ? 'var(--red,#e53935)'
+        var idleAge=(devicePollAlive && ageS!==null && ageS>90);
+        elDT.textContent=d.device_time.slice(-8)+devAgeText(true)+(idleAge?' · 空闲':'');
+        elDT.style.color = idleAge ? 'var(--dim)'
+                         : (ageS!==null&&ageS>3600) ? 'var(--red,#e53935)'
                          : (ageS!==null&&ageS>90)   ? 'var(--orange)'
                          : '';
-        elDT.title = (ageS!==null&&ageS>90)
-            ? ('设备最近一次上报：'+d.device_time+'（'+devAgeText(true).trim()+'），当前没有新的上报')
+        elDT.title = idleAge
+            ? ('设备最近一次观测：'+d.device_time+'（'+devAgeText(true).trim().replace(/^\(|\)$/g,'')+'）。开发板仍在轮询（在线），'
+               +'当前为按需采样，没有采集请求时不会产生新数据；点「采集一次最新数据」可立即采样。')
+            : (ageS!==null&&ageS>90)
+            ? ('设备最近一次上报：'+d.device_time+'（'+devAgeText(true).trim().replace(/^\(|\)$/g,'')+'），当前没有新的上报')
             : ('设备最近一次上报：'+d.device_time);
     }
     if(lastAx!==null&&ax!==lastAx)flashCard('card-ax');
@@ -2102,6 +2277,7 @@ function analyzeFrameQuality(imgUrl) {
 }
 
 var lastVisionResultId = null;
+var lastEventKey = null;   // 第13-15周 C1：事件指纹（图片内容哈希），同一画面重放按它去重
 var proactiveCooldownUntil = 0;
 var cooldownTimer = null;
 
@@ -2225,10 +2401,11 @@ function runInference() {
 
             // Store result ID for correction
             lastVisionResultId = data.result_id || null;
+            lastEventKey = data.event_key || null;
 
-            // 第9周：低分/uncertain 时主动弹出询问
+            // 第9周：低分/uncertain 时主动弹出询问（C1：服务端按 event_key 裁决是否允许询问）
             if (data.status === 'uncertain' && lastVisionResultId) {
-                showProactiveInquiry(lastVisionResultId);
+                showProactiveInquiry(lastVisionResultId, lastEventKey, data.proactive_allowed, data.already_asked);
             }
 
             // Show buttons
@@ -2307,7 +2484,8 @@ function runEdgeInference() {
                 dn.style.display = 'none';
             } else { st.style.display = 'none'; dn.style.display = 'none'; }
             lastVisionResultId = data.result_id || null;
-            if (data.status === 'uncertain' && lastVisionResultId) { showProactiveInquiry(lastVisionResultId); }
+            lastEventKey = data.event_key || null;
+            if (data.status === 'uncertain' && lastVisionResultId) { showProactiveInquiry(lastVisionResultId, lastEventKey, data.proactive_allowed, data.already_asked); }
             btns.style.display = '';
             btn.textContent = '🔌 重新边缘推理';
             btn.disabled = false;
@@ -2368,6 +2546,7 @@ function recapture() {
     document.getElementById('vision-btns').style.display = 'none';
     document.getElementById('vision-empty').textContent = '💡 拍照后可进行 AI 推理';
     lastVisionResultId = null;
+    lastEventKey = null;
     captureImage();
 }
 
@@ -2375,7 +2554,7 @@ function recapture() {
 // 第9周：主动询问 (Proactive Inquiry)
 // ═══════════════════════════════════════════════════════════
 
-function showProactiveInquiry(resultId) {
+function showProactiveInquiry(resultId, eventKey, proactiveAllowed, alreadyAsked) {
     // 冷却检查
     if (Date.now() < proactiveCooldownUntil) {
         updateCooldownHint();
@@ -2383,8 +2562,15 @@ function showProactiveInquiry(resultId) {
     }
     // 防止重复弹出
     if (document.getElementById('proactive-overlay')) return;
-    // 第12周：去重拦截 - 查 preference 表
-    var ignoreKey = 'event_ignore_' + resultId;
+    // C1：服务端事件级去重 —— 同一 event_key 窗口内已询问过 / 不满足询问条件 → 不再打扰
+    if (alreadyAsked || proactiveAllowed === false) {
+        console.log('proactive suppressed: same event already asked', eventKey || resultId);
+        return;
+    }
+    // 第12周：去重拦截 —— 以"事件指纹"为键：同一画面重放（即使 result_id 不同）也不再打扰
+    var eventId = eventKey || resultId;
+    window.__lastProactiveEventKey = eventId;
+    var ignoreKey = 'event_ignore_' + eventId;
     fetch('/api/check_preference?key=' + encodeURIComponent(ignoreKey))
     .then(function(r){return r.json();})
     .then(function(d){
@@ -2392,12 +2578,21 @@ function showProactiveInquiry(resultId) {
             showPrefsToast('已忽略（偏好生效中）');
             return;
         }
-        _showProactiveModal(resultId);
+        return fetch('/api/check_preference?key=' + encodeURIComponent('event_snooze_' + eventId))
+            .then(function(r){return r.json();})
+            .then(function(sn){
+                if (sn && sn.preference_exists) {
+                    showPrefsToast('已稍后（偏好生效中）');
+                    return;
+                }
+                _showProactiveModal(resultId, eventId);
+            });
     })
-    .catch(function(){ _showProactiveModal(resultId); });
+    .catch(function(){ _showProactiveModal(resultId, eventId); });
 }
 
-function _showProactiveModal(resultId) {
+function _showProactiveModal(resultId, eventId) {
+    eventId = eventId || String(resultId);
     if (document.getElementById('proactive-overlay')) return;
     var overlay = document.createElement('div');
     overlay.className = 'proactive-overlay';
@@ -2422,7 +2617,12 @@ function _showProactiveModal(resultId) {
         fetch('/api/record_user_action', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({result_id: resultId, action: 'retake'})
+            body: JSON.stringify({result_id: resultId, action: 'retake', event_key: eventId})
+        }).catch(function(){});
+        fetch('/api/preference', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({key: 'event_retake_'+eventId, value: 'retake'})
         }).catch(function(){});
         recapture();
     };
@@ -2431,7 +2631,7 @@ function _showProactiveModal(resultId) {
         fetch('/api/preference', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({key: 'event_snooze_'+resultId, value: 'snooze', duration: 30})
+            body: JSON.stringify({key: 'event_snooze_'+eventId, value: 'snooze', duration: 30})
         }).catch(function(){});
         showPrefsToast('本次偏好已记录（30秒），同类事件不会再打扰');
     };
@@ -2440,7 +2640,7 @@ function _showProactiveModal(resultId) {
         fetch('/api/preference', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({key: 'event_snooze_'+resultId, value: 'snooze', duration: 300})
+            body: JSON.stringify({key: 'event_snooze_'+eventId, value: 'snooze', duration: 300})
         }).catch(function(){});
         showPrefsToast('本次偏好已记录（5分钟），同类事件不会再打扰');
     };
@@ -2449,7 +2649,13 @@ function _showProactiveModal(resultId) {
         fetch('/api/record_user_action', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({result_id: resultId, action: 'ignore'})
+            body: JSON.stringify({result_id: resultId, action: 'ignore', event_key: eventId})
+        }).catch(function(){});
+        // 关键：把"忽略"固化为事件级偏好，同一事件重放（result_id 变化）也不会再弹
+        fetch('/api/preference', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({key: 'event_ignore_'+eventId, value: 'ignore'})
         }).catch(function(){});
         proactiveCooldownUntil = Date.now() + 60000;
         localStorage.setItem('proactiveCooldownUntil', proactiveCooldownUntil);
@@ -2572,8 +2778,14 @@ function refreshSourceStates() {
             grid.innerHTML = '';
             data.sources.forEach(function(src) {
                 var label = SOURCE_LABELS[src.source_name] || {icon:'❓', name:src.source_name};
-                var statusClass = src.status || 'not_attempted';
-                var statusText = {success:'✅ 正常', stale:'🟡 过期', failed:'❌ 失败', no_fix:'🔵 无有效解（非故障）', not_attempted:'⚪ 未启动'}[statusClass] || statusClass;
+                var rawStatusClass = src.status || 'not_attempted';
+                /* 第18周 §8.3：在线+按需采样空闲 ≠ 过期/故障。
+                   status 仍保留 API 的 stale（week17 用例按 API 校验投递行），
+                   展示层单独用 idle 样式与「空闲（设备在线）」文案。 */
+                var isIdle = src.is_idle === true;
+                var statusClass = isIdle ? 'idle' : rawStatusClass;
+                var statusText = isIdle ? '💤 空闲（设备在线）'
+                    : ({success:'✅ 正常', stale:'🟡 过期', failed:'❌ 失败', no_fix:'🔵 无有效解（非故障）', not_attempted:'⚪ 未启动'}[rawStatusClass] || rawStatusClass);
 
                 // Build value display
                 var valueHtml = '';
@@ -2589,10 +2801,18 @@ function refreshSourceStates() {
                 // Age display (uses observation_time, NOT receive_time)
                 var ageHtml = '';
                 if (src.age_seconds != null) {
-                    var ageClass = src.is_stale ? 'sc-age stale' : 'sc-age normal';
-                    ageHtml = '<span class="' + ageClass + '">' +
-                        formatAge(src.age_seconds) + (src.is_stale ? ' [已过期]' : '') + '</span>';
+                    if (isIdle) {
+                        ageHtml = '<span class="sc-age idle">上次观测 ' + formatAge(src.age_seconds)
+                            + '（设备在线，空闲未采样）</span>';
+                    } else {
+                        var ageClass = src.is_stale ? 'sc-age stale' : 'sc-age normal';
+                        ageHtml = '<span class="' + ageClass + '">' +
+                            formatAge(src.age_seconds) + (src.is_stale ? ' [已过期]' : '') + '</span>';
+                    }
                 }
+                var idleHtml = isIdle
+                    ? '<div class="source-card-idle-hint">设备轮询在线；该源按需采样，空闲时不产生新观测（不是故障）</div>'
+                    : '';
 
                 // Delay badge (Week14: 基于 transmission_status)
                 // 2026-12-15 修：原来 live 分支多了一个 `src.status === 'success'` 条件，
@@ -2637,6 +2857,7 @@ function refreshSourceStates() {
                     '  <div>📊 值: ' + valueHtml + '</div>' +
                     '  <div>⏱ ' + ageHtml + '</div>' +
                     '  ' + delayHtml +
+                    '  ' + idleHtml +
                     '  ' + prevHtml +
                     '</div>' +
                     '<div class="source-card-location">来源: ' + (src.source_location || '--') + '</div>';
@@ -2843,23 +3064,28 @@ function checkOfflineStatus() {
         } else if (cache && cache.full) {
             cacheWarn = '⚠️ 设备缓存已满（' + cache.count + '/' + cache.capacity + '），新观测将覆盖最旧记录';
         }
-        if (d.offline_mode || cacheWarn) {
+        var bannerTxt = (d.banner_text && String(d.banner_text).trim()) ? String(d.banner_text).trim() : '';
+        if (d.offline_mode || cacheWarn || bannerTxt) {
             b.classList.add('visible');
             // 2026-12-10 修：后端 /api/offline_status 已经把「缓存已丢弃 N 条」拼进 banner_text 了，
             // 这里如果再把 cacheWarn 前置一次，横幅会出现两遍同样的缓存警告（实测截图可见）。
             // 正确做法：banner_text 有内容时以它为准，只在它为空时才用本地拼的 cacheWarn 兜底。
-            var txt = (d.banner_text && d.banner_text.trim()) ? d.banner_text : cacheWarn;
+            var txt = bannerTxt || cacheWarn;
             if (!txt) txt = '网络离线：云端大模型不可用，已切换至本地安全推理';
             b.innerHTML = htmlEsc(txt);
         }
         else { b.classList.remove('visible'); }
-        // 第14周：更新"本地已保存 / 远端待接收"状态条
+        // 第14周：更新"本地已保存 / 远端待接收"状态条（第17周：文案统一由 migration 模块 dual_state() 生成）
         var strip = document.getElementById('sync-strip');
         var stxt = document.getElementById('sync-text');
         if (strip && stxt) {
             var c = d.device_cache;
             var recv = (d.server_received === 0 || d.server_received) ? d.server_received : '--';
-            if (c && c.count > 0) {
+            var dual = d.dual_state || null;
+            if (dual && dual.text) {
+                strip.classList.toggle('pending', dual.state === 'pending');
+                stxt.innerHTML = '📦 ' + htmlEsc(dual.text);
+            } else if (c && c.count > 0) {
                 strip.classList.add('pending');
                 stxt.innerHTML = '📦 设备本地已保存 <b>' + c.count + '</b> 条，远端尚未接收'
                     + '（联网后自动补传）；远端已接收累计 ' + recv + ' 条';

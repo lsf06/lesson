@@ -2,11 +2,11 @@
   "case": "week14_offline",
   "title": "第14周断网态：离线横幅 + 本地缓存后补传的双状态渲染",
   "status": "PASS",
-  "startedAt": "2026-12-16T01:22:34.486Z",
-  "durationMs": 1321,
+  "startedAt": "2026-12-16T06:07:51.128Z",
+  "durationMs": 1103,
   "meta": {
     "被测地址": "http://127.0.0.1:5014/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5014)\" (PID 39672)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5014)\" (PID 23772)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "断网态注入方式": "启动服务时 ENABLE_CLOUD_INFER=false（app.py:1915-1931 的既有开关，等价于无可用云端），非拔网线",
@@ -16,143 +16,143 @@
   "steps": [
     {
       "name": "/api/offline_status",
-      "detail": "{\"banner_text\":\"云端大模型不可用：已切换至本地安全推理\",\"cloud_available\":false,\"device_cache\":{\"capacity\":90,\"count\":0,\"device_id\":\"group01_esp32s3eye\",\"drops\":0,\"full\":false,\"receive_time\":\"2026-12-15T18:21:06.953827\"},\"offline_mode\":true,\"server_received\":2075}",
-      "at": "2026-12-16T01:22:34.490Z",
-      "tRelMs": 4
+      "detail": "{\"banner_text\":\"云端大模型不可用：已切换至本地安全推理\",\"cloud_available\":false,\"device_cache\":{\"capacity\":90,\"count\":0,\"device_id\":\"group01_esp32s3eye\",\"drops\":0,\"full\":false,\"receive_time\":\"2026-12-15T18:21:06.953827\"},\"dual_state\":{\"capacity\":90,\"count\":0,\"drops\":0,\"state\":\"synced\",\"text\":\"本地已保存记录均已送达：远端累计接收 2095 条（设备本地缓存 0/90）\"},\"offline_mode\":true,\"server_received\":2095,\"unknown_delivery_count\":0}",
+      "at": "2026-12-16T06:07:51.133Z",
+      "tRelMs": 5
     },
     {
       "name": "读取离线横幅",
       "detail": "offline-banner visible | 云端大模型不可用：已切换至本地安全推理 | {\"w\":1420,\"h\":34,\"display\":\"block\"}",
-      "at": "2026-12-16T01:22:34.641Z",
-      "tRelMs": 155
+      "at": "2026-12-16T06:07:51.280Z",
+      "tRelMs": 152
     },
     {
       "name": "运行 tools/backfill_fixture.py",
       "detail": "\r | PASS: 2 行均为 delivery_status=recovered + data_origin=simulated\r | 注意：这是状态注入结果，前端会显示「🧪 注入样例」标记；实物断网补传仍未验证。\r | ",
-      "at": "2026-12-16T01:22:34.908Z",
-      "tRelMs": 422
+      "at": "2026-12-16T06:07:51.485Z",
+      "tRelMs": 357
     },
     {
       "name": "历史表行数",
-      "detail": "200 行；首行=1891 -0.75 0.39 -1.05 2026-12-15 13:21:42 📡 真实设备 📦 补传；末行=2090 0.11 -0.21 9.82 2026-12-16 09:22:34 🧪 注入样例 📦 补传",
-      "at": "2026-12-16T01:22:35.297Z",
-      "tRelMs": 811
+      "detail": "200 行；首行=1911 -0.74 0.38 -1.04 2026-12-15 13:22:54 📡 真实设备 📦 补传；末行=2110 0.11 -0.21 9.82 2026-12-16 14:07:51 🧪 注入样例 📦 补传",
+      "at": "2026-12-16T06:07:51.843Z",
+      "tRelMs": 715
     },
     {
       "name": "[注入] 实时上行",
-      "detail": "status=200 {\"kept_row_id\":null,\"replay\":false,\"server_time\":\"2026-12-16 09:22:35\",\"status\":\"ok\"}",
-      "at": "2026-12-16T01:22:35.456Z",
-      "tRelMs": 970
+      "detail": "status=200 {\"kept_row_id\":null,\"replay\":false,\"server_time\":\"2026-12-16 14:07:51\",\"status\":\"ok\"}",
+      "at": "2026-12-16T06:07:51.993Z",
+      "tRelMs": 865
     }
   ],
   "assertions": [
     {
       "name": "/api/offline_status 报告 offline_mode=true",
       "ok": true,
-      "detail": "{\"banner_text\":\"云端大模型不可用：已切换至本地安全推理\",\"cloud_available\":false,\"device_cache\":{\"capacity\":90,\"count\":0,\"device_id\":\"group01_esp32s3eye\",\"drops\":0,\"full\":false,\"receive_time\":\"2026-12-15T18:21:06.953827\"},\"offline_mode\":true,\"server_received\":2075}",
-      "at": "2026-12-16T01:22:34.490Z"
+      "detail": "{\"banner_text\":\"云端大模型不可用：已切换至本地安全推理\",\"cloud_available\":false,\"device_cache\":{\"capacity\":90,\"count\":0,\"device_id\":\"group01_esp32s3eye\",\"drops\":0,\"full\":false,\"receive_time\":\"2026-12-15T18:21:06.953827\"},\"dual_state\":{\"capacity\":90,\"count\":0,\"drops\":0,\"state\":\"synced\",\"text\":\"本地已保存记录均已送达：远端累计接收 2095 条（设备本地缓存 0/90）\"},\"offline_mode\":true,\"server_received\":2095,\"unknown_delivery_count\":0}",
+      "at": "2026-12-16T06:07:51.133Z"
     },
     {
       "name": "cloud_available=false 且 banner_text 非空",
       "ok": true,
       "detail": "banner_text=\"云端大模型不可用：已切换至本地安全推理\"",
-      "at": "2026-12-16T01:22:34.490Z"
+      "at": "2026-12-16T06:07:51.133Z"
     },
     {
       "name": "离线横幅 class 含 visible",
       "ok": true,
       "detail": "class=offline-banner visible",
-      "at": "2026-12-16T01:22:34.641Z"
+      "at": "2026-12-16T06:07:51.280Z"
     },
     {
       "name": "横幅在视口中真实可见（宽高 > 0 且 display 非 none）",
       "ok": true,
       "detail": "{\"w\":1420,\"h\":34,\"display\":\"block\"}",
-      "at": "2026-12-16T01:22:34.641Z"
+      "at": "2026-12-16T06:07:51.280Z"
     },
     {
       "name": "横幅文案说明已切到本地推理",
       "ok": true,
       "detail": "云端大模型不可用：已切换至本地安全推理",
-      "at": "2026-12-16T01:22:34.641Z"
+      "at": "2026-12-16T06:07:51.280Z"
     },
     {
       "name": "补传注入工具返回 PASS（recovered + simulated）",
       "ok": true,
       "detail": "PASS: 2 行均为 delivery_status=recovered + data_origin=simulated\r",
-      "at": "2026-12-16T01:22:34.909Z"
+      "at": "2026-12-16T06:07:51.485Z"
     },
     {
       "name": "/api/history 中存在 data_origin=simulated + delivery_status=recovered 的行",
       "ok": true,
-      "detail": "行数=26，延迟(s)=[45,46,45,46,45,46]",
-      "at": "2026-12-16T01:22:34.912Z"
+      "detail": "行数=39，延迟(s)=[45,46,45,46,45,46]",
+      "at": "2026-12-16T06:07:51.488Z"
     },
     {
       "name": "补传行的「原始观测时刻」与「补传接收时刻」相差 >= 30s（本地缓存后才送达）",
       "ok": true,
       "detail": "delays=[45,46,45,46,45,46]",
-      "at": "2026-12-16T01:22:34.912Z"
+      "at": "2026-12-16T06:07:51.488Z"
     },
     {
       "name": "多源卡片显示「📦 已接收（补传）+ 原始时间」（= 本地缓存时的观测时刻）",
       "ok": true,
-      "detail": "📦 已接收（补传） 原始时间：2026-12-16T09:22:34",
-      "at": "2026-12-16T01:22:35.109Z"
+      "detail": "📦 已接收（补传） 原始时间：2026-12-16T14:07:51",
+      "at": "2026-12-16T06:07:51.678Z"
     },
     {
       "name": "多源卡片同时显示数据年龄（⏱ x秒前 / x分x秒前）",
       "ok": true,
-      "detail": "[\"906分44秒前 [已过期]\",\"901分29秒前 [已过期]\",\"756分42秒前 [已过期]\",\"906分44秒前 [已过期]\",\"68835分59秒前 [已过期]\",\"1秒前\",\"47秒前 [已过期]\"]",
-      "at": "2026-12-16T01:22:35.109Z"
+      "detail": "[\"上次观测 1192分0秒前（设备在线，空闲未采样）\",\"1186分46秒前 [已过期]\",\"上次观测 7分35秒前（设备在线，空闲未采样）\",\"上次观测 1192分1秒前（设备在线，空闲未采样）\",\"69121分15秒前 [已过期]\",\"刚刚\",\"上次观测 47秒前（设备在线，空闲未采样）\"]",
+      "at": "2026-12-16T06:07:51.679Z"
     },
     {
       "name": "历史表出现「📦 补传」徽章",
       "ok": true,
       "detail": "[{\"cls\":\"origin-badge rec\",\"text\":\"📦 补传\"},{\"cls\":\"origin-badge rec\",\"text\":\"📦 补传\"},{\"cls\":\"origin-badge rec\",\"text\":\"📦 补传\"}]",
-      "at": "2026-12-16T01:22:35.297Z"
+      "at": "2026-12-16T06:07:51.844Z"
     },
     {
       "name": "补传行同时标注「🧪 注入样例」（诚实标注，未冒充真机）",
       "ok": true,
-      "detail": "sim 徽章数=43；含注入样例的行数=43",
-      "at": "2026-12-16T01:22:35.297Z"
+      "detail": "sim 徽章数=61；含注入样例的行数=61",
+      "at": "2026-12-16T06:07:51.844Z"
     },
     {
       "name": "表格按时间正序展示（最新一行为刚注入的样例，在表末）",
       "ok": true,
-      "detail": "末行=2090 0.11 -0.21 9.82 2026-12-16 09:22:34 🧪 注入样例 📦 补传",
-      "at": "2026-12-16T01:22:35.297Z"
+      "detail": "末行=2110 0.11 -0.21 9.82 2026-12-16 14:07:51 🧪 注入样例 📦 补传",
+      "at": "2026-12-16T06:07:51.844Z"
     },
     {
       "name": "[注入] 实时上行被服务端判为 delivery_status=live 并返回 ok",
       "ok": true,
-      "detail": "{\"kept_row_id\":null,\"replay\":false,\"server_time\":\"2026-12-16 09:22:35\",\"status\":\"ok\"}",
-      "at": "2026-12-16T01:22:35.456Z"
+      "detail": "{\"kept_row_id\":null,\"replay\":false,\"server_time\":\"2026-12-16 14:07:51\",\"status\":\"ok\"}",
+      "at": "2026-12-16T06:07:51.993Z"
     },
     {
       "name": "/api/history 同时存在 live 与 recovered 两种投递状态的注入行（双状态数据源）",
       "ok": true,
-      "detail": "live=13 / recovered=26",
-      "at": "2026-12-16T01:22:35.460Z"
+      "detail": "live=20 / recovered=39",
+      "at": "2026-12-16T06:07:51.998Z"
     },
     {
       "name": "收到实时上行后卡片显示「✅ 已接收（实时）」（与补传态互斥切换）",
       "ok": true,
-      "detail": "📷 摄像头 🟡 过期 📊 值: bytes=5369 filename=capture_20261215_181551.jpg ⏱ 906分44秒前 [已过期] ✅ 已接收（实时） 来源: ESP32-S3-EYE OV2640 @ COM4",
-      "at": "2026-12-16T01:22:35.684Z"
+      "detail": "📷 摄像头 💤 空闲（设备在线） 📊 值: bytes=5369 filename=capture_20261215_181551.jpg ⏱ 上次观测 1192分1秒前（设备在线，空闲未采样） ✅ 已接收（实时） 设备轮询在线；该源按需采样，空闲时不产生新观测（不是故障） 来源: ESP32-S3-EYE OV2640 @ COM4",
+      "at": "2026-12-16T06:07:52.122Z"
     },
     {
       "name": "同一页面既呈现过「补传」也呈现过「实时」两种投递状态（双状态渲染已验证）",
       "ok": true,
       "detail": "{\"补传\":true,\"实时\":true}",
-      "at": "2026-12-16T01:22:35.684Z"
+      "at": "2026-12-16T06:07:52.122Z"
     },
     {
       "name": "整个过程无 JS 控制台错误",
       "ok": true,
       "detail": "0 条",
-      "at": "2026-12-16T01:22:35.807Z"
+      "at": "2026-12-16T06:07:52.231Z"
     }
   ],
   "metrics": [
@@ -166,23 +166,23 @@
   "screenshots": [
     {
       "file": "evidence/week14/01_offline_banner.png",
-      "bytes": 65696,
-      "at": "2026-12-16T01:22:34.741Z"
+      "bytes": 69625,
+      "at": "2026-12-16T06:07:51.360Z"
     },
     {
       "file": "evidence/week14/02_sources_backfill_card.png",
-      "bytes": 170996,
-      "at": "2026-12-16T01:22:35.229Z"
+      "bytes": 184938,
+      "at": "2026-12-16T06:07:51.782Z"
     },
     {
       "file": "evidence/week14/03_history_backfill_badges.png",
-      "bytes": 229077,
-      "at": "2026-12-16T01:22:35.434Z"
+      "bytes": 268756,
+      "at": "2026-12-16T06:07:51.970Z"
     },
     {
       "file": "evidence/week14/04_sources_live_card.png",
-      "bytes": 160149,
-      "at": "2026-12-16T01:22:35.807Z"
+      "bytes": 163874,
+      "at": "2026-12-16T06:07:52.231Z"
     }
   ],
   "notes": [
