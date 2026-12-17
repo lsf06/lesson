@@ -2,11 +2,11 @@
   "case": "week13_trigger_feedback",
   "title": "第13-15周 按键反馈（水位线禁冒充 + 查看者回应，C10 迁移自第3周）",
   "status": "PASS",
-  "startedAt": "2026-12-16T06:13:47.231Z",
-  "durationMs": 11032,
+  "startedAt": "2026-12-17T05:54:01.841Z",
+  "durationMs": 11059,
   "meta": {
     "被测地址": "http://127.0.0.1:5014/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5014)\" (PID 37108)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5014)\" (PID 39640)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "被测能力": "大纲第3周当堂验证「无远端接收证据时不得显示\"对方已收到\"」",
@@ -18,27 +18,27 @@
   "steps": [
     {
       "name": "A 页面初始状态",
-      "detail": "{\"text\":\"按键: 待机（无远端证据）\",\"last\":\"上次: 已取消 14:06:05\",\"db_latest\":{\"event_id\":\"UITESTV01165086\",\"status\":\"CANCELLED\",\"created_at\":\"2026-12-16 14:06:05\"}}",
-      "at": "2026-12-16T06:13:50.072Z",
-      "tRelMs": 2841
+      "detail": "{\"text\":\"按键: 待机（无远端证据）\",\"last\":\"上次: 已取消 13:46:26\",\"db_latest\":{\"event_id\":\"UITESTV86386720\",\"status\":\"CANCELLED\",\"created_at\":\"2026-12-17 13:46:26\"}}",
+      "at": "2026-12-17T05:54:04.698Z",
+      "tRelMs": 2857
     },
     {
       "name": "B 新事件到达",
-      "detail": "{\"eid\":\"UITEST401630072\",\"post\":{\"ack\":true,\"event_id\":\"UITEST401630072\"},\"text\":\"按键: 远端已确认\",\"last\":\"本次: 14:13:50\"}",
-      "at": "2026-12-16T06:13:52.088Z",
-      "tRelMs": 4857
+      "detail": "{\"eid\":\"UITEST486844698\",\"post\":{\"ack\":true,\"event_id\":\"UITEST486844698\"},\"text\":\"按键: 远端已确认\",\"last\":\"本次: 13:54:04\"}",
+      "at": "2026-12-17T05:54:06.717Z",
+      "tRelMs": 4876
     },
     {
       "name": "C 静止 3s 后",
       "detail": "按键: 远端已确认",
-      "at": "2026-12-16T06:13:55.088Z",
-      "tRelMs": 7857
+      "at": "2026-12-17T05:54:09.730Z",
+      "tRelMs": 7889
     },
     {
       "name": "F1 查看者点「我来处理」",
-      "detail": "{\"text\":\"按键: 对方已回应 14:13:55\",\"note\":\"已处理：对方已回应 14:13:55\",\"db\":{\"event_id\":\"UITEST401630072\",\"status\":\"RESPONDED\",\"responded_at\":\"2026-12-16 14:13:55\",\"viewer_action\":\"viewer_acknowledged\"}}",
-      "at": "2026-12-16T06:13:56.567Z",
-      "tRelMs": 9336
+      "detail": "{\"text\":\"按键: 对方已回应 13:54:09\",\"note\":\"已处理：对方已回应 13:54:09\",\"db\":{\"event_id\":\"UITEST486844698\",\"status\":\"RESPONDED\",\"responded_at\":\"2026-12-17 13:54:09\",\"viewer_action\":\"viewer_acknowledged\"}}",
+      "at": "2026-12-17T05:54:11.198Z",
+      "tRelMs": 9357
     }
   ],
   "assertions": [
@@ -46,140 +46,140 @@
       "name": "A 页面打开时不显示「远端已确认」（历史事件不能冒充本次结果）",
       "ok": true,
       "detail": "按键: 待机（无远端证据）",
-      "at": "2026-12-16T06:13:50.072Z"
+      "at": "2026-12-17T05:54:04.698Z"
     },
     {
       "name": "A 页面显示「待机（无远端证据）」",
       "ok": true,
       "detail": "按键: 待机（无远端证据）",
-      "at": "2026-12-16T06:13:50.072Z"
+      "at": "2026-12-17T05:54:04.698Z"
     },
     {
       "name": "A 历史事件被降级为「上次」小字，且带时间戳（能与本次区分）",
       "ok": true,
-      "detail": "上次: 已取消 14:06:05",
-      "at": "2026-12-16T06:13:50.072Z"
+      "detail": "上次: 已取消 13:46:26",
+      "at": "2026-12-17T05:54:04.698Z"
     },
     {
       "name": "B 新事件入库成功（POST /api/trigger 回了 ack）",
       "ok": true,
-      "detail": "{\"ack\":true,\"event_id\":\"UITEST401630072\"}",
-      "at": "2026-12-16T06:13:52.088Z"
+      "detail": "{\"ack\":true,\"event_id\":\"UITEST486844698\"}",
+      "at": "2026-12-17T05:54:06.717Z"
     },
     {
       "name": "B 页面转为「远端已确认」（有证据时才宣称已收到）",
       "ok": true,
       "detail": "按键: 远端已确认",
-      "at": "2026-12-16T06:13:52.088Z"
+      "at": "2026-12-17T05:54:06.717Z"
     },
     {
       "name": "B 标注改为「本次」并带时间戳",
       "ok": true,
-      "detail": "本次: 14:13:50",
-      "at": "2026-12-16T06:13:52.088Z"
+      "detail": "本次: 13:54:04",
+      "at": "2026-12-17T05:54:06.717Z"
     },
     {
       "name": "C 静止后仍保持该事件的确认态（不因暂时无新事件而回退成待机）",
       "ok": true,
       "detail": "按键: 远端已确认",
-      "at": "2026-12-16T06:13:55.088Z"
+      "at": "2026-12-17T05:54:09.730Z"
     },
     {
       "name": "D 页面显示的新事件确实在库中（不是前端凭空造的）",
       "ok": true,
-      "detail": "{\"event_id\":\"UITEST401630072\",\"status\":\"REMOTE_ACKED\",\"created_at\":\"2026-12-16 14:13:50\"}",
-      "at": "2026-12-16T06:13:55.143Z"
+      "detail": "{\"event_id\":\"UITEST486844698\",\"status\":\"REMOTE_ACKED\",\"created_at\":\"2026-12-17 13:54:04\"}",
+      "at": "2026-12-17T05:54:09.785Z"
     },
     {
       "name": "E 首轮（不带 since）返回 server_now，供前端建立会话水位线",
       "ok": true,
-      "detail": "server_now=2026-12-16 14:13:55",
-      "at": "2026-12-16T06:13:55.147Z"
+      "detail": "server_now=2026-12-17 13:54:09",
+      "at": "2026-12-17T05:54:09.789Z"
     },
     {
       "name": "E since 指向未来时 has_event=false（水位线生效，不会返回旧事件）",
       "ok": true,
-      "detail": "{\"acknowledged_at\":\"\",\"cancelled_at\":\"\",\"created_at\":\"\",\"device_id\":\"\",\"event_id\":\"\",\"has_event\":false,\"is_history\":false,\"responded_at\":\"\",\"server_now\":\"2026-12-16 14:13:55\",\"since\":\"2099-01-01 00:00:00\",\"status\":\"IDLE\",\"viewer_action\":\"\",\"watermark\":\"\"}",
-      "at": "2026-12-16T06:13:55.150Z"
+      "detail": "{\"acknowledged_at\":\"\",\"cancelled_at\":\"\",\"created_at\":\"\",\"device_id\":\"\",\"event_id\":\"\",\"has_event\":false,\"is_history\":false,\"responded_at\":\"\",\"server_now\":\"2026-12-17 13:54:09\",\"since\":\"2099-01-01 00:00:00\",\"status\":\"IDLE\",\"viewer_action\":\"\",\"watermark\":\"\"}",
+      "at": "2026-12-17T05:54:09.794Z"
     },
     {
       "name": "E since 等于该事件自身时间时不再返回它（严格大于，避免同一条反复触发）",
       "ok": true,
-      "detail": "since=2026-12-16 14:13:50 has_event=false",
-      "at": "2026-12-16T06:13:55.155Z"
+      "detail": "since=2026-12-17 13:54:04 has_event=false",
+      "at": "2026-12-17T05:54:09.797Z"
     },
     {
       "name": "F 有本次事件时查看者三个按钮都可用（我来处理/本次忽略/取消求助）",
       "ok": true,
       "detail": "{\"ack\":{\"disabled\":false},\"ignore\":{\"disabled\":false},\"cancel\":{\"disabled\":false}}",
-      "at": "2026-12-16T06:13:55.264Z"
+      "at": "2026-12-17T05:54:09.900Z"
     },
     {
       "name": "F1 页面显示「对方已回应」（查看者的回应能回到佩戴者那一侧）",
       "ok": true,
-      "detail": "按键: 对方已回应 14:13:55",
-      "at": "2026-12-16T06:13:56.567Z"
+      "detail": "按键: 对方已回应 13:54:09",
+      "at": "2026-12-17T05:54:11.198Z"
     },
     {
       "name": "F1 库中状态变为 RESPONDED 且留了回应时间戳（不是只在页面上改字）",
       "ok": true,
-      "detail": "{\"event_id\":\"UITEST401630072\",\"status\":\"RESPONDED\",\"responded_at\":\"2026-12-16 14:13:55\",\"viewer_action\":\"viewer_acknowledged\"}",
-      "at": "2026-12-16T06:13:56.567Z"
+      "detail": "{\"event_id\":\"UITEST486844698\",\"status\":\"RESPONDED\",\"responded_at\":\"2026-12-17 13:54:09\",\"viewer_action\":\"viewer_acknowledged\"}",
+      "at": "2026-12-17T05:54:11.198Z"
     },
     {
       "name": "F1 回应动作被记录（viewer_acknowledged）",
       "ok": true,
       "detail": "viewer_acknowledged",
-      "at": "2026-12-16T06:13:56.567Z"
+      "at": "2026-12-17T05:54:11.198Z"
     },
     {
       "name": "F2 重复回应是幂等的（状态不变、时间戳不被刷新）",
       "ok": true,
-      "detail": "{\"before\":\"2026-12-16 14:13:55\",\"after\":\"2026-12-16 14:13:55\"}",
-      "at": "2026-12-16T06:13:56.626Z"
+      "detail": "{\"before\":\"2026-12-17 13:54:09\",\"after\":\"2026-12-17 13:54:09\"}",
+      "at": "2026-12-17T05:54:11.254Z"
     },
     {
       "name": "F3 查看者能取消这次求助（status→CANCELLED）",
       "ok": true,
-      "detail": "{\"code\":200,\"body\":{\"changed\":true,\"event_id\":\"UITESTV01636626\",\"ok\":true,\"prev_status\":\"REMOTE_ACKED\",\"responded_at\":\"2026-12-16 14:13:58\",\"status\":\"CANCELLED\",\"viewer_action\":\"viewer_cancelled\"}}",
-      "at": "2026-12-16T06:13:58.143Z"
+      "detail": "{\"code\":200,\"body\":{\"changed\":true,\"event_id\":\"UITESTV86851254\",\"ok\":true,\"prev_status\":\"REMOTE_ACKED\",\"responded_at\":\"2026-12-17 13:54:12\",\"status\":\"CANCELLED\",\"viewer_action\":\"viewer_cancelled\"}}",
+      "at": "2026-12-17T05:54:12.784Z"
     },
     {
       "name": "F3 已取消的事件不能被查看者复活（409 already_cancelled）",
       "ok": true,
-      "detail": "{\"code\":409,\"body\":{\"cancelled_at\":null,\"error\":\"already_cancelled\",\"event_id\":\"UITESTV01636626\",\"ok\":false,\"status\":\"CANCELLED\"}}",
-      "at": "2026-12-16T06:13:58.147Z"
+      "detail": "{\"code\":409,\"body\":{\"cancelled_at\":null,\"error\":\"already_cancelled\",\"event_id\":\"UITESTV86851254\",\"ok\":false,\"status\":\"CANCELLED\"}}",
+      "at": "2026-12-17T05:54:12.789Z"
     },
     {
       "name": "F4 非法动作返回 400 并列出允许值（便于前端/排错定位）",
       "ok": true,
       "detail": "{\"code\":400,\"body\":{\"allowed\":[\"ACK_BY_VIEWER\",\"CANCEL_BY_VIEWER\",\"IGNORE\"],\"error\":\"unsupported action\",\"ok\":false}}",
-      "at": "2026-12-16T06:13:58.150Z"
+      "at": "2026-12-17T05:54:12.792Z"
     },
     {
       "name": "F4 不存在的事件返回 404 event_not_found（与状态冲突 409 区分开）",
       "ok": true,
       "detail": "{\"code\":404,\"body\":{\"error\":\"event_not_found\",\"event_id\":\"definitely_not_exist_zzz\",\"ok\":false}}",
-      "at": "2026-12-16T06:13:58.156Z"
+      "at": "2026-12-17T05:54:12.796Z"
     },
     {
       "name": "F5 查看者历史列表能查到该事件及其回应时间（可核对，不是只靠页面文案）",
       "ok": true,
-      "detail": "{\"acknowledged_at\":\"2026-12-16 14:13:50\",\"cancelled_at\":null,\"created_at\":\"2026-12-16 14:13:50\",\"device_id\":\"group01_esp32s3eye\",\"event_id\":\"UITEST401630072\",\"responded_at\":\"2026-12-16 14:13:55\",\"status\":\"RESPONDED\",\"viewer_action\":\"viewer_acknowledged\"}",
-      "at": "2026-12-16T06:13:58.160Z"
+      "detail": "{\"acknowledged_at\":\"2026-12-17 13:54:04\",\"cancelled_at\":null,\"created_at\":\"2026-12-17 13:54:04\",\"device_id\":\"group01_esp32s3eye\",\"event_id\":\"UITEST486844698\",\"responded_at\":\"2026-12-17 13:54:09\",\"status\":\"RESPONDED\",\"viewer_action\":\"viewer_acknowledged\"}",
+      "at": "2026-12-17T05:54:12.800Z"
     }
   ],
   "metrics": [],
   "screenshots": [
     {
       "file": "evidence/week13_trigger_ui/01_trigger_feedback.png",
-      "bytes": 94343,
-      "at": "2026-12-16T06:13:55.264Z"
+      "bytes": 83736,
+      "at": "2026-12-17T05:54:09.899Z"
     },
     {
       "file": "evidence/week13_trigger_ui/02_viewer_respond.png",
-      "bytes": 94171,
-      "at": "2026-12-16T06:13:58.263Z"
+      "bytes": 84422,
+      "at": "2026-12-17T05:54:12.900Z"
     }
   ],
   "notes": [

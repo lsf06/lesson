@@ -1,95 +1,181 @@
-[2026-12-16 13:31:56] INFO openai not available (Invalid port: ':1]'), using local rule engine
-[2026-12-16 13:31:57] INFO VISION: MOCK 模式 | VLM_MODEL='qwen3.8-max' openai_ready=False
-[2026-12-16 13:31:57] INFO Offline mode: ENABLE_CLOUD_INFER=False — using local inference only
-[2026-12-16 13:31:57] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
-[2026-12-16 13:31:57] INFO Vision database initialized
-[2026-12-16 13:31:57] INFO Source states seeded
-[2026-12-16 13:31:57] INFO User preferences table initialized
+[2026-12-17 13:47:27] INFO LLM client initialized | base_url=https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1 model=qwen3.6-flash
+[2026-12-17 13:47:27] INFO VISION: 真实模型 qwen3.8-max | timeout=120.0s max_edge=768px
+[2026-12-17 13:47:27] INFO Offline mode: ENABLE_CLOUD_INFER=False — using local inference only
+[2026-12-17 13:47:27] INFO Database initialized: D:\lesson\xiaolin\lesson-main (1)\lesson-main\week13_14_15_edge_inference\server\sensor_data.db
+[2026-12-17 13:47:27] INFO Vision database initialized
+[2026-12-17 13:47:27] INFO Source states seeded
+[2026-12-17 13:47:27] INFO User preferences table initialized
  * Serving Flask app 'app'
  * Debug mode: off
-[2026-12-16 13:31:57] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+[2026-12-17 13:47:27] INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
  * Running on http://127.0.0.1:5018
-[2026-12-16 13:31:57] INFO [33mPress CTRL+C to quit[0m
-[2026-12-16 13:31:57] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET / HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET / ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET / HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /static/echarts.min.js HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/history ? count=100  from 127.0.0.1
-[2026-12-16 13:31:57] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:57] INFO >>> GET /api/_env ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "[33mGET /api/_env HTTP/1.1[0m" 404 -
-[2026-12-16 13:31:57] INFO >>> GET /api/asr_status ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO >>> GET /api/preferences ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO History: returned 100 records
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/history?count=100 HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/capabilities ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/offline_status ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/offline_status HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/vps_forward_status ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/vps_forward_status HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/asr_status HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/capabilities HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/sensor_history HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /favicon.ico ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/preferences HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/context HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:57] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:57] INFO 127.0.0.1 - - [16/Dec/2026 13:31:57] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/trigger_status HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/trigger_status ? since=2026-12-16%2013%3A31%3A58  from 127.0.0.1
-[2026-12-16 13:31:58] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/trigger_status?since=2026-12-16%2013:31:58 HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO >>> GET /api/context ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/context HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:58] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:58] INFO 127.0.0.1 - - [16/Dec/2026 13:31:58] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/trigger_status ? since=2026-12-16%2013%3A31%3A58  from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/trigger_status?since=2026-12-16%2013:31:58 HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/count HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/source_states ?   from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/source_states HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/latest?origin=device HTTP/1.1" 200 -
-[2026-12-16 13:31:59] INFO >>> GET /api/count ?   from 127.0.0.1
-[2026-12-16 13:31:59] INFO 127.0.0.1 - - [16/Dec/2026 13:31:59] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:27] INFO [33mPress CTRL+C to quit[0m
+[2026-12-17 13:47:28] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET / HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET / ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET / HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /static/echarts.min.js ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /static/echarts.min.js HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/history ? count=100  from 127.0.0.1
+[2026-12-17 13:47:28] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:28] INFO >>> GET /api/_env ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "[33mGET /api/_env HTTP/1.1[0m" 404 -
+[2026-12-17 13:47:28] INFO >>> GET /api/asr_status ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO History: returned 100 records
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/history?count=100 HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/capabilities ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/offline_status ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO >>> GET /api/vps_forward_status ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/vps_forward_status HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/sensor_history ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/offline_status HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/sensor_history HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /favicon.ico ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/context HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/asr_status HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/capabilities HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:28] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:28] INFO 127.0.0.1 - - [17/Dec/2026 13:47:28] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/trigger_status ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/trigger_status HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:29] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:29] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/context HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:29] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:29] INFO 127.0.0.1 - - [17/Dec/2026 13:47:29] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:30] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:30] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/context HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:30] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:30] INFO 127.0.0.1 - - [17/Dec/2026 13:47:30] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:31] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:31] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/preferences ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/context HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/preferences HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:31] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:31] INFO 127.0.0.1 - - [17/Dec/2026 13:47:31] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:32] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:32] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO >>> GET /api/context ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/context HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:32] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:32] INFO 127.0.0.1 - - [17/Dec/2026 13:47:32] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:33] INFO >>> GET /api/source_states ?   from 127.0.0.1
+[2026-12-17 13:47:33] INFO 127.0.0.1 - - [17/Dec/2026 13:47:33] "GET /api/source_states HTTP/1.1" 200 -
+[2026-12-17 13:47:33] INFO >>> GET /api/trigger_status ? since=2026-12-17%2013%3A47%3A29  from 127.0.0.1
+[2026-12-17 13:47:33] INFO 127.0.0.1 - - [17/Dec/2026 13:47:33] "GET /api/trigger_status?since=2026-12-17%2013:47:29 HTTP/1.1" 200 -
+[2026-12-17 13:47:33] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:33] INFO 127.0.0.1 - - [17/Dec/2026 13:47:33] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:33] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:33] INFO 127.0.0.1 - - [17/Dec/2026 13:47:33] "GET /api/count HTTP/1.1" 200 -
+[2026-12-17 13:47:33] INFO >>> GET /api/latest ? origin=device  from 127.0.0.1
+[2026-12-17 13:47:33] INFO 127.0.0.1 - - [17/Dec/2026 13:47:33] "GET /api/latest?origin=device HTTP/1.1" 200 -
+[2026-12-17 13:47:33] INFO >>> GET /api/count ?   from 127.0.0.1
+[2026-12-17 13:47:33] INFO 127.0.0.1 - - [17/Dec/2026 13:47:33] "GET /api/count HTTP/1.1" 200 -

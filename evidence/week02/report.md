@@ -2,9 +2,9 @@
 
 - 用例 ID：`week02_request_collection`
 - 结论：**PASS**（断言 11 条，失败 0 条）
-- 运行开始：2026-12-16T06:08:34.295Z（耗时 41.0 s）
+- 运行开始：2026-12-17T05:48:46.828Z（耗时 41.5 s）
 - 被测地址：http://127.0.0.1:5002/
-- 服务进程：python -u -c "import app; app.app.run(...port=5002)" (PID 43744)
+- 服务进程：python -u -c "import app; app.app.run(...port=5002)" (PID 42212)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 设备条件：本机没有连接 ESP32-S3-EYE，没有任何进程会 GET /api/pending_request，因此状态链预期停在「超时」
@@ -15,14 +15,14 @@
 | # | 断言 | 结果 | 证据 / 详情 |
 | :-- | :-- | :-- | :-- |
 | 1 | 页面真实渲染（canvas + 可见文本） | PASS | innerText 长度=371 |
-| 2 | 状态文案出现「已提交: <request_id 后 13 位>」 | PASS | 已提交: 140834_D7FD6E |
+| 2 | 状态文案出现「已提交: <request_id 后 13 位>」 | PASS | 已提交: 134847_FD73BF |
 | 3 | 状态样式为 pending（等待板子） | PASS | class=req-status pending |
-| 4 | 后端返回新 request_id（PENDING） | PASS | request_id=20261216_140834_D7FD6E status=PENDING |
-| 5 | 新 request_id 出现在 DOM 状态条里（后 13 位） | PASS | DOM=已提交: 140834_D7FD6E \| 期望包含 140834_D7FD6E |
+| 4 | 后端返回新 request_id（PENDING） | PASS | request_id=20261217_134847_FD73BF status=PENDING |
+| 5 | 新 request_id 出现在 DOM 状态条里（后 13 位） | PASS | DOM=已提交: 134847_FD73BF \| 期望包含 134847_FD73BF |
 | 6 | 状态链走到终态（完成 或 超时），没有卡在等待 | PASS | 终态=⏰ 超时 |
 | 7 | 无设备时页面显示超时而非伪造成「完成」 | PASS | ⏰ 超时 (class=req-status timeout) |
-| 8 | 轮询接口返回的也是 PENDING/TIMEOUT（没有假的 COMPLETED） | PASS | 最后一次 /api/request_status = {"ax":null,"ay":null,"az":null,"completed_at":null,"created_at":"2026-12-16 14:08:34","device_id":"group01_esp32s3eye","device_time":null,"request_id":"20261216_140834_D7FD6E","status":"PENDING"} |
-| 9 | 数据库里能查到本次请求行 | PASS | {"request_id":"20261216_140834_D7FD6E","status":"TIMEOUT","created_at":"2026-12-16 14:08:34","completed_at":"2026-12-16 14:09:15"} |
+| 8 | 轮询接口返回的也是 PENDING/TIMEOUT（没有假的 COMPLETED） | PASS | 最后一次 /api/request_status = {"ax":null,"ay":null,"az":null,"completed_at":null,"created_at":"2026-12-17 13:48:47","device_id":"group01_esp32s3eye","device_time":null,"request_id":"20261217_134847_FD73BF","status":"PENDING"} |
+| 9 | 数据库里能查到本次请求行 | PASS | {"request_id":"20261217_134847_FD73BF","status":"TIMEOUT","created_at":"2026-12-17 13:48:47","completed_at":"2026-12-17 13:49:28"} |
 | 10 | 该请求在库里没有 COMPLETED（本机无设备上报） | PASS | db.status=TIMEOUT |
 | 11 | 全程无 JS 控制台错误 | PASS | 0 条 |
 
@@ -30,22 +30,22 @@
 
 | 指标 | 值 | 备注 |
 | :-- | :-- | :-- |
-| 点击→已提交 时延 | 146 ms |  |
-| 点击→终态 总耗时 | 40787 ms | 终态=⏰ 超时 |
+| 点击→已提交 时延 | 166 ms |  |
+| 点击→终态 总耗时 | 41268 ms | 终态=⏰ 超时 |
 
 ## 截图
 
-- `evidence/week02/01_submitted.png`（55734 B）
-- `evidence/week02/02_final_state.png`（58330 B）
+- `evidence/week02/01_submitted.png`（55667 B）
+- `evidence/week02/02_final_state.png`（58139 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +198 ms | 2026-12-16T06:08:34.493Z | 点击 #req-btn | 真实 Input.dispatchMouseEvent |
-| +344 ms | 2026-12-16T06:08:34.639Z | 状态变为「已提交」 | 146 ms: 已提交: 140834_D7FD6E [req-status pending] |
-| +445 ms | 2026-12-16T06:08:34.740Z | POST /api/request_collection 返回 | {"created_at":"2026-12-16 14:08:34","device_id":"group01_esp32s3eye","request_id":"20261216_140834_D7FD6E","status":"PENDING"} |
-| +40819 ms | 2026-12-16T06:09:15.114Z | 状态终态 | ⏰ 超时 [req-status timeout] |
+| +202 ms | 2026-12-17T05:48:47.030Z | 点击 #req-btn | 真实 Input.dispatchMouseEvent |
+| +369 ms | 2026-12-17T05:48:47.197Z | 状态变为「已提交」 | 166 ms: 已提交: 134847_FD73BF [req-status pending] |
+| +490 ms | 2026-12-17T05:48:47.318Z | POST /api/request_collection 返回 | {"created_at":"2026-12-17 13:48:47","device_id":"group01_esp32s3eye","request_id":"20261217_134847_FD73BF","status":"PENDING"} |
+| +41297 ms | 2026-12-17T05:49:28.125Z | 状态终态 | ⏰ 超时 [req-status timeout] |
 
 ## 说明 / 数据来源标注
 

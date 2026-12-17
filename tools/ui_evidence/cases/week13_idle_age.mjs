@@ -11,8 +11,14 @@
  *      → API device_online=true、sensor is_idle=true；页面「💤 空闲（设备在线）」
  *        「上次观测 10分钟前（设备在线，空闲未采样）」，不带 [已过期]；顶部 READY。
  *   B 设备掉线：network 源 5 分钟未刷新
- *      → API device_online=false、sensor is_idle=false、stale_reason=device_offline；
+ *      → API device_online=false、sensor is_idle=false、stale_reason=device_offline;
  *        页面回到「🟡 过期 [已过期]」，顶部 STALE。
+ *
+ * ⚠️ 跑之前必须让真板子离线（断开本机 WLAN 最省事）。
+ *    2026-12-17 实测：板子在线时每 4 秒真实上报一次 network 源，
+ *    会不停覆盖本用例注入的「掉线」状态，B 段必然 waitFor 超时 ERROR。
+ *    这不是用例有 bug，也不是页面有 bug，而是「注入态 vs 真机在线」互斥。
+ *    无板子环境下本用例才代表页面判定逻辑本身。
  */
 import fs from 'node:fs';
 import path from 'node:path';

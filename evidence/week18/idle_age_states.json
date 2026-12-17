@@ -1,20 +1,20 @@
 {
-  "at": "2026-12-16T06:07:57.712Z",
+  "at": "2026-12-17T05:48:10.423Z",
   "injected": {
     "online_idle": {
-      "network": "2026-12-16T14:07:52",
-      "sensor": "2026-12-16T13:57:52",
-      "device_cache": "2026-12-16T14:07:52"
+      "network": "2026-12-17T13:48:05",
+      "sensor": "2026-12-17T13:38:05",
+      "device_cache": "2026-12-17T13:48:05"
     },
     "offline": {
-      "network": "2026-12-16T14:02:52"
+      "network": "2026-12-17T13:43:05"
     }
   },
   "A_online_idle": {
     "api": {
       "device_online": true,
       "sensor": {
-        "age_seconds": 601.1,
+        "age_seconds": 600.8,
         "delay_seconds": 0,
         "device_online": true,
         "is_delayed": false,
@@ -25,7 +25,7 @@
           "ay": -0.02,
           "az": 1
         },
-        "observation_time": "2026-12-16T13:57:52",
+        "observation_time": "2026-12-17T13:38:05",
         "previous_age": null,
         "previous_value": null,
         "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
@@ -45,19 +45,19 @@
     },
     "top": {
       "conn": "● READY",
-      "devTime": "14:30:14 (23 小时前) · 空闲",
-      "devTitle": "设备最近一次观测：2026-12-15 14:30:14（23 小时前）。开发板仍在轮询（在线），当前为按需采样，没有采集请求时不会产生新数据；点「采集一次最新数据」可立即采样。"
+      "devTime": "13:35:25 (12 分钟前) · 空闲",
+      "devTitle": "设备最近一次观测：2026-12-17 13:35:25（12 分钟前）。开发板仍在轮询（在线），当前为按需采样，没有采集请求时不会产生新数据；点「采集一次最新数据」可立即采样。"
     },
     "hints": {
-      "online": "开发板在线（轮询正常），已 3 小时 没有新观测：本周固件按需采样，没有待办请求时不读取传感器。点「采集一次最新数据」可让它立即采一条。",
-      "offline": "开发板最后一次上报在 3 小时前，现在没有新的上报——它没连到这个服务器（或没通电／没连上 Wi-Fi）。"
+      "online": "开发板在线（轮询正常），已 1 天 没有新观测：本周固件按需采样，没有待办请求时不读取传感器。点「采集一次最新数据」可让它立即采一条。",
+      "offline": "开发板最后一次上报在 1 天前，现在没有新的上报——它没连到这个服务器（或没通电／没连上 Wi-Fi）。"
     }
   },
   "B_offline": {
     "api": {
       "device_online": false,
       "sensor": {
-        "age_seconds": 605.6,
+        "age_seconds": 605.4,
         "delay_seconds": 0,
         "device_online": false,
         "is_delayed": false,
@@ -68,7 +68,7 @@
           "ay": -0.02,
           "az": 1
         },
-        "observation_time": "2026-12-16T13:57:52",
+        "observation_time": "2026-12-17T13:38:05",
         "previous_age": null,
         "previous_value": null,
         "source_location": "ESP32-S3-EYE QMA6100P @ COM4",
@@ -88,7 +88,7 @@
     },
     "top": {
       "conn": "● STALE",
-      "devTime": "14:30:14 (23 小时前)"
+      "devTime": "13:35:25 (12 分钟前)"
     }
   },
   "note": "source_states 为合成状态注入（非真机新观测）；真机 ≥10 分钟观察见 tools/observe_week13_idle_gap.py。"

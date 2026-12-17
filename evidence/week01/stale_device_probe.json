@@ -1,9 +1,9 @@
 {
-  "at": "2026-12-16T06:08:33.841Z",
+  "at": "2026-12-17T05:48:46.386Z",
   "A_online_verified": {
     "conn": "● ONLINE",
     "verify": "✓ 本组设备",
-    "srvTime": "14:08:11"
+    "srvTime": "13:48:23"
   },
   "B_foreign_device": {
     "verify": "⚠ 非本组来源（预期 group01_esp32s3eye）",
@@ -17,8 +17,8 @@
   },
   "C_after_silence": {
     "conn": "● 未更新（18s 无新数据，显示为最后一次值）",
-    "srv_before": "14:08:12",
-    "srv_after": "14:08:12"
+    "srv_before": "13:48:25",
+    "srv_after": "13:48:25"
   },
   "D_same_values_still_posting": "● ONLINE",
   "E_recovered_verify": "✓ 本组设备",

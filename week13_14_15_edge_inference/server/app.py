@@ -607,8 +607,11 @@ def upload():
     print(f"[DBG-UPLOAD] device_time={repr(device_time)} server_time={server_time} orig_ts={original_ts} retrans_ts={retransmit_ts}")
 
     # Week14 / 第17周迁移：delivery_status 判定走 module/delivery_status.py，阈值可用 RECOVERED_DELAY_S 配置
+    # 2026-12-17：把板子自报的 status 传进去。之前完全没用这个字段，只能靠时间差猜，
+    # 断网 40s 时排队 9~29s 的 7 条被猜成 live（离线数据冒充实时）。见 module/docstring。
     delivery_status = classify_delivery(original_ts, retransmit_ts,
-                                        recovered_delay_s=RECOVERED_DELAY_S)
+                                        recovered_delay_s=RECOVERED_DELAY_S,
+                                        device_status=client_status)
     if delivery_status == 'recovered':
         try:
             _delay_s = float(retransmit_ts or 0) - float(original_ts or 0)

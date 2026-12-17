@@ -2,9 +2,9 @@
 
 - 用例 ID：`week03_trigger_feedback`
 - 结论：**PASS**（断言 21 条，失败 0 条）
-- 运行开始：2026-12-16T06:07:58.420Z（耗时 11.0 s）
+- 运行开始：2026-12-17T05:48:11.111Z（耗时 10.9 s）
 - 被测地址：http://127.0.0.1:5003/
-- 服务进程：python -u -c "import app; app.app.run(...port=5003)" (PID 35684)
+- 服务进程：python -u -c "import app; app.app.run(...port=5003)" (PID 18404)
 - 浏览器：Chrome/154.0.8037.58 (headless=new, CDP)
 - 窗口：1440x1000
 - 被测能力：大纲第3周当堂验证「无远端接收证据时不得显示"对方已收到"」
@@ -19,39 +19,39 @@
 | :-- | :-- | :-- | :-- |
 | 1 | A 页面打开时不显示「远端已确认」（历史事件不能冒充本次结果） | PASS | 按键: 待机（无远端证据） |
 | 2 | A 页面显示「待机（无远端证据）」 | PASS | 按键: 待机（无远端证据） |
-| 3 | A 历史事件被降级为「上次」小字，且带时间戳（能与本次区分） | PASS | 上次: 已取消 14:00:33 |
-| 4 | B 新事件入库成功（POST /api/trigger 回了 ack） | PASS | {"ack":true,"event_id":"UITEST401281215"} |
+| 3 | A 历史事件被降级为「上次」小字，且带时间戳（能与本次区分） | PASS | 上次: 已取消 13:38:04 |
+| 4 | B 新事件入库成功（POST /api/trigger 回了 ack） | PASS | {"ack":true,"event_id":"UITEST486493854"} |
 | 5 | B 页面转为「远端已确认」（有证据时才宣称已收到） | PASS | 按键: 远端已确认 |
-| 6 | B 标注改为「本次」并带时间戳 | PASS | 本次: 14:08:01 |
+| 6 | B 标注改为「本次」并带时间戳 | PASS | 本次: 13:48:13 |
 | 7 | C 静止后仍保持该事件的确认态（不因暂时无新事件而回退成待机） | PASS | 按键: 远端已确认 |
-| 8 | D 页面显示的新事件确实在库中（不是前端凭空造的） | PASS | {"event_id":"UITEST401281215","status":"REMOTE_ACKED","created_at":"2026-12-16 14:08:01"} |
-| 9 | E 首轮（不带 since）返回 server_now，供前端建立会话水位线 | PASS | server_now=2026-12-16 14:08:06 |
-| 10 | E since 指向未来时 has_event=false（水位线生效，不会返回旧事件） | PASS | {"acknowledged_at":"","cancelled_at":"","created_at":"","device_id":"","event_id":"","has_event":false,"responded_at":"","server_now":"2026-12-16 14:08:06","since":"2099-01-01 00:00:00","status":"IDLE","viewer_action":"","watermark":""} |
-| 11 | E since 等于该事件自身时间时不再返回它（严格大于，避免同一条反复触发） | PASS | since=2026-12-16 14:08:01 has_event=false |
+| 8 | D 页面显示的新事件确实在库中（不是前端凭空造的） | PASS | {"event_id":"UITEST486493854","status":"REMOTE_ACKED","created_at":"2026-12-17 13:48:13"} |
+| 9 | E 首轮（不带 since）返回 server_now，供前端建立会话水位线 | PASS | server_now=2026-12-17 13:48:18 |
+| 10 | E since 指向未来时 has_event=false（水位线生效，不会返回旧事件） | PASS | {"acknowledged_at":"","cancelled_at":"","created_at":"","device_id":"","event_id":"","has_event":false,"responded_at":"","server_now":"2026-12-17 13:48:18","since":"2099-01-01 00:00:00","status":"IDLE","viewer_action":"","watermark":""} |
+| 11 | E since 等于该事件自身时间时不再返回它（严格大于，避免同一条反复触发） | PASS | since=2026-12-17 13:48:13 has_event=false |
 | 12 | F 有本次事件时查看者三个按钮都可用（我来处理/本次忽略/取消求助） | PASS | {"ack":{"disabled":false},"ignore":{"disabled":false},"cancel":{"disabled":false}} |
-| 13 | F1 页面显示「对方已回应」（查看者的回应能回到佩戴者那一侧） | PASS | 按键: 对方已回应 14:08:06 |
-| 14 | F1 库中状态变为 RESPONDED 且留了回应时间戳（不是只在页面上改字） | PASS | {"event_id":"UITEST401281215","status":"RESPONDED","responded_at":"2026-12-16 14:08:06","viewer_action":"viewer_acknowledged"} |
+| 13 | F1 页面显示「对方已回应」（查看者的回应能回到佩戴者那一侧） | PASS | 按键: 对方已回应 13:48:19 |
+| 14 | F1 库中状态变为 RESPONDED 且留了回应时间戳（不是只在页面上改字） | PASS | {"event_id":"UITEST486493854","status":"RESPONDED","responded_at":"2026-12-17 13:48:19","viewer_action":"viewer_acknowledged"} |
 | 15 | F1 回应动作被记录（viewer_acknowledged） | PASS | viewer_acknowledged |
-| 16 | F2 重复回应是幂等的（状态不变、时间戳不被刷新） | PASS | {"before":"2026-12-16 14:08:06","after":"2026-12-16 14:08:06"} |
-| 17 | F3 查看者能取消这次求助（status→CANCELLED） | PASS | {"code":200,"body":{"changed":true,"event_id":"UITESTV01287760","ok":true,"prev_status":"REMOTE_ACKED","responded_at":"2026-12-16 14:08:09","status":"CANCELLED","viewer_action":"viewer_cancelled"}} |
-| 18 | F3 已取消的事件不能被查看者复活（409 already_cancelled） | PASS | {"code":409,"body":{"cancelled_at":null,"error":"already_cancelled","event_id":"UITESTV01287760","ok":false,"status":"CANCELLED"}} |
+| 16 | F2 重复回应是幂等的（状态不变、时间戳不被刷新） | PASS | {"before":"2026-12-17 13:48:19","after":"2026-12-17 13:48:19"} |
+| 17 | F3 查看者能取消这次求助（status→CANCELLED） | PASS | {"code":200,"body":{"changed":true,"event_id":"UITESTV86500399","ok":true,"prev_status":"REMOTE_ACKED","responded_at":"2026-12-17 13:48:21","status":"CANCELLED","viewer_action":"viewer_cancelled"}} |
+| 18 | F3 已取消的事件不能被查看者复活（409 already_cancelled） | PASS | {"code":409,"body":{"cancelled_at":null,"error":"already_cancelled","event_id":"UITESTV86500399","ok":false,"status":"CANCELLED"}} |
 | 19 | F4 非法动作返回 400 并列出允许值（便于前端/排错定位） | PASS | {"code":400,"body":{"allowed":["ACK_BY_VIEWER","CANCEL_BY_VIEWER","IGNORE"],"error":"unsupported action","ok":false}} |
 | 20 | F4 不存在的事件返回 404 event_not_found（与状态冲突 409 区分开） | PASS | {"code":404,"body":{"error":"event_not_found","event_id":"definitely_not_exist_zzz","ok":false}} |
-| 21 | F5 查看者历史列表能查到该事件及其回应时间（可核对，不是只靠页面文案） | PASS | {"acknowledged_at":"2026-12-16 14:08:01","cancelled_at":null,"created_at":"2026-12-16 14:08:01","device_id":"group01_esp32s3eye","event_id":"UITEST401281215","responded_at":"2026-12-16 14:08:06","status":"RESPONDED","viewer_action":"viewer_acknowledged"} |
+| 21 | F5 查看者历史列表能查到该事件及其回应时间（可核对，不是只靠页面文案） | PASS | {"acknowledged_at":"2026-12-17 13:48:13","cancelled_at":null,"created_at":"2026-12-17 13:48:13","device_id":"group01_esp32s3eye","event_id":"UITEST486493854","responded_at":"2026-12-17 13:48:19","status":"RESPONDED","viewer_action":"viewer_acknowledged"} |
 
 ## 截图
 
-- `evidence/week03_ui/01_trigger_feedback.png`（66660 B）
-- `evidence/week03_ui/02_viewer_respond.png`（66138 B）
+- `evidence/week03_ui/01_trigger_feedback.png`（66534 B）
+- `evidence/week03_ui/02_viewer_respond.png`（66159 B）
 
 ## 步骤时间线
 
 | 相对耗时 | 时间 | 步骤 | 详情 |
 | :-- | :-- | :-- | :-- |
-| +2795 ms | 2026-12-16T06:08:01.215Z | A 页面初始状态 | {"text":"按键: 待机（无远端证据）","last":"上次: 已取消 14:00:33","db_latest":{"event_id":"UITESTV00833673","status":"CANCELLED","created_at":"2026-12-16 14:00:33"}} |
-| +4811 ms | 2026-12-16T06:08:03.231Z | B 新事件到达 | {"eid":"UITEST401281215","post":{"ack":true,"event_id":"UITEST401281215"},"text":"按键: 远端已确认","last":"本次: 14:08:01"} |
-| +7815 ms | 2026-12-16T06:08:06.235Z | C 静止 3s 后 | 按键: 远端已确认 |
-| +9281 ms | 2026-12-16T06:08:07.701Z | F1 查看者点「我来处理」 | {"text":"按键: 对方已回应 14:08:06","note":"已处理：对方已回应 14:08:06","db":{"event_id":"UITEST401281215","status":"RESPONDED","responded_at":"2026-12-16 14:08:06","viewer_action":"viewer_acknowledged"}} |
+| +2743 ms | 2026-12-17T05:48:13.854Z | A 页面初始状态 | {"text":"按键: 待机（无远端证据）","last":"上次: 已取消 13:38:04","db_latest":{"event_id":"UITESTV85884995","status":"CANCELLED","created_at":"2026-12-17 13:38:04"}} |
+| +4762 ms | 2026-12-17T05:48:15.873Z | B 新事件到达 | {"eid":"UITEST486493854","post":{"ack":true,"event_id":"UITEST486493854"},"text":"按键: 远端已确认","last":"本次: 13:48:13"} |
+| +7774 ms | 2026-12-17T05:48:18.885Z | C 静止 3s 后 | 按键: 远端已确认 |
+| +9232 ms | 2026-12-17T05:48:20.343Z | F1 查看者点「我来处理」 | {"text":"按键: 对方已回应 13:48:19","note":"已处理：对方已回应 13:48:19","db":{"event_id":"UITEST486493854","status":"RESPONDED","responded_at":"2026-12-17 13:48:19","viewer_action":"viewer_acknowledged"}} |
 
 ## 说明 / 数据来源标注
 

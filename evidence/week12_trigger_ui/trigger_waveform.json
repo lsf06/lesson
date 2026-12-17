@@ -1,39 +1,39 @@
 {
-  "at": "2026-12-16T06:13:45.996Z",
+  "at": "2026-12-17T05:54:00.604Z",
   "A_no_evidence": {
     "text": "按键: 待机（无远端证据）",
-    "last": "上次: 已取消 14:05:52"
+    "last": "上次: 已取消 13:43:43"
   },
   "B_new_event": {
-    "eid": "UITEST401617833",
+    "eid": "UITEST486832401",
     "post": {
       "ack": true,
-      "event_id": "UITEST401617833"
+      "event_id": "UITEST486832401"
     },
     "text": "按键: 远端已确认",
-    "last": "本次: 14:13:37"
+    "last": "本次: 13:53:52"
   },
   "C_settled": "按键: 远端已确认",
   "D_db_row": {
-    "event_id": "UITEST401617833",
+    "event_id": "UITEST486832401",
     "status": "REMOTE_ACKED",
-    "created_at": "2026-12-16 14:13:37"
+    "created_at": "2026-12-17 13:53:52"
   },
   "E_api": {
     "no_since": {
-      "acknowledged_at": "2026-12-16 14:13:37",
+      "acknowledged_at": "2026-12-17 13:53:52",
       "cancelled_at": null,
-      "created_at": "2026-12-16 14:13:37",
+      "created_at": "2026-12-17 13:53:52",
       "device_id": "group01_esp32s3eye",
-      "event_id": "UITEST401617833",
+      "event_id": "UITEST486832401",
       "has_event": true,
       "is_history": true,
       "responded_at": null,
-      "server_now": "2026-12-16 14:13:42",
+      "server_now": "2026-12-17 13:53:57",
       "since": "",
       "status": "REMOTE_ACKED",
       "viewer_action": null,
-      "watermark": "2026-12-16 14:13:37"
+      "watermark": "2026-12-17 13:53:52"
     },
     "future_since": {
       "acknowledged_at": "",
@@ -44,7 +44,7 @@
       "has_event": false,
       "is_history": false,
       "responded_at": "",
-      "server_now": "2026-12-16 14:13:42",
+      "server_now": "2026-12-17 13:53:57",
       "since": "2099-01-01 00:00:00",
       "status": "IDLE",
       "viewer_action": "",
@@ -64,27 +64,27 @@
       }
     },
     "after_ack": {
-      "text": "按键: 对方已回应 14:13:43",
-      "note": "已处理：对方已回应 14:13:43",
+      "text": "按键: 对方已回应 13:53:57",
+      "note": "已处理：对方已回应 13:53:57",
       "db": {
-        "event_id": "UITEST401617833",
+        "event_id": "UITEST486832401",
         "status": "RESPONDED",
-        "responded_at": "2026-12-16 14:13:43",
+        "responded_at": "2026-12-17 13:53:57",
         "viewer_action": "viewer_acknowledged"
       }
     },
     "idempotent": {
-      "before": "2026-12-16 14:13:43",
-      "after": "2026-12-16 14:13:43"
+      "before": "2026-12-17 13:53:57",
+      "after": "2026-12-17 13:53:57"
     },
     "cancel": {
       "code": 200,
       "body": {
         "changed": true,
-        "event_id": "UITESTV01624370",
+        "event_id": "UITESTV86838932",
         "ok": true,
         "prev_status": "REMOTE_ACKED",
-        "responded_at": "2026-12-16 14:13:45",
+        "responded_at": "2026-12-17 13:54:00",
         "status": "CANCELLED",
         "viewer_action": "viewer_cancelled"
       }
@@ -94,7 +94,7 @@
       "body": {
         "cancelled_at": null,
         "error": "already_cancelled",
-        "event_id": "UITESTV01624370",
+        "event_id": "UITESTV86838932",
         "ok": false,
         "status": "CANCELLED"
       }
@@ -120,12 +120,12 @@
       }
     },
     "history_hit": {
-      "acknowledged_at": "2026-12-16 14:13:37",
+      "acknowledged_at": "2026-12-17 13:53:52",
       "cancelled_at": null,
-      "created_at": "2026-12-16 14:13:37",
+      "created_at": "2026-12-17 13:53:52",
       "device_id": "group01_esp32s3eye",
-      "event_id": "UITEST401617833",
-      "responded_at": "2026-12-16 14:13:43",
+      "event_id": "UITEST486832401",
+      "responded_at": "2026-12-17 13:53:57",
       "status": "RESPONDED",
       "viewer_action": "viewer_acknowledged"
     }

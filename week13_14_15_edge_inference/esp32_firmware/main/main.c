@@ -449,19 +449,28 @@ static esp_err_t http_upload(float ax, float ay, float az, const char *time_str,
     char payload[1024];
     int len;
     const char *dev_label = device_infer_accel(ax, ay, az);
+    /* 2026-12-17 修：补传时必须自己声明 status=recovered。
+       原先两个分支都不发 status，服务端只能靠 retransmit_ts-original_ts > 30s 去"猜"，
+       断网 40s 时排队 9~29s 的那几条会被猜成 live —— 等于把离线缓存冒充成实时数据。
+       板端最清楚这条是当场发的还是缓存补发的，这里如实说出来。 */
+    const char *delivery = (retransmit_ts > 0) ? "recovered" : "live";
     if (request_id && request_id[0] != '\0') {
         len = snprintf(payload, sizeof(payload),
                  "{\"device_id\":\"%s\",\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"device_time\":\"%s\",\"request_id\":\"%s\","
+                 "\"status\":\"%s\","
                  "\"device_inference\":{\"label\":\"%s\",\"source\":\"device\",\"computed_at\":\"%s\"},"
                  "\"original_ts\":%ld,\"retransmit_ts\":%ld}",
                  DEVICE_ID, ax, ay, az, time_str, request_id,
+                 delivery,
                  dev_label, time_str, original_ts, retransmit_ts);
     } else {
         len = snprintf(payload, sizeof(payload),
                  "{\"device_id\":\"%s\",\"ax\":%.2f,\"ay\":%.2f,\"az\":%.2f,\"device_time\":\"%s\","
+                 "\"status\":\"%s\","
                  "\"device_inference\":{\"label\":\"%s\",\"source\":\"device\",\"computed_at\":\"%s\"},"
                  "\"original_ts\":%ld,\"retransmit_ts\":%ld}",
                  DEVICE_ID, ax, ay, az, time_str,
+                 delivery,
                  dev_label, time_str, original_ts, retransmit_ts);
     }
     if (len < 0 || len >= sizeof(payload)) {

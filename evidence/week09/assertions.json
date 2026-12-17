@@ -2,11 +2,11 @@
   "case": "week09_proactive_modal",
   "title": "第9周 主动询问：弹窗三选一 / 忽略后冷却 / 误判可纠正",
   "status": "PASS",
-  "startedAt": "2026-12-16T06:13:02.084Z",
-  "durationMs": 2375,
+  "startedAt": "2026-12-17T05:53:17.196Z",
+  "durationMs": 2499,
   "meta": {
     "被测地址": "http://127.0.0.1:5009/",
-    "服务进程": "python -u -c \"import app; app.app.run(...port=5009)\" (PID 44472)",
+    "服务进程": "python -u -c \"import app; app.app.run(...port=5009)\" (PID 43620)",
     "浏览器": "Chrome/154.0.8037.58 (headless=new, CDP)",
     "窗口": "1440x1000",
     "弹窗来源": "调用页面自身 renderProactiveInquiry(resultId) 渲染（三按钮真实点击）；未跑真实低置信度推理触发",
@@ -17,38 +17,38 @@
     {
       "name": "/api/proactive_state（初始）",
       "detail": "{\"cooldown_s\":60,\"cooling\":false,\"event_key\":null,\"event_remaining_s\":0,\"event_window_s\":300,\"remaining_s\":0,\"success\":true}",
-      "at": "2026-12-16T06:13:02.088Z",
-      "tRelMs": 4
+      "at": "2026-12-17T05:53:17.199Z",
+      "tRelMs": 3
     },
     {
       "name": "打开主动询问弹窗",
       "detail": "result_id=47 文案=⚠️ 画面不可用/无法确定 置信度过低，模型无法确定画面内容。 是否重新拍照？ 🔄 重拍 ✏️ 纠正 ❌ 忽略",
-      "at": "2026-12-16T06:13:02.416Z",
-      "tRelMs": 332
+      "at": "2026-12-17T05:53:17.558Z",
+      "tRelMs": 362
     },
     {
       "name": "忽略后的冷却提示",
       "detail": "已忽略本次询问，冷却中（剩余 60 秒）",
-      "at": "2026-12-16T06:13:02.577Z",
-      "tRelMs": 493
+      "at": "2026-12-17T05:53:17.722Z",
+      "tRelMs": 526
     },
     {
       "name": "/api/proactive_state（忽略后）",
       "detail": "{\"cooldown_s\":60,\"cooling\":true,\"event_key\":null,\"event_remaining_s\":0,\"event_window_s\":300,\"remaining_s\":59,\"success\":true}",
-      "at": "2026-12-16T06:13:02.606Z",
-      "tRelMs": 522
+      "at": "2026-12-17T05:53:17.885Z",
+      "tRelMs": 689
     },
     {
       "name": "调用 /api/correct_label 做人工纠正",
       "detail": "status=200 body={\"message\":\"label corrected\",\"result_id\":47,\"success\":true}",
-      "at": "2026-12-16T06:13:04.079Z",
-      "tRelMs": 1995
+      "at": "2026-12-17T05:53:19.299Z",
+      "tRelMs": 2103
     },
     {
       "name": "原生 prompt 应答记录",
-      "detail": "[{\"type\":\"prompt\",\"message\":\"✏️ 输入纠正后的标签：\\n（可选：环境正常、人员走动、物体移动、光照变化、异常闯入、设备异常、画面模糊）\",\"defaultPrompt\":\"\",\"t\":1797401584179,\"accepted\":true,\"promptText\":\"画面可用（人工纠正）\"}]",
-      "at": "2026-12-16T06:13:04.296Z",
-      "tRelMs": 2212
+      "detail": "[{\"type\":\"prompt\",\"message\":\"✏️ 输入纠正后的标签：\\n（可选：环境正常、人员走动、物体移动、光照变化、异常闯入、设备异常、画面模糊）\",\"defaultPrompt\":\"\",\"t\":1797486799432,\"accepted\":true,\"promptText\":\"画面可用（人工纠正）\"}]",
+      "at": "2026-12-17T05:53:19.538Z",
+      "tRelMs": 2342
     }
   ],
   "assertions": [
@@ -56,121 +56,121 @@
       "name": "库内存在 vision_results 记录（弹窗载体）",
       "ok": true,
       "detail": "条数=5 样例=[{\"id\":47,\"event_key\":\"evt_804d5dcd9e5f52ef\",\"model_label\":\"画面不可用\",\"model_score\":0.99,\"user_action\":\"ignore\",\"human_corrected_label\":\"画面可用（人工纠正）\"},{\"id\":46,\"event_key\":\"evt_804d5dcd9e5f52ef\",\"model_label\":\"画面不可用\",\"model_score\":0.99,\"user_action\":\"ignore\",\"human_corrected_label\":\"画面可用（人工纠正）\"}]",
-      "at": "2026-12-16T06:13:02.145Z"
+      "at": "2026-12-17T05:53:17.286Z"
     },
     {
       "name": "页面真实渲染（含聊天区）",
       "ok": true,
       "detail": "#chat-log 存在",
-      "at": "2026-12-16T06:13:02.398Z"
+      "at": "2026-12-17T05:53:17.535Z"
     },
     {
       "name": "弹窗出现并说明「画面不可用/无法确定」",
       "ok": true,
       "detail": "⚠️ 画面不可用/无法确定 置信度过低，模型无法确定画面内容。 是否重新拍照？ 🔄 重拍 ✏️ 纠正 ❌ 忽略",
-      "at": "2026-12-16T06:13:02.416Z"
+      "at": "2026-12-17T05:53:17.558Z"
     },
     {
       "name": "弹窗问「是否重新拍照」",
       "ok": true,
       "detail": "⚠️ 画面不可用/无法确定 置信度过低，模型无法确定画面内容。 是否重新拍照？ 🔄 重拍 ✏️ 纠正 ❌ 忽略",
-      "at": "2026-12-16T06:13:02.416Z"
+      "at": "2026-12-17T05:53:17.558Z"
     },
     {
       "name": "三个按钮齐全：重拍 / 纠正 / 忽略",
       "ok": true,
       "detail": "retake=true correct=true ignore=true",
-      "at": "2026-12-16T06:13:02.424Z"
+      "at": "2026-12-17T05:53:17.566Z"
     },
     {
       "name": "点击「忽略」后弹窗关闭",
       "ok": true,
       "detail": "overlay 已移除",
-      "at": "2026-12-16T06:13:02.576Z"
+      "at": "2026-12-17T05:53:17.717Z"
     },
     {
       "name": "页面显示冷却倒计时提示",
       "ok": true,
       "detail": "已忽略本次询问，冷却中（剩余 60 秒）",
-      "at": "2026-12-16T06:13:02.577Z"
+      "at": "2026-12-17T05:53:17.722Z"
     },
     {
       "name": "服务端判定进入冷却（cooling=true 且 remaining_s>0）",
       "ok": true,
       "detail": "cooling=true remaining_s=59",
-      "at": "2026-12-16T06:13:02.606Z"
+      "at": "2026-12-17T05:53:17.885Z"
     },
     {
       "name": "冷却期内同一事件不再弹窗（不反复打扰）",
       "ok": true,
       "detail": "✅ 未弹窗",
-      "at": "2026-12-16T06:13:03.811Z"
+      "at": "2026-12-17T05:53:19.088Z"
     },
     {
       "name": "库内该记录的 user_action 落库为 ignore",
       "ok": true,
-      "detail": "user_action=ignore action_at=2026-12-16T14:13:02.577146",
-      "at": "2026-12-16T06:13:03.915Z"
+      "detail": "user_action=ignore action_at=2026-12-17T13:53:17.714367",
+      "at": "2026-12-17T05:53:19.142Z"
     },
     {
       "name": "/api/correct_label 返回成功",
       "ok": true,
       "detail": "status=200 {\"message\":\"label corrected\",\"result_id\":47,\"success\":true}",
-      "at": "2026-12-16T06:13:04.079Z"
+      "at": "2026-12-17T05:53:19.299Z"
     },
     {
       "name": "库内同时保留「模型原始判定」与「人工纠正」三方对应",
       "ok": true,
-      "detail": "{\"model_label\":\"画面不可用\",\"model_score\":0.99,\"human\":\"画面可用（人工纠正）\",\"at\":\"2026-12-16T14:13:04.074627\"}",
-      "at": "2026-12-16T06:13:04.137Z"
+      "detail": "{\"model_label\":\"画面不可用\",\"model_score\":0.99,\"human\":\"画面可用（人工纠正）\",\"at\":\"2026-12-17T13:53:19.293194\"}",
+      "at": "2026-12-17T05:53:19.387Z"
     },
     {
       "name": "人工纠正是独立字段，没有覆盖模型原判（model_label 未被改写）",
       "ok": true,
       "detail": "model_label=画面不可用 vs human=画面可用（人工纠正）",
-      "at": "2026-12-16T06:13:04.137Z"
+      "at": "2026-12-17T05:53:19.387Z"
     },
     {
       "name": "点「✏️ 纠正」并输入标签后，页面显式呈现「模型说 vs 人工纠正为」对比",
       "ok": true,
       "detail": "{\"shown\":true,\"model\":\"--\",\"human\":\"画面可用（人工纠正）\",\"btnText\":\"✏️ 已纠正 ✓\"}",
-      "at": "2026-12-16T06:13:04.296Z"
+      "at": "2026-12-17T05:53:19.538Z"
     },
     {
       "name": "页面人工结论与库内模型原判并存且不同（误判可纠正且可追溯）",
       "ok": true,
       "detail": "页面人工=画面可用（人工纠正） | 库内模型原判=画面不可用 | 页面模型列=--",
-      "at": "2026-12-16T06:13:04.296Z"
+      "at": "2026-12-17T05:53:19.538Z"
     },
     {
       "name": "页面有「运行位置」说明（模型/设备/服务跑在哪）",
       "ok": true,
       "detail": "✅ 页面文案含运行位置说明",
-      "at": "2026-12-16T06:13:04.399Z"
+      "at": "2026-12-17T05:53:19.639Z"
     },
     {
       "name": "全程无 JS 控制台错误",
       "ok": true,
       "detail": "0 条",
-      "at": "2026-12-16T06:13:04.459Z"
+      "at": "2026-12-17T05:53:19.695Z"
     }
   ],
   "metrics": [],
   "screenshots": [
     {
       "file": "evidence/week09/01_proactive_modal.png",
-      "bytes": 59394,
-      "at": "2026-12-16T06:13:02.531Z"
+      "bytes": 59238,
+      "at": "2026-12-17T05:53:17.673Z"
     },
     {
       "file": "evidence/week09/02_cooldown_hint.png",
-      "bytes": 70018,
-      "at": "2026-12-16T06:13:04.012Z"
+      "bytes": 70203,
+      "at": "2026-12-17T05:53:19.238Z"
     },
     {
       "file": "evidence/week09/03_correction_entry.png",
-      "bytes": 70825,
-      "at": "2026-12-16T06:13:04.397Z"
+      "bytes": 70346,
+      "at": "2026-12-17T05:53:19.637Z"
     }
   ],
   "notes": [
