@@ -4640,3 +4640,144 @@
 === 13:55:01: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
 === 13:55:02: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
 === 13:55:03: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:04 E (2659815) esp-tls: [sock=54] select() timeout
+13:55:04 E (2659815) transport_base: Failed to open a new connection: 32774
+13:55:04 E (2659815) HTTP_CLIENT: Connection failed, sock < 0
+13:55:04 E (2659815) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:04 W (2659825) MAIN: Server unreachable (132 consecutive failures), collecting for local cache (queue=90/90)
+13:55:04 REQUEST [LOCAL]: ax=-0.73 ay=0.34 az=-1.04 @ 2026-12-17 13:55:03
+13:55:04 W (2659855) MAIN: QUEUE FULL, dropped oldest record (total_dropped=78)
+13:55:04 I (2659855) MAIN: Cached locally (queue=90/90)
+=== 13:55:04: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:05: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:06: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:07: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:08 E (2663865) esp-tls: [sock=54] select() timeout
+13:55:08 E (2663865) transport_base: Failed to open a new connection: 32774
+13:55:08 E (2663865) HTTP_CLIENT: Connection failed, sock < 0
+13:55:08 E (2663865) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:08 W (2663875) MAIN: Server unreachable (133 consecutive failures), collecting for local cache (queue=90/90)
+13:55:08 REQUEST [LOCAL]: ax=-0.73 ay=0.34 az=-1.06 @ 2026-12-17 13:55:07
+13:55:08 W (2663905) MAIN: QUEUE FULL, dropped oldest record (total_dropped=79)
+13:55:08 I (2663905) MAIN: Cached locally (queue=90/90)
+=== 13:55:09: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:10: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:11: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:12: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:12 E (2667915) esp-tls: [sock=54] select() timeout
+13:55:12 E (2667915) transport_base: Failed to open a new connection: 32774
+13:55:12 E (2667915) HTTP_CLIENT: Connection failed, sock < 0
+13:55:12 E (2667915) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:12 W (2667925) MAIN: Server unreachable (134 consecutive failures), collecting for local cache (queue=90/90)
+13:55:12 REQUEST [LOCAL]: ax=-0.73 ay=0.33 az=-1.05 @ 2026-12-17 13:55:11
+13:55:12 W (2667955) MAIN: QUEUE FULL, dropped oldest record (total_dropped=80)
+13:55:12 I (2667955) MAIN: Cached locally (queue=90/90)
+=== 13:55:13: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:14: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:15: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:16: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:16 E (2671965) esp-tls: [sock=54] select() timeout
+13:55:16 E (2671965) transport_base: Failed to open a new connection: 32774
+13:55:16 E (2671965) HTTP_CLIENT: Connection failed, sock < 0
+13:55:16 E (2671965) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:16 W (2671975) MAIN: Server unreachable (135 consecutive failures), collecting for local cache (queue=90/90)
+13:55:16 REQUEST [LOCAL]: ax=-0.72 ay=0.34 az=-1.05 @ 2026-12-17 13:55:15
+13:55:16 W (2672005) MAIN: QUEUE FULL, dropped oldest record (total_dropped=81)
+13:55:16 I (2672005) MAIN: Cached locally (queue=90/90)
+=== 13:55:17: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:18: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:19: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:20: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:20 E (2676015) esp-tls: [sock=54] select() timeout
+13:55:20 E (2676015) transport_base: Failed to open a new connection: 32774
+13:55:20 E (2676015) HTTP_CLIENT: Connection failed, sock < 0
+13:55:20 E (2676015) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:20 W (2676025) MAIN: Server unreachable (136 consecutive failures), collecting for local cache (queue=90/90)
+13:55:20 REQUEST [LOCAL]: ax=-0.73 ay=0.34 az=-1.04 @ 2026-12-17 13:55:20
+13:55:20 W (2676055) MAIN: QUEUE FULL, dropped oldest record (total_dropped=82)
+13:55:20 I (2676055) MAIN: Cached locally (queue=90/90)
+=== 13:55:21: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:22: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:23: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:24: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:24 E (2680065) esp-tls: [sock=54] select() timeout
+13:55:24 E (2680065) transport_base: Failed to open a new connection: 32774
+13:55:24 E (2680065) HTTP_CLIENT: Connection failed, sock < 0
+13:55:24 E (2680065) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:24 W (2680075) MAIN: Server unreachable (137 consecutive failures), collecting for local cache (queue=90/90)
+13:55:24 REQUEST [LOCAL]: ax=-0.73 ay=0.34 az=-1.04 @ 2026-12-17 13:55:24
+13:55:24 W (2680105) MAIN: QUEUE FULL, dropped oldest record (total_dropped=83)
+13:55:24 I (2680105) MAIN: Cached locally (queue=90/90)
+=== 13:55:25: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:26: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:27: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:28: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:28 E (2684115) esp-tls: [sock=54] select() timeout
+13:55:28 E (2684115) transport_base: Failed to open a new connection: 32774
+13:55:28 E (2684115) HTTP_CLIENT: Connection failed, sock < 0
+13:55:28 E (2684115) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:28 W (2684125) MAIN: Server unreachable (138 consecutive failures), collecting for local cache (queue=90/90)
+13:55:28 REQUEST [LOCAL]: ax=-0.72 ay=0.34 az=-1.05 @ 2026-12-17 13:55:28
+13:55:28 W (2684155) MAIN: QUEUE FULL, dropped oldest record (total_dropped=84)
+13:55:28 I (2684155) MAIN: Cached locally (queue=90/90)
+13:55:28 I (2684155) MAIN: STATS: ok=1 fail=1 sensor_err=0 polls=807 cache=90
+=== 13:55:29: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:30: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:31: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:32: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:32 E (2688175) esp-tls: [sock=54] select() timeout
+13:55:32 E (2688175) transport_base: Failed to open a new connection: 32774
+13:55:32 E (2688175) HTTP_CLIENT: Connection failed, sock < 0
+13:55:32 E (2688175) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:32 W (2688185) MAIN: Server unreachable (139 consecutive failures), collecting for local cache (queue=90/90)
+13:55:32 REQUEST [LOCAL]: ax=-0.73 ay=0.34 az=-1.05 @ 2026-12-17 13:55:32
+13:55:32 W (2688215) MAIN: QUEUE FULL, dropped oldest record (total_dropped=85)
+13:55:32 I (2688215) MAIN: Cached locally (queue=90/90)
+=== 13:55:33: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:34: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:35: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:36: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:36 E (2692225) esp-tls: [sock=54] select() timeout
+13:55:36 E (2692225) transport_base: Failed to open a new connection: 32774
+13:55:36 E (2692225) HTTP_CLIENT: Connection failed, sock < 0
+13:55:36 E (2692225) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:36 W (2692235) MAIN: Server unreachable (140 consecutive failures), collecting for local cache (queue=90/90)
+13:55:36 REQUEST [LOCAL]: ax=-0.73 ay=0.33 az=-1.04 @ 2026-12-17 13:55:36
+13:55:36 W (2692265) MAIN: QUEUE FULL, dropped oldest record (total_dropped=86)
+13:55:36 I (2692265) MAIN: Cached locally (queue=90/90)
+=== 13:55:37: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:38: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:39: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:40: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:40 E (2696275) esp-tls: [sock=54] select() timeout
+13:55:40 E (2696275) transport_base: Failed to open a new connection: 32774
+13:55:40 E (2696275) HTTP_CLIENT: Connection failed, sock < 0
+13:55:40 E (2696275) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:40 W (2696285) MAIN: Server unreachable (141 consecutive failures), collecting for local cache (queue=90/90)
+13:55:40 REQUEST [LOCAL]: ax=-0.73 ay=0.33 az=-1.03 @ 2026-12-17 13:55:40
+13:55:40 W (2696315) MAIN: QUEUE FULL, dropped oldest record (total_dropped=87)
+13:55:40 I (2696315) MAIN: Cached locally (queue=90/90)
+=== 13:55:41: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:42: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:43: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:44: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:44 E (2700325) esp-tls: [sock=54] select() timeout
+13:55:44 E (2700325) transport_base: Failed to open a new connection: 32774
+13:55:44 E (2700325) HTTP_CLIENT: Connection failed, sock < 0
+13:55:44 E (2700325) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:44 W (2700335) MAIN: Server unreachable (142 consecutive failures), collecting for local cache (queue=90/90)
+13:55:44 REQUEST [LOCAL]: ax=-0.72 ay=0.34 az=-1.04 @ 2026-12-17 13:55:44
+13:55:44 W (2700365) MAIN: QUEUE FULL, dropped oldest record (total_dropped=88)
+13:55:44 I (2700365) MAIN: Cached locally (queue=90/90)
+=== 13:55:45: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:46: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:47: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+=== 13:55:48: SerialException("could not open port 'COM4': PermissionError(13, '拒绝访问。', None, 5)") ===
+13:55:48 E (2704375) esp-tls: [sock=54] select() timeout
+13:55:48 E (2704375) transport_base: Failed to open a new connection: 32774
+13:55:48 E (2704375) HTTP_CLIENT: Connection failed, sock < 0
+13:55:48 E (2704375) MAIN: Poll: HTTP open failed: ESP_ERR_HTTP_CONNECT (err=0x7002)
+13:55:48 W (2704385) MAIN: Server unreachable (143 consecutive failures), collecting for local cache (queue=90/90)
+13:55:48 REQUEST [LOCAL]: ax=-0.73 ay=0.34 az=-1.05 @ 2026-12-17 13:55:48
+13:55:48 W (2704415) MAIN: QUEUE FULL, dropped oldest record (total_dropped=89)
+13:55:48 I (2704415) MAIN: Cached locally (queue=90/90)
